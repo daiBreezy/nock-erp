@@ -162,6 +162,23 @@ export function submitEnroll(token: string, input: Omit<EnrollSubmission, "id" |
   })
 }
 
+/** owner 2026-11-30: the parent sent the invoice back from the form (not OK) — a submission with no children / slip, only `declined`.
+ *  It uses up a one-time link (the invoice will change → staff send a new link), and lands in the same "needs review" place as an answer. */
+export function declineEnroll(token: string, input: Pick<EnrollSubmission, "lineUserId" | "lineName" | "parents" | "lang" | "invoiceId" | "invoiceIds"> & { declined: NonNullable<EnrollSubmission["declined"]> }): Promise<{ ok: true; submission: EnrollSubmission } | { ok: false; error: string }> {
+  return mutateEnroll((s) => {
+    const t = s.tokens.find((x) => x.token === token)
+    if (!t) return { ok: false as const, error: "ลิงก์นี้ไม่ถูกต้อง" }
+    if (!t.reusable && t.used) return { ok: false as const, error: "ส่งใบสมัครนี้ไปแล้ว" }
+    if (!t.reusable) t.used = true
+    const submission: EnrollSubmission = {
+      ...input, id: `en_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, token, branchId: t.branchId, leadId: t.leadId,
+      conversationId: t.conversationId ?? (input.lineUserId ? `line_${input.lineUserId}` : null), children: [], acceptedTerms: false, status: "pending", submittedAt: new Date().toISOString(),
+    }
+    s.submissions.push(submission)
+    return { ok: true as const, submission }
+  })
+}
+
 /** the admin voided / the family paid this invoice: every enroll link carrying it follows (the form then says so) */
 export function setEnrollInvoiceStatus(invoiceId: string, status: "void" | "paid" | "open", allPaid?: boolean) {
   return mutateEnroll((s) => {

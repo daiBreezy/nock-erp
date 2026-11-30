@@ -34,7 +34,7 @@ export const TOPIC_GROUP_LABEL: Record<TopicGroup, string> = {
 export const TOPIC_COLUMNS: TopicGroup[][] = [["today", "customers", "sales", "money"], ["teaching", "students"]]
 
 /** Need Attention keys the dashboard's own topics already cover (same work, counted once) */
-export const COVERED_ATTENTION = new Set(["summaries", "unmarked", "conflicts", "lead_idle", "expiring"])
+export const COVERED_ATTENTION = new Set(["summaries", "conflicts", "lead_idle", "expiring"])
 
 /** `/students?status=renewal` + focus=renewal → `/students?status=renewal&focus=renewal` */
 export function focusHref(href: string, key: string) {

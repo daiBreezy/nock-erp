@@ -54,19 +54,31 @@ const FORMS: FormDoc[] = [
   },
   {
     // owner 2026-10-15: like Test / Trial — the admin (after talking in LINE) offers real classes, the parent picks
-    key: "enroll", name: "สมัครเรียน", short: "เลือกคลาสที่แอดมินเสนอ",
-    url: (lang, brand) => `/liff/form?preview=enroll&lang=${lang}&brand=${brand}`, brandMatters: true,
-    who: "ผู้ปกครองที่คุยกับแอดมินแล้ว — สมัครเลย หรือหลัง Test / Trial", how: "Inbox › + › ฟอร์ม › Enroll → แอดมินติ๊กคลาสจริงที่จะเสนอ (วิชา · วัน · เวลา · ที่ว่าง) → ส่งในแชท",
+    // owner 2026-11-30: two versions side by side — WITHOUT an invoice (this one) and WITH one attached (next)
+    key: "enroll", name: "Enroll", short: "เลือกคลาสที่แอดมินเสนอ + วันเริ่มเรียน",
+    url: (lang, brand) => `/liff/form?preview=enroll&invoice=0&lang=${lang}&brand=${brand}`, brandMatters: true,
+    who: "ผู้ปกครองที่คุยกับแอดมินแล้ว — สมัครเลย หรือหลัง Test / Trial · ใบแจ้งหนี้ออกทีหลังจากคำตอบ", how: "Inbox › + › ฟอร์ม › Enroll → แอดมินติ๊กคลาสจริงที่จะเสนอ (วิชา · วัน · เวลา · ที่ว่าง) → ส่งในแชท",
     steps: [
       { title: "1 · ผู้ปกครอง", fields: ["เหมือนฟอร์มสอบ (ชื่อ เบอร์ ที่อยู่ ใบกำกับภาษี ฯลฯ)"] },
-      { title: "2 · นักเรียน (เพิ่มได้หลายคน)", fields: ["ชื่อ *, ชื่อเล่น, ระดับชั้น *, วันเกิด, โรงเรียน, โรงเรียนที่อยากสอบเข้า (สูงสุด 3 — เด็กเดิมกรอกใหม่ = อัปเดตของเดิม), หมายเหตุ", "เลือกคลาสที่สะดวก * — จากคลาสที่แอดมินเสนอ (เลือกได้หลายวัน · คลาสเต็มเลือกไม่ได้)", "อยากเริ่มเรียนวันที่ *", "ต้องการรถรับส่ง (Liclass)", "ไม่ถามวิชา / คอร์ส / แพ็กเกจ — ตกลงกันในแชทแล้ว แอดมินใส่ตอนออกใบแจ้งหนี้"] },
-      { title: "3 · ใบแจ้งหนี้ + ชำระเงิน (เมื่อแอดมินผูกใบไว้)", fields: ["เห็นใบแจ้งหนี้ (ใบเดี่ยวหรือชุดครอบครัว · ยอดรวม) · โอนแล้วแนบสลิปได้หลายใบ แต่ละใบมี Ref ID ยอดรวมต้องเท่ายอดใบ", "ส่งได้เฉพาะหลังใบอนุมัติ + ออกเลข Official และแอดมินกดยืนยัน · ถ้ายกเลิกใบ ลิงก์ใช้ไม่ได้"] },
-      { title: "4 · ตรวจสอบ", fields: ["ยอมรับเงื่อนไขการเรียน การลา และการชำระเงิน * → ส่ง"] },
+      { title: "2 · นักเรียน (เพิ่มได้หลายคน)", fields: ["ชื่อ *, ชื่อเล่น, ระดับชั้น *, วันเกิด, โรงเรียน, โรงเรียนที่อยากสอบเข้า (สูงสุด 3 — เด็กเดิมกรอกใหม่ = อัปเดตของเดิม), หมายเหตุ", "เลือกคลาสที่สะดวก * — จากคลาสที่แอดมินเสนอ (เลือกได้หลายวัน · คลาสเต็มเลือกไม่ได้)", "อยากเริ่มเรียนวันที่ * — แอดมินใช้เป็นวันเริ่มตั้งต้นตอนออกใบแจ้งหนี้", "ต้องการรถรับส่ง (Liclass)", "ไม่ถามวิชา / คอร์ส / แพ็กเกจ — ตกลงกันในแชทแล้ว แอดมินใส่ตอนออกใบแจ้งหนี้"] },
+      { title: "3 · ตรวจสอบ", fields: ["ยอมรับเงื่อนไขการเรียน การลา และการชำระเงิน * → ส่ง"] },
     ],
     lands: ["CRM: \"ใบสมัครเรียนรอจัดคลาส\" → คลาสที่ผู้ปกครองเลือกติ๊กไว้ให้แล้ว · Admin เลือกคอร์ส / แพ็กเกจที่ตกลงในแชท + วันเริ่ม", "สร้างครอบครัว + นักเรียน + Lead \"สมัครตรง\" (รอชำระ) + ร่างใบแจ้งหนี้ (รวมค่าแรกเข้า)", "ส่งใบ → จ่ายครบ = เข้าคลาส + เป็นนักเรียนอัตโนมัติ"],
   },
   {
-    key: "exit", name: "แจ้งหยุดเรียน", short: "เมื่อนักเรียนจะออก",
+    // owner 2026-11-30: the invoice is made first and travels WITH the form — nothing about class / start date to ask; the parent pays or sends it back
+    key: "enroll-inv", name: "Enroll+INV", short: "ดูใบแจ้งหนี้ → จ่ายแล้วแนบสลิป หรือส่งกลับให้แก้",
+    url: (lang, brand) => `/liff/form?preview=enroll&invoice=1&lang=${lang}&brand=${brand}`, brandMatters: true,
+    who: "ครอบครัวที่แอดมินออกใบแจ้งหนี้ไว้แล้ว (ใบเดี่ยวหรือชุดครอบครัว) — ส่งใบสมัครไปพร้อมใบ", how: "ครอบครัว › ออกใบแจ้งหนี้ ⌄ › + Enroll Form → อนุมัติใบ + ออกเลข Official → ส่งลิงก์ฟอร์มในแชท",
+    steps: [
+      { title: "1 · ผู้ปกครอง", fields: ["เหมือนฟอร์มสอบ (ชื่อ เบอร์ ที่อยู่ ใบกำกับภาษี ฯลฯ)"] },
+      { title: "2 · นักเรียน", fields: ["ข้อมูลน้องเท่านั้น (ชื่อ ระดับชั้น โรงเรียน ฯลฯ)", "ไม่ถามคลาส / วันเริ่มเรียน — แอดมินตั้งไว้ในใบแจ้งหนี้แล้ว"] },
+      { title: "3 · ตรวจสอบ + ใบแจ้งหนี้", fields: ["เห็นใบแจ้งหนี้ (รายการ · ยอดที่ต้องชำระ · บัญชี + QR พร้อมเพย์)", "โอเค → โอนแล้วแนบสลิปได้หลายใบ แต่ละใบมี Ref ID ยอดรวมต้องเท่ายอดใบ → ยอมรับเงื่อนไข → ส่ง", "ไม่โอเค → กด \"ไม่โอเค ขอแก้ไข\" เลือกเหตุผล (แก้วันเริ่ม · วัน/เวลา · คอร์ส · ราคา · รถ · ขอเวลาตัดสินใจ · อื่นๆ) + หมายเหตุ (ไม่บังคับ) → ส่งกลับให้แอดมิน"] },
+    ],
+    lands: ["จ่ายแล้ว: CRM \"ใบสมัครเรียนรอจัดคลาส\" → สร้างนักเรียน + บันทึกสลิปลงใบ → ยืนยันยอดที่ Billing", "ไม่โอเค: Inbox ขึ้นข้อความ \"ผู้ปกครองไม่โอเคกับใบแจ้งหนี้\" + CRM กล่อง \"ผู้ปกครองส่งใบแจ้งหนี้กลับ\" + การ์ดฟอร์มของครอบครัว (ตรวจคำตอบ) → แอดมินดูเหตุผล เปิดใบแก้ แล้วส่งลิงก์ใหม่"],
+  },
+  {
+    key: "exit", name: "Quit", short: "เมื่อนักเรียนจะออก",
     url: (lang) => `/liff/exit?preview=1&lang=${lang}`,
     who: "ผู้ปกครองของนักเรียนที่จะออก", how: "ผู้ปกครองบอก Admin → หน้านักเรียน กด \"แจ้งออก\" (ใส่วันเรียนวันสุดท้าย) → ส่งทาง LINE หรือคัดลอกลิงก์ · ลิงก์ใช้ได้ครั้งเดียว 14 วัน",
     steps: [
@@ -111,9 +123,9 @@ export default function FormsPage() {
         <PreviewLayout onRestart={() => setReload((n) => n + 1)}
           picker={<Segmented value={key} onChange={setKey} label="ฟอร์ม" options={FORMS.map((x) => ({ value: x.key, label: x.name }))} />}
           controls={<>
-            <NativeSelect className="w-32" value={lang} onChange={(e) => setLang(e.target.value as FormLang)} options={[{ value: "th", label: "ไทย" }, { value: "en", label: "English" }, { value: "ja", label: "日本語" }]} />
-            {f.brandMatters && <NativeSelect className="w-40" value={brand} onChange={(e) => setBrand(e.target.value as "nockacademy" | "liclass")} options={[{ value: "nockacademy", label: "NockAcademy" }, { value: "liclass", label: "Liclass" }]} />}
-            {f.brandMatters && brandBranches.length > 0 && <NativeSelect className="w-40" value={branch?.id ?? ""} onChange={(e) => setBranchId(e.target.value)} options={brandBranches.map((b) => ({ value: b.id, label: b.name }))} />}
+            <NativeSelect className="w-[4.5rem]" aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value as FormLang)} options={[{ value: "th", label: "TH" }, { value: "en", label: "EN" }, { value: "ja", label: "JP" }]} />
+            {f.brandMatters && <NativeSelect className="w-[4.75rem]" aria-label="Brand" value={brand} onChange={(e) => setBrand(e.target.value as "nockacademy" | "liclass")} options={[{ value: "nockacademy", label: "NAS" }, { value: "liclass", label: "LIS" }]} />}
+            {f.brandMatters && brandBranches.length > 0 && <NativeSelect className="w-[4.5rem]" aria-label="Branch" value={branch?.id ?? ""} onChange={(e) => setBranchId(e.target.value)} options={brandBranches.map((b) => ({ value: b.id, label: b.code }))} />}
             <Button size="icon" variant="ghost" aria-label="เปิดในแท็บใหม่" nativeButton={false} render={<a href={url} target="_blank" rel="noreferrer" />}><ExternalLinkIcon /></Button>
           </>}
           phone={<iframe key={`${url}-${reload}`} src={url} title={f.name} className="h-full w-full rounded-[1.9rem] bg-white" />}

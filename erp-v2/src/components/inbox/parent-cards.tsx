@@ -5,6 +5,7 @@
 // parent app shows the same card as the Notifications page.
 import { useEffect, useState } from "react"
 import { fmtDate, fmtDateTime } from "@/domain/dates"
+import { declineSummary } from "@/domain/rules/enroll-decline"
 import type { ChatMessage, Conversation, EnrollSubmission, ExitResponse, ID, Student } from "@/domain/types"
 import { ExitPanel } from "@/components/app/student-exit"
 import { RequestCard } from "@/components/app/parent-requests"
@@ -76,14 +77,14 @@ export function EnrollSubmissionChatCard({ message, conversation }: { message: C
   return (
     <div className="flex">
       <Confirmation state={state} className="max-w-md">
-        <ConfirmationHeader state={state} icon={<UserPlusIcon />} label={!sub ? (subs ? "ไม่พบใบสมัคร" : "กำลังโหลด…") : sub.status === "pending" ? "รอสร้างนักเรียน" : sub.status === "approved" ? "สร้างนักเรียนแล้ว" : "ปิดใบสมัคร"}
-          title={<>ผู้ปกครองส่งใบสมัครเรียน <span className="block text-xs font-normal text-muted-foreground">{fmtDateTime(message.at)}</span></>} />
+        <ConfirmationHeader state={state} icon={<UserPlusIcon />} label={!sub ? (subs ? "ไม่พบใบสมัคร" : "กำลังโหลด…") : sub.declined ? "ไม่โอเคกับใบแจ้งหนี้" : sub.status === "pending" ? "รอสร้างนักเรียน" : sub.status === "approved" ? "สร้างนักเรียนแล้ว" : "ปิดใบสมัคร"}
+          title={<>{sub?.declined ? "ผู้ปกครองส่งใบแจ้งหนี้กลับ" : "ผู้ปกครองส่งใบสมัครเรียน"} <span className="block text-xs font-normal text-muted-foreground">{fmtDateTime(message.at)}</span></>} />
         <ConfirmationBody className="text-xs text-muted-foreground">
-          {sub ? sub.children.map((c, i) => <p key={i}><span className="font-medium text-foreground">{c.nickname || c.name}</span> · {c.grade}{c.classIds?.length ? ` · ${c.classIds.length} คลาส` : ""} · เริ่ม {fmtDate(c.startDate, { weekday: true })}{c.bus ? " · รถรับส่ง" : ""}</p>) : message.text.replace("📝 ", "")}
+          {sub?.declined ? <p className="text-foreground">{declineSummary(sub.declined)}</p> : sub ? sub.children.map((c, i) => <p key={i}><span className="font-medium text-foreground">{c.nickname || c.name}</span> · {c.grade}{c.classIds?.length ? ` · ${c.classIds.length} คลาส` : ""}{c.startDate ? ` · เริ่ม ${fmtDate(c.startDate, { weekday: true })}` : ""}{c.bus ? " · รถรับส่ง" : ""}</p>) : message.text.replace("📝 ", "")}
         </ConfirmationBody>
         {sub?.status === "pending" && (
           <ConfirmationActions>
-            <Button size="sm" onClick={() => setOpen(true)}><ReceiptIcon /> สร้างนักเรียน + ใบแจ้งหนี้</Button>
+            <Button size="sm" onClick={() => setOpen(true)}><ReceiptIcon /> {sub.declined ? "ดูและจัดการ" : "สร้างนักเรียน + ใบแจ้งหนี้"}</Button>
           </ConfirmationActions>
         )}
       </Confirmation>

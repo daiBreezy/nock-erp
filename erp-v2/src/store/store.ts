@@ -4335,7 +4335,7 @@ export const useStore = create<Store>()(
           const own = p === plan[0] && sub.leadId ? leadsNow.find((l) => l.id === sub.leadId) : undefined
           if (own) leadsNow = leadsNow.map((l) => (l.id === own.id ? { ...l, stage: "payment_pending", direct: true, trialStudentId: stu.id } : l))
           else leads.push({ id: uid("ld"), branchId: branch.id, name: parent?.name ?? family.name, childGrade: child.grade, subject: course?.subjects[0] ?? child.subjects[0] ?? "", source: sub.acquisitions?.[0] ?? "line", stage: "payment_pending", direct: true,
-            assigneeId: s.userId, phone: parent?.phone ?? "", lineId: parent?.lineId ?? "", lineUserId: sub.lineUserId, createdAt: sub.submittedAt, notes: [{ at: now.toISOString(), by: s.userId, text: `สมัครเรียนจากฟอร์ม · อยากเริ่ม ${fmtDate(child.startDate)}` }], convertedStudentId: null, trialStudentId: stu.id })
+            assigneeId: s.userId, phone: parent?.phone ?? "", lineId: parent?.lineId ?? "", lineUserId: sub.lineUserId, createdAt: sub.submittedAt, notes: [{ at: now.toISOString(), by: s.userId, text: `สมัครเรียนจากฟอร์ม${child.startDate ? ` · อยากเริ่ม ${fmtDate(child.startDate)}` : ""}` }], convertedStudentId: null, trialStudentId: stu.id })
           // entry fee unless this child already paid one / came from the old system — same rule as the invoice editor
           if (!course) continue
           const entry = branch.fees.find((f) => f.kind === "entry")

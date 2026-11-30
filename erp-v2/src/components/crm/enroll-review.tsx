@@ -1,11 +1,12 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ClipboardListIcon, ReceiptIcon, UserPlusIcon, XIcon } from "lucide-react"
+import { ClipboardListIcon, CornerUpLeftIcon, ReceiptIcon, UserPlusIcon, XIcon } from "lucide-react"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { fmtDate, fmtDateTime, fmtMoney, toDateStr } from "@/domain/dates"
+import { declineLabel } from "@/domain/rules/enroll-decline"
 import { slipsCheck } from "@/domain/rules/form-hub"
 import * as Bill from "@/domain/rules/billing"
 import { matchExistingFamily } from "@/domain/rules/people"
@@ -28,10 +29,32 @@ export function EnrollInbox({ branchId }: { branchId: ID }) {
   const [invoiceFor, setInvoiceFor] = useState<ID | null>(null)
   const load = () => fetchEnrollSubmissions().then(setSubs)
   useEffect(() => { load() }, [])
-  const pending = subs.filter((x) => x.status === "pending" && x.branchId === branchId).sort((a, b) => a.submittedAt.localeCompare(b.submittedAt))
-  if (!pending.length) return null
+  const mine = subs.filter((x) => x.status === "pending" && x.branchId === branchId).sort((a, b) => a.submittedAt.localeCompare(b.submittedAt))
+  const pending = mine.filter((x) => !x.declined)
+  // owner 2026-11-30: the parent sent the invoice back — staff see it first, with the reasons
+  const declined = mine.filter((x) => x.declined)
+  if (!mine.length) return null
   return (
-    <section className="rounded-3xl bg-success-soft/50 p-4 ring-1 ring-success/30">
+    <>
+    {declined.length > 0 && (
+      <section className="rounded-3xl bg-warning-soft/60 p-4 ring-1 ring-warning/30">
+        <p className="mb-2 flex items-center gap-2 font-semibold"><CornerUpLeftIcon className="size-5" /> ผู้ปกครองส่งใบแจ้งหนี้กลับ ({declined.length})</p>
+        <ul className="space-y-1.5">
+          {declined.map((x) => {
+            const p = x.parents.find((y) => y.primary) ?? x.parents[0]
+            return (
+              <li key={x.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-background px-3 py-2 text-sm">
+                <span className="font-medium">{p?.name || x.lineName || "ผู้ปกครอง"}</span>
+                <span className="text-muted-foreground">{x.declined!.reasons.map((id) => declineLabel(id)).join(", ")}</span>
+                <span className="text-xs text-muted-foreground">· {fmtDateTime(x.submittedAt)}</span>
+                <Button size="xs" className="ml-auto" onClick={() => setOpen(x)}>ดูและจัดการ</Button>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    )}
+    {pending.length > 0 && <section className="rounded-3xl bg-success-soft/50 p-4 ring-1 ring-success/30">
       <p className="mb-2 flex items-center gap-2 font-semibold text-success-ink"><UserPlusIcon className="size-5" /> ใบสมัครเรียนรอจัดคลาส ({pending.length})</p>
       <ul className="space-y-1.5">
         {pending.map((x) => {
@@ -48,7 +71,9 @@ export function EnrollInbox({ branchId }: { branchId: ID }) {
       </ul>
       {open && <EnrollReviewDialog sub={open} onClose={() => setOpen(null)} onDone={(ids) => { load(); if (ids?.[0]) setInvoiceFor(ids[0]) }} />}
       {invoiceFor && <InvoiceSheet id="new" defaultStudentId={invoiceFor} onClose={() => setInvoiceFor(null)} />}
-    </section>
+    </section>}
+    {declined.length > 0 && pending.length === 0 && open && <EnrollReviewDialog sub={open} onClose={() => setOpen(null)} onDone={() => { load() }} />}
+    </>
   )
 }
 
@@ -56,7 +81,47 @@ export function EnrollInbox({ branchId }: { branchId: ID }) {
  * Review an application (owner 2026-10-16): who the parents and children are → family + student + lead in one go,
  * then the invoice panel opens — the course + classes agreed in the chat are picked there (the one place for it).
  */
-export function EnrollReviewDialog({ sub, onClose, onDone }: { sub: EnrollSubmission; onClose: () => void; onDone: (studentIds?: ID[]) => void }) {
+export function EnrollReviewDialog(p: { sub: EnrollSubmission; onClose: () => void; onDone: (studentIds?: ID[]) => void; onOpenInvoice?: (invoiceId: ID) => void }) {
+  return p.sub.declined ? <DeclinedDialog {...p} /> : <ApproveDialog {...p} />
+}
+
+/** owner 2026-11-30: the parent was NOT OK with the invoice and sent the form back (chip reasons + note) — staff read it and act at once */
+function DeclinedDialog({ sub, onClose, onDone, onOpenInvoice }: { sub: EnrollSubmission; onClose: () => void; onDone: () => void; onOpenInvoice?: (invoiceId: ID) => void }) {
+  const invoices = useStore((st) => st.invoices)
+  const d = sub.declined!
+  const ids = sub.invoiceIds?.length ? sub.invoiceIds : sub.invoiceId ? [sub.invoiceId] : []
+  const invs = ids.map((id) => invoices.find((x) => x.id === id)).filter((x): x is NonNullable<typeof x> => !!x)
+  const p = sub.parents.find((y) => y.primary) ?? sub.parents[0]
+  const close = async () => { await markEnrollReviewed(sub.id, "rejected"); report({ ok: true, value: undefined }, "ปิดเรื่องแล้ว"); onDone(); onClose() }
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[92vh] overflow-y-auto lg:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><CornerUpLeftIcon className="size-5" /> ผู้ปกครองไม่โอเคกับใบแจ้งหนี้ · {fmtDateTime(sub.submittedAt)}</DialogTitle>
+          <DialogDescription>ผู้ปกครองส่งฟอร์มกลับมาแทนการชำระเงิน — แก้ตามที่แจ้งแล้วส่งลิงก์ใหม่ (ลิงก์เดิมใช้แล้ว)</DialogDescription>
+        </DialogHeader>
+        <section className="space-y-1 rounded-2xl border p-3 text-sm">
+          <p className="font-medium">{p?.name || sub.lineName || "ผู้ปกครอง"}{p?.phone ? ` · ${p.phone}` : ""}</p>
+          {invs.length > 0 && <p className="text-xs text-muted-foreground">ใบแจ้งหนี้: {invs.map((i) => i.number || "ใบร่าง").join(" · ")}</p>}
+        </section>
+        <section className="space-y-2 rounded-2xl border p-3 text-sm">
+          <p className="font-medium">สิ่งที่อยากให้แก้</p>
+          <div className="flex flex-wrap gap-1.5">{d.reasons.map((id) => <span key={id} className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium">{declineLabel(id)}</span>)}</div>
+          {d.note ? <p className="whitespace-pre-wrap rounded-xl bg-muted/60 px-3 py-2 text-sm">{d.note}</p> : <p className="text-xs text-muted-foreground">ไม่ได้เขียนหมายเหตุ</p>}
+        </section>
+        <DialogFooter className="sm:justify-between">
+          <Button variant="ghost" className="text-muted-foreground" onClick={close}><XIcon /> ปิดเรื่อง (รับทราบแล้ว)</Button>
+          <div className="flex gap-2">
+            <Button variant="ghost" onClick={onClose}>ไว้ก่อน</Button>
+            {onOpenInvoice && ids[0] && <Button onClick={() => { onOpenInvoice(ids[0]); onClose() }}><ReceiptIcon /> เปิดใบแจ้งหนี้เพื่อแก้</Button>}
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function ApproveDialog({ sub, onClose, onDone }: { sub: EnrollSubmission; onClose: () => void; onDone: (studentIds?: ID[]) => void }) {
   const s = useStore()
   const approve = useStore((st) => st.approveEnrollment)
   const matched = matchExistingFamily(s.families, { lineUserId: sub.lineUserId, phones: sub.parents.map((p) => p.phone) })
@@ -146,7 +211,7 @@ export function EnrollReviewDialog({ sub, onClose, onDone }: { sub: EnrollSubmis
               {c.classIds?.length ? <p>เลือกคลาส: <span className="text-foreground">{c.classIds.map((id) => { const k = s.classes.find((x) => x.id === id); return k ? `${k.name} · ${DAYS[k.weekday]} ${k.start}` : "คลาสที่ปิดไปแล้ว" }).join(" / ")}</span></p> : null}
               {c.subjects.length > 0 && <p>อยากเรียน: <span className="text-foreground">{c.subjects.join(", ")}</span>{c.pkg !== "unsure" ? ` · ${PKG[c.pkg]}` : ""}</p>}
               {c.times.length > 0 && <p>สะดวก: <span className="text-foreground">{c.times.map(timeLabel).join(", ")}</span></p>}
-              <p>อยากเริ่ม: <span className="text-foreground">{fmtDate(c.startDate, { weekday: true })}</span>{c.bus ? ` · รถรับส่ง${c.busLeg === "pickup" ? " ขาไป" : c.busLeg === "dropoff" ? " ขากลับ" : " ไป-กลับ"}` : ""}</p>
+              <p>{c.startDate ? <>อยากเริ่ม: <span className="text-foreground">{fmtDate(c.startDate, { weekday: true })}</span></> : "วันเริ่ม: ตามใบแจ้งหนี้"}{c.bus ? ` · รถรับส่ง${c.busLeg === "pickup" ? " ขาไป" : c.busLeg === "dropoff" ? " ขากลับ" : " ไป-กลับ"}` : ""}</p>
               {c.placement && <p className="text-warning">ขอให้ครูประเมินระดับในคาบแรก (จะบันทึกในโน้ตนักเรียน)</p>}
               {c.note && <p>โน้ต: {c.note}</p>}
             </div>

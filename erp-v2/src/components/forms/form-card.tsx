@@ -78,7 +78,7 @@ export function FormCard({ item, family, sub, actions, defaultOpen }: { item: Fo
           {cta && <Button className="ml-auto" variant={item.stage === "needs_close" || item.stage === "needs_review" ? "default" : "outline"} onClick={cta.run}>{cta.label}</Button>}
         </div>
       )}
-      {review && sub && <EnrollReviewDialog sub={sub} onClose={() => setReview(false)} onDone={() => setReview(false)} />}
+      {review && sub && <EnrollReviewDialog sub={sub} onClose={() => setReview(false)} onDone={() => setReview(false)} onOpenInvoice={actions?.onOpenInvoice} />}
       {closing && item.sendId && (
         <Dialog open onOpenChange={(o) => !o && setClosing(false)}>
           <DialogContent className="lg:max-w-md">

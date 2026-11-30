@@ -601,9 +601,7 @@ export function needsAttention(ctx: {
   const week = addDays(ctx.today, 7)
   const tl = ctx.sessions.filter((s) => s.teacherLeave && s.date >= ctx.today && s.date <= week)
   add({ key: "teacher_leave", group: "teaching", title: TR("ครูลา 7 วันข้างหน้า"), detail: TR("{0} คาบยังไม่มีครูแทน · {1} คาบมีครูแทนแล้ว", [tl.filter((s) => !s.teacherLeave!.substituteId && !s.cancelled).length, tl.filter((s) => s.teacherLeave!.substituteId).length]), count: tl.length, href: "/calendar?view=list" })
-  const unmarked = ctx.sessions.filter((s) => !s.cancelled && s.studentIds.length && s.date < addDays(ctx.today, -T.overdueWorkDays + 1) && s.date >= addDays(ctx.today, -30)
-    && s.studentIds.some((sid) => !ctx.attendance.some((a) => a.sessionId === s.id && a.studentId === sid)))
-  add({ key: "unmarked", group: "teaching", title: TR("คาบรอเช็คชื่อ"), detail: TR("ค้างเกิน {0} ว", [T.overdueWorkDays]), count: unmarked.length, href: "/attendance" })
+  // owner 2026-11-30: no "คาบรอเช็คชื่อ" topic any more — a past session is marked Present automatically, so nothing waits to be checked
   add({ key: "summaries", group: "teaching", title: TR("สรุปการเรียนค้าง"), detail: TR("ยังไม่ส่ง/ยังไม่อนุมัติ"), count: ctx.pendingSummaries, href: "/summaries" })
   add({ key: "conflicts", group: "teaching", title: TR("คาบชน"), detail: TR("คาบที่ยังไม่ถึงเวลา"), count: ctx.conflicts, href: "/calendar" })
   add({ key: "small_class", group: "teaching", title: TR("คลาสคนน้อย"), detail: TR("นักเรียน ≤ {0} คน", [T.smallClass]), count: ctx.classes.filter((k) => k.active && k.kind === "learning" && k.studentIds.length <= T.smallClass).length, href: "/classes" })

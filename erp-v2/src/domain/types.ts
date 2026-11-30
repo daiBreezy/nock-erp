@@ -1023,6 +1023,23 @@ export interface EnrollPlan { course: EnrollCourseOption; periods: number; bus: 
 
 export interface EnrollClassOffer { id: ID; name: string; subjects: string[]; grades: string[]; weekday: Weekday; start: TimeStr; minutes: number; teacher?: string; seatsLeft: number }
 
+/** owner 2026-11-30: everything the A4 invoice paper prints, as plain data — the parent's page has no ERP data, so the paper is drawn from this copy */
+export interface InvoicePaperData {
+  lang: "th" | "ja"
+  company: CompanyInfo
+  number: string
+  date: DateStr
+  dueBy: DateStr
+  customer: { name: string; address: string; taxId: string }
+  items: { description: string; qty: number; unitPrice: number; amount: number }[]
+  total: number
+  bank: { bank: string; branchName?: string; name: string; number: string; promptPayId?: string; qrImage?: string }
+  lineUrl?: string
+  memo: string
+  signer: string
+  authorizer: string
+}
+
 /** owner 2026-11-19: the invoice that travels WITH the enroll form — the parent opens one link, sees the invoice, pays and
  *  attaches the slip. A copy (the parent's page has no ERP data); `status` flips to "void" when the admin voids the invoice
  *  and issues a new one, so the old link says so instead of taking money for a dead invoice. */
@@ -1043,6 +1060,8 @@ export interface EnrollInvoiceSnap {
   promptPayId?: string
   /** owner 2026-11-24: the uploaded QR image of the account (System › Bank Account) — shown instead of a generated QR */
   qrImage?: string
+  /** owner 2026-11-30: the real A4 paper of each invoice (one for a single invoice, one per child for a family set) — the parent sees the paper itself */
+  papers?: InvoicePaperData[]
 }
 
 /** The link: a reusable one per branch (LINE Rich Menu) or a one-time one an admin sends to a lead. */
@@ -1143,6 +1162,9 @@ export interface EnrollSubmission {
   submittedAt: string
   reviewedAt?: string
   createdStudentIds?: ID[]
+  /** owner 2026-11-30: the parent did NOT agree with the invoice that came with the form — they sent it back with chip reasons
+   *  (`ENROLL_DECLINE_REASONS`) + an optional note instead of paying. Such a submission has no children / slip; staff handle it right away. */
+  declined?: { reasons: string[]; note?: string }
 }
 
 /** What a parent answers on the exit form (TH / EN / JP form, stored language-neutral). */

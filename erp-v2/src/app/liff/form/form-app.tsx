@@ -20,7 +20,8 @@ import { cn } from "@/lib/utils"
 import { addressPartsOf, emptyFamilyDraft, emptyParentDraft, emptyStudentDraft, FamilyAcquisition, FamilyBus, FamilyPdpa, FamilyTax, ParentFields, parentDraftOf, parentInputOf, StudentFields, studentDraftOf, studentInputOf, type FamilyDraft, type ParentDraft, type StudentDraft } from "@/components/people/person-fields"
 import { joinName } from "@/domain/rules/people"
 import { DICT, fmtBirth, fmtFormDate } from "./i18n"
-import { classTimeLabel, courseLine, ENROLL_DICT, EnrollFields, enrollValid, InvoicePay, PREVIEW_INVOICE, timeLabel, type EnrollFieldsValue } from "./enroll"
+import { canDecline } from "@/domain/rules/enroll-decline"
+import { classTimeLabel, courseLine, ENROLL_DICT, EnrollFields, enrollValid, DeclinePanel, InvoicePay, PREVIEW_INVOICE, timeLabel, type EnrollFieldsValue } from "./enroll"
 import { enrollClassValid } from "@/domain/rules/forms"
 import { Empty } from "@/components/app/empty"
 
@@ -113,6 +114,11 @@ export function LiffForm() {
   const [invoice, setInvoice] = useState<EnrollInvoiceSnap | null>(null)
   const [slips, setSlips] = useState<PaySlip[]>([])
   const [terms, setTerms] = useState(false)
+  /** owner 2026-11-30: the parent is not OK with the invoice that came with the form — sends it back with chip reasons + a note */
+  const [declining, setDeclining] = useState(false)
+  const [declineReasons, setDeclineReasons] = useState<string[]>([])
+  const [declineNote, setDeclineNote] = useState("")
+  const [declinedDone, setDeclinedDone] = useState(false)
   const t = DICT[lang]
   const te = ENROLL_DICT[lang]
   // parents read subjects/grades in their language; what we store stays the Thai name
@@ -177,12 +183,12 @@ export function LiffForm() {
         if (cancelled) return
         setToken(pf)
         setBusOffered(tk.bus ?? tk.brand === "liclass"); setSourceOptions(tk.sources)
-        setInvoice(tk.invoice ?? (previewEnroll ? PREVIEW_INVOICE : null))
+        setInvoice(tk.invoice ?? (previewEnroll && params.get("invoice") !== "0" ? PREVIEW_INVOICE : null))
         setEnroll({ courses: tk.courses, subjects: tk.subjects, busOffered: false, classOffers: tk.classOffers, plan: tk.plan })
         setGrades(tk.grades); setBranchName(tk.branchName); setBrandId(tk.brand); setSubjectNames(tk.subjectNames ?? {})
         if (!params.get("lang")) setLang(brandLang(tk.brand))
         applyPrefill(tk.prefill ?? (previewEnroll ? previewData("trial").prefill : null), tk.grades, [], "", tk.brand === "liclass")
-        if (previewEnroll) setStudents((ss) => ss.map((st) => ({ ...st, enroll: { ...emptyEnroll(), classIds: ["k1", "k3"], startDate: addDays(toDateStr(new Date()), 7) } })))
+        if (previewEnroll) setStudents((ss) => ss.map((st) => ({ ...st, enroll: { ...emptyEnroll(), classIds: ["k1", "k3"], startDate: params.get("invoice") === "0" ? addDays(toDateStr(new Date()), 7) : "" } })))
         setPhase("ready")
         return
       }
@@ -267,7 +273,7 @@ export function LiffForm() {
   const unionSubjects = [...new Set(students.flatMap((x) => x.activeSubjects))]
   const pickVisit = (bySubject: Record<string, FormOfferSlot>) => setStudents((ss) => ss.map((st) => ({ ...st, chosen: Object.fromEntries(st.activeSubjects.filter((sj) => bySubject[sj]).map((sj) => [sj, bySubject[sj]])) })))
   const parentsValid = parents.length > 0 && parents.every((p) => p.first.trim() && !phoneIssue(p.phones[0] ?? "") && (!p.email.trim() || validEmail(p.email))) && !!fam.pdpa
-  const studentsValid = students.length > 0 && students.every((s) => s.first.trim() && s.grade && (enroll ? (enroll.classOffers ? (enroll.classOffers.length ? enrollClassValid(s.enroll) : !!s.enroll.startDate) : enrollValid(s.enroll)) : s.activeSubjects.length > 0 && s.activeSubjects.every((subj) => s.chosen[subj]) && !(separate && picksClash(s.chosen))))
+  const studentsValid = students.length > 0 && students.every((s) => s.first.trim() && s.grade && (enroll ? (enroll.classOffers ? (enroll.classOffers.length ? enrollClassValid(s.enroll) : (!!invoice || !!s.enroll.startDate)) : enrollValid(s.enroll)) : s.activeSubjects.length > 0 && s.activeSubjects.every((subj) => s.chosen[subj]) && !(separate && picksClash(s.chosen))))
   /** owner 2026-11-20: a field that is missing or wrong turns red with the reason in words. Wrong-looking input (stray characters, too many digits) shows at once;
    *  "empty" and "not finished yet" wait until the parent presses Next — nobody gets shouted at while still typing */
   const [attempt, setAttempt] = useState<Record<string, boolean>>({})
@@ -297,6 +303,21 @@ export function LiffForm() {
     familyLocation: fam.location, familyAddressNote: fam.addressNote || undefined, taxInfo: fam.wantTax ? fam.tax : undefined,
     familyBusLeg: busOffered && fam.busUse ? fam.busLeg : undefined, referral: fam.referral.trim() || undefined, pdpa: fam.pdpa || undefined,
   })
+  /** owner 2026-11-30: not OK with the invoice → send it back (no slip, no answers needed); staff see it in the Inbox + the form card at once */
+  const sendDecline = async () => {
+    const d = { reasons: declineReasons, note: declineNote.trim() || undefined }
+    if (!canDecline(d)) { setError(declineReasons.length ? te.declineNeedNote : te.declineNeed); return }
+    setError("")
+    setPhase("submitting")
+    if (previewEnroll) { setDeclinedDone(true); setPhase("done"); return }
+    const res = await fetch("/api/parent-forms/enroll-decline", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, lineUserId: lineUserId || undefined, lineName: displayName || undefined, parents: parentsPayload(), lang, invoiceId: invoice?.invoiceId, invoiceIds: invoice?.invoiceIds, reasons: d.reasons, note: d.note }),
+    }).then((r) => r.json()).catch(() => ({ ok: false, error: "ส่งไม่สำเร็จ — เครือข่ายมีปัญหา ลองอีกครั้ง" }))
+    if (!res.ok) { setError(res.error ?? "ส่งไม่สำเร็จ"); setPhase("ready"); return }
+    setDeclinedDone(true)
+    setPhase("done")
+  }
   const submit = async () => {
     if (!parentsValid || !studentsValid) return
     if (enroll && !terms) { setError(te.termsNeed); return }
@@ -374,7 +395,7 @@ export function LiffForm() {
       <div className="mx-auto max-w-lg space-y-4 p-4">
         <ShrinkHeader className="-mx-4 -mt-4" title={enroll ? te.title : t.formTitle(formType)} subtitle={`${brandName}${branchName ? ` · ${branchName}` : ""}`} lang={lang} onLang={setLang} />
         {invoice?.status === "void" && phase !== "done" && <p className="flex items-center gap-2 rounded-2xl bg-danger-soft px-3 py-2.5 text-sm text-danger-ink"><XCircleIcon className="size-4 shrink-0" />{te.invoiceVoid}</p>}
-        {phase === "done" && <p className="flex items-center gap-2 rounded-2xl bg-success-soft px-3 py-2.5 text-sm text-success-ink"><CheckCircle2Icon className="size-4 shrink-0" />{enroll ? `${te.sent} · ${te.sentSub}` : `${t.sent(formType)} · ${t.sentSub}`}</p>}
+        {phase === "done" && <p className="flex items-center gap-2 rounded-2xl bg-success-soft px-3 py-2.5 text-sm text-success-ink"><CheckCircle2Icon className="size-4 shrink-0" />{enroll ? (declinedDone ? `${te.declineSent} · ${te.declineSentSub}` : `${te.sent} · ${te.sentSub}`) : `${t.sent(formType)} · ${t.sentSub}`}</p>}
 
 
         <ol className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -391,7 +412,7 @@ export function LiffForm() {
           ))}
         </ol>
 
-        {phase === "done" ? summary : step === "parent" ? (
+        {phase === "done" ? (declinedDone ? null : summary) : step === "parent" ? (
           <section className="space-y-3">
             <SectionHead icon={UsersIcon} title={t.parentTitle} sub={t.parentSub} action={<Button size="sm" variant="secondary" onClick={() => setParents((ps) => [...ps, emptyParent("", brandId === "liclass")])}><PlusIcon /> {t.addParent}</Button>} />
             <Section t={t} n={1} total={SEC_TOTAL} title={t.secParent} required>
@@ -431,9 +452,9 @@ export function LiffForm() {
           </section>
         ) : step === "student" ? (
           <section className="space-y-3">
-            <SectionHead icon={UserRoundIcon} title={t.studentTitle} sub={enroll ? te.studentSub : t.studentSub} action={<Button size="sm" variant="secondary" onClick={() => setStudents((ss) => [...ss, emptyStudent("", offers.map((o) => o.subject), brandId === "liclass")])}><PlusIcon /> {t.addStudent}</Button>} />
+            <SectionHead icon={UserRoundIcon} title={t.studentTitle} sub={enroll ? (invoice ? te.studentSubInvoiced : te.studentSub) : t.studentSub} action={<Button size="sm" variant="secondary" onClick={() => setStudents((ss) => [...ss, emptyStudent("", offers.map((o) => o.subject), brandId === "liclass")])}><PlusIcon /> {t.addStudent}</Button>} />
             {students.map((s, i) => (
-              <StudentCard key={s.key} lastPh={parentLast} t={t} lang={lang} names={names} n={i + 1} formType={formType} student={s} grades={grades} offers={offers} enroll={enroll} separate={separate} together={together} unionSubjects={unionSubjects} pickVisit={pickVisit} showErr={!!attempt.student}
+              <StudentCard key={s.key} lastPh={parentLast} t={t} lang={lang} names={names} n={i + 1} formType={formType} student={s} grades={grades} offers={offers} enroll={enroll} invoiced={!!invoice} separate={separate} together={together} unionSubjects={unionSubjects} pickVisit={pickVisit} showErr={!!attempt.student}
                 onChange={(patch) => setStudent(s.key, patch)} onRemove={students.length > 1 ? () => setStudents((ss) => ss.filter((x) => x.key !== s.key)) : undefined} />
             ))}
           </section>
@@ -441,12 +462,13 @@ export function LiffForm() {
           <section className="space-y-3">
             <SectionHead icon={ClipboardCheckIcon} title={t.summaryTitle} sub={t.summarySub} />
             {summary}
-            {enroll && invoice && <InvoicePay t={te} inv={invoice} slips={slips} onSlips={setSlips} />}
-            {enroll && <label className={cn("flex items-start gap-2 rounded-2xl bg-card p-3 text-sm ring-1", terms ? "ring-foreground/5" : "ring-warning/40")}><Checkbox className="mt-0.5" checked={terms} onCheckedChange={(v) => setTerms(!!v)} />{te.terms}</label>}
+            {enroll && invoice && <InvoicePay t={te} inv={invoice} slips={slips} onSlips={setSlips} reviewOnly={declining} onDecline={() => { setError(""); setDeclining(true) }} />}
+            {enroll && invoice?.status === "open" && declining && <DeclinePanel t={te} lang={lang} reasons={declineReasons} note={declineNote} onReasons={setDeclineReasons} onNote={setDeclineNote} error={error || undefined} />}
+            {enroll && !declining && <label className={cn("flex items-start gap-2 rounded-2xl bg-card p-3 text-sm ring-1", terms ? "ring-foreground/5" : "ring-warning/40")}><Checkbox className="mt-0.5" checked={terms} onCheckedChange={(v) => setTerms(!!v)} />{te.terms}</label>}
           </section>
         )}
 
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && !declining && <p className="text-sm text-danger">{error}</p>}
       </div>
 
       {phase !== "done" && (
@@ -454,10 +476,12 @@ export function LiffForm() {
           <div className="mx-auto flex max-w-lg items-center gap-2 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <Button variant="ghost" onClick={() => (editSubId ? window.parent.postMessage({ type: "nock-submission-cancel" }, window.location.origin) : liffRef.current ? liffRef.current.closeWindow() : setStep("parent"))}>{t.cancel}</Button>
             <span className="ml-auto" />
-            {stepIndex > 0 && <Button variant="secondary" onClick={() => setStep(STEP_KEYS[stepIndex - 1])}><ChevronLeftIcon /> {t.back}</Button>}
+            {stepIndex > 0 && !declining && <Button variant="secondary" onClick={() => setStep(STEP_KEYS[stepIndex - 1])}><ChevronLeftIcon /> {t.back}</Button>}
             {step === "parent" && <Button onClick={() => { if (!parentsValid) { flagStep("parent"); return } setParents((ps) => ps.map((p) => ({ ...p, editing: p.editing && !(p.first.trim() && p.phones[0]?.trim()) }))); setStep("student") }}>{t.next} <ChevronRightIcon /></Button>}
             {step === "student" && <Button onClick={() => { if (!studentsValid) { flagStep("student"); return } setStep("summary") }}>{t.next} <ChevronRightIcon /></Button>}
-            {step === "summary" && <Button disabled={phase === "submitting" || invoice?.status === "void"} onClick={submit}>{phase === "submitting" ? <LoaderCircleIcon className="animate-spin" /> : <SendIcon />} {editSubId ? "บันทึก" : t.submit}</Button>}
+            {step === "summary" && declining && <Button variant="secondary" onClick={() => { setError(""); setDeclining(false) }}><ChevronLeftIcon /> {te.declineBack}</Button>}
+            {step === "summary" && declining && <Button disabled={phase === "submitting"} onClick={sendDecline}>{phase === "submitting" ? <LoaderCircleIcon className="animate-spin" /> : <SendIcon />} {te.declineSend}</Button>}
+            {step === "summary" && !declining && <Button disabled={phase === "submitting" || invoice?.status === "void"} onClick={submit}>{phase === "submitting" ? <LoaderCircleIcon className="animate-spin" /> : <SendIcon />} {editSubId ? "บันทึก" : t.submit}</Button>}
           </div>
         </footer>
       )}
@@ -489,9 +513,11 @@ function ParentCard({ t, lang, p, primary, linked, onEdit }: { t: T; lang: FormL
   )
 }
 
-function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, onChange, onRemove, enroll, separate, lastPh, together, unionSubjects, pickVisit, showErr }: {
+function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, onChange, onRemove, enroll, invoiced, separate, lastPh, together, unionSubjects, pickVisit, showErr }: {
   showErr?: boolean;
   together?: boolean; unionSubjects: string[]; pickVisit: (b: Record<string, FormOfferSlot>) => void; lastPh?: string; t: T; lang: FormLang; names: Names; n: number; formType: FormType; student: StudentBlock; grades: string[]; offers: FormSubjectOffer[]; enroll: EnrollInfo | null; separate?: boolean
+  /** owner 2026-11-30: an invoice came with the form → no start date / classes to ask (the admin set them on the invoice) */
+  invoiced?: boolean
   onChange: (patch: Partial<StudentBlock>) => void; onRemove?: () => void
 }) {
   // one list: only times every chosen subject is free at together (owner 2026-09-30) — 2+ subjects = one 2-hour visit
@@ -502,7 +528,7 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
 
   return (
     <div className="space-y-3">
-      <Section t={t} n={1} total={2} title={t.studentN(n)} required>
+      <Section t={t} n={1} total={enroll && invoiced ? 1 : 2} title={t.studentN(n)} required>
       {s.editing ? (
         <>
           {onRemove && (
@@ -527,7 +553,7 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
       )}
 
       </Section>
-      <Section t={t} n={2} total={2} title={enroll ? ENROLL_DICT[lang].title : t.secTime} required error={showErr && !enroll && s.activeSubjects.some((sj) => !s.chosen[sj]) ? t.errTime : undefined}>
+      {!(enroll && invoiced) && <Section t={t} n={2} total={2} title={enroll ? ENROLL_DICT[lang].title : t.secTime} required error={showErr && !enroll && s.activeSubjects.some((sj) => !s.chosen[sj]) ? t.errTime : undefined}>
       {enroll ? (
         <EnrollFields t={ENROLL_DICT[lang]} lang={lang} grade={s.grade} subjects={enroll.subjects} subjectLabel={names.subject} courses={enroll.courses} classOffers={enroll.classOffers} plan={enroll.plan && { ...enroll.plan, bus: false }} busOffered={false}
           value={s.enroll} onChange={(patch) => onChange({ enroll: { ...s.enroll, ...patch } })} minDate={toDateStr(new Date())} />
@@ -590,7 +616,7 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
         </div>
       )}
       </>)}
-      </Section>
+      </Section>}
     </div>
   )
 }
@@ -652,11 +678,11 @@ function Summary({ t, lang, names, parents, primaryIdx, fam, linked, students, o
             {enroll && (
               <div className="space-y-1 border-t pt-2 text-sm">
                 {enroll.classOffers ? (
-                  <Line icon={CalendarClockIcon}>{[(s.enroll.classIds ?? []).map((id) => enroll.classOffers!.find((o) => o.id === id)).filter((o): o is EnrollClassOffer => !!o).map((o) => `${classTimeLabel(o, te)} · ${o.subjects.map(names.subject).join(" + ")}`).join(" / "), `${te.start} ${fmtFormDate(s.enroll.startDate, lang)}`].filter(Boolean).join(" · ")}</Line>
+                  <Line icon={CalendarClockIcon}>{[(s.enroll.classIds ?? []).map((id) => enroll.classOffers!.find((o) => o.id === id)).filter((o): o is EnrollClassOffer => !!o).map((o) => `${classTimeLabel(o, te)} · ${o.subjects.map(names.subject).join(" + ")}`).join(" / "), s.enroll.startDate ? `${te.start} ${fmtFormDate(s.enroll.startDate, lang)}` : ""].filter(Boolean).join(" · ")}</Line>
                 ) : <>
                 <Line icon={HeartIcon}>{[...s.enroll.subjects.map(names.subject), ...s.enroll.courseIds.map((id) => enroll.courses.find((c) => c.id === id)).filter((c): c is EnrollCourseOption => !!c).map((c) => `${c.name} (${courseLine(c, te)})`)].join(" · ")}</Line>
                 <Line icon={ReceiptIcon}>{te.pkgs[s.enroll.pkg]}</Line>
-                <Line icon={CalendarClockIcon}>{s.enroll.times.map((k) => timeLabel(k, te)).join(", ")} · {te.start} {fmtFormDate(s.enroll.startDate, lang)}</Line>
+                <Line icon={CalendarClockIcon}>{s.enroll.times.map((k) => timeLabel(k, te)).join(", ")}{s.enroll.startDate ? ` · ${te.start} ${fmtFormDate(s.enroll.startDate, lang)}` : ""}</Line>
                 </>}
                 {(s.enroll.bus || s.enroll.placement) && <Line icon={CheckIcon}>{[s.enroll.bus && te.bus, s.enroll.placement && te.placement].filter(Boolean).join(" · ")}</Line>}
               </div>

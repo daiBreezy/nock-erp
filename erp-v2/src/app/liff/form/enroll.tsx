@@ -4,14 +4,19 @@
 // The parent step is the same as Test/Trial; each child says what to study, which package, when it suits them,
 // when to start, bus, and whether the teacher should check the level in the first class. TH / EN / JP.
 
-import { CheckIcon, ImageIcon, XIcon } from "lucide-react"
+import { useState } from "react"
+import { CheckIcon, ImageIcon, WalletIcon, XIcon } from "lucide-react"
 import { slipDataUrl } from "@/lib/image"
 import type { EnrollInvoiceSnap } from "@/domain/types"
 import qrcode from "qrcode-generator"
 import { promptPayPayload } from "@/domain/rules/documents"
+import { endOfMonth } from "@/domain/dates"
 import { slipsCheck, type PaySlip } from "@/domain/rules/form-hub"
+import { InvoicePaperView } from "./invoice-paper-view"
+import { ENROLL_DECLINE_REASONS } from "@/domain/rules/enroll-decline"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import type { EnrollClassOffer, EnrollCourseOption, EnrollPackage, EnrollPlan, FormLang } from "@/domain/types"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -20,8 +25,9 @@ export const ENROLL_DICT = {
   th: {
     invoice: "ใบแจ้งหนี้", itemKinds: { bus: "ค่ารถรับส่ง", book: "ค่าหนังสือ", discount: "ส่วนลด", credit: "เครดิตคอร์ส", rounding: "ปัดเศษ", other: "อื่นๆ" } as Record<string, string>, invoiceNo: "เลขที่", invoiceFor: "สำหรับ", invoiceTotal: "ยอดรวม", invoiceOwed: "ยอดที่ต้องชำระ", payTo: "โอนเงินเข้าบัญชี", promptPay: "พร้อมเพย์", attachSlip: "แนบสลิปการโอน", attachSlipSub: "จ่ายแล้วแนบสลิปได้เลย — แอดมินจะตรวจและยืนยันให้", slipPick: "เลือกรูปสลิป", slipChange: "เปลี่ยนรูป", slipRemove: "ลบ", slipRef: "Ref ID ของสลิป", slipAmount: "ยอดในสลิปนี้", slipAnother: "เพิ่มสลิปอีกใบ", slipSum: "ยอดสลิปรวม", slipNeedRef: "ใส่ Ref ID ให้ครบทุกสลิป", slipNeedSum: "ยอดสลิปรวมต้องเท่ากับยอดที่ต้องชำระ — โอนเพิ่มแล้วแนบสลิปใหม่ได้", invoicePaid: "ใบแจ้งหนี้นี้ชำระแล้ว",
     invoiceVoid: "ใบแจ้งหนี้นี้ถูกยกเลิกแล้ว — โปรดใช้ลิงก์ใหม่ที่แอดมินส่งให้",
+    viewFull: "ดูใบแจ้งหนี้ฉบับเต็ม", previewBtn: "ดูใบแจ้งหนี้", payBtn: "ชำระเงิน", slipDrop: "แตะเพื่อแนบสลิปการโอน", zoomOut: "ซูมออก", zoomIn: "ซูมเข้า", zoomFit: "พอดีหน้าจอ", saveFile: "บันทึกเป็น PDF", shareFile: "แชร์", fileFail: "สร้างไฟล์ไม่สำเร็จ ลองอีกครั้ง", closePaper: "ปิด", declineAsk: "ต้องการแก้ไขอะไรในใบแจ้งหนี้?", declineOpen: "ขอแก้ไข", declineSub: "เลือกข้อที่ต้องการแก้ไข แอดมินจะได้รับแจ้งทันทีและติดต่อกลับ", declineNote: "หมายเหตุ (ไม่บังคับ)", declineNotePh: "เช่น ขอเริ่มเรียนวันที่ 15", declineSend: "ส่งให้แอดมินแก้ไข", declineBack: "ย้อนกลับ", declineNeed: "กรุณาเลือกอย่างน้อย 1 ข้อ", declineNeedNote: "ถ้าเลือก \"อื่นๆ\" กรุณาพิมพ์หมายเหตุ", declineSent: "ส่งให้แอดมินแล้ว", declineSentSub: "ขอบคุณค่ะ แอดมินจะแก้ไขใบแจ้งหนี้ตามที่แจ้ง และส่งลิงก์ใหม่ให้ทาง LINE",
     title: "ใบสมัครเรียน", sent: "ส่งใบสมัครเรียนแล้ว", sentSub: "ขอบคุณค่ะ แอดมินจะจัดคลาสและส่งใบแจ้งหนี้ให้ทาง LINE เร็วๆ นี้",
-    studentSub: "ข้อมูลน้อง + คอร์สและเวลาที่สะดวก", subjects: "อยากเรียนวิชา", courses: "คอร์สที่สนใจ", coursesSub: "ไม่แน่ใจ เว้นไว้ได้ — แอดมินช่วยเลือกให้",
+    studentSub: "ข้อมูลน้อง + คอร์สและเวลาที่สะดวก", studentSubInvoiced: "ข้อมูลน้อง", subjects: "อยากเรียนวิชา", courses: "คอร์สที่สนใจ", coursesSub: "ไม่แน่ใจ เว้นไว้ได้ — แอดมินช่วยเลือกให้",
     pkg: "รูปแบบแพ็กเกจ", pkgs: { month: "รายเดือน", hour: "แพ็กชั่วโมง", week: "รายสัปดาห์ (คอร์สสั้น)", session: "แพ็กรายคาบ (Session)", unsure: "ยังไม่แน่ใจ" } as Record<EnrollPackage, string>,
     times: "วัน-เวลาที่สะดวก", timesSub: "แตะได้หลายช่อง", periods: { am: "เช้า", pm: "บ่าย", eve: "เย็น" }, days: ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"],
     start: "อยากเริ่มเรียนวันที่", bus: "ต้องการรถรับส่ง", busSub: "ใช้ที่อยู่ในหน้าผู้ปกครอง", placement: "ให้ครูประเมินระดับในคาบแรก", placementSub: "แนะนำ — เพราะไม่ได้สอบวัดระดับก่อน",
@@ -33,8 +39,9 @@ export const ENROLL_DICT = {
   en: {
     invoice: "Invoice", itemKinds: { bus: "School bus", book: "Books", discount: "Discount", credit: "Course credit", rounding: "Rounding", other: "Other" }, invoiceNo: "No.", invoiceFor: "For", invoiceTotal: "Total", invoiceOwed: "Amount due", payTo: "Transfer to", promptPay: "PromptPay", attachSlip: "Attach the transfer slip", attachSlipSub: "Paid already? Attach the slip — our staff will check and confirm", slipPick: "Choose slip image", slipChange: "Change", slipRemove: "Remove", slipRef: "Slip Ref ID", slipAmount: "Amount on this slip", slipAnother: "Add another slip", slipSum: "Slips total", slipNeedRef: "Enter a Ref ID for every slip", slipNeedSum: "The slips must add up to the amount due — transfer the rest and attach the new slip", invoicePaid: "This invoice has been paid",
     invoiceVoid: "This invoice was cancelled — please use the new link our staff sent you.",
+    viewFull: "View the full invoice", previewBtn: "View invoice", payBtn: "Pay now", slipDrop: "Tap to attach the transfer slip", zoomOut: "Zoom out", zoomIn: "Zoom in", zoomFit: "Fit to screen", saveFile: "Save as PDF", shareFile: "Share", fileFail: "Could not create the file — please try again", closePaper: "Close", declineAsk: "What would you like changed on the invoice?", declineOpen: "Request changes", declineSub: "Choose what needs changing. Our staff are notified right away and will get back to you.", declineNote: "Note (optional)", declineNotePh: "e.g. Please start on the 15th", declineSend: "Send to staff", declineBack: "Back", declineNeed: "Please choose at least one", declineNeedNote: "If you choose \"Other\", please write a note", declineSent: "Sent to our staff", declineSentSub: "Thank you! We will update the invoice and send you a new link on LINE.",
     title: "Enrolment form", sent: "Application sent", sentSub: "Thank you! Our staff will arrange the class and send the invoice on LINE shortly.",
-    studentSub: "Your child + courses and times", subjects: "Subjects", courses: "Courses", coursesSub: "Not sure? Leave it — our staff will help",
+    studentSub: "Your child + courses and times", studentSubInvoiced: "Your child's details", subjects: "Subjects", courses: "Courses", coursesSub: "Not sure? Leave it — our staff will help",
     pkg: "Package", pkgs: { month: "Monthly", hour: "Hour pack", week: "Weekly (short course)", session: "Session pack", unsure: "Not sure yet" } as Record<EnrollPackage, string>,
     times: "Convenient times", timesSub: "Tap any that work", periods: { am: "Morning", pm: "Afternoon", eve: "Evening" }, days: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
     start: "Preferred start date", bus: "School bus needed", busSub: "Uses the address on the parent step", placement: "Teacher checks the level in the first class", placementSub: "Recommended — there was no placement test",
@@ -46,8 +53,9 @@ export const ENROLL_DICT = {
   ja: {
     invoice: "請求書", itemKinds: { bus: "送迎バス", book: "教材費", discount: "割引", credit: "コースクレジット", rounding: "端数調整", other: "その他" }, invoiceNo: "番号", invoiceFor: "対象", invoiceTotal: "合計", invoiceOwed: "お支払い額", payTo: "振込先", promptPay: "プロンプトペイ", attachSlip: "振込明細を添付", attachSlipSub: "お支払い済みの場合は明細を添付してください — 担当者が確認します", slipPick: "画像を選択", slipChange: "変更", slipRemove: "削除", slipRef: "明細の参照番号", slipAmount: "この明細の金額", slipAnother: "明細を追加", slipSum: "明細の合計", slipNeedRef: "すべての明細に参照番号を入力してください", slipNeedSum: "明細の合計がお支払い額と一致する必要があります — 不足分を振込んで新しい明細を添付してください", invoicePaid: "この請求書は支払い済みです",
     invoiceVoid: "この請求書は取り消されました — 担当者から届く新しいリンクをご利用ください。",
+    viewFull: "請求書を拡大表示", previewBtn: "請求書を見る", payBtn: "支払う", slipDrop: "タップして振込明細を添付", zoomOut: "縮小", zoomIn: "拡大", zoomFit: "画面に合わせる", saveFile: "PDFで保存", shareFile: "共有", fileFail: "ファイルを作成できませんでした。もう一度お試しください", closePaper: "閉じる", declineAsk: "請求書のどこを修正しますか？", declineOpen: "修正を依頼", declineSub: "修正したい項目を選んでください。担当者にすぐ通知され、ご連絡いたします。", declineNote: "メモ（任意）", declineNotePh: "例：15日開始にしてください", declineSend: "担当者に送信", declineBack: "戻る", declineNeed: "1つ以上選んでください", declineNeedNote: "「その他」の場合はメモを入力してください", declineSent: "担当者に送信しました", declineSentSub: "ありがとうございます。請求書を修正し、LINEで新しいリンクをお送りします。",
     title: "入塾申込書", sent: "申込書を送信しました", sentSub: "ありがとうございます。担当者がクラスを手配し、LINEで請求書をお送りします。",
-    studentSub: "お子様の情報・コースとご希望の時間", subjects: "希望科目", courses: "希望コース", coursesSub: "未定の場合は空欄で構いません",
+    studentSub: "お子様の情報・コースとご希望の時間", studentSubInvoiced: "お子様の情報", subjects: "希望科目", courses: "希望コース", coursesSub: "未定の場合は空欄で構いません",
     pkg: "プラン", pkgs: { month: "月謝制", hour: "時間パック", week: "短期（週単位）", session: "回数パック", unsure: "未定" } as Record<EnrollPackage, string>,
     times: "ご都合の良い時間", timesSub: "複数選択可", periods: { am: "午前", pm: "午後", eve: "夕方" }, days: ["日", "月", "火", "水", "木", "金", "土"],
     start: "開始希望日", bus: "送迎バス希望", busSub: "保護者情報の住所を使用", placement: "初回授業で講師がレベルを確認", placementSub: "おすすめ（事前テストなし）",
@@ -201,22 +209,45 @@ export const PREVIEW_INVOICE: EnrollInvoiceSnap = {
   invoiceId: "preview", number: "INV-LIS-TL-691119-004", status: "open", studentNickname: "ภูมิ",
   items: [{ name: "คณิต ป.5 รายเดือน", amount: 4400 }, { name: "ค่าสมัครแรกเข้า", amount: 500 }], total: 4900, owed: 4900,
   bank: { bank: "KBank", name: "บริษัท น็อค อะคาเดมี่ จำกัด", number: "123-4-56789-0" }, promptPayId: "0812345678",
+  papers: [{
+    lang: "th", number: "INV-LIS-TL-691119-004", date: new Date().toISOString().slice(0, 10), dueBy: endOfMonth(new Date().toISOString().slice(0, 10)),
+    company: { nameTh: "บริษัท น็อค อะคาเดมี่ จำกัด", nameEn: "Nock Academy Co., Ltd.", addressTh: "123 ถนนสุขุมวิท แขวงคลองตัน กรุงเทพฯ 10110", addressEn: "123 Sukhumvit Rd., Khlong Tan, Bangkok 10110", taxId: "0105500000000", office: "สำนักงานใหญ่ / Head Office" },
+    customer: { name: "ภูมิ ใจดี", address: "123/45 ถ.สุขุมวิท กรุงเทพฯ 10110", taxId: "" },
+    items: [{ description: "ค่าคอร์ส คณิต ป.5 รายเดือน", qty: 1, unitPrice: 4400, amount: 4400 }, { description: "ค่าสมัครแรกเข้า", qty: 1, unitPrice: 500, amount: 500 }], total: 4900,
+    bank: { bank: "KBank", branchName: "สาขาทองหล่อ", name: "บริษัท น็อค อะคาเดมี่ จำกัด", number: "123-4-56789-0", promptPayId: "0812345678" },
+    memo: "ตัวอย่างใบแจ้งหนี้ — ข้อมูลสมมติ", signer: "Ploy Suksan", authorizer: "Ploy Suksan",
+  }],
 }
 
-/** owner 2026-11-19: the invoice that came with the form — what it is, where to transfer, and the slip to attach (nothing else to type) */
-export function InvoicePay({ t, inv, slips, onSlips }: { t: EnrollT; inv: EnrollInvoiceSnap; slips: PaySlip[]; onSlips: (v: PaySlip[]) => void }) {
+/** owner 2026-11-19: the invoice that came with the form — what it is, where to transfer, and the slip to attach (nothing else to type).
+ *  owner 2026-11-30: the paper is a THUMB (tap = full screen); under it Reject (quiet, left) · Preview · Pay (right) — Pay opens the money part */
+export function InvoicePay({ t, inv, slips, onSlips, reviewOnly, onDecline }: { t: EnrollT; inv: EnrollInvoiceSnap; slips: PaySlip[]; onSlips: (v: PaySlip[]) => void; /** the parent is sending it back — show the invoice only, no bank / slip */ reviewOnly?: boolean; /** "not OK" — the quiet button on the left */ onDecline?: () => void }) {
   const baht = (n: number) => `${n.toLocaleString()}฿`
+  const [full, setFull] = useState<number | null>(null)
+  const [payOpen, setPayOpen] = useState(false)
+  const open = inv.status === "open" && !reviewOnly
+  const payShown = open && (payOpen || slips.length > 0)
   return (
     <section className="space-y-2.5">
       <p className="text-sm font-semibold">{t.invoice}</p>
-      <div className="space-y-2 rounded-2xl bg-card p-3 ring-1 ring-foreground/5">
+      <div className="space-y-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/5">
         <p className="text-xs text-muted-foreground">{t.invoiceNo} {inv.number}{inv.studentNickname ? ` · ${t.invoiceFor} ${inv.studentNickname}` : ""}</p>
-        <ul className="space-y-1 text-sm">
-          {inv.items.map((x, i) => <li key={i} className="flex gap-2"><span className="min-w-0 flex-1">{(x.kind && t.itemKinds[x.kind]) || x.name}</span><span className="tabular-nums">{baht(x.amount)}</span></li>)}
-        </ul>
+        {inv.papers?.length ? <InvoicePaperView papers={inv.papers} open={full} onOpen={setFull} labels={{ view: t.viewFull, close: t.closePaper, zoomOut: t.zoomOut, zoomIn: t.zoomIn, fit: t.zoomFit, save: t.saveFile, share: t.shareFile, fail: t.fileFail }} /> : (
+          <ul className="space-y-1 text-sm">
+            {inv.items.map((x, i) => <li key={i} className="flex gap-2"><span className="min-w-0 flex-1">{(x.kind && t.itemKinds[x.kind]) || x.name}</span><span className="tabular-nums">{baht(x.amount)}</span></li>)}
+          </ul>
+        )}
         <div className="flex items-baseline gap-2 border-t pt-2"><span className="flex-1 text-sm font-semibold">{inv.status === "paid" ? t.invoicePaid : t.invoiceOwed}</span><span className="text-lg font-semibold tabular-nums">{baht(inv.owed)}</span></div>
+        {open && (
+          <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+            {onDecline && <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={onDecline}>{t.declineOpen}</Button>}
+            <span className="ml-auto" />
+            {inv.papers?.length ? <Button type="button" variant="outline" size="sm" onClick={() => setFull(0)}>{t.previewBtn}</Button> : null}
+            <Button type="button" size="sm" aria-expanded={payShown} onClick={() => setPayOpen((v) => !v)}><WalletIcon /> {t.payBtn}</Button>
+          </div>
+        )}
       </div>
-      {inv.status === "open" && (
+      {payShown && (
         <>
           <div className="space-y-0.5 rounded-2xl bg-muted/60 px-3 py-2.5 text-sm">
             <p className="text-xs text-muted-foreground">{t.payTo}</p>
@@ -224,9 +255,9 @@ export function InvoicePay({ t, inv, slips, onSlips }: { t: EnrollT; inv: Enroll
             <p className="text-xs text-muted-foreground">{inv.bank.name}{inv.promptPayId ? ` · ${t.promptPay} ${inv.promptPayId}` : ""}</p>
             <PayQr inv={inv} />
           </div>
-          <div className="space-y-1.5">
-            <p className="text-sm font-semibold">{t.attachSlip}</p>
-            <p className="text-xs text-muted-foreground">{t.attachSlipSub}</p>
+          {/* the slip has its own box — a big dashed target so it is obvious that a slip is to be attached */}
+          <div className="space-y-2.5 rounded-2xl bg-card p-3 ring-1 ring-foreground/5">
+            <div><p className="text-sm font-semibold">{t.attachSlip}</p><p className="text-xs text-muted-foreground">{t.attachSlipSub}</p></div>
             {slips.map((sl, i) => (
               <div key={i} className="flex items-start gap-3 border-t pt-2.5 first:border-t-0 first:pt-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -238,8 +269,11 @@ export function InvoicePay({ t, inv, slips, onSlips }: { t: EnrollT; inv: Enroll
                 <Button type="button" size="xs" variant="outline" onClick={() => onSlips(slips.filter((_, k) => k !== i))}><XIcon /> {t.slipRemove}</Button>
               </div>
             ))}
-            <label className="inline-flex"><Input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) onSlips([...slips, { ref: "", amount: slips.length ? 0 : inv.owed, image: await slipDataUrl(f) }]); e.target.value = "" }} />
-              <span className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-sm hover:bg-muted"><ImageIcon className="size-4" />{slips.length ? t.slipAnother : t.slipPick}</span></label>
+            <label className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed border-primary/50 bg-primary/5 px-4 py-5 text-center transition-colors hover:bg-primary/10">
+              <Input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) onSlips([...slips, { ref: "", amount: slips.length ? 0 : inv.owed, image: await slipDataUrl(f) }]); e.target.value = "" }} />
+              <ImageIcon className="size-6 text-primary" />
+              <span className="text-sm font-semibold text-primary">{slips.length ? t.slipAnother : t.slipDrop}</span>
+            </label>
             {slips.length > 0 && (() => { const c = slipsCheck(slips, inv.owed); return <p className={cn("text-xs", c.ok ? "text-muted-foreground" : "text-danger")}>{t.slipSum} {baht(c.sum)} / {baht(inv.owed)}{c.ok ? "" : ` · ${c.error === "ทุกสลิปต้องมี Ref ID" ? t.slipNeedRef : t.slipNeedSum}`}</p> })()}
           </div>
         </>
@@ -266,5 +300,30 @@ function PayQr({ inv }: { inv: EnrollInvoiceSnap }) {
       <rect width="100%" height="100%" fill="#fff" />
       {cells.map(([x, y]) => <rect key={`${x}-${y}`} x={x + 1} y={y + 1} width="1" height="1" fill="#000" />)}
     </svg>
+  )
+}
+
+/** owner 2026-11-30: "not OK" on the invoice that came with the form — chips (pick one or more) + an optional note. Staff see it at once. */
+export function DeclinePanel({ t, lang, reasons, note, onReasons, onNote, error }: { t: EnrollT; lang: FormLang; reasons: string[]; note: string; onReasons: (v: string[]) => void; onNote: (v: string) => void; error?: string }) {
+  return (
+    <section className="space-y-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/5">
+      <div><p className="text-sm font-semibold">{t.declineAsk}</p><p className="text-xs text-muted-foreground">{t.declineSub}</p></div>
+      <div className="flex flex-wrap gap-2">
+        {ENROLL_DECLINE_REASONS.map((r) => {
+          const on = reasons.includes(r.id)
+          return (
+            <Button key={r.id} type="button" variant="row" size="inline" aria-pressed={on} onClick={() => onReasons(on ? reasons.filter((x) => x !== r.id) : [...reasons, r.id])}
+              className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm", on ? "border-primary bg-primary/10 text-primary" : "hover:bg-muted")}>
+              {on && <CheckIcon className="size-3.5" />}{r[lang]}
+            </Button>
+          )
+        })}
+      </div>
+      <div className="space-y-1">
+        <p className="text-xs font-medium text-muted-foreground">{t.declineNote}</p>
+        <Textarea rows={3} value={note} maxLength={500} placeholder={t.declineNotePh} onChange={(e) => onNote(e.target.value)} />
+      </div>
+      {error && <p className="text-xs text-danger">{error}</p>}
+    </section>
   )
 }

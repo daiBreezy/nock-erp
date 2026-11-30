@@ -11,7 +11,9 @@ import { addDays } from "@/domain/dates"
 import { branchHasBus } from "@/domain/rules/settings"
 import { familyThai } from "@/domain/rules/people"
 import * as Bill from "@/domain/rules/billing"
+import * as Doc from "@/domain/rules/documents"
 import { notAnswered, surveyRecipients, surveyWindow } from "@/domain/rules/survey"
+import type { InvoicePaperData } from "@/domain/types"
 import type { CatalogToken, CustomFormToken, FormDef, Brand, EnrollSubmission, EnrollToken, ExitResponse, ExitToken, SurveyCampaign, SurveyToken, FormLang, FormOfferSlot, FormPrefill, FormSubjectOffer, FormSubmission, FormToken, FormType, ID, Result, EnrollClassOffer, EnrollInvoiceSnap, EnrollPlan } from "@/domain/types"
 import { useStore } from "@/store/store"
 
@@ -279,10 +281,25 @@ export function enrollInvoiceSnapshot(ids: ID | ID[]): EnrollInvoiceSnap | null 
   }
   const nick = (id: ID) => s.students.find((x) => x.id === id)?.nickname ?? ""
   const bank = first.bankSnapshot ?? branch.bankAccount
+  // the real paper of every invoice, same data the ERP prints (PrintDocument)
+  const papers: InvoicePaperData[] = (invs as NonNullable<(typeof invs)[number]>[]).flatMap((inv) => {
+    const b = s.branches.find((x) => x.id === inv.branchId)
+    const stu = s.students.find((x) => x.id === inv.studentId)
+    if (!b || !stu) return []
+    const fam = s.families.find((f) => f.id === stu.familyId)
+    const t = Bill.invoiceTotals(inv, { branch: b, courses: s.courses, classes: s.classes, holidays: s.holidays })
+    const { date, dueBy } = Doc.invoiceDates(inv)
+    return [{
+      lang: Doc.docLang(b.brand), company: s.system.company, number: inv.number ?? "DRAFT", date, dueBy, customer: Doc.customerOf(stu, fam), items: Doc.invoiceItems(inv, t, b), total: t.total,
+      bank: inv.bankSnapshot ?? b.bankAccount, lineUrl: b.lineOa?.addFriendUrl,
+      memo: Doc.invoiceMemo(inv, { brandMemo: s.system.invoiceMemos[b.brand], branch: b, courses: s.courses, classes: s.classes }).memo,
+      signer: Doc.signatureName(inv.createdBy, s.staff), authorizer: Doc.signatureName(inv.approvedBy, s.staff),
+    }]
+  })
   return { invoiceId: first.id, invoiceIds: many ? list : undefined, number: invs.map((i) => i!.number ?? "").join(" · "),
     status: invs.some((i) => i!.status === "void") ? "void" : invs.every((i) => i!.status === "paid") ? "paid" : "open",
     studentNickname: invs.map((i) => nick(i!.studentId)).filter(Boolean).join(" + "), items, total, owed,
-    bank: { bank: bank.bank, name: bank.name, number: bank.number }, promptPayId: bank.promptPayId, qrImage: bank.qrImage }
+    bank: { bank: bank.bank, name: bank.name, number: bank.number }, promptPayId: bank.promptPayId, qrImage: bank.qrImage, papers: papers.length ? papers : undefined }
 }
 
 /** the invoice was voided / paid → the enroll links carrying it say so (the parent can't pay a dead invoice) */

@@ -1,3 +1,4 @@
+import { declineSummary } from "./enroll-decline"
 import type { Family, FormSend, ID, Invoice, Student, StudentExit } from "../types"
 
 /**
@@ -177,7 +178,7 @@ export interface FormItemsInput {
   family: Pick<Family, "id" | "enrollWaiting">
   kids: Pick<Student, "id" | "nickname" | "exit">[]
   sends: FormSend[]
-  enrollSubs: { id: ID; token: string; status: "pending" | "approved" | "rejected"; submittedAt: string }[]
+  enrollSubs: { id: ID; token: string; status: "pending" | "approved" | "rejected"; submittedAt: string; declined?: { reasons: string[]; note?: string } }[]
   responses: { id: ID; formId: ID; token: string; submittedAt: string }[]
   formNames: Record<ID, string>
   invoices: Pick<Invoice, "id" | "number" | "status" | "studentId" | "bundleId" | "withEnroll" | "createdAt">[]
@@ -212,7 +213,7 @@ export function buildFormItems(i: FormItemsInput): FormItem[] {
       else if (sub.status === "pending") stage = "needs_review"
       else stage = money && sub.status === "approved" ? "needs_close" : "done"
       push({ key: send.id, kind: "enroll", title: send.title, money, stage, studentIds: send.studentIds, sentAt: send.sentAt, doneAt: send.closedAt, sendId: send.id, subId: sub?.id, invoiceIds: send.invoiceIds,
-        summary: stage === "waiting_parent" ? "ส่งแล้ว — ผู้ปกครองยังไม่ได้กรอก" : stage === "needs_review" ? "ผู้ปกครองกรอกแล้ว — รอแอดมินตรวจ" : stage === "needs_close" ? "อนุมัติแล้ว — ตรวจยอดชำระแล้วกดจบงาน" : sub?.status === "rejected" ? "ปิดแล้ว (ไม่อนุมัติ)" : "จบงานแล้ว" })
+        summary: stage === "waiting_parent" ? "ส่งแล้ว — ผู้ปกครองยังไม่ได้กรอก" : stage === "needs_review" ? (sub?.declined ? `ผู้ปกครองไม่โอเคกับใบแจ้งหนี้ — ${declineSummary(sub.declined)}` : "ผู้ปกครองกรอกแล้ว — รอแอดมินตรวจ") : stage === "needs_close" ? "อนุมัติแล้ว — ตรวจยอดชำระแล้วกดจบงาน" : sub?.status === "rejected" ? (sub.declined ? "ผู้ปกครองส่งใบกลับ — ปิดเรื่องแล้ว" : "ปิดแล้ว (ไม่อนุมัติ)") : "จบงานแล้ว" })
     } else {
       const r = i.responses.find((x) => x.token === send.token)
       push({ key: send.id, kind: "custom", title: send.title, money: false, stage: r ? "done" : "waiting_parent", studentIds: [], sentAt: send.sentAt, doneAt: r?.submittedAt, sendId: send.id, responseId: r?.id,
