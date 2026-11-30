@@ -14,8 +14,8 @@ export async function POST(req: Request) {
     if (!claim.ok) return NextResponse.json(claim)
   }
   const token = await upsertEnrollToken({
-    token: body.token, reusable: !!body.reusable, branchId: body.branchId, branchName: body.branchName ?? "", brand: body.brand ?? "nockacademy", bus: body.bus, sources: body.sources, lang: body.lang ?? "th",
-    grades: body.grades, subjects: body.subjects ?? [], subjectNames: body.subjectNames, courses: body.courses, classOffers: body.classOffers, plan: body.plan, invoice: body.invoice, leadId: body.leadId, conversationId: body.conversationId ?? null, prefill: body.prefill,
+    token: body.token, reusable: !!body.reusable, branchId: body.branchId, branchName: body.branchName ?? "", provinceCode: body.provinceCode, brand: body.brand ?? "nockacademy", bus: body.bus, sources: body.sources, lang: body.lang ?? "th",
+    grades: body.grades, subjects: body.subjects ?? [], subjectNames: body.subjectNames, courses: body.courses, classOffers: body.classOffers, plan: body.plan, timeBands: body.timeBands, invoice: body.invoice, leadId: body.leadId, conversationId: body.conversationId ?? null, prefill: body.prefill,
   })
   return NextResponse.json({ ok: true, token })
 }

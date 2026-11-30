@@ -56,14 +56,14 @@ const genId = (prefix: string) => `${prefix}_${Date.now().toString(36)}${Math.ra
 
 export async function createToken(input: {
   type: FormType; leadId: ID; branchId: ID; conversationId: ID | null; offers: FormSubjectOffer[]; grades: string[]
-  branchName?: string; brand?: Brand; bus?: boolean; sources?: string[]; lang?: FormLang; prefill?: FormPrefill; subjectNames?: FormToken["subjectNames"]; visit?: FormToken["visit"]
+  branchName?: string; provinceCode?: string; brand?: Brand; bus?: boolean; sources?: string[]; lang?: FormLang; prefill?: FormPrefill; subjectNames?: FormToken["subjectNames"]; visit?: FormToken["visit"]
 }): Promise<FormToken> {
   return mutate((store) => {
     const now = new Date()
     const token: FormToken = {
       token: genToken(), type: input.type, leadId: input.leadId, branchId: input.branchId,
       conversationId: input.conversationId, offers: input.offers, grades: input.grades,
-      branchName: input.branchName, brand: input.brand, bus: input.bus, sources: input.sources, lang: input.lang, prefill: input.prefill, subjectNames: input.subjectNames, visit: input.visit,
+      branchName: input.branchName, provinceCode: input.provinceCode, brand: input.brand, bus: input.bus, sources: input.sources, lang: input.lang, prefill: input.prefill, subjectNames: input.subjectNames, visit: input.visit,
       createdAt: now.toISOString(), expiresAt: new Date(now.getTime() + 7 * 86400000).toISOString(), used: false,
     }
     store.tokens.push(token)

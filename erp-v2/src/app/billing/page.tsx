@@ -1,13 +1,15 @@
 "use client"
 
 import { idChip } from "@/components/app/tags"
-import { ListBar, Page as PageShell, PageHeader, KpiRow, ShowMenu, Segmented, SearchBox } from "@/components/app/page-layout"
+import { ListBar, Page as PageShell, PageHeader, KpiRow, ShowMenu, FilterMenu, Segmented, SearchBox } from "@/components/app/page-layout"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Kpi, kpiMoney } from "@/components/app/kpi"
 import { usePeriod } from "@/components/app/period-control"
 import { InfoTip } from "@/components/app/info-tip"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { SalesTaxDialog } from "@/components/billing/sales-tax-dialog"
+import { AmountCell, FACET_ICON, ItemCell } from "@/components/billing/invoice-facts-ui"
+import { combineFacts, FACET_LABEL, invoiceFacts, ITEM_FACETS, itemTitle, matchesFacets, MONEY_FACETS, type Facet } from "@/domain/rules/invoice-facts"
 import { PrintDocument } from "@/components/billing/print-document"
 import { FamilyInvoiceDialog } from "@/components/billing/family-invoice-dialog"
 import { RenewalDraftsDialog } from "@/components/billing/renewal-drafts-dialog"
@@ -21,7 +23,7 @@ import { Pill } from "@/components/app/badges"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { invoiceTone } from "@/components/billing/status"
 import { Button } from "@/components/ui/button"
-import { fmtDate, fmtMoney } from "@/domain/dates"
+import { fmtDate } from "@/domain/dates"
 import * as Bill from "@/domain/rules/billing"
 import * as Bank from "@/domain/rules/bank-accounts"
 import { can } from "@/domain/rules/permissions"
@@ -56,8 +58,15 @@ function BillingPage() {
   const courses = useStore((s) => s.courses)
   const classes = useStore((s) => s.classes)
   const holidays = useStore((s) => s.holidays)
+  const creditNotes = useStore((s) => s.creditNotes)
   // owner 2026-10-06: sync to the URL (?filter=) so a reload or shared link keeps it — the ?open=/?new=/?renew=/?slip= deep-links above are untouched
   const [filter, setFilter] = useQueryState<Filter>("filter", "all")
+  // owner 2026-11-30: filter by what an invoice contains / what lowered it (bus · book · exam · special period · discount · concession · credit) — any of the picked; in the URL (?facets=bus,book)
+  const [facetQ, setFacetQ] = useQueryState<string>("facets", "")
+  const ALL_FACETS: Facet[] = [...ITEM_FACETS, ...MONEY_FACETS]
+  const picked = facetQ.split(",").filter((x): x is Facet => (ALL_FACETS as string[]).includes(x))
+  const setPicked = (l: Facet[]) => setFacetQ(l.join(","))
+  const togglePick = (f: Facet) => setPicked(picked.includes(f) ? picked.filter((x) => x !== f) : [...picked, f])
   const [taxOpen, setTaxOpen] = useState(false)
   // owner 2026-11-15: date range like Sessions / Attendance / Summaries (usePeriod) — by day created, or by day the money arrived
   const period = usePeriod("month")
@@ -88,7 +97,8 @@ function BillingPage() {
     .map((i) => {
       const total = Bill.invoiceTotals(i, { branch: allBranches.find((b) => b.id === i.branchId) ?? branch, courses, classes, holidays }).total
       const paid = i.payments.reduce((a, p) => a + p.amount, 0)
-      return { inv: i, total, paid, toConfirm: i.payments.some((p) => !p.confirmedBy), student: students.find((s) => s.id === i.studentId) }
+      const facts = invoiceFacts(i, { branch: allBranches.find((b) => b.id === i.branchId) ?? branch, courses, classes, holidays, creditNotes })
+      return { inv: i, total, paid, facts, toConfirm: i.payments.some((p) => !p.confirmedBy), student: students.find((s) => s.id === i.studentId) }
     })
 
   // BL-10: every card says exactly what it counts
@@ -119,6 +129,7 @@ function BillingPage() {
       if (filter === "to_confirm") return r.toConfirm
       return r.inv.status === filter
     })
+    .filter((r) => matchesFacets(r.facts, picked))
     .filter((r) => !q || `${r.inv.number} ${r.student?.nickname} ${r.student?.name}`.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => {
       const k = sort.key
@@ -153,7 +164,8 @@ function BillingPage() {
   const bundles = new Map<string, Invoice[]>()
   invoices.filter((i) => i.bundleId && i.status !== "void").forEach((i) => bundles.set(i.bundleId!, [...(bundles.get(i.bundleId!) ?? []), i]))
   const STATUS_ORDER: Invoice["status"][] = ["draft", "pending_approval", "approved", "sent", "paid", "void"]
-  const courseNames = (i: Invoice) => i.lines.map((l) => courses.find((c) => c.id === l.courseId)?.name).filter(Boolean).join(", ") || (i.busExtras?.length ? "ค่ารถเพิ่ม" : "ค่าอื่นๆ")
+  const courseNames = (i: Invoice) => i.lines.map((l) => courses.find((c) => c.id === l.courseId)?.name).filter((n): n is string => !!n)
+  const titleOf = (r: BaseRow) => itemTitle(r.inv, courseNames(r.inv), r.facts)
   const columns: Column<Row>[] = [
     // owner 2026-11-05: the invoice itself at the very front of every row (a set shows a dropdown tile of the SAME size;
     // opening it lists every child's invoice, each with its own thumbnail)
@@ -175,8 +187,10 @@ function BillingPage() {
     // owner 2026-10-15: every list shows which branch each row comes from
     { id: "branch", label: "สาขา", width: "72px", cell: ({ inv }) => <BranchCode code={scope.code(inv.branchId)} /> },
     { id: "grade", label: "ชั้น", width: "76px", sort: "grade", cell: ({ student, group }) => !group && student && <GradeCell grade={student.grade} tone={gradeTone(student.grade)} /> },
-    { id: "lines", label: "รายการ", width: "200px", className: "text-muted-foreground", cell: ({ inv, group }) => (group ? group.map((g) => courseNames(g.inv)).join(" · ") : courseNames(inv)) },
-    { id: "total", label: "ยอด", width: "110px", sort: "total", align: "right", className: "font-medium tabular-nums", cell: ({ total, group }) => fmtMoney(group ? group.reduce((a, g) => a + g.total, 0) : total) },
+    // owner 2026-11-30: two lines — the title on top, small icons below (bus · book · exam · special period); hover = detail, click = filter
+    { id: "lines", label: "รายการ", width: "280px", className: "text-muted-foreground", cell: (r) => <ItemCell title={r.group ? r.group.map(titleOf).join(" · ") : titleOf(r)} facts={r.group ? combineFacts(r.group.map((g) => g.facts)) : r.facts} picked={picked} onPick={togglePick} /> },
+    // owner 2026-11-30: what the parent pays on top; when something lowered it the full price is struck through below, with the icons of what lowered it (discount · concession · credit)
+    { id: "total", label: "ยอด", width: "120px", sort: "total", align: "right", className: "font-medium tabular-nums", cell: (r) => <AmountCell facts={r.group ? combineFacts(r.group.map((g) => g.facts)) : r.facts} /> },
     // owner 2026-10-07: the old "การส่ง / เงิน" column folded in — a small icon after the status, hover = what's wrong
     { id: "status", label: "สถานะ", width: "150px", sort: "status", align: "right", cell: ({ inv: own, toConfirm, group }) => {
       // a set shows its least-advanced member's status (+ how many are at it)
@@ -238,6 +252,11 @@ function BillingPage() {
       <ListBar period={<>{period.control}<InfoTip text="ช่วงวันที่กรองตามวันที่สร้างใบ หรือวันที่เงินเข้า (เลือกในเมนู แสดง) · ใช้กับมุมมอง All / Done / Void — Pending และการ์ดที่รอดำเนินการแสดงทุกใบที่ค้างเสมอ ไม่ว่าสร้างเมื่อไหร่" /></>} search={<SearchBox value={q} onChange={setQ} placeholder="ค้นหาเลขที่ / ชื่อนักเรียน" />}
         status={<Segmented label="สถานะ" value={filter} onChange={(v) => setFilter(v)}
           options={[{ value: "all" as Filter, label: "All" }, { value: "pending" as Filter, label: <>Pending{pendingCount > 0 && <span className="rounded-full bg-warning-soft px-1.5 text-xs text-warning-ink tabular-nums">{pendingCount}</span>}</> }]} />}>
+        <FilterMenu label="รายการในใบ" onClear={() => setPicked([])}
+          groups={[
+            { label: "ของที่ซื้อ", items: ITEM_FACETS.map((f) => ({ key: f, label: FACET_LABEL[f], icon: FACET_ICON[f], on: picked.includes(f), count: rows.filter((r) => r.facts.facets.includes(f)).length, onChange: () => togglePick(f) })) },
+            { label: "การลดยอด", items: MONEY_FACETS.map((f) => ({ key: f, label: FACET_LABEL[f], icon: FACET_ICON[f], on: picked.includes(f), count: rows.filter((r) => r.facts.facets.includes(f)).length, onChange: () => togglePick(f) })) },
+          ]} />
         <ShowMenu label="แสดง"
           pick={{ label: "ช่วงวันที่ตาม", value: basis, onChange: (v) => setBasis(v as DateBasis), options: [{ value: "created", label: "วันที่สร้าง" }, { value: "paid", label: "วันรับเงิน" }] }}
           items={[

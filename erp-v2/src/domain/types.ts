@@ -684,7 +684,7 @@ export type LinkWho = { parentIndex: number } | { newParent: { name: string; rel
  *  (invoices, driver sheet, reports read that) — `composeAddress` builds it from these parts. */
 /** Lean on purpose (owner 2026-11-09, "ฟิลด์เยอะเกินไป"): `line` = house no. · village / building · soi · road in one field;
  *  `area` = sub-district · district. Province and postcode are their own fields; the pin + directions do the rest. */
-export interface AddressParts { line?: string; area?: string }
+export interface AddressParts { line?: string; area?: string; /** owner 2026-11-30: picked from the dropdowns — `area` is composed from them ("แขวงบางนาเหนือ เขตบางนา") */ district?: string; subdistrict?: string }
 
 /** the house pin + address a parent sends from the app's Other tab (same fields as the LINE form's address) */
 export interface HomePin { lat: number; lng: number; addressNote?: string; address?: string; addressParts?: AddressParts; province?: string; postcode?: string }
@@ -1064,6 +1064,16 @@ export interface EnrollInvoiceSnap {
   papers?: InvoicePaperData[]
 }
 
+/** owner 2026-11-30: a part of the day offered on the Enroll Form (no invoice) — built from the branch's classes / open hours (`enrollTimeBands`) */
+export interface EnrollTimeBand { id: "am" | "pm" | "eve"; from: TimeStr; to: TimeStr }
+export interface EnrollTimeBands {
+  /** the weekdays the branch is open */
+  openDays: Weekday[]
+  /** parts of the day for Mon–Fri / for Sat–Sun (empty = closed on that type of day) */
+  weekday: EnrollTimeBand[]
+  weekend: EnrollTimeBand[]
+}
+
 /** The link: a reusable one per branch (LINE Rich Menu) or a one-time one an admin sends to a lead. */
 export interface EnrollToken {
   token: string
@@ -1071,6 +1081,8 @@ export interface EnrollToken {
   reusable: boolean
   branchId: ID
   branchName: string
+  /** the branch's province code (BKK / CBR …) — the address list puts that province first */
+  provinceCode?: string
   brand: Brand
   /** the branch runs a bus (Settings) */
   bus?: boolean
@@ -1084,6 +1096,8 @@ export interface EnrollToken {
    *  subjects / courses / packages */
   classOffers?: EnrollClassOffer[]
   plan?: EnrollPlan
+  /** owner 2026-11-30: days + parts of the day to offer when no invoice comes with the form */
+  timeBands?: EnrollTimeBands
   /** owner 2026-11-19: the invoice sent together with this form */
   invoice?: EnrollInvoiceSnap
   /** set when an admin sent it to a lead */
@@ -1110,6 +1124,9 @@ export interface EnrollChild extends FormStudentExtras {
   /** convenient times as "<weekday 0–6>-<am|pm|eve>" */
   times: string[]
   startDate: DateStr
+  /** owner 2026-11-30: weekdays that suit (empty / unset = any day) and the parts of the day as "weekday:eve" / "weekend:am" (empty / unset = any time) */
+  days?: Weekday[]
+  slots?: string[]
   /** the offered classes the parent picked (owner 2026-10-15) */
   classIds?: ID[]
   /** periods agreed in the chat (from the admin's plan) */
@@ -1827,6 +1844,8 @@ export interface FormToken {
   grades: string[]
   /** shown in the form header */
   branchName?: string
+  /** the branch's province code (BKK / CBR …) — the address list puts that province first */
+  provinceCode?: string
   /** owner 2026-11-19: the branch runs a bus (Settings) → the form asks "Bus use?" */
   bus?: boolean
   /** the branch's own "how did you hear about us" list (snapshot) */

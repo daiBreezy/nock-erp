@@ -22,23 +22,20 @@ function Paper({ p }: { p: InvoicePaperData }) {
     items={p.items} total={p.total} bank={p.bank} memo={p.memo} dueBy={p.dueBy} signer={p.signer} authorizer={p.authorizer} />
 }
 
-/** the paper shrunk to the width of its box (the box sets the thumb size) */
+/** owner 2026-11-30: a SQUARE thumb (1:1) — the paper shrunk to the width of the box, its top part (logo · number · customer), the rest cropped */
 function Thumb({ p }: { p: InvoicePaperData }) {
   const box = useRef<HTMLDivElement>(null)
-  const page = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(0.1)
-  const [h, setH] = useState(0)
   useLayoutEffect(() => {
-    const measure = () => { if (box.current) setScale(box.current.clientWidth / PAGE_W); if (page.current) setH(page.current.offsetHeight) }
+    const measure = () => { if (box.current) setScale(box.current.clientWidth / PAGE_W) }
     measure()
     const ro = new ResizeObserver(measure)
     if (box.current) ro.observe(box.current)
-    if (page.current) ro.observe(page.current)
     return () => ro.disconnect()
   }, [])
   return (
-    <div ref={box} className="relative w-20 shrink-0 overflow-hidden rounded-lg bg-white ring-1 ring-foreground/15" style={{ height: h * scale }}>
-      <div ref={page} className="pointer-events-none absolute left-0 top-0 origin-top-left" style={{ width: PAGE_W, transform: `scale(${scale})` }}><Paper p={p} /></div>
+    <div ref={box} className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-lg bg-white ring-1 ring-foreground/15">
+      <div className="pointer-events-none absolute left-0 top-0 origin-top-left" style={{ width: PAGE_W, transform: `scale(${scale})` }}><Paper p={p} /></div>
     </div>
   )
 }
@@ -97,15 +94,17 @@ function FullScreen({ p, labels, onClose }: { p: InvoicePaperData; labels: Paper
 }
 
 /** a list of thumbs (number + total beside each); `open` = which one is full screen (null = none) */
-export function InvoicePaperView({ papers, open, onOpen, labels }: { papers: InvoicePaperData[]; open: number | null; onOpen: (i: number | null) => void; labels: PaperLabels }) {
+export function InvoicePaperView({ papers, open, onOpen, labels, amounts }: { papers: InvoicePaperData[]; open: number | null; onOpen: (i: number | null) => void; labels: PaperLabels; /** what to show right of each thumb: a small label + the amount */ amounts: { label: string; value: number }[] }) {
   return (
     <div className="space-y-2">
       {papers.map((p, i) => (
         <Button key={i} type="button" variant="row" size="inline" onClick={() => onOpen(i)} aria-label={`${labels.view} ${p.number}`} className="flex h-auto w-full items-center gap-3 text-left">
           <Thumb p={p} />
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 flex-1 space-y-0.5">
+            {papers.length > 1 && <span className="block truncate text-sm font-medium">{p.customer.name}</span>}
             <span className="block truncate font-mono text-xs text-muted-foreground">{p.number}</span>
-            <span className="block text-lg font-semibold tabular-nums">{p.total.toLocaleString()}฿</span>
+            <span className="block text-xs text-muted-foreground">{amounts[i]?.label}</span>
+            <span className="block text-lg font-semibold tabular-nums">{amounts[i]?.value.toLocaleString()}฿</span>
           </span>
         </Button>
       ))}

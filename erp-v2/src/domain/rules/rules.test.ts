@@ -3642,11 +3642,11 @@ describe("Trial: several subjects the same day, never the same time (owner 2026-
 describe("address from the map pin (owner 2026-11-18)", () => {
   it("maps a Thai Nominatim answer onto the form's address fields", () => {
     expect(addressFromNominatim({ address: { house_number: "111/111", road: "ซอยทองหล่อ 10", suburb: "คลองตันเหนือ", city_district: "วัฒนา", state: "กรุงเทพมหานคร", postcode: "10110" } }))
-      .toEqual({ province: "กรุงเทพมหานคร", postcode: "10110", line: "111/111 ซอยทองหล่อ 10", area: "คลองตันเหนือ วัฒนา" })
+      .toEqual({ province: "กรุงเทพมหานคร", postcode: "10110", line: "111/111 ซอยทองหล่อ 10", area: "คลองตันเหนือ วัฒนา", district: "วัฒนา", subdistrict: "คลองตันเหนือ" })
   })
   it("gives nothing when OSM knows nothing, and keeps what it does know", () => {
     expect(addressFromNominatim({})).toBeNull()
-    expect(addressFromNominatim({ address: { state: "ชลบุรี", postcode: "20110" } })).toEqual({ province: "ชลบุรี", postcode: "20110", line: "", area: "" })
+    expect(addressFromNominatim({ address: { state: "ชลบุรี", postcode: "20110" } })).toEqual({ province: "ชลบุรี", postcode: "20110", line: "", area: "", district: "", subdistrict: "" })
   })
 })
 

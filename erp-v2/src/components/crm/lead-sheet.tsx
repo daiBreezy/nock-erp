@@ -9,7 +9,7 @@ import Link from "next/link"
 import { ContactJump } from "@/components/app/contact-jump"
 import { useEffect, useState } from "react"
 import { SchoolPicker } from "@/components/app/school-picker"
-import { BookOpenIcon, CalendarPlusIcon, ChevronDownIcon, ClipboardListIcon, PlusIcon, TargetIcon, XIcon, ArchiveIcon, CalendarIcon, GraduationCapIcon, MessageCircleIcon, PhoneIcon, ReceiptIcon, RotateCcwIcon, SendIcon, StickyNoteIcon, UserCheckIcon, UsersRoundIcon, PencilIcon, UserPlusIcon, UsersIcon } from "lucide-react"
+import { BookOpenIcon, CheckCircle2Icon, CircleDotIcon, CircleIcon, CalendarPlusIcon, ChevronDownIcon, ClipboardListIcon, PlusIcon, TargetIcon, XIcon, ArchiveIcon, CalendarIcon, GraduationCapIcon, MessageCircleIcon, PhoneIcon, ReceiptIcon, RotateCcwIcon, SendIcon, StickyNoteIcon, UserCheckIcon, UsersRoundIcon, PencilIcon, UserPlusIcon, UsersIcon } from "lucide-react"
 import { AssessmentNote } from "@/components/app/assessment-note"
 import { Pill } from "@/components/app/badges"
 import { LeadChildDialog } from "@/components/crm/lead-child-dialog"
@@ -52,6 +52,8 @@ import { useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { InfoTip } from "@/components/app/info-tip"
+import { leadClosing, type ClosingLink, type ClosingState } from "@/domain/rules/lead-closing"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { SpanTip } from "@/components/app/span-tip"
 
 /** Stages that now move by themselves (E2E 2026-09-28) — the sheet says what will move them instead of a button. */
@@ -90,7 +92,14 @@ export function LeadSheet({ leadId: target, onClose }: { leadId: ID | "new" | nu
 
 function Body({ id, onEdit }: { id: ID; onEdit: () => void }) {
   const lead = useStore((s) => s.leads.find((x) => x.id === id))
+  return lead ? <LeadBody lead={lead} onEdit={onEdit} /> : null
+}
+
+function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
+  const id = lead.id
   const [invoice, setInvoice] = useState<ID | "new" | null>(null)
+  /** owner 2026-11-30: the child the footer's "ออกใบแจ้งหนี้" menu picked (a Lead's children become Students the first time) */
+  const [invoiceFor, setInvoiceFor] = useState<ID | undefined>(undefined)
   const staff = useStore((s) => s.staff)
   const students = useStore((s) => s.students)
   const families = useStore((s) => s.families)
@@ -134,7 +143,23 @@ function Body({ id, onEdit }: { id: ID; onEdit: () => void }) {
     return () => { cancelled = true; clearInterval(t) }
   }, [])
 
-  if (!lead) return null
+  /** one child: the Lead's children become Students first (safe to repeat), then the invoice opens for that child (or the one it already has) — with the Enroll Form the family waits for the invoice, like in the family panel */
+  const invoiceKid = (i: number, withEnroll: boolean, openId?: ID) => {
+    const r = useStore.getState().ensureLeadKidStudents(lead.id)
+    if (!r.ok) { report(r, ""); return } // only a failure speaks (the invoice sheet opens by itself on success)
+    const sid = r.value.studentIds[i]
+    if (!sid) return
+    if (withEnroll) { const fid = useStore.getState().students.find((x) => x.id === sid)?.familyId; if (fid) useStore.getState().setEnrollWaiting(fid, true) }
+    setInvoiceFor(sid); setInvoice(openId ?? "new")
+  }
+  /** 2+ children: one blank set first (a Draft per child), the courses go in after */
+  const invoiceSet = (withEnroll: boolean) => {
+    const r = startFamilySet({ leadId: lead.id })
+    if (!report(r, "สร้างชุดครอบครัวแล้ว — เติมคอร์สให้ลูกแต่ละคน")) return
+    if (withEnroll) { const fid = useStore.getState().students.find((x) => x.id === useStore.getState().invoices.find((v) => v.id === r.value.firstId)?.studentId)?.familyId; if (fid) useStore.getState().setEnrollWaiting(fid, true) }
+    setInvoiceFor(undefined); setInvoice(r.value.firstId)
+  }
+  const invoiceMenu = (trigger: React.ReactElement) => <InvoiceMenu closing={closing} kids={kids} onKid={invoiceKid} onSet={invoiceSet} trigger={trigger} />
   const convertNow = () => { const r = convert(lead.id); if (report(r, "สร้างนักเรียน + ครอบครัวแล้ว — ออกใบแจ้งหนี้ได้เลย")) setOpenStudentId(r.ok ? r.value.studentId : null) }
   // owner 2026-11-19: what the parent tapped "interested" on in the catalog is data — grade · subject · course (kept in the chat, shown here)
   const convIds = new Set(conversations.filter((c) => c.leadId === lead.id || (lead.lineUserId && c.id === `line_${lead.lineUserId}`)).map((c) => c.id))
@@ -171,6 +196,18 @@ function Body({ id, onEdit }: { id: ID; onEdit: () => void }) {
   const conversation = conversations.find((c) => c.leadId === lead.id)
   // each child with their own name · grade · interests · note — the children already on the parent's forms / the family file are folded in by name
   const kids = leadKids(lead, children.map((c) => ({ name: c.key, grade: c.grade, alias: c.name !== c.key ? c.name : undefined })))
+
+  // owner 2026-11-30: who got what + the one next button — read by the footer menu AND the closing step, so they never disagree
+  const allInvoices = useStore((st) => st.invoices)
+  const sends = useStore((st) => st.formSends)
+  // the enroll links sent from this Lead's chat, with the SERVER's word on each token (cancelled / expired = not live) — and who each one covers (the send log)
+  const sentEnroll = useSentForms(lead, "enroll", mySubmissions, submissions !== null)
+  const closingLinks: ClosingLink[] = sentEnroll.items.map((it) => {
+    const log = (sends ?? []).find((x) => x.token === it.token)
+    return { token: it.token, sendId: log?.id, sentAt: it.at, state: it.state === "waiting" ? "waiting" as const : it.state === "answered" && it.answer === "pending" ? "review" as const : "closed" as const, studentIds: log?.studentIds ?? [], invoiceIds: log?.invoiceIds ?? [] }
+  })
+  const closingKids = kids.map((k) => ({ key: k.id, nickname: k.name, grade: k.grade, studentId: k.studentId ?? students.find((x) => x.branchId === lead.branchId && !!k.name && (x.nickname.trim().toLowerCase() === k.name.trim().toLowerCase() || x.name.trim().toLowerCase() === k.name.trim().toLowerCase()))?.id }))
+  const closing = leadClosing({ kids: closingKids, invoices: allInvoices, links: closingLinks })
 
   const canManage = canEditLead(me, lead) // owner 2026-11-25: the assigned person helps too, whatever their role
   const stageEditable = canManage && lead.stage !== "archived" && lead.stage !== "enrolled"
@@ -307,7 +344,7 @@ function Body({ id, onEdit }: { id: ID; onEdit: () => void }) {
         {/* owner 2026-11-20: the summary + note box + contact history are the "ติดต่อ" step, the forms sit under สอบ / ทดลอง — one stepper, no separate boxes */}
         {/* owner 2026-11-20: no frame, no title — the stepper IS the panel */}
         <div>
-          <LeadSteps onOpenInvoice={(id) => setInvoice(id)} lead={lead} assessments={myAssessments} canManage={canManage} now={now} subs={mySubmissions} subsReady={submissions !== null} onChanged={pollSubmissions}
+          <LeadSteps onOpenInvoice={(id) => setInvoice(id)} closing={closing} invoiceMenu={invoiceMenu} lead={lead} assessments={myAssessments} canManage={canManage} now={now} subs={mySubmissions} subsReady={submissions !== null} onChanged={pollSubmissions}
             next={{
               kids, interests, canSend: !!lead.lineUserId,
               onSendForm: (type, courseIds, picked) => setFormPlan({ type, courseIds, kids: picked }),
@@ -377,8 +414,6 @@ function Body({ id, onEdit }: { id: ID; onEdit: () => void }) {
                 // owner 2026-11-18: no LINE / form needed — staff fill the child in (and book the test / trial) right here
                 { label: lead.trialStudentId ? "นัดสอบ / ทดลองเรียน (กรอกเอง)" : "เพิ่มลูก / นัดสอบ-ทดลอง (กรอกเอง)", icon: UserPlusIcon, onClick: () => setChildDialog(true) },
                 // owner 2026-11-20: the menu keeps only what has no button in its own step (forms + the single invoice live in the steps)
-                // 2+ children → one blank set first, the courses go in after
-                kids.length > 1 && can(me, "billing.manage") && { label: `ออกใบแจ้งหนี้ทั้งครอบครัว (${kids.length} คน)`, icon: UsersRoundIcon, onClick: () => { const r = startFamilySet({ leadId: lead.id }); if (report(r, "สร้างชุดครอบครัวแล้ว — เติมคอร์สให้ลูกแต่ละคน")) setInvoice(r.value.firstId) } },
                 // no LINE yet → the step button can't send the application; this makes the one-time link instead
                 !lead.lineUserId && { label: "สร้างลิงก์ใบสมัครเรียน (ยังไม่มี LINE)", icon: UserPlusIcon, onClick: () => setEnrolling(true) },
                 // owner 2026-10-12: the skip-ahead shortcut is not the next step
@@ -393,6 +428,8 @@ function Body({ id, onEdit }: { id: ID; onEdit: () => void }) {
               ]
             } />
             <span className="ml-auto flex items-center gap-2">
+              {/* owner 2026-11-30: the same "ออกใบแจ้งหนี้ ⌄" as the family panel, right here at the Lead stage — one child · the whole set · each with or without the Enroll Form */}
+              {isOpen && can(me, "billing.manage") && kids.length > 0 && invoiceMenu(<Button variant="outline"><ReceiptIcon /> {tx("ออกใบแจ้งหนี้")} <ChevronDownIcon /></Button>)}
               {/* owner 2026-10-12: what moves the stage by itself — an ⓘ to hover, not a line of text */}
               {AUTO_HINT[lead.stage] && <InfoTip text={`อัตโนมัติ: ${AUTO_HINT[lead.stage]}`} />}
               <ContactJump kind="lead" id={lead.id} conversationId={conversation?.id} />
@@ -400,7 +437,7 @@ function Body({ id, onEdit }: { id: ID; onEdit: () => void }) {
           </>
         )}
       </PanelFooter>
-      {invoice && <InvoiceSheet id={invoice} defaultStudentId={lead.trialStudentId ?? undefined} defaultCourseIds={invoice === "new" ? interestCourseIdsFor(lead, students.find((x) => x.id === lead.trialStudentId)) : undefined} onClose={() => setInvoice(null)} />}
+      {invoice && <InvoiceSheet id={invoice} defaultStudentId={invoiceFor ?? lead.trialStudentId ?? undefined} defaultCourseIds={invoice === "new" ? interestCourseIdsFor(lead, students.find((x) => x.id === (invoiceFor ?? lead.trialStudentId))) : undefined} onClose={() => { setInvoice(null); setInvoiceFor(undefined) }} />}
 
       {childDialog && <LeadChildDialog lead={lead} onClose={() => setChildDialog(false)} />}
       {archiving && <LeadLostDialog lead={lead} onClose={() => setArchiving(false)} />}
@@ -450,6 +487,104 @@ function EnrollLinkButton({ lead }: { lead: Lead }) {
   )
 }
 
+/**
+ * owner 2026-11-30: the "ออกใบแจ้งหนี้ ⌄" menu — the footer button AND the closing step's main button open this ONE menu, both read from `leadClosing`:
+ * a child that already has an invoice opens it (never a second one), a paid child / a child on a live link cannot be picked (the reason is under it).
+ */
+function InvoiceMenu({ closing, kids, onKid, onSet, trigger }: { closing: ClosingState; kids: LeadKid[]; onKid: (i: number, withEnroll: boolean, openId?: ID) => void; onSet: (withEnroll: boolean) => void; trigger: React.ReactElement }) {
+  const label = (k: LeadKid, i: number) => `${k.name || tx("ลูกคนที่ {0}", [i + 1])}${k.grade ? ` · ${k.grade}` : ""}`
+  const group = (withEnroll: boolean) => {
+    const g = withEnroll ? closing.withEnroll : closing.invoiceOnly
+    return (
+      <DropdownMenuGroup>
+        <DropdownMenuLabel className="flex items-center gap-1.5">{withEnroll ? tx("ออกใบแจ้งหนี้ + Enroll Form") : tx("ออกใบแจ้งหนี้เท่านั้น")} <InfoTip title={withEnroll ? tx("ออกใบแจ้งหนี้ + Enroll Form") : tx("ออกใบแจ้งหนี้เท่านั้น")} text={withEnroll ? tx("สำหรับ Lead และนักเรียนสมัครใหม่\nผู้ปกครองได้ลิงก์เดียว: กรอกใบสมัคร · ดูใบแจ้งหนี้ · แนบสลิป\nส่งได้เมื่อใบอนุมัติและออกเลข Official แล้ว") : tx("ส่งเฉพาะใบแจ้งหนี้ให้ผู้ปกครอง\nใช้กับลูกค้าเดิม · ต่ออายุ · ซื้อคอร์สเพิ่ม")} /></DropdownMenuLabel>
+        {kids.map((k, i) => {
+          const e = g.byKid[k.id] ?? {}
+          return (
+            <DropdownMenuItem key={`${withEnroll ? "en" : "inv"}-${k.id}`} disabled={!!e.disabled} onClick={() => onKid(i, withEnroll, e.openInvoiceId)}>
+              {withEnroll ? <UserPlusIcon /> : null}
+              <span className="flex flex-col"><span>{label(k, i)}{e.openInvoiceId ? <span className="ml-1.5 text-2xs text-muted-foreground">· {tx("เปิดใบที่มี")}</span> : null}</span>{e.disabled && <span className="text-2xs text-muted-foreground">{tx(e.disabled, e.args)}</span>}</span>
+            </DropdownMenuItem>
+          )
+        })}
+        {kids.length > 1 && (
+          <DropdownMenuItem disabled={!!g.set.disabled} onClick={() => onSet(withEnroll)}>
+            <UsersRoundIcon />
+            <span className="flex flex-col"><span>{tx("ทั้งครอบครัว")} ({kids.length} {tx("คน")})</span>{g.set.disabled && <span className="text-2xs text-muted-foreground">{tx(g.set.disabled)}</span>}</span>
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuGroup>
+    )
+  }
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={trigger} />
+      <DropdownMenuContent align="end" side="top" className="w-max min-w-64">
+        {group(false)}
+        <DropdownMenuSeparator />
+        {group(true)}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+/**
+ * owner 2026-11-30: the closing step is a PATH, one thing at a time — issue → approve → send → wait for the parent → confirm the money. The current step is open with its ONE
+ * button; done steps are a tick, steps ahead are faint. A link that was cancelled brings "send" back (never two sends at once). The rows say WHO each thing went to: a link sent to
+ * several children is ONE send (the line says so), and children on one family set say their money is one block.
+ */
+function ClosingSummary({ closing, onOpenInvoice, menu, canAct, history }: { closing: ClosingState; onOpenInvoice: (id: ID) => void; menu: (trigger: React.ReactElement) => React.ReactNode; canAct: boolean; history: React.ReactNode }) {
+  const { rows, live, flow } = closing
+  if (!rows.length) return null
+  const act = flow.action
+  const button = act.kind === "issue" ? menu(<Button size="sm"><ReceiptIcon /> {tx(act.label)} <ChevronDownIcon /></Button>)
+    : act.kind === "open_invoice" ? <Button size="sm" type="button" onClick={() => onOpenInvoice(act.invoiceId)}><ReceiptIcon /> {tx(act.label)}</Button>
+    : act.kind === "review" ? <p className="text-xs text-muted-foreground">{tx("ผู้ปกครองตอบแล้ว — รอตรวจ")}</p>
+    : null
+  return (
+    <div className="space-y-2.5">
+      <ul className="space-y-1.5">
+        {rows.map((r) => (
+          <li key={r.key} className="rounded-xl bg-muted/40 px-2.5 py-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
+              <span className="font-semibold">{r.nickname}</span>
+              {r.grade && <span className="text-xs text-muted-foreground">{r.grade}</span>}
+              <span className="ml-auto text-xs">
+                {r.invoice
+                  ? <Button size="inline" variant="ghost" type="button" className="h-auto p-0 text-xs hover:underline" onClick={() => onOpenInvoice(r.invoice!.id)}>{r.invoice.number ?? tx("ร่าง")} · {tx(INV_STATUS[r.invoice.status])}</Button>
+                  : <span className="text-muted-foreground">{tx("ยังไม่ออกใบแจ้งหนี้")}</span>}
+              </span>
+            </div>
+            {r.link && <p className="text-2xs text-muted-foreground">{r.link.combined ? tx("ส่งพร้อม {0} (ลิงก์เดียวกัน)", [r.link.mates.join(", ")]) : tx("ส่งเฉพาะ {0}", [r.nickname])}</p>}
+            {r.setWith.length > 0 && r.invoice && !r.paid && <p className="text-2xs text-muted-foreground">{tx("ชุดครอบครัวเดียวกับ {0} — ยอดชำระรวมกัน", [r.setWith.join(", ")])}</p>}
+          </li>
+        ))}
+      </ul>
+      <ol className="space-y-1.5">
+        {flow.steps.map((st) => (
+          <li key={st.key} className="flex items-start gap-2">
+            {st.state === "done" ? <CheckCircle2Icon className="mt-0.5 size-4 shrink-0 text-success" /> : st.state === "current" ? <CircleDotIcon className="mt-0.5 size-4 shrink-0 text-primary" /> : <CircleIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground/50" />}
+            <div className="min-w-0 flex-1">
+              <p className={cn("text-sm", st.state === "todo" && "text-muted-foreground/70", st.state === "current" && "font-medium", st.state === "done" && "text-muted-foreground")}>{tx(st.label)}</p>
+              {/* who the send went to — under the send step once it is out */}
+              {st.key === "send" && st.state === "done" && live && (
+                <p className="text-2xs text-muted-foreground">{live.sentAt ? `${fmtDateTime(live.sentAt)} · ` : ""}{live.combined ? tx("ส่งแบบรวม 1 ลิงก์ ให้ {0}", [live.names.join(" + ")]) : tx("ส่งให้ {0}", [live.names[0] ?? "—"])}</p>
+              )}
+              {st.state === "current" && (
+                <div className="mt-1.5 space-y-1.5">
+                  {canAct && button}
+                  {/* the links that went out (cancelled ones as a quiet line) and — while one is live — the way to cancel it */}
+                  {(st.key === "send" || st.key === "wait") && history}
+                </div>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 const STEP_KEYS = ["contact", "test", "trial", "closing"] as const
 
 /**
@@ -457,7 +592,10 @@ const STEP_KEYS = ["contact", "test", "trial", "closing"] as const
  *   ติดต่อ → the summary (what they want), the note box and the contact history · สอบ / ทดลอง → the forms (waiting + earlier) and the results · ปิดการขาย → the invoice.
  * Only the step the lead is on is open; finished steps fold to one line (tap to open), steps ahead are faint — so the panel stays short.
  */
-function LeadSteps({ lead, assessments, canManage, now, contact, subs, subsReady, onChanged, next, onOpenInvoice }: {
+function LeadSteps({ lead, assessments, canManage, now, contact, subs, subsReady, onChanged, next, onOpenInvoice, closing, invoiceMenu }: {
+  /** owner 2026-11-30: who got what + the one main button (`leadClosing`) and the menu that makes an invoice (one menu for the footer and this step) */
+  closing: ClosingState
+  invoiceMenu: (trigger: React.ReactElement) => React.ReactNode
   /** the answer sheets have been fetched at least once */
   subsReady: boolean;
   /** owner 2026-11-20: tap an invoice in the closing step → its panel (progress) opens */
@@ -529,18 +667,18 @@ function LeadSteps({ lead, assessments, canManage, now, contact, subs, subsReady
       summary = inv ? (myInvoices.length > 1 ? tx("ใบแจ้งหนี้ {0} ใบ", [myInvoices.length]) : `${tx("ใบแจ้งหนี้ {0}", [inv.number ?? "ร่าง"])} · ${INV_STATUS[inv.status]}`) : ""
       body = (
         <div className="space-y-2">
-          {myInvoices.length > 0 ? (
-            <InvoiceRows list={myInvoices} onOpen={onOpenInvoice} />
-          ) : <p className="text-muted-foreground">ยังไม่ออกใบแจ้งหนี้</p>}
-          {/* owner 2026-11-20: more invoices / another enroll form stay one tap away under the list */}
-          {canManage && leadOpen && <NextStepForm lead={lead} type="enroll" {...next} subs={subs} subsReady={subsReady} onInvoice={myInvoices.length ? undefined : next.onInvoice} />}
+          <ClosingSummary closing={closing} onOpenInvoice={onOpenInvoice} menu={invoiceMenu} canAct={canManage && leadOpen}
+            history={canManage && leadOpen ? <NextStepForm historyOnly lead={lead} type="enroll" {...next} subs={subs} subsReady={subsReady} /> : null} />
+          {/* invoices that are not a child's current one (an older / extra one) stay listed */}
+          {myInvoices.some((i) => !closing.rows.some((r) => r.invoice?.id === i.id)) && <InvoiceRows list={myInvoices.filter((i) => !closing.rows.some((r) => r.invoice?.id === i.id))} onOpen={onOpenInvoice} />}
         </div>
       )
     }
     const expandable = !future || (canManage && leadOpen) || waiting(key)
     const isOpen = expandable && (touched[key] ?? (current || waiting(key) || (future && i === upTo + 1 && canManage && leadOpen) || (key === "closing" && myInvoices.length > 0)))
     const hasContent = waiting(key) || (key === "closing" && myInvoices.length > 0) || (key !== "contact" && key !== "closing" && (assessments.some((x) => x.type === key) || subs.some((x) => x.type === key)))
-    if (future && !hasContent) body = canManage && leadOpen ? <NextStepForm lead={lead} type={key === "test" || key === "trial" ? key : "enroll"} {...next} subs={subs} subsReady={subsReady} /> : null
+    // (the closing step keeps its own body — who got what + the main button — even before anything was sent)
+    if (future && !hasContent && key !== "closing") body = canManage && leadOpen ? <NextStepForm lead={lead} type={key === "test" || key === "trial" ? key : "enroll"} {...next} subs={subs} subsReady={subsReady} /> : null
     return (
       <li key={key} className="relative flex gap-3 pb-3 last:pb-0">
         {n < visible.length && <span className={cn("absolute top-6 left-2.75 h-[calc(100%-1.25rem)] w-px", future ? "border-l border-dashed border-border" : "bg-border")} />}
@@ -573,7 +711,7 @@ interface NextStepProps {
  * owner 2026-11-20: the next thing to do in a step — pick WHICH child (when there is more than one), see that child's courses of interest (ticked = all, untick the ones to leave out) or
  * their subjects, and ONE button that sends the form for that child.
  */
-function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, onSendForm, onEnroll, onInvoice }: NextStepProps & { subs: FormSubmission[]; subsReady: boolean }) {
+function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, onSendForm, onEnroll, historyOnly }: NextStepProps & { subs: FormSubmission[]; subsReady: boolean; /** owner 2026-11-30: only the links that went out + the way to cancel a live one — no "send" buttons (the closing path owns those) */ historyOnly?: boolean }) {
   const courses = useStore((s) => s.courses)
   // children are ticked: everyone by default (one form, one link, they come together) — untick to send to just one child
   const [offKids, setOffKids] = useState<string[]>([])
@@ -581,7 +719,6 @@ function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, o
   const sent = useSentForms(lead, type, subs, subsReady)
   // nothing sent yet → the send form is open straight away; something already out → it stays closed until “ส่งอีกครั้ง”
   const [composing, setComposing] = useState(false)
-  const [archiveOpen, setArchiveOpen] = useState(false)
   const dead = sent.items.length > 0 && sent.items.every((i) => i.state === "cancelled" || i.state === "expired")
   const [cancelFor, setCancelFor] = useState<string | null>(null) // owner 2026-11-26: cancelling a link asks WHY (chips + Remark)
   const recordCancel = useStore((st) => st.recordFormCancel)
@@ -602,7 +739,6 @@ function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, o
     <div className="space-y-2">
       {/* owner 2026-11-25: a form that is already out says so (and where it stands); a NEW one is one quiet step away */}
       <SentForms type={type} items={sent.items} onCancel={setCancelFor} />
-      {archiveOpen && <LeadLostDialog lead={lead} onClose={() => setArchiveOpen(false)} />}
       <ReasonChipsDialog open={!!cancelFor} title={tx("ยกเลิกลิงก์ฟอร์ม")} description={tx("ลิงก์เดิมจะใช้ไม่ได้ — ผู้ปกครองต้องใช้ลิงก์ใหม่ ถ้าจะส่งอีกครั้ง")} options={CANCEL_REASONS.map((r) => ({ id: r.id, label: tx(r.label) }))}
         confirmLabel={tx("ยกเลิกลิงก์")} destructive onConfirm={(why) => { if (cancelFor) void cancelLink(cancelFor, why) }} onClose={() => setCancelFor(null)} />
       {decision.action === "blocked" && (
@@ -612,11 +748,10 @@ function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, o
           {canSend && <Button size="xs" variant="ghost" type="button" onClick={() => setCancelFor(decision.blocking.token)}>{tx("ยกเลิกลิงก์{0}", [tx(FORM_LABEL[decision.blocking.kind])])}</Button>}
         </div>
       )}
-      {!sent.ready ? null : decision.action === "blocked" ? null : !open ? (
+      {historyOnly || !sent.ready ? null : decision.action === "blocked" ? null : !open ? (
         // owner 2026-11-26: a form that is already out never turns into a faint little link — the next step is a normal button. A dead link (cancelled / expired) with nobody answering: send again, or Archive the Lead
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant={dead ? "default" : "outline"} type="button" onClick={() => setComposing(true)}><SendIcon /> {decision.action === "resend" ? tx("{0} ใหม่ (ยกเลิกลิงก์เดิม)", [tx(noun)]) : sent.everSent ? tx("{0} อีกครั้ง", [tx(noun)]) : tx(noun)}</Button>
-          {dead && lead.stage !== "archived" && <Button size="sm" variant="outline" type="button" onClick={() => setArchiveOpen(true)}><ArchiveIcon /> {tx("Archive Lead")}</Button>}
         </div>
       ) : (
         // owner 2026-11-25: the send form is a CARD like every other box in the steps
@@ -660,14 +795,12 @@ function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, o
           })}
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" disabled={!canSend} onClick={() => { send(); setComposing(false) }}>{type === "trial" ? <CalendarPlusIcon /> : type === "test" ? <ClipboardListIcon /> : <UserPlusIcon />} {picked.length > 1 && type !== "enroll" ? tx("{0} ({1} คน)", [noun, picked.length]) : noun}</Button>
-            {type === "enroll" && onInvoice && <Button size="sm" variant="outline" onClick={onInvoice}><ReceiptIcon /> ออกใบแจ้งหนี้</Button>}
             <ReturnsHint type={type} />
             {(sent.everSent || decision.action === "resend") && <Button size="sm" variant="ghost" onClick={() => setComposing(false)}>{tx("ยกเลิก")}</Button>}
             {!canSend && <span className="text-2xs text-muted-foreground">ต้องผูก LINE ใน Inbox ก่อน</span>}
           </div>
         </div>
       )}
-      {type === "enroll" && !open && onInvoice && <div><Button size="sm" variant="outline" type="button" onClick={onInvoice}><ReceiptIcon /> ออกใบแจ้งหนี้</Button></div>}
     </div>
   )
 }

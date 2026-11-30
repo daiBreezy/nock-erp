@@ -1,7 +1,8 @@
 "use client"
 
 import { kidForStudent, lineFromWish } from "@/domain/rules/crm"
-import { InvoicePaper, InvoicePreview } from "./invoice-preview"
+import { InvoicePaper, InvoicePapers, InvoicePreview } from "./invoice-preview"
+import { useEdgeDrag } from "@/components/ui/sheet"
 import * as Bank from "@/domain/rules/bank-accounts"
 import { CustomerPicker } from "@/components/app/customer-picker"
 import { COURSE_FORMAT_LABEL, packageLabel, priceUnitSuffix } from "@/domain/rules/course"
@@ -9,12 +10,12 @@ import { CoursePicker } from "./course-picker"
 import { autoCredits } from "@/domain/rules/refunds"
 import { PackageBadge } from "@/components/app/package-badge"
 import { branchHasBus, busRate } from "@/domain/rules/settings"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { AlertTriangleIcon, BusIcon, CalendarIcon, CheckIcon, EyeIcon, HistoryIcon, MapPinIcon, PlusIcon, SunIcon, UserRoundSearchIcon, XIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { FormShell } from "@/components/app/form-shell"
+import { FormShell, useInPanel } from "@/components/app/form-shell"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -23,7 +24,7 @@ import { addDays, fmtDate, fmtMoney, fmtMonth, toDateStr } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
 import { busTotal, carriedMinutes, lastNoteFor, lastPaidInvoice, familyPromotion, invoiceHours, FAMILY_PROMO_TIERS, pendingBusAddOns, classChoices, classOptionsFor, defaultAdvance, isBackdated, defaultBusLegs, setAllBusLegs, usesNoBus, entryFeeWaiver, invoiceSessionDates, invoiceTotals, validateInvoiceDraft, type LineQuote } from "@/domain/rules/billing"
 import { lastAssessmentDate } from "@/domain/rules/forms"
-import type { Holiday, SpecialPeriod, AdvanceItem, BusExtraLine, BusLeg, CourseLine, Entitlement, Family, Invoice, Klass, Leftover, Seat } from "@/domain/types"
+import type { Holiday, SpecialPeriod, AdvanceItem, BusExtraLine, BusLeg, CourseLine, Entitlement, Family, Invoice, Klass, Leftover, Result, Seat } from "@/domain/types"
 import { isPartial } from "@/domain/rules/seats"
 import { SeatHours } from "@/components/app/seat-hours"
 import { CAPACITY, closesBranch } from "@/domain/rules/scheduling"
@@ -44,9 +45,36 @@ import { CreditTag } from "@/components/app/credit-tag"
 import { creditAgeDays, creditsAvailable } from "@/domain/rules/credit"
 import { familyDisplay } from "@/domain/rules/people"
 
+const PAPER_INSET = { x: 16, top: 64, bottom: 16 }
+// eslint-disable-next-line no-restricted-syntax -- ds-exception: the printed paper sits on a paper-grey backdrop (same grey as ZoomPaper)
+const PAPER_BACKDROP = "@[48rem]:bg-neutral-200/70"
+
 export type LineDraft = { id: string; courseId: string; classIds: string[]; startDate: string; periodsText: string; overlapRemark: string; backdateRemark?: string; leftover?: Leftover; seats?: Record<string, Seat>; creditId?: string }
 
-export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, defaultCourseIds, onClose, onSaved }: { invoice?: Invoice; defaultStudentId?: string; renewEntitlementId?: string; defaultCourseIds?: string[]; onClose: () => void; onSaved: (inv: Invoice) => void }) {
+/**
+ * owner 2026-11-30: the editor can be one TAB of a "new invoice" workspace (several children at once). It hands its state up (`onStatus`), lets the workspace save it
+ * (`api`) and lets the workspace lay out the top (tabs · the add-a-sibling prompt · the set / split switch) and, for a set, the ONE footer.
+ */
+export interface EditorApi { save: (create: boolean) => Result<Invoice>; preview: () => void }
+export interface EditorStatus { studentId: string; /** what blocks CREATING (and why) */ errors: string[]; /** what blocks saving a DRAFT */ draftErrors: string[]; hours: number; /** the live draft — for the "preview all tabs" option */ draft?: Invoice }
+export interface EditorWorkspace {
+  /** called after every render with the editor's current save / preview functions */
+  registerApi: (api: EditorApi) => void
+  onStatus: (s: EditorStatus) => void
+  /** this tab's key + every tab's key in order + the others' live drafts (for previewing all the invoices of the set) */
+  tabKey: string; order: string[]; drafts: Record<string, Invoice | undefined>
+  /** show every tab's paper next to the form, or only this one */
+  previewAll: boolean
+  /** the switch (this one / all) that sits above the preview */
+  previewBar?: React.ReactNode
+  top: React.ReactNode
+  /** replaces the footer buttons (a set has one button for all the tabs) */
+  footer?: React.ReactNode
+  /** the other tabs' drafts — their hours count for the Family Promotion like invoices made the same day */
+  others: { studentId: string; hours: number }[]
+}
+
+export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, defaultCourseIds, onClose, onSaved, workspace }: { invoice?: Invoice; defaultStudentId?: string; renewEntitlementId?: string; defaultCourseIds?: string[]; onClose: () => void; onSaved: (inv: Invoice) => void; workspace?: EditorWorkspace }) {
   const branch = useBranch()
   // NockAcademy has no bus service (owner 2026-11-05): no legs, no extra bus days, no Bus section
   const busOn = branchHasBus(branch)
@@ -101,6 +129,12 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
   // Family Promotion: switched on from the banner below (owner 2026-11-05); the % follows the tier the hours reach
   // sections work like an FAQ: opening one closes the others (owner 2026-11-05)
   const [openSec, setOpenSec] = useState(studentId ? 3 : 1)
+  // owner 2026-11-30: how wide the form column is (the rest is the paper) — dragged on the divider, remembered per browser
+  const inPanel = useInPanel()
+  const gridRef = useRef<HTMLDivElement>(null)
+  const [formW, setFormW] = useState<number | null>(() => { try { const v = Number(localStorage.getItem("nockerp-invoice-form-width")); return v > 0 ? v : null } catch { return null } })
+  const saveFormW = (w: number | null) => { setFormW(w); try { if (w) localStorage.setItem("nockerp-invoice-form-width", String(w)); else localStorage.removeItem("nockerp-invoice-form-width") } catch {} }
+  const startDrag = useEdgeDrag((x) => { const r = gridRef.current?.getBoundingClientRect(); if (r) saveFormW(Math.round(Math.min(Math.max(r.right - x, 320), Math.max(r.width - 260, 320)))) })
   const [previewing, setPreviewing] = useState(false) // owner 2026-11-23: paper preview before Create
   const [familyOn, setFamilyOn] = useState(invoice?.familyPromoPct != null)
   // how Family Promotion meets a branch promotion — the admin decides (owner 2026-11-17); the system starts on "best"
@@ -234,7 +268,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
   // the other children of this family at this branch
   const brothers = student?.familyId ? students.filter((x) => x.familyId === student.familyId && x.id !== studentId) : []
   const siblingHours = siblingInvoices.map((i) => ({ inv: i, hours: invoiceHours(invoiceTotals(i, ctx)) }))
-  const familyTier = studentId ? familyPromotion([{ studentId, hours: invoiceHours({ lines: baseLines }) }, ...siblingHours.map((s) => ({ studentId: s.inv.studentId, hours: s.hours }))]) : null
+  const familyTier = studentId ? familyPromotion([{ studentId, hours: invoiceHours({ lines: baseLines }) }, ...siblingHours.map((s) => ({ studentId: s.inv.studentId, hours: s.hours })), ...(workspace?.others ?? []).filter((o) => o.studentId && o.studentId !== studentId)]) : null
   const familyPct = familyOn && familyTier ? familyTier.pct : 0
   const totals = invoiceTotals({ ...draft, familyPromoPct: familyPct || undefined, familyMode: familyPct ? familyMode : undefined }, ctx)
   const errors = [
@@ -255,11 +289,21 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
   const wasCreated = !!invoice && invoice.status !== "draft"
   // owner 2026-11-24: no bank account at the branch → a Draft can be saved, but the invoice cannot be created until Global sends one
   const noBank = Bank.billingBlockReason(branch)
+  // the workspace (several children in tabs) saves this editor through `api` and reads its state through `onStatus`
+  const hoursNow = invoiceHours({ lines: baseLines })
+  const draftKey = workspace ? JSON.stringify(full) : ""
+  const statusKey = [studentId, createErrors.join("|"), errors.join("|"), !wasCreated && noBank ? noBank : "", hoursNow].join("§")
+  useEffect(() => {
+    workspace?.registerApi({ save: (create) => save(full, { submit: create }), preview: () => setPreviewing(true) })
+  })
+  useEffect(() => {
+    workspace?.onStatus({ studentId, errors: [...createErrors, ...(!wasCreated && noBank ? [noBank] : [])], draftErrors: errors, hours: hoursNow, draft: full })
+  }, [statusKey, draftKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <FormShell className="max-h-[92vh] sm:max-w-3xl lg:max-w-6xl" onClose={onClose} title={invoice ? `แก้ใบแจ้งหนี้ ${invoice.number ?? ""}` : "สร้างใบแจ้งหนี้"}
       description="ราคาและจำนวนคาบคำนวณจากตารางเรียนจริง (ข้ามวันหยุด) — ตัวเลขชุดเดียวกับที่จะอยู่ใน PDF"
-      footer={<>
+      footer={workspace?.footer ?? <>
         {/* owner 2026-11-24: Cancel sits on the left; the preview button is an icon only (tonal) */}
         <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>
         {(createErrors.length > 0 || (!wasCreated && noBank)) && <span className="mr-auto text-xs text-danger">{createErrors[0] ?? noBank}</span>}
@@ -270,8 +314,12 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
         {previewing && <InvoicePreview draft={full} onClose={() => setPreviewing(false)} />}
         <div data-invoice-editor className="@container h-full">
         {/* owner 2026-11-24: no button — drag the panel wider and the preview appears by itself; the form stops at 28rem and every extra pixel goes to the preview */}
-        <div className="@[48rem]:h-full @[48rem]:grid @[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] @[48rem]:gap-4">
-        <div className="min-w-0 space-y-4 @[48rem]:border-l @[48rem]:pl-4">
+        <div ref={gridRef} style={{ "--form-w": `${formW ?? 448}px` } as React.CSSProperties} className={`@[48rem]:h-full @[48rem]:grid @[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,var(--form-w))] ${inPanel ? "@[48rem]:gap-0" : "@[48rem]:gap-4"}`}>
+        <div className={`relative min-w-0 space-y-4 ${inPanel ? "@[48rem]:pl-4" : "@[48rem]:border-l @[48rem]:pl-4"}`}>
+        {/* owner 2026-11-30: the divider between the paper and the form is draggable like the panel edge (double-click = back to 28rem) */}
+        <div role="separator" aria-orientation="vertical" aria-label="ลากเพื่อขยาย / ย่อ" title="ลากเพื่อขยาย / ย่อ · ดับเบิลคลิก = ขนาดเดิม" onPointerDown={startDrag} onDoubleClick={() => saveFormW(null)}
+          className={`group/divider absolute z-10 hidden w-3 ${inPanel ? "-bottom-4 -left-1.5 -top-4" : "inset-y-0 -left-2.5"} cursor-col-resize touch-none @[48rem]:block`}><span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-transparent transition-colors group-hover/divider:bg-primary/40 group-active/divider:bg-primary" /></div>
+        {workspace?.top}
 
         <Section n={1} open={openSec === 1} onToggle={() => setOpenSec(openSec === 1 ? 0 : 1)} summary={student ? `${student.nickname} · ${student.grade}` : "ยังไม่ได้เลือก"} title="Student">
         <div className="space-y-1">
@@ -280,7 +328,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
             <div className="flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm">
               <span className="font-medium">{student.nickname}</span><span className="text-xs text-muted-foreground">{student.grade} · {student.name}</span>
               {student.imported && <span className="rounded-full bg-info-soft px-2 py-0.5 text-2xs text-info-ink">นักเรียนเก่า</span>}
-              {!invoice && <Button variant="link" size="inline" type="button" className="ml-auto text-xs text-primary underline" onClick={() => setPicking(true)}>เปลี่ยน</Button>}
+              {!invoice && !workspace && <Button variant="link" size="inline" type="button" className="ml-auto text-xs text-primary underline" onClick={() => setPicking(true)}>เปลี่ยน</Button>}
             </div>
           ) : (
             <Button type="button" variant="outline" className="w-full justify-start" onClick={() => setPicking(true)}><UserRoundSearchIcon /> เลือกนักเรียน / Lead</Button>
@@ -579,9 +627,12 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
         </Section>
         </div>
         {/* owner 2026-11-24: the paper preview sits next to the form while filling it (wide screens); phones keep the "ดูตัวอย่าง" button */}
-        <aside className="hidden @[48rem]:order-first @[48rem]:sticky @[48rem]:top-0 @[48rem]:block @[48rem]:self-start" aria-label="ตัวอย่างใบแจ้งหนี้">
-          <p className="mb-1.5 text-xs text-muted-foreground">ตัวอย่างใบแจ้งหนี้ — ยังไม่มีเลข (Admin ออกเลขหลังอนุมัติ)</p>
-          {studentId ? <InvoicePaper draft={full} className="max-h-[calc(100dvh-16rem)] overflow-auto rounded-xl bg-muted" /> : <p className="grid h-48 place-items-center rounded-xl bg-muted/50 text-xs text-muted-foreground">เลือกนักเรียนเพื่อดูตัวอย่าง</p>}
+        <aside className={`hidden min-h-0 @[48rem]:order-first @[48rem]:flex @[48rem]:flex-col ${inPanel ? `@[48rem]:relative @[48rem]:-my-4 @[48rem]:-ml-4 ${PAPER_BACKDROP}` : ""}`} aria-label="ตัวอย่างใบแจ้งหนี้">
+          {/* owner 2026-11-30: the "no number yet" note is an ⓘ after the switch, not a line of text. In a panel the paper box fills the whole grey side and scrolls UNDER the switch, which always stays on top */}
+          <div className={inPanel ? "absolute left-4 top-4 z-20 flex items-center gap-2 @[48rem]:[&>div]:mb-0" : "mb-2 flex items-center gap-2"}>{workspace?.previewBar}<InfoTip text="ตัวอย่างใบแจ้งหนี้ — ยังไม่มีเลข (Admin ออกเลขหลังอนุมัติ)" /></div>
+          {workspace?.previewAll && workspace.order.length > 1 ? (
+            <InvoicePapers floating className="min-h-0 flex-1 overflow-auto" inset={inPanel ? PAPER_INSET : undefined} drafts={workspace.order.map((k) => (k === workspace.tabKey ? full : workspace.drafts[k])).filter((d): d is Invoice => !!d?.studentId)} />
+          ) : studentId ? <InvoicePaper floating draft={full} className="min-h-0 flex-1 overflow-auto" inset={inPanel ? PAPER_INSET : undefined} /> : <p className="grid h-48 place-items-center rounded-xl bg-muted/50 text-xs text-muted-foreground">เลือกนักเรียนเพื่อดูตัวอย่าง</p>}
         </aside>
         </div></div>
     </FormShell>

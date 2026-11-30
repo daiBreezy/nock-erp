@@ -30,7 +30,8 @@ export type FamilyFormOnly = "family" | "newParent" | { parent: number }
 export function FamilyForm({ family, initialName, initialParent, only, onClose, onSaved }: { family?: Family; initialName?: string; initialParent?: { name: string; phone?: string }; /** owner 2026-11-25: edit ONE thing — the family's own fields, one guardian, or a new guardian (unset = everything, as when creating a family) */ only?: FamilyFormOnly; onClose: () => void; onSaved?: (f: Family) => void }) {
   const save = useStore((s) => s.saveFamily)
   // owner 2026-11-19: a Liclass branch writes names surname-first
-  const branchSf = useBranch().brand === "liclass"
+  const branch = useBranch()
+  const branchSf = branch.brand === "liclass"
   const families = useStore((s) => s.families)
   const students = useStore((s) => s.students)
   const [dupes, setDupes] = useState<DuplicateHit<Family>[] | null>(null)
@@ -129,7 +130,7 @@ export function FamilyForm({ family, initialName, initialParent, only, onClose, 
         <p className="text-sm font-semibold">{t.family}</p>
         <div className="rounded-2xl border p-3">
           <FamilyFields t={t} value={fam} onChange={(patch) => setFam((x) => ({ ...x, ...patch }))} parentLast={rows[primaryIdx]?.draft.last ?? ""}
-            errors={{ name: err("name"), postcode: err("postcode") }} />
+            errors={{ name: err("name"), postcode: err("postcode") }} branchProvince={branch.province} />
         </div>
       </section>}
       {dupes && (

@@ -236,6 +236,52 @@ export function ShowMenu({ label, items, pick }: {
   )
 }
 
+/**
+ * Design System › FilterMenu (2026-11-30, owner): a "pick several" filter folded into ONE chip — grouped checkboxes (Billing: what an invoice
+ * contains / what lowered it). Same grey pill as ShowMenu; it names what is picked ("รายการในใบ · รถ, หนังสือ +1") and a clear row empties it.
+ */
+export function FilterMenu({ label, groups, onClear }: {
+  label: string
+  groups: { label: string; items: { key: string; label: string; icon?: React.ComponentType<{ className?: string }>; on: boolean; count?: number; onChange: (v: boolean) => void }[] }[]
+  onClear: () => void
+}) {
+  const on = groups.flatMap((g) => g.items.filter((i) => i.on))
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={
+        <button type="button" aria-label={label}
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap outline-none transition-colors hover:bg-input/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
+      }>
+        {label}{on.length > 0 && <> · {on.slice(0, 2).map((i) => i.label).join(", ")}{on.length > 2 && ` +${on.length - 2}`}</>}
+        <ChevronDownIcon className="size-4 text-muted-foreground" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto min-w-52">
+        {groups.map((g, gi) => (
+          <Fragment key={g.label}>
+            {gi > 0 && <DropdownMenuSeparator />}
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>{g.label}</DropdownMenuLabel>
+              {g.items.map((i) => (
+                <DropdownMenuItem key={i.key} closeOnClick={false} onClick={() => i.onChange(!i.on)}>
+                  <Checkbox checked={i.on} tabIndex={-1} aria-hidden className="pointer-events-none" />
+                  {i.icon && <i.icon className="size-4 text-muted-foreground" />}
+                  {i.label}{i.count !== undefined && <span className="ml-auto rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">{i.count}</span>}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
+          </Fragment>
+        ))}
+        {on.length > 0 && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem closeOnClick={false} onClick={onClear} className="text-muted-foreground">ล้างตัวกรอง</DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
 export interface SegmentOption<T extends string> { value: T; label: React.ReactNode; icon?: React.ComponentType<{ className?: string }>; title?: string }
 
 /**

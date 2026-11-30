@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { fmtDate, fmtDateTime, fmtMoney, toDateStr } from "@/domain/dates"
 import { declineLabel } from "@/domain/rules/enroll-decline"
+import { prefSummary } from "@/domain/rules/enroll-slots"
 import { slipsCheck } from "@/domain/rules/form-hub"
 import * as Bill from "@/domain/rules/billing"
 import { matchExistingFamily } from "@/domain/rules/people"
@@ -210,6 +211,7 @@ function ApproveDialog({ sub, onClose, onDone }: { sub: EnrollSubmission; onClos
               {/* older forms asked the parent for these — still shown when they're there */}
               {c.classIds?.length ? <p>เลือกคลาส: <span className="text-foreground">{c.classIds.map((id) => { const k = s.classes.find((x) => x.id === id); return k ? `${k.name} · ${DAYS[k.weekday]} ${k.start}` : "คลาสที่ปิดไปแล้ว" }).join(" / ")}</span></p> : null}
               {c.subjects.length > 0 && <p>อยากเรียน: <span className="text-foreground">{c.subjects.join(", ")}</span>{c.pkg !== "unsure" ? ` · ${PKG[c.pkg]}` : ""}</p>}
+              {(c.days || c.slots) && <p>ที่สะดวก: <span className="text-foreground">{prefSummary(c)}</span></p>}
               {c.times.length > 0 && <p>สะดวก: <span className="text-foreground">{c.times.map(timeLabel).join(", ")}</span></p>}
               <p>{c.startDate ? <>อยากเริ่ม: <span className="text-foreground">{fmtDate(c.startDate, { weekday: true })}</span></> : "วันเริ่ม: ตามใบแจ้งหนี้"}{c.bus ? ` · รถรับส่ง${c.busLeg === "pickup" ? " ขาไป" : c.busLeg === "dropoff" ? " ขากลับ" : " ไป-กลับ"}` : ""}</p>
               {c.placement && <p className="text-warning">ขอให้ครูประเมินระดับในคาบแรก (จะบันทึกในโน้ตนักเรียน)</p>}

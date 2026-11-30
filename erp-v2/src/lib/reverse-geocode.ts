@@ -3,7 +3,7 @@
 // uses. The prototype calls it straight from the browser; the real system should use its own geocoder (Nominatim asks for
 // at most 1 request/second and is not meant for production traffic).
 
-export interface FoundAddress { province: string; postcode: string; line: string; area: string }
+export interface FoundAddress { province: string; postcode: string; line: string; area: string; /** owner 2026-11-30: kept apart so they can fill the dropdowns */ district: string; subdistrict: string }
 
 interface Nominatim { address?: Record<string, string> }
 
@@ -15,7 +15,7 @@ export function addressFromNominatim(j: Nominatim): FoundAddress | null {
   const sub = (a.suburb ?? a.subdistrict ?? a.quarter ?? a.neighbourhood ?? a.village ?? "").trim()
   const district = (a.city_district ?? a.district ?? a.county ?? "").trim()
   const line = [a.house_number, a.road].filter(Boolean).join(" ").trim()
-  const found = { province, postcode: (a.postcode ?? "").trim(), line, area: [sub, district].filter(Boolean).join(" ") }
+  const found = { province, postcode: (a.postcode ?? "").trim(), line, area: [sub, district].filter(Boolean).join(" "), district, subdistrict: sub }
   return found.province || found.postcode || found.line || found.area ? found : null
 }
 

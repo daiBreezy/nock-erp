@@ -6,7 +6,7 @@ import type { Brand, FormLang, FormToken, FormPrefill, FormSubjectOffer, FormTyp
 // Staff side: mint a one-time link for a lead, carrying the offered slots the admin picked
 // ("ส่งฟอร์ม" flow in LeadSheet / Inbox).
 export async function POST(req: Request) {
-  let body: { type?: FormType; leadId?: string; branchId?: string; conversationId?: string | null; offers?: FormSubjectOffer[]; grades?: string[]; branchName?: string; brand?: Brand; bus?: boolean; sources?: string[]; lang?: FormLang; prefill?: FormPrefill; subjectNames?: FormToken["subjectNames"]; visit?: FormToken["visit"] }
+  let body: { type?: FormType; leadId?: string; branchId?: string; conversationId?: string | null; offers?: FormSubjectOffer[]; grades?: string[]; branchName?: string; provinceCode?: string; brand?: Brand; bus?: boolean; sources?: string[]; lang?: FormLang; prefill?: FormPrefill; subjectNames?: FormToken["subjectNames"]; visit?: FormToken["visit"] }
   try {
     body = await req.json()
   } catch {
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   const token = await createToken({
     type: body.type, leadId: body.leadId, branchId: body.branchId,
     conversationId: body.conversationId ?? null, offers: body.offers, grades: body.grades ?? [],
-    branchName: body.branchName, brand: body.brand, bus: body.bus, sources: body.sources, lang: body.lang, prefill: body.prefill, subjectNames: body.subjectNames, visit: body.visit,
+    branchName: body.branchName, provinceCode: body.provinceCode, brand: body.brand, bus: body.bus, sources: body.sources, lang: body.lang, prefill: body.prefill, subjectNames: body.subjectNames, visit: body.visit,
   })
   return NextResponse.json({ ok: true, token })
 }
@@ -32,10 +32,10 @@ export async function GET(req: Request) {
   if (new URL(req.url).searchParams.get("peek") === "1") {
     const t = await peekToken(token)
     if (!t) return NextResponse.json({ ok: false, error: "ลิงก์นี้ไม่ถูกต้อง" })
-    return NextResponse.json({ ok: true, type: t.type, offers: t.offers, grades: t.grades, branchName: t.branchName, bus: t.bus, used: t.used, brand: t.brand, sources: t.sources, subjectNames: t.subjectNames, lang: t.lang })
+    return NextResponse.json({ ok: true, type: t.type, offers: t.offers, grades: t.grades, branchName: t.branchName, provinceCode: t.provinceCode, bus: t.bus, used: t.used, brand: t.brand, sources: t.sources, subjectNames: t.subjectNames, lang: t.lang })
   }
   const check = await checkToken(token)
   if (!check.ok) return NextResponse.json(check)
   const t = check.token
-  return NextResponse.json({ ok: true, type: t.type, offers: t.offers, grades: t.grades, branchName: t.branchName, brand: t.brand ?? "nockacademy", bus: t.bus, sources: t.sources, lang: t.lang ?? "th", subjectNames: t.subjectNames ?? {}, prefill: t.prefill ?? null, visit: t.visit ?? (t.type === "trial" ? "separate" : "same") })
+  return NextResponse.json({ ok: true, type: t.type, offers: t.offers, grades: t.grades, branchName: t.branchName, provinceCode: t.provinceCode, brand: t.brand ?? "nockacademy", bus: t.bus, sources: t.sources, lang: t.lang ?? "th", subjectNames: t.subjectNames ?? {}, prefill: t.prefill ?? null, visit: t.visit ?? (t.type === "trial" ? "separate" : "same") })
 }

@@ -8,9 +8,12 @@
 //   StudentFields — one child: name, nickname, English names, gender, grade, birthday, school, note
 // Labels come from the form's dictionary (TH / EN / JP) — the admin panels use the Thai one.
 
-import { PlusIcon, TrashIcon, CheckIcon } from "lucide-react"
+import { useRef, useState } from "react"
+import { PlusIcon, TrashIcon, CheckIcon, LocateFixedIcon } from "lucide-react"
 import { MapPin } from "@/app/liff/form/map-pin"
 import { reverseGeocode } from "@/lib/reverse-geocode"
+import { loadDistricts, useThaiGeo } from "@/lib/thai-geo"
+import { composeArea, isBangkok, matchName, normalizeProvince, zipCandidates } from "@/domain/rules/th-address"
 import { MultiPick } from "@/components/app/multi-pick"
 import { DICT, REL_KEYS, relFromStored, relToStored, SOURCE_KEYS, type RelKey } from "@/app/liff/form/i18n"
 import { InfoTip } from "@/components/app/info-tip"
@@ -134,10 +137,12 @@ export function ParentFields({ t, value: p, onChange, linked, errors = {}, bareN
   )
 }
 
-export function FamilyFields({ t, value: f, onChange, parentLast, errors = {}, hideName, busOffered, extras, sourceOptions }: {
+export function FamilyFields({ t, value: f, onChange, parentLast, errors = {}, hideName, busOffered, extras, sourceOptions, branchProvince }: {
   t: FieldsDict; value: FamilyDraft; onChange: (patch: Partial<FamilyDraft>) => void; parentLast: string; errors?: Errors
   /** owner 2026-11-19: the branch runs a bus → "Bus use?" decides whether the location block shows (no bus = the address block is always there) */
   busOffered?: boolean
+  /** the branch's province code — the address list puts that province first */
+  branchProvince?: string
   /** the parent's form only: who told you about us (free text) + the PDPA photo question */
   extras?: boolean
   /** owner 2026-11-19: this branch's own "how did you hear about us" list — unset = the standard channels */
@@ -154,7 +159,7 @@ export function FamilyFields({ t, value: f, onChange, parentLast, errors = {}, h
         <F label={optional(t, t.familyNameEn)}><Input lang="en" value={f.nameEn} placeholder="English" onChange={(e) => onChange({ nameEn: e.target.value })} /></F>
       </Group>}
       <FamilyAcquisition {...parts} first={hideName} />
-      <FamilyBus {...parts} />
+      <FamilyBus {...parts} branchProvince={branchProvince} />
       <FamilyPdpa t={t} f={f} onChange={onChange} />
       <FamilyTax t={t} f={f} onChange={onChange} />
     </div>
@@ -182,7 +187,9 @@ export function FamilyAcquisition({ t, f, onChange, sourceOptions, extras, first
   )
 }
 
-export function FamilyBus({ t, f, onChange, errors = {}, busOffered, first }: PartProps & { errors?: Errors; busOffered?: boolean; first?: boolean }) {
+export function FamilyBus({ t, f, onChange, errors = {}, busOffered, first, branchProvince, optionalAddress }: PartProps & { errors?: Errors; busOffered?: boolean; /** the branch's province code (the address list puts it first) */ branchProvince?: string; first?: boolean; /** owner 2026-11-30 (the parent's form): a branch with no bus folds the address behind "ต้องการให้ที่อยู่" (off at first; the map stays inside) */ optionalAddress?: boolean }) {
+  const hasAddress = !!(f.address || f.province || f.postcode || f.location || f.addressNote)
+  const [give, setGive] = useState(hasAddress)
   return (
     <>
       {busOffered && (
@@ -197,10 +204,12 @@ export function FamilyBus({ t, f, onChange, errors = {}, busOffered, first }: Pa
           )}
         </Group>
       )}
-      {(!busOffered || f.busUse) && (
-        <Group title={optional(t, t.address)} sub={t.pinSub} first={first && !busOffered}>
-          <AddressFields t={t} value={f} onChange={onChange} errors={errors} />
-        </Group>
+      {!busOffered && optionalAddress ? (
+        // not everyone wants to give an address — folded by default; un-ticking clears what was typed; the locate Button shows only while it is ticked
+        <AddressFields t={t} value={f} onChange={onChange} errors={errors} sub={t.pinSub} first={first} branchProvince={branchProvince} open={give}
+          lead={<label className="flex items-start gap-2 text-sm"><Checkbox checked={give} className="mt-0.5" onCheckedChange={(v) => { setGive(!!v); if (!v) onChange({ address: "", parts: {}, province: "", postcode: "", location: undefined, addressNote: "" }) }} /><span><span className="font-semibold">{t.giveAddress}</span><span className="block text-xs text-muted-foreground">{t.addressSub}</span></span></label>} />
+      ) : (busOffered ? f.busUse : true) && (
+        <AddressFields t={t} value={f} onChange={onChange} errors={errors} title={optional(t, t.address)} sub={t.pinSub} first={first && !busOffered} branchProvince={branchProvince} />
       )}
     </>
   )
@@ -209,10 +218,10 @@ export function FamilyBus({ t, f, onChange, errors = {}, busOffered, first }: Pa
 export function FamilyPdpa({ t, f, onChange, noTitle }: PartProps & { /** the section card above already carries the title */ noTitle?: boolean }) {
   return (
         <Group title={noTitle ? undefined : t.pdpaTitle} sub={t.pdpaSub} first={noTitle}>
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             {(["allow", "blur", "deny"] as const).map((k) => (
               <Button variant="row" size="inline" key={k} type="button" aria-pressed={f.pdpa === k} onClick={() => onChange({ pdpa: k })}
-                className={cn("flex w-full items-start gap-3 rounded-2xl border px-3 py-2.5 text-left text-sm", f.pdpa === k ? "border-primary bg-primary/10" : "hover:bg-muted")}>
+                className={cn("flex w-full items-start gap-3 rounded-2xl border px-3 py-1.5 text-left text-sm leading-snug", f.pdpa === k ? "border-primary bg-primary/10" : "hover:bg-muted")}>
                 <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border", f.pdpa === k && "border-primary bg-primary text-primary-foreground")}>{f.pdpa === k && <CheckIcon className="size-3.5" />}</span>
                 <span className="min-w-0 flex-1">{t.pdpa[k]}</span>
               </Button>
@@ -319,26 +328,75 @@ export function StudentFields({ t, value: s, onChange, grades, gradeLabel = (g) 
 
 export type AddressDraft = Pick<FamilyDraft, "address" | "parts" | "province" | "postcode" | "location" | "addressNote">
 
-/** map pin + the lean address fields (owner 2026-11-09): province → postcode → address line → sub-district / district → directions.
- *  The LINE form, the admin family panel AND the parent app's "pin home" page all use this one block. `address` is recomposed from the parts. */
-export function AddressFields({ t, value: f, onChange, errors = {} }: { t: FieldsDict; value: AddressDraft; onChange: (patch: Partial<AddressDraft>) => void; errors?: Errors }) {
-  const setPart = (k: keyof AddressParts, v: string) => { const parts = { ...f.parts, [k]: v }; onChange({ parts, address: composeAddress(parts) }) }
-  // owner 2026-11-18: "ใช้ตำแหน่งปัจจุบัน" fills province / postcode / address / area from the pin — what the map cannot know stays for the parent
+/** the two growing boxes of the address (the line and the directions) look the same — same padding / font, only the starting height differs: 1 line / 2 lines */
+const GROWING = "py-2"
+
+/** map pin + the address as dropdowns (owner 2026-11-30): province → district (เขต / อำเภอ) → sub-district (แขวง / ตำบล) → post code → address line → directions.
+ *  The locate Button sits on the heading line. Provinces are ordered for the branch (its own, Bangkok, Chonburi, then A–Z); the post code fills itself from the
+ *  sub-district (a district alone fills it only when it has one code) and is a dropdown when there is more than one. `address` is recomposed from the parts.
+ *  The LINE form, the admin family panel AND the parent app's "pin home" page all use this one block. */
+export function AddressFields({ t, value: f, onChange, errors = {}, title, sub, first, branchProvince, lead, open = true }: { t: FieldsDict; value: AddressDraft; onChange: (patch: Partial<AddressDraft>) => void; errors?: Errors; /** the heading (the form's own sections pass it; the parent app has its own) */ title?: string; sub?: string; first?: boolean; branchProvince?: string; /** owner 2026-11-30: something in place of the heading — the "ต้องการให้ที่อยู่" tick; the locate Button then sits on ITS line */ lead?: React.ReactNode; /** false = only the heading line (the tick, no Button, no map, no fields) */ open?: boolean }) {
+  const locateRef = useRef<(() => void) | null>(null)
+  const province = normalizeProvince(f.province)
+  const { provinces, districts } = useThaiGeo(province, branchProvince)
+  const bkk = isBangkok(province)
+  const district = f.parts.district ?? "", subdistrict = f.parts.subdistrict ?? ""
+  const subs = districts.find((d) => d.name === district)?.subs ?? []
+  const zips = district ? zipCandidates(districts, district, subdistrict || undefined) : []
+  const setParts = (patch: Partial<AddressParts>, rest: Partial<AddressDraft> = {}) => { const parts = { ...f.parts, ...patch }; onChange({ ...rest, parts, address: composeAddress(parts) }) }
+  const setPart = (k: keyof AddressParts, v: string) => setParts({ [k]: v })
+  const pickProvince = (p: string) => setParts({ district: "", subdistrict: "", area: "" }, { province: p, postcode: "" })
+  const pickDistrict = (d: string) => { const z = zipCandidates(districts, d); setParts({ district: d, subdistrict: "", area: composeArea(province, d) }, { postcode: z.length === 1 ? z[0] : "" }) }
+  const pickSub = (sb: string) => setParts({ subdistrict: sb, area: composeArea(province, district, sb) }, { postcode: zipCandidates(districts, district, sb)[0] ?? "" })
+  // "ใช้ตำแหน่งปัจจุบัน": the pin's coordinates → province / district / sub-district (matched to the lists) / post code / the street line; what the map cannot know stays for the parent
   const fill = async (ll: { lat: number; lng: number }) => {
     const a = await reverseGeocode(ll.lat, ll.lng)
     if (!a) return
-    const parts = { ...f.parts, ...(a.line ? { line: a.line } : {}), ...(a.area ? { area: a.area } : {}) }
-    onChange({ ...(a.province ? { province: a.province } : {}), ...(a.postcode ? { postcode: a.postcode } : {}), parts, address: composeAddress(parts) })
+    const prov = (provinces ?? []).includes(normalizeProvince(a.province)) ? normalizeProvince(a.province) : ""
+    const ds = prov ? await loadDistricts(prov) : []
+    const dist = matchName(ds.map((d) => d.name), a.district) ?? ""
+    const sb = dist ? matchName((ds.find((d) => d.name === dist)?.subs ?? []).map((x) => x.name), a.subdistrict) ?? "" : ""
+    const z = dist ? zipCandidates(ds, dist, sb || undefined) : []
+    const postcode = a.postcode && (!z.length || z.includes(a.postcode)) ? a.postcode : z.length === 1 || sb ? z[0] ?? "" : ""
+    const parts = { ...f.parts, ...(a.line ? { line: a.line } : {}), district: dist, subdistrict: sb, area: prov && dist ? composeArea(prov, dist, sb) : a.area }
+    onChange({ province: prov || a.province, postcode, parts, address: composeAddress(parts) })
   }
+  const heading = (
+    <div className="flex items-start gap-2">
+      <div className="min-w-0 flex-1">{lead ?? <>{title && <p className="text-sm font-semibold">{title}</p>}{sub && <p className="text-xs text-muted-foreground">{sub}</p>}</>}</div>
+      {open && <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={() => locateRef.current?.()}><LocateFixedIcon /> {t.locate}</Button>}
+    </div>
+  )
+  if (!open) return <section className={cn("space-y-2.5", (title || lead) && !first && "border-t pt-4")}>{heading}</section>
+  const listed = !!provinces?.length
+  const provinceOptions = [...(provinces ?? []), ...(province && !(provinces ?? []).includes(province) ? [province] : [])].map((p) => ({ value: p, label: p }))
   return (
-    <>
-      <MapPin value={f.location} onChange={(location) => onChange({ location })} onLocate={fill} locateLabel={t.locate} />
-      <F label={t.province}><Input value={f.province} onChange={(e) => onChange({ province: e.target.value })} /></F>
-      <F label={t.postcode} error={errors.postcode}><Input inputMode="numeric" maxLength={5} value={f.postcode} onChange={(e) => onChange({ postcode: e.target.value })} /></F>
-      <F label={t.addrPart.line}><Input value={f.parts.line ?? ""} placeholder={t.addrLinePh} onChange={(e) => setPart("line", e.target.value)} /></F>
-      <F label={t.addrPart.area}><Input value={f.parts.area ?? ""} placeholder={t.addrAreaPh} onChange={(e) => setPart("area", e.target.value)} /></F>
-      <F label={t.addressNote}><Textarea rows={2} value={f.addressNote} onChange={(e) => onChange({ addressNote: e.target.value })} placeholder={t.addressNotePh} /></F>
-    </>
+    <section className={cn("space-y-2.5", (title || lead) && !first && "border-t pt-4")}>
+      {heading}
+      {lead && sub && <p className="text-xs text-muted-foreground">{sub}</p>}
+      <MapPin value={f.location} onChange={(location) => onChange({ location })} onLocate={fill} locateLabel={t.locate} hideLocate locateRef={locateRef} />
+      {listed || provinces === null ? (
+        <>
+          <F label={t.province}><NativeSelect value={province} placeholder={t.pickProvince} disabled={provinces === null} onChange={(e) => pickProvince(e.target.value)} options={provinceOptions} /></F>
+          <F label={bkk ? t.districtBkk : t.district}><NativeSelect value={district} placeholder={t.pickDistrict} disabled={!province || !districts.length} onChange={(e) => pickDistrict(e.target.value)} options={districts.map((d) => ({ value: d.name, label: d.name }))} /></F>
+          <F label={bkk ? t.subdistrictBkk : t.subdistrict}><NativeSelect value={subdistrict} placeholder={t.pickDistrict} disabled={!district} onChange={(e) => pickSub(e.target.value)} options={subs.map((x) => ({ value: x.name, label: x.name }))} /></F>
+          <F label={t.postcode} error={errors.postcode}>
+            {zips.length > 1
+              ? <NativeSelect value={f.postcode} placeholder={t.pickZip} onChange={(e) => onChange({ postcode: e.target.value })} options={zips.map((z) => ({ value: z, label: z }))} />
+              : <Input inputMode="numeric" maxLength={5} value={f.postcode} onChange={(e) => onChange({ postcode: e.target.value })} />}
+          </F>
+        </>
+      ) : (
+        <>
+          {/* the list could not be loaded (offline / server) — plain fields, nothing is lost */}
+          <F label={t.province}><Input value={f.province} onChange={(e) => onChange({ province: e.target.value })} /></F>
+          <F label={t.addrPart.area}><Input value={f.parts.area ?? ""} placeholder={t.addrAreaPh} onChange={(e) => setPart("area", e.target.value)} /></F>
+          <F label={t.postcode} error={errors.postcode}><Input inputMode="numeric" maxLength={5} value={f.postcode} onChange={(e) => onChange({ postcode: e.target.value })} /></F>
+        </>
+      )}
+      <F label={t.addrPart.line}><Textarea rows={1} className={`${GROWING} min-h-11`} value={f.parts.line ?? ""} placeholder={t.addrLinePh} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault() }} onChange={(e) => setPart("line", e.target.value)} /></F>
+      <F label={t.addressNote}><Textarea rows={2} className={`${GROWING} min-h-[4.25rem]`} value={f.addressNote} onChange={(e) => onChange({ addressNote: e.target.value })} placeholder={t.addressNotePh} /></F>
+    </section>
   )
 }
 

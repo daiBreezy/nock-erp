@@ -52,6 +52,8 @@ export const TAG_HUE = {
   chatFlag: { followUp: "orange" },
   /** someone in the family has a birthday today (owner 2026-11-20) — pink, none of the system colours */
   birthday: { today: "pink" },
+  /** what an invoice is about (owner 2026-11-30): the icons in the Billing list — none of the system colours red / yellow / green; credit = the Credit tag's rose */
+  invoiceFacet: { period: "indigo", bus: "sky", book: "violet", exam: "teal", discount: "pink", concession: "orange", credit: "rose" },
   studentFlow: { start: "emerald", new: "sky", returning: "violet", active: "emerald", paused: "gray", grace: "amber", future: "indigo", lost: "red" },
 } as const satisfies Record<string, Record<string, Hue>>
 export type TagFamily = keyof typeof TAG_HUE

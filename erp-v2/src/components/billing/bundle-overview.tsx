@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState } from "react"
-import { CheckIcon, FileTextIcon, PlusIcon, ReceiptIcon, MessagesSquareIcon, SendIcon, Trash2Icon, UnlinkIcon, WalletIcon, XCircleIcon } from "lucide-react"
+import { CheckIcon, FileTextIcon, PencilIcon, PlusIcon, ReceiptIcon, MessagesSquareIcon, SendIcon, Trash2Icon, UnlinkIcon, WalletIcon, XCircleIcon } from "lucide-react"
 import { ForceApprove } from "@/components/app/force-approve"
 import { PaymentRefInput } from "./payment-ref"
 import { MathGate } from "@/components/app/math-gate"
@@ -33,7 +33,7 @@ import { invoiceTone } from "./status"
  * The family set as ONE thing (owner 2026-11-05): the children's invoices linked from the start, worked on together —
  * one PDF, one message, one approval, one slip, one choice of receipts. The children's own tabs sit next to this one.
  */
-export function BundleOverview({ members, onOpen, onAddChild, onDeleted, onDeletedOne, tabs }: { members: Invoice[]; onOpen: (id: ID) => void; onAddChild: (studentId: ID) => void; /** the whole set was deleted */ onDeleted: () => void; /** one child's invoice was deleted — move on to what is left of the set */ onDeletedOne: (remaining: ID[]) => void; tabs?: React.ReactNode }) {
+export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDeleted, onDeletedOne, tabs }: { members: Invoice[]; onOpen: (id: ID) => void; onAddChild: (studentId: ID) => void; /** open every child's editor as tabs, one Save */ onEditSet: () => void; /** the whole set was deleted */ onDeleted: () => void; /** one child's invoice was deleted — move on to what is left of the set */ onDeletedOne: (remaining: ID[]) => void; tabs?: React.ReactNode }) {
   const me = useStore((s) => s.me())
   const students = useStore((s) => s.students)
   const families = useStore((s) => s.families)
@@ -55,6 +55,8 @@ export function BundleOverview({ members, onOpen, onAddChild, onDeleted, onDelet
   const famLabel = fam ? familyDisplay(fam.name) : "ครอบครัว"
   const grand = rows.reduce((a, r) => a + r.total, 0)
   const allDraft = members.every((x) => x.status === "draft")
+  // owner 2026-11-30: no merge and no split once any invoice in the set has a Run no.
+  const canRegroup = members.every((x) => Bill.hasNoRunNo(x))
   // each child keeps their own message (editable here or in their tab — both are the same data)
   const [notes, setNotes] = useState<Record<ID, string>>(() => Object.fromEntries(members.map((m) => [m.id, m.noteToParent || Bill.lastNoteFor(m.studentId, invoices, m.id)])))
   const anyNote = members.some((m) => (notes[m.id] ?? m.noteToParent).trim())
@@ -274,10 +276,11 @@ export function BundleOverview({ members, onOpen, onAddChild, onDeleted, onDelet
               </Button>
               <Pill tone={invoiceTone(inv)}>{Bill.invoiceStatusLabel(inv)}</Pill>
               <span className="w-24 text-right tabular-nums">{fmtMoney(total)}</span>
-              {allDraft && manage && members.length > 2 && <Button size="icon-xs" variant="ghost" aria-label="ถอดออกจากชุด" onClick={() => report(act.unlink(inv.id), "ถอดออกจากชุดแล้ว")}><UnlinkIcon /></Button>}
+              {canRegroup && <Button size="icon-xs" variant="ghost" aria-label={members.length > 2 ? "ถอดออกจากชุด" : "แยกเป็นใบๆ"} onClick={() => report(act.unlink(inv.id), members.length > 2 ? "ถอดออกจากชุดแล้ว" : "แยกเป็นใบๆ แล้ว")}><UnlinkIcon /></Button>}
             </div>
           ))}
           <div className="flex items-center gap-2 bg-muted/40 p-2.5 text-sm font-semibold"><span className="flex-1">ยอดรวมทั้งชุด</span><span className="tabular-nums">{fmtMoney(grand)}</span></div>
+          {manage && !canRegroup && <p className="p-2.5 text-xs text-muted-foreground">มีใบที่ออกเลข Run no. แล้ว — แยกหรือรวมชุดไม่ได้</p>}
         </section>
 
         {allDraft && manage && (() => {
@@ -321,23 +324,24 @@ export function BundleOverview({ members, onOpen, onAddChild, onDeleted, onDelet
             // with running numbers = real documents → void the set with a reason
             !voiding && !members.every((x) => Bill.hasNoRunNo(x)) && members.every((x) => x.payments.length === 0) && { label: "ยกเลิกทั้งชุด", icon: XCircleIcon, destructive: true, onClick: () => setVoiding(true) },
           ]} />
+          {canRegroup && <Button variant="outline" className="ml-auto" onClick={onEditSet}><PencilIcon /> แก้ไขทั้งชุด</Button>}
           {drafts.length > 0 && (
-            <Button className="ml-auto" onClick={generateAll}><FileTextIcon /> สร้างใบแจ้งหนี้ทั้งชุด</Button>
+            <Button className={canRegroup ? undefined : "ml-auto"} onClick={generateAll}><FileTextIcon /> สร้างใบแจ้งหนี้ทั้งชุด</Button>
           )}
           {drafts.length === 0 && pending.length === 0 && toIssue.length > 0 && (
-            <Button className="ml-auto" onClick={() => each(toIssue, (i) => act.issue(i.id)) && report({ ok: true, value: undefined }, `ออกเลข Official ${toIssue.length} ใบแล้ว`)}><FileTextIcon /> ออกเลข Official ทั้งชุด</Button>
+            <Button className={canRegroup ? undefined : "ml-auto"} onClick={() => each(toIssue, (i) => act.issue(i.id)) && report({ ok: true, value: undefined }, `ออกเลข Official ${toIssue.length} ใบแล้ว`)}><FileTextIcon /> ออกเลข Official ทั้งชุด</Button>
           )}
           {drafts.length === 0 && pending.length > 0 && canApproveAll && (
-            <Button className="ml-auto" onClick={() => each(pending, (i) => act.approve(i.id)) && report({ ok: true, value: undefined }, "อนุมัติทั้งชุดแล้ว — Admin ออกเลข Official ได้")}><CheckIcon /> อนุมัติทั้งชุด</Button>
+            <Button className={canRegroup ? undefined : "ml-auto"} onClick={() => each(pending, (i) => act.approve(i.id)) && report({ ok: true, value: undefined }, "อนุมัติทั้งชุดแล้ว — Admin ออกเลข Official ได้")}><CheckIcon /> อนุมัติทั้งชุด</Button>
           )}
           {drafts.length === 0 && pending.length === 0 && toSend.length > 0 && (
-            <Button className="ml-auto" disabled={!anyNote} onClick={() => report(act.send(toSend[0].id, notes[toSend[0].id] ?? toSend[0].noteToParent), (v) => (v.delivered ? "ส่งทั้งชุดทาง LINE แล้ว (ข้อความเดียว)" : "บันทึกแล้ว แต่ยังไม่ถึงผู้ปกครอง (ไม่มี LINE)"))}><SendIcon /> ส่งผู้ปกครอง (ข้อความเดียว)</Button>
+            <Button className={canRegroup ? undefined : "ml-auto"} disabled={!anyNote} onClick={() => report(act.send(toSend[0].id, notes[toSend[0].id] ?? toSend[0].noteToParent), (v) => (v.delivered ? "ส่งทั้งชุดทาง LINE แล้ว (ข้อความเดียว)" : "บันทึกแล้ว แต่ยังไม่ถึงผู้ปกครอง (ไม่มี LINE)"))}><SendIcon /> ส่งผู้ปกครอง (ข้อความเดียว)</Button>
           )}
           {needReceipt.length > 0 && payable.length === 0 && (
-            <Button className="ml-auto" onClick={() => setReceiptOpen(true)}><ReceiptIcon /> ออกใบเสร็จ</Button>
+            <Button className={canRegroup ? undefined : "ml-auto"} onClick={() => setReceiptOpen(true)}><ReceiptIcon /> ออกใบเสร็จ</Button>
           )}
           {drafts.length === 0 && pending.length === 0 && toSend.length === 0 && payable.length > 0 && (
-            <Button className="ml-auto" onClick={() => setPay(true)}><WalletIcon /> รับเงินทั้งชุด</Button>
+            <Button className={canRegroup ? undefined : "ml-auto"} onClick={() => setPay(true)}><WalletIcon /> รับเงินทั้งชุด</Button>
           )}
         </PanelFooter>
       )}

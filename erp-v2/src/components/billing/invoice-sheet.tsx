@@ -43,6 +43,7 @@ import { IssueReceiptDialog } from "./issue-receipt-dialog"
 import { AddToReceiptDialog } from "./add-to-receipt-dialog"
 import { ReceiptLinesDialog } from "./receipt-lines-dialog"
 import { BundleOverview } from "./bundle-overview"
+import { NewInvoiceWorkspace } from "./new-invoice-workspace"
 import { InfoTip } from "@/components/app/info-tip"
 import { Checkbox } from "@/components/ui/checkbox"
 
@@ -77,6 +78,7 @@ function Panel({ id, slipMediaId, defaultStudentId, renewEntitlementId, defaultC
   // a family set (owner 2026-11-05): tabs  รวม | child | child …  — the set is worked on as one, a child's own invoice in its tab
   const [tab, setTab] = useState<"all" | ID>("all")
   const [addingFor, setAddingFor] = useState<ID | null>(null)
+  const [editingSet, setEditingSet] = useState(false)
   const baseId = dupId ?? (isNew ? createdId : id)
   const invoices = useStore((s) => s.invoices)
   const students = useStore((s) => s.students)
@@ -92,11 +94,23 @@ function Panel({ id, slipMediaId, defaultStudentId, renewEntitlementId, defaultC
         onSaved={(v) => { report(link([members[0].id, v.id]), "เพิ่มลูกเข้าชุดแล้ว"); setAddingFor(null); setTab(v.id) }} />
     </PanelForm>
   )
-  if (editing && (inv || (isNew && !createdId))) return (
+  // owner 2026-11-30: "edit the whole set" — every child's tab at once, one Save (only while no invoice has a Run no.)
+  if (editingSet && isBundle) return (
     <PanelForm>
-      <InvoiceEditor invoice={inv} defaultStudentId={inv ? undefined : defaultStudentId} renewEntitlementId={inv ? undefined : renewEntitlementId} defaultCourseIds={inv ? undefined : defaultCourseIds}
-        onClose={() => (inv ? setEditing(false) : onClose())}
-        onSaved={(v) => { if (isNew) setCreatedId(v.id); setEditing(false); if (isBundle) setTab("all") }} />
+      <NewInvoiceWorkspace editing={members} onClose={() => setEditingSet(false)} onDone={() => { setEditingSet(false); setTab("all") }} />
+    </PanelForm>
+  )
+  // owner 2026-11-30: a NEW invoice is a workspace — one tab per child (a sibling can be added), joined into a set or kept separate; with one child it is just the editor
+  if (editing && !inv && isNew && !createdId) return (
+    <PanelForm>
+      <NewInvoiceWorkspace defaultStudentId={defaultStudentId} renewEntitlementId={renewEntitlementId} defaultCourseIds={defaultCourseIds} onClose={onClose}
+        onDone={(ids) => { setCreatedId(ids[0]); setEditing(false); setTab("all") }} />
+    </PanelForm>
+  )
+  if (editing && inv) return (
+    <PanelForm>
+      <InvoiceEditor invoice={inv} onClose={() => setEditing(false)}
+        onSaved={() => { setEditing(false); if (isBundle) setTab("all") }} />
     </PanelForm>
   )
   // owner 2026-11-20: the family set's tabs are the SAME Tabs as every other panel (a plain underline tab) — they were ghost Buttons, which carry a border on all four sides
@@ -106,7 +120,7 @@ function Panel({ id, slipMediaId, defaultStudentId, renewEntitlementId, defaultC
   )
   // owner 2026-11-24: after a delete the panel moves on — to what is left of the set (a lone one is a single invoice now), or closes
   const afterDelete = (remaining: ID[]) => { if (!remaining.length) onClose(); else { setDupId(remaining[0]); setTab("all") } }
-  if (isBundle && tab === "all") return <BundleOverview members={members} onOpen={setTab} onAddChild={setAddingFor} onDeleted={onClose} onDeletedOne={afterDelete} tabs={tabs} />
+  if (isBundle && tab === "all") return <BundleOverview members={members} onOpen={setTab} onAddChild={setAddingFor} onEditSet={() => setEditingSet(true)} onDeleted={onClose} onDeletedOne={afterDelete} tabs={tabs} />
   return shownId ? <Body key={shownId} id={shownId} slipMediaId={slipMediaId} onEdit={() => setEditing(true)} onDuplicated={setDupId} onDeleted={afterDelete} tabs={tabs} /> : null
 }
 

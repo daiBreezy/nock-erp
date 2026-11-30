@@ -9,6 +9,7 @@ import * as FB from "@/domain/rules/form-builder"
 import { buildCatalog } from "@/domain/rules/catalog"
 import { addDays } from "@/domain/dates"
 import { branchHasBus } from "@/domain/rules/settings"
+import { enrollTimeBands } from "@/domain/rules/enroll-slots"
 import { familyThai } from "@/domain/rules/people"
 import * as Bill from "@/domain/rules/billing"
 import * as Doc from "@/domain/rules/documents"
@@ -131,7 +132,7 @@ export function enrollSnapshot(branchId: ID) {
   const branch = s.branches.find((b) => b.id === branchId)!
   const courses = s.courses.filter((c) => c.branchId === branchId && c.active && (!c.to || c.to >= new Date().toISOString().slice(0, 10)))
   return {
-    branchId, branchName: branch.name, brand: branch.brand, bus: branchHasBus(branch), sources: branch.sourceOptions?.length ? branch.sourceOptions : undefined, lang: s.system.preferences.language, grades: branch.grades, subjects: branch.subjects, subjectNames: s.system.subjectNames,
+    branchId, branchName: branch.name, provinceCode: branch.province, brand: branch.brand, bus: branchHasBus(branch), sources: branch.sourceOptions?.length ? branch.sourceOptions : undefined, lang: s.system.preferences.language, grades: branch.grades, subjects: branch.subjects, subjectNames: s.system.subjectNames, timeBands: enrollTimeBands(branch, s.classes),
     courses: courses.map((c) => ({ id: c.id, name: c.name, subjects: c.subjects, grades: c.grades, unit: c.unit, duration: c.duration, price: c.price + c.courseFee })),
   }
 }
@@ -458,7 +459,7 @@ export function catalogSnapshot(branchId: ID) {
   const s = useStore.getState()
   const branch = s.branches.find((b) => b.id === branchId)!
   const { courses, classes } = buildCatalog(s.courses, s.classes, branchId, new Date().toISOString().slice(0, 10), (id) => s.staff.find((x) => x.id === id)?.nickname ?? "")
-  return { branchId, branchName: branch.name, brand: branch.brand, lang: s.system.preferences.language, grades: branch.grades, subjects: branch.subjects, subjectNames: s.system.subjectNames, courses, classes }
+  return { branchId, branchName: branch.name, provinceCode: branch.province, brand: branch.brand, lang: s.system.preferences.language, grades: branch.grades, subjects: branch.subjects, subjectNames: s.system.subjectNames, courses, classes }
 }
 
 const catalogUrl = (token: string) => {
