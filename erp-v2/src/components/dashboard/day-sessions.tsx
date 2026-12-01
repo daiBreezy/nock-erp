@@ -15,6 +15,8 @@ import { tx, nm } from "@/lib/i18n"
 import { useLookup } from "@/lib/hooks"
 import { useStore } from "@/store/store"
 import { cn } from "@/lib/utils"
+import { can } from "@/domain/rules/permissions"
+import { subjectColor } from "@/components/app/subject-color"
 import { Button } from "@/components/ui/button"
 
 export function DaySessions({ todays, now, attendance, mineOnly, onOpen, bare }: {
@@ -72,6 +74,11 @@ export function DaySessions({ todays, now, attendance, mineOnly, onOpen, bare }:
  */
 function SessionCard({ s, now, attendance, onOpen, students }: { s: Session; now: Date; attendance: Attendance[]; onOpen: () => void; /** owner 2026-12-01 (draft): the Calendar's FULL block — the students listed under the header */ students?: boolean }) {
   const allSessions = useStore((st) => st.sessions)
+  const me = useStore((st) => st.me())
+  const tone = subjectColor(s.subject)
+  const piece = (cls: string, prefix: string) => cls.split(" ").find((x) => x.startsWith(prefix)) ?? ""
+  // notes from here, like the Calendar: whoever may edit the class, or teaches this session (same rule as the Calendar's block)
+  const canEdit = !!students && (can(me, "class.manage") || s.teacherId === me.id || s.coTeacherIds.includes(me.id))
   const summaries = useStore((st) => st.summaries)
   const classes = useStore((st) => st.classes)
   const klass = classes.find((k) => k.id === s.classId)
@@ -80,13 +87,20 @@ function SessionCard({ s, now, attendance, onOpen, students }: { s: Session; now
   const st = sessionState(s, now)
   const over = ["ended", "closed"].includes(st)
   return (
-    <div data-session={s.id} role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen() } }}
+    <div data-session={s.id}
+      // the compact card opens the class as a whole; the FULL card (students + notes) opens it from its title only — like the Calendar — so a click on a note or a name stays there
+      {...(students ? {} : { role: "button", tabIndex: 0, onClick: onOpen, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen() } } })}
       // the outline is an `outline` drawn just INSIDE the edge (negative offset): it is painted above the card's children, so the divider line of the
       // bottom row can no longer run over it (a box-shadow ring sits under its children)
-      className={cn("w-64 shrink-0 cursor-pointer snap-start overflow-hidden rounded-2xl bg-card outline transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-foreground/40",
-      // owner 2026-12-01: the shadow follows the state — running = strongest · coming up = normal · over = none (hover only tints the card, it does not lift it)
-      st === "live" ? "shadow-lg -outline-offset-2 outline-2 outline-foreground/70" : over ? "opacity-60 -outline-offset-1 outline-1 outline-foreground/10" : "shadow-md -outline-offset-1 outline-1 outline-foreground/25")}>
-      <SessionBlock compact={!students} s={s} state={w.state} ended={over} dayDate={(d) => d} canEdit={false} onOpen={onOpen} klass={klass} attendance={attendance} allSessions={students ? allSessions : []}
+      className={cn("w-64 shrink-0 snap-start overflow-hidden rounded-2xl transition focus-visible:outline-2 focus-visible:outline-foreground/40",
+      students ? "hover:brightness-95" : "cursor-pointer",
+      // owner 2026-12-01 (draft cards): the card wears its SUBJECT's soft colour; the state is told by the outline and how strong the background is —
+      // coming up = pale background + thin outline + soft shadow · running = deeper background + thick dark outline + stronger shadow · over = pale, faded, no shadow
+      students
+        ? (st === "live" ? cn(piece(tone.chip, "bg-"), piece(tone.strong, "border-"), "border-2 shadow-lg") : over ? cn(piece(tone.soft, "bg-"), piece(tone.soft, "border-"), "border opacity-60") : cn(piece(tone.soft, "bg-"), piece(tone.soft, "border-"), "border shadow-md"))
+        : cn("bg-card outline hover:bg-muted/40",
+            st === "live" ? "shadow-lg -outline-offset-2 outline-2 outline-foreground/70" : over ? "opacity-60 -outline-offset-1 outline-1 outline-foreground/10" : "shadow-md -outline-offset-1 outline-1 outline-foreground/25"))}>
+      <SessionBlock compact={!students} s={s} state={w.state} ended={over} dayDate={(d) => d} canEdit={canEdit} onOpen={onOpen} klass={klass} attendance={attendance} allSessions={students ? allSessions : []}
         canDrag={false} onDropStudent={() => undefined}
         room={<RoomLine sessions={[s]} classes={klass ? [klass] : []} clash={[]} inCell noCoTeacher />} />
       {/* who teaches it (check-in is automatic now — everyone counts as present — so no check-in count here) */}
