@@ -8,6 +8,7 @@ import {
 import { ShrinkHeader } from "@/components/forms/shrink-header"
 import { BrandScope, brandLang } from "@/components/forms/brand-theme"
 import { Button } from "@/components/ui/button"
+import { InfoTip } from "@/components/app/info-tip"
 import { Checkbox } from "@/components/ui/checkbox"
 import { addDays, endTime, toDateStr } from "@/domain/dates"
 import { commonSlots, picksClash, slotClashes } from "@/domain/rules/forms"
@@ -419,8 +420,7 @@ export function LiffForm() {
         {phase === "done" ? (declinedDone ? null : summary) : step === "parent" ? (
           <section className="space-y-3">
             <SectionHead icon={UsersIcon} title={t.parentTitle} sub={t.parentSub} action={<Button size="sm" variant="secondary" onClick={() => setParents((ps) => [...ps, emptyParent("", brandId === "liclass")])}><PlusIcon /> {t.addParent}</Button>} />
-            <Section t={t} n={1} total={SEC_TOTAL} title={t.secParent} required>
-              {known && <p className="text-xs text-muted-foreground">{t.known}</p>}
+            <Section t={t} n={1} total={SEC_TOTAL} title={t.secParent} required info={known ? t.known : undefined}>
             {parents.map((p, i) => p.editing ? (
               <div key={i} className="space-y-3 border-t pt-4">
                 {parents.length > 1 && (
@@ -762,12 +762,12 @@ function Card({ children, done }: { children: React.ReactNode; done?: boolean })
 const SEC_TOTAL = 5
 
 /** owner 2026-11-20: every part of the form is its own card with a clear numbered title (n/total) — nothing hidden, nothing run together */
-function Section({ t, n, total, title, required, error, children }: { t: T; n: number; total: number; title: string; required?: boolean; error?: string; children: React.ReactNode }) {
+function Section({ t, n, total, title, required, error, info, children }: { t: T; n: number; total: number; title: string; required?: boolean; error?: string; /** owner 2026-12-01: a hint about the section is an ⓘ after its title, never a grey line under it */ info?: string; children: React.ReactNode }) {
   return (
     <div data-invalid={error ? "" : undefined} className={cn("space-y-3 rounded-2xl bg-card p-4 shadow-sm ring-1", error ? "ring-2 ring-destructive" : "ring-foreground/5")}>
       <div className="flex items-center gap-2">
         <span aria-label={t.secN(n, total)} className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-2xs font-semibold tabular-nums text-muted-foreground">{n}/{total}</span>
-        <p className="min-w-0 flex-1 text-sm font-semibold">{title}</p>
+        <p className="min-w-0 flex-1 text-sm font-semibold">{title}{info && <InfoTip text={info} className="ml-1 align-middle" />}</p>
         <span className={cn("shrink-0 text-2xs", required ? "font-medium text-primary" : "text-muted-foreground")}>{required ? t.req : t.optional}</span>
       </div>
       {error && <p className="text-xs font-medium text-danger">{error}</p>}
