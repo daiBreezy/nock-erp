@@ -1,6 +1,6 @@
 "use client"
 
-import { InfoIcon } from "lucide-react"
+import { InfoIcon, TriangleAlertIcon } from "lucide-react"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { cn } from "@/lib/utils"
 
@@ -32,6 +32,24 @@ export function InfoTip({ text, title, splitTitle, className }: {
             <div className="px-3 py-2 text-muted-foreground">{typeof text === "string" ? <TipLines text={text} /> : text}</div>
           </>
         ) : typeof text === "string" ? <TipLines text={text} /> : text}
+      </HoverCardContent>
+    </HoverCard>
+  )
+}
+
+/**
+ * owner 2026-12-01: what blocks a button in a footer ("ก้อง: ยังไม่มีรายการในใบแจ้งหนี้") is a red ⚠ icon with the reasons on hover — never a line of text, which pushed the
+ * buttons onto a second row in a narrow panel. It takes the free space (mr-auto) so the buttons stay lined up on the right.
+ */
+export function IssueTip({ lines, className }: { lines: string[]; className?: string }) {
+  if (!lines.length) return null
+  return (
+    <HoverCard>
+      <HoverCardTrigger render={<span role="button" tabIndex={0} aria-label={lines[0]} className={cn("mr-auto inline-grid size-9 shrink-0 cursor-default place-items-center rounded-full text-danger hover:bg-danger-soft focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none", className)} />}>
+        <TriangleAlertIcon className="size-4" />
+      </HoverCardTrigger>
+      <HoverCardContent side="top" align="start" className="max-w-72 space-y-1 leading-relaxed">
+        {lines.map((l) => <p key={l}>{l}</p>)}
       </HoverCardContent>
     </HoverCard>
   )

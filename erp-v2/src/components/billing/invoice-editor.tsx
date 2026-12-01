@@ -38,7 +38,7 @@ import { useBranch, useEntitlements, useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { AI_TONE, AiIcon } from "@/components/app/ai"
 import { useStore } from "@/store/store"
-import { InfoTip } from "@/components/app/info-tip"
+import { InfoTip, IssueTip } from "@/components/app/info-tip"
 import { busZone, checkRide, distanceKm, rideTimes, type RoundCheck } from "@/domain/rules/bus"
 import { BusMap } from "./bus-map"
 import { Section } from "./section"
@@ -161,7 +161,8 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
   const [formW, setFormW] = useState<number | null>(() => { try { const v = Number(localStorage.getItem("nockerp-invoice-form-width")); return v > 0 ? v : null } catch { return null } })
   const saveFormW = (w: number | null) => { setFormW(w); try { if (w) localStorage.setItem("nockerp-invoice-form-width", String(w)); else localStorage.removeItem("nockerp-invoice-form-width") } catch {} }
   // owner 2026-12-01: paper hidden → the SIDE PANEL itself folds to the form's width (it does not stretch the form over the empty half)
-  useEffect(() => { setPanelShrink(inPanel && sidePanel && paperHidden ? (formW ?? 448) + 32 : null); return () => setPanelShrink(null) }, [inPanel, sidePanel, paperHidden, formW])
+  // 540 = the footer buttons (cancel · eye · save draft · create) always fit on one row
+  useEffect(() => { setPanelShrink(inPanel && sidePanel && paperHidden ? Math.max(540, (formW ?? 448) + 32) : null); return () => setPanelShrink(null) }, [inPanel, sidePanel, paperHidden, formW])
   const startDrag = useEdgeDrag((x) => { const r = gridRef.current?.getBoundingClientRect(); if (r) saveFormW(Math.round(Math.min(Math.max(r.right - x, 320), Math.max(r.width - 260, 320)))) })
   const [previewing, setPreviewing] = useState(false) // owner 2026-11-23: paper preview before Create
   const [familyOn, setFamilyOn] = useState(invoice?.familyPromoPct != null)
@@ -331,14 +332,14 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
   return (
     <FormShell className="max-h-[92vh] sm:max-w-3xl lg:max-w-6xl" onClose={onClose} title={invoice ? `แก้ใบแจ้งหนี้ ${invoice.number ?? ""}` : "สร้างใบแจ้งหนี้"}
       description="ราคาและจำนวนคาบคำนวณจากตารางเรียนจริง (ข้ามวันหยุด) — ตัวเลขชุดเดียวกับที่จะอยู่ใน PDF"
-      footer={workspace?.footer ?? <>
+      footer={workspace?.footer ?? <div className="flex w-full min-w-0 items-center gap-2">
         {/* owner 2026-11-24: Cancel sits on the left; the preview button is an icon only (tonal) */}
         <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>
-        {(createErrors.length > 0 || (!wasCreated && noBank)) && <span className="mr-auto text-xs text-danger">{createErrors[0] ?? noBank}</span>}
+        <IssueTip lines={[...createErrors, ...(!wasCreated && noBank ? [noBank] : [])]} />
         <Button variant={paperHidden ? "outline" : "tonal"} size="icon" className={createErrors.length > 0 ? undefined : "ml-auto"} aria-label="ดูตัวอย่าง" title={paperHidden ? "แสดงตัวอย่าง" : "ดูตัวอย่าง"} disabled={!studentId} onClick={togglePreview}><EyeIcon /></Button>
         {!wasCreated && <Button variant="outline" disabled={errors.length > 0} onClick={() => submit(false)}>บันทึกร่าง</Button>}
         <Button disabled={createErrors.length > 0 || (!wasCreated && !!noBank)} onClick={() => submit(true)}>{wasCreated ? "บันทึก" : "สร้างใบแจ้งหนี้"}</Button>
-      </>}>
+      </div>}>
         {previewing && <InvoicePreview draft={full} onClose={() => setPreviewing(false)} />}
         <div data-invoice-editor className="@container h-full">
         {/* owner 2026-11-24: no button — drag the panel wider and the preview appears by itself; the form stops at 28rem and every extra pixel goes to the preview */}

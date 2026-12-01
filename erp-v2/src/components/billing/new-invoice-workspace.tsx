@@ -3,7 +3,7 @@
 import { useRef, useState } from "react"
 import { CheckIcon, LayersIcon, PlusIcon, XIcon } from "lucide-react"
 import { Segmented, Tabs } from "@/components/app/page-layout"
-import { InfoTip } from "@/components/app/info-tip"
+import { InfoTip, IssueTip } from "@/components/app/info-tip"
 import { Button } from "@/components/ui/button"
 import type { ID, Invoice } from "@/domain/types"
 import { EyeIcon } from "lucide-react"
@@ -139,20 +139,20 @@ export function NewInvoiceWorkspace({ defaultStudentId, renewEntitlementId, defa
   const drafts = Object.fromEntries(tabs.map((t) => [t.key, status[t.key]?.draft])) as Record<string, Invoice | undefined>
 
   const setFooter = editing ? (
-    <>
+    <div className="flex w-full min-w-0 items-center gap-2">
       <Button variant="ghost" onClick={onClose}>{tx("ยกเลิก")}</Button>
-      {everyError.length > 0 && <span className="mr-auto text-xs text-danger">{everyError[0]}</span>}
+      <IssueTip lines={everyError} />
       <Button variant="tonal" size="icon" className={everyError.length > 0 ? undefined : "ml-auto"} aria-label={tx("ดูตัวอย่าง")} title={tx("ดูตัวอย่าง")} onClick={() => callApi(active)?.preview()}><EyeIcon /></Button>
       <Button disabled={tabs.some((t) => (status[t.key]?.draftErrors.length ?? 1) > 0)} onClick={() => saveAll(false)}><CheckIcon /> {mode === "split" ? tx("บันทึก — แยกเป็นใบๆ") : tx("บันทึกทั้งชุด")}</Button>
-    </>
+    </div>
   ) : many && mode === "set" ? (
-    <>
+    <div className="flex w-full min-w-0 items-center gap-2">
       <Button variant="ghost" onClick={onClose}>{tx("ยกเลิก")}</Button>
-      {everyError.length > 0 && <span className="mr-auto text-xs text-danger">{everyError[0]}</span>}
+      <IssueTip lines={everyError} />
       <Button variant="tonal" size="icon" className={everyError.length > 0 ? undefined : "ml-auto"} aria-label={tx("ดูตัวอย่าง")} title={tx("ดูตัวอย่าง")} onClick={() => callApi(active)?.preview()}><EyeIcon /></Button>
       <Button variant="outline" disabled={!allHaveStudent || tabs.some((t) => (status[t.key]?.draftErrors.length ?? 1) > 0)} onClick={() => saveAll(false)}>{tx("บันทึกร่างชุด")}</Button>
-      <Button disabled={!allHaveStudent || everyError.length > 0} onClick={() => saveAll(true)}><LayersIcon /> {tx("สร้างใบแจ้งหนี้ชุด ({0} ใบ)", [tabs.length])}</Button>
-    </>
+      <Button className="min-w-0 shrink" disabled={!allHaveStudent || everyError.length > 0} onClick={() => saveAll(true)}><LayersIcon /> <span className="truncate">{tx("สร้างใบแจ้งหนี้ชุด ({0} ใบ)", [tabs.length])}</span></Button>
+    </div>
   ) : undefined
 
   return (
