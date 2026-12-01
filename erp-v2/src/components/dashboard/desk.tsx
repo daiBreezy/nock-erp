@@ -22,7 +22,7 @@ export function PileCard({ pile, children, className, hero, cell }: { pile: Pile
   // nothing left in the whole pile: a slim faded card (not on a phone — there only what is still open is shown)
   if (pile.total === 0 && pile.hints.length === 0) {
     return (
-      <section id={`pile-${pile.key}`} className={cn("hidden scroll-mt-4 items-start gap-3 bg-card/60 p-3 text-muted-foreground sm:flex", !cell && "rounded-3xl ring-1 ring-foreground/5", className)}>
+      <section id={`pile-${pile.key}`} className={cn("hidden scroll-mt-4 items-start gap-3 p-3 text-muted-foreground sm:flex", cell ? "bg-background" : "rounded-3xl bg-card/60 ring-1 ring-foreground/5", className)}>
         <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted"><Icon className="size-4" /></span>
         <span className="flex h-8 items-center text-sm">{tx(pile.title)}</span>
         <span className="ml-auto flex h-8 items-center gap-1 text-xs"><CheckIcon className="size-3.5" /> {tx("เคลียร์แล้ว")}</span>
@@ -30,9 +30,9 @@ export function PileCard({ pile, children, className, hero, cell }: { pile: Pile
     )
   }
   return (
-    <section id={`pile-${pile.key}`} className={cn("flex scroll-mt-4 flex-col bg-card", cell ? "p-4" : cn("rounded-3xl ring-1 ring-foreground/5", hero ? "p-4 shadow-lg" : "p-3 shadow-sm"), className)}>
+    <section id={`pile-${pile.key}`} className={cn("flex scroll-mt-4 flex-col bg-card", cell ? "bg-background p-4" : cn("rounded-3xl ring-1 ring-foreground/5", hero ? "p-4 shadow-lg" : "p-3 shadow-sm"), className)}>
       {/* owner 2026-11-27: compact so the whole desk fits one screen — the pile carries its own number, rows are ONE line each (detail on hover) */}
-      <div className="mb-1 flex items-center gap-2 border-b pb-2">
+      <div className={cn("mb-1 flex items-center gap-2", hero ? "pb-3" : "border-b pb-2")}>
         <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-4" /></span>
         <h2 title={cell && pile.done.length > 0 ? `${tx("เรียบร้อยแล้ว {0}", [pile.done.length])}: ${pile.done.map((x) => x.title).join(" · ")}` : undefined} className={cn("flex min-w-0 flex-1 items-center gap-2 text-sm", hero ? "font-semibold text-foreground" : "text-muted-foreground")}><span className="truncate">{tx(pile.title)}</span></h2>
         <span className={cn("font-semibold leading-none tabular-nums text-foreground", hero ? "text-4xl" : "text-2xl")}>{pile.total}</span>

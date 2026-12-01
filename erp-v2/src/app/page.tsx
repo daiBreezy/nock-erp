@@ -322,7 +322,8 @@ export default function DashboardPage() {
           {piles.length === 0 && <p className="rounded-3xl bg-card p-8 text-center text-sm text-muted-foreground shadow-sm ring-1 ring-foreground/5">{tx("เคลียร์หมดแล้ว — ไม่มีงานค้าง")}</p>}
           {/* bento: ONE card, the piles are its cells, hairlines between them (gap-px on a border-coloured ground); the last cell stretches over any empty place.
               "ผลกระทบ" is not a cell — it sits to the right of today's classes below (owner 2026-12-01) */}
-          <div className="overflow-hidden rounded-3xl bg-card shadow-lg ring-1 ring-foreground/5">
+          {/* owner 2026-12-01: no card, no shadow, no line under a header — spacing carries the structure; only the hairlines BETWEEN the sections stay (gap-px on a border-coloured ground, cells on the page colour) */}
+          <div>
             <div className={cn("grid items-stretch gap-px bg-border sm:grid-cols-2", deskPiles.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
               {deskPiles.map((p, i) => {
                 const last = i === deskPiles.length - 1
