@@ -13,12 +13,12 @@ import { tx } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { Session } from "@/domain/types"
 
-export function WeekSessions({ sessions, weekStart, today, now }: { sessions: Session[]; weekStart: string; today: string; now: Date }) {
+export function WeekSessions({ sessions, weekStart, today, now, bare }: { sessions: Session[]; weekStart: string; today: string; now: Date; /** no card around it (dashboard draft) */ bare?: boolean }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
   const total = sessions.length
   const over = sessions.filter((s) => ["ended", "closed"].includes(sessionState(s, now))).length
   return (
-    <DashCard className="flex h-full flex-col">
+    <DashCard className={cn("flex h-full flex-col", bare && "gap-3 bg-transparent py-0 shadow-none ring-0 data-[size=sm]:[--card-spacing:0px]")}>
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <CardTitle className="flex items-center gap-2 text-sm font-semibold"><CalendarIcon className="size-4 text-muted-foreground" /> {tx("คาบสัปดาห์นี้")}</CardTitle>

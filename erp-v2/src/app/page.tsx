@@ -336,12 +336,13 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        <div className={cn("grid items-stretch gap-4", impactPile ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)]")}>
-          <div className="min-w-0 [&>*]:h-full">
-            {range === "week" ? <WeekSessions sessions={weekSessions} weekStart={weekStart} today={today} now={now} /> : <DaySessions todays={todays} now={now} attendance={attendance} mineOnly={mineOnly} onOpen={setOpenSessionId} />}
+        {/* owner 2026-12-01: today's classes + the impact pile sit side by side — no cards; one hairline between them, spacing does the rest */}
+        <div className={cn("grid items-stretch gap-px bg-border", impactPile ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)]")}>
+          <div className="min-w-0 bg-background p-4 [&>*]:h-full">
+            {range === "week" ? <WeekSessions bare sessions={weekSessions} weekStart={weekStart} today={today} now={now} /> : <DaySessions bare todays={todays} now={now} attendance={attendance} mineOnly={mineOnly} onOpen={setOpenSessionId} />}
           </div>
           {impactPile && (
-            <PileCard pile={impactPile} hero>
+            <PileCard pile={impactPile} hero cell>
               {rollover && (
                 <li><Button variant="row" size="inline" type="button" onClick={rollover.action ? () => setRolloverOpen(true) : undefined} className="flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left hover:bg-muted/60">
                   <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />

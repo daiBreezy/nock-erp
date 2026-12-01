@@ -17,9 +17,11 @@ import { useStore } from "@/store/store"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
-export function DaySessions({ todays, now, attendance, mineOnly, onOpen }: {
+export function DaySessions({ todays, now, attendance, mineOnly, onOpen, bare }: {
   todays: Session[]; now: Date; attendance: Attendance[]; mineOnly: boolean
   onOpen: (id: string) => void
+  /** owner 2026-12-01 (dashboard draft): no card around it — no background, shadow or ring; spacing carries the structure */
+  bare?: boolean
 }) {
   const ended = (s: Session) => ["ended", "closed"].includes(sessionState(s, now))
   const live = todays.filter((s) => sessionState(s, now) === "live")
@@ -39,7 +41,7 @@ export function DaySessions({ todays, now, attendance, mineOnly, onOpen }: {
   const step = (dir: -1 | 1) => strip.current?.scrollBy({ left: dir * 248, behavior: "smooth" })
 
   return (
-    <DashCard className="flex h-full flex-col">
+    <DashCard className={cn("flex h-full flex-col", bare && "gap-3 bg-transparent py-0 shadow-none ring-0 data-[size=sm]:[--card-spacing:0px]")}>
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <CardTitle className="flex items-center gap-2 text-sm font-semibold"><CalendarIcon className="size-4 text-muted-foreground" /> {mineOnly ? tx("คาบของฉันวันนี้") : tx("คาบเรียนวันนี้")}</CardTitle>
