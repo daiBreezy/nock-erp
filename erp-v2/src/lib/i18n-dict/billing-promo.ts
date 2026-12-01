@@ -386,4 +386,5 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "นักเรียนคนนี้อยู่ในอีกแท็บของชุดนี้แล้ว": { en: "This student is already in another tab of this set", ja: "この生徒はセットの別のタブに既に入っています" },
   "แสดงตัวอย่าง": { en: "Show preview", ja: "プレビューを表示" },
   "กำหนดชำระ": { en: "Pay by", ja: "支払期限" },
+  "รอส่งผู้ปกครอง": { en: "To send to the parent", ja: "保護者へ送信待ち" },
 }

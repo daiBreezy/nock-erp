@@ -11,7 +11,7 @@ import { useStore } from "@/store/store"
 import { invoiceTone } from "./status"
 
 /** one wording for an invoice's state wherever it is listed (Lead panel · Family panel) */
-export const INV_STATUS: Record<string, string> = { draft: "ร่าง", pending_approval: "รออนุมัติ", approved: "อนุมัติแล้ว", sent: "รอชำระ", paid: "ชำระแล้ว", void: "ยกเลิก" }
+export const INV_STATUS: Record<string, string> = { draft: "ร่าง", pending_approval: "รออนุมัติ", approved: "รอส่ง", sent: "รอชำระ", paid: "ชำระแล้ว", void: "ยกเลิก" }
 
 /** the live (not void) invoices of these children, newest first */
 export function useInvoicesOf(studentIds: Set<ID>): Invoice[] {

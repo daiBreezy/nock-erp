@@ -33,7 +33,7 @@ const OUTSTANDING: Record<OutstandingReason, { label: string; tone: "gray" | "am
   unconfirmed: { label: "เงินเข้าแล้ว รอยืนยัน · ยังไม่อยู่ในรายงาน", tone: "special" },
   draft: { label: "ร่าง · รอสร้าง PDF", tone: "gray" },
   pending_approval: { label: "รออนุมัติ", tone: "amber" },
-  approved: { label: "อนุมัติแล้ว · รอส่งผู้ปกครอง", tone: "green" },
+  approved: { label: "รอส่งผู้ปกครอง", tone: "amber" },
   sent: { label: "รอชำระ", tone: "blue" },
 }
 

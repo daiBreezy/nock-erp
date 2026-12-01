@@ -26,7 +26,8 @@ import { Segmented, Tabs, SearchBox } from "./page-layout"
 import { daysBetween, endTime, fmtDate, fmtDateTime, fmtMoney, fmtMonth, TH_DAYS_FULL, toDateStr, weekdayShort } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
 import * as Bill from "@/domain/rules/billing"
-import { INVOICE_STATUS_LABEL, invoiceTotals } from "@/domain/rules/billing"
+import { invoiceStatusLabel, invoiceTotals } from "@/domain/rules/billing"
+import { invoiceTone } from "@/components/billing/status"
 import { can } from "@/domain/rules/permissions"
 import { removedWithClass, sessionState, subjectsOf } from "@/domain/rules/scheduling"
 import type { ActivityLog, Entitlement, ID, Invoice, LogCategory, Session, Student, StudentLeave, Assessment } from "@/domain/types"
@@ -722,7 +723,7 @@ export function StudentBilling({ kids, toolbar }: { kids: Student[]; /** extra c
     { id: "items", label: "รายการ", cell: (i) => { const subjects = subjectsOfInv(i); return <span className="flex items-center gap-1">{subjects.length ? subjects.map((x) => <span key={x} className={cn("rounded-full px-2 py-0.5 text-xs", subjectColor(x).chip)}>{x}</span>) : <span className="text-xs text-muted-foreground">{i.busExtras?.length ? "ค่ารถเพิ่ม" : "ค่าอื่นๆ"}</span>}</span> } },
     { id: "date", label: "วันที่", cell: (i) => fmtDate(i.createdAt.slice(0, 10), { year: true }) },
     { id: "total", label: "ยอด", align: "right", className: "tabular-nums", cell: (i) => fmtMoney(invoiceTotals(i, { branch: branches.find((b) => b.id === i.branchId)!, courses, classes, holidays }).total) },
-    { id: "status", label: "สถานะ", align: "right", cell: (i) => <Pill tone={i.status === "paid" ? "green" : i.status === "void" ? "gray" : i.status === "draft" ? "gray" : "amber"}>{INVOICE_STATUS_LABEL[i.status]}</Pill> },
+    { id: "status", label: "สถานะ", align: "right", cell: (i) => <Pill tone={invoiceTone(i)}>{invoiceStatusLabel(i)}</Pill> },
   ]
   return (
     <div className="space-y-3">

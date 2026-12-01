@@ -39,12 +39,12 @@ const BUCKETS: { key: Bucket; label: string; tone: string }[] = [
   { key: "to_write", label: "ยังไม่ได้เขียน", tone: "text-warning-ink" },
   { key: "draft", label: "เขียนแล้ว", tone: "text-muted-foreground" },
   { key: "submitted", label: "รออนุมัติ", tone: "text-warning-ink" },
-  { key: "approved", label: "ได้ Approve แล้ว กำลังรอส่ง", tone: "text-success-ink" },
+  { key: "approved", label: "ได้ Approve แล้ว กำลังรอส่ง", tone: "text-warning-ink" },
   { key: "sent", label: "ส่งแล้ว", tone: "text-info" },
   { key: "changes", label: "ขอแก้ไข", tone: "text-warning-ink" },
 ]
 
-const PILL_TONE: Record<Bucket, Tone> = { to_write: STATUS.todo, draft: STATUS.idle, submitted: STATUS.todo, approved: STATUS.done, sent: STATUS.waiting, changes: STATUS.todo }
+const PILL_TONE: Record<Bucket, Tone> = { to_write: STATUS.todo, draft: STATUS.idle, submitted: STATUS.todo, approved: STATUS.todo, sent: STATUS.waiting, changes: STATUS.todo }
 const bucketOf = (status: SummaryStatus | undefined): Bucket => (!status ? "to_write" : status === "changes_requested" ? "changes" : status)
 
 /**
