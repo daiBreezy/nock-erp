@@ -63,18 +63,18 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
               const base = hasPrev && typeof p.prev === "number" ? p.prev : idx > 0 ? points[idx - 1].value : null
               const dir = base === null || p.value === base ? 0 : p.value > base ? 1 : -1
               return (
-                <div className="min-w-32 space-y-1 rounded-xl bg-background px-3 py-2 text-foreground shadow-md ring-1 ring-foreground/10">
-                  <div className="text-2xs text-muted-foreground">{fmtDate(p.date)}</div>
+                <div className="min-w-48 space-y-2 rounded-2xl bg-background px-4 py-3 text-foreground shadow-lg ring-1 ring-foreground/10">
+                  <div className="text-xs text-muted-foreground">{fmtDate(p.date)}</div>
                   {/* the legend lives here: a solid swatch = this year, a dashed one = last year */}
-                  <div className="flex items-center justify-between gap-4 text-sm tabular-nums">
+                  <div className="flex items-center justify-between gap-6 text-sm tabular-nums">
                     {hasPrev && <span className="flex items-center gap-1.5 text-muted-foreground"><span className={cn("h-0.5 w-3.5 rounded-full", up ? "bg-success" : "bg-danger")} />{tx("ปีนี้")}</span>}
                     <span className="flex items-center gap-1 font-medium">
-                      {dir !== 0 && <span className={cn("grid size-4 place-items-center rounded text-2xs leading-none", dir > 0 ? "bg-success-soft text-success-ink" : "bg-danger-soft text-danger-ink")}>{dir > 0 ? <ArrowUpIcon className="size-3" /> : <ArrowDownIcon className="size-3" />}</span>}
+                      {dir !== 0 && (dir > 0 ? <ArrowUpIcon className="size-4 text-success" /> : <ArrowDownIcon className="size-4 text-danger" />)}
                       {fmt(p.value)}
                     </span>
                   </div>
                   {hasPrev && typeof p.prev === "number" && (
-                    <div className="flex items-center justify-between gap-4 text-sm tabular-nums">
+                    <div className="flex items-center justify-between gap-6 text-sm tabular-nums">
                       <span className="flex items-center gap-1.5 text-muted-foreground"><span className="w-3.5 border-t-2 border-dashed border-muted-foreground/40" />{tx("ปีที่แล้ว")}</span>
                       <span className="font-medium text-muted-foreground">{fmt(p.prev)}</span>
                     </div>
