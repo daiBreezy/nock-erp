@@ -36,17 +36,18 @@ export function PileCard({ pile, children, className, hero, cell, leading }: { p
       {/* owner 2026-11-27: compact so the whole desk fits one screen — the pile carries its own number, rows are ONE line each (detail on hover) */}
       <div className={cn("mb-1 flex items-center gap-2", hero ? "pb-4" : "border-b pb-2")}>
         <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-4" /></span>
-        <h2 title={cell && pile.done.length > 0 ? `${tx("เรียบร้อยแล้ว {0}", [pile.done.length])}: ${pile.done.map((x) => x.title).join(" · ")}` : undefined} className={cn("flex min-w-0 flex-1 items-center gap-2 text-sm", hero ? "font-semibold text-foreground" : "text-muted-foreground")}><span className="truncate">{tx(pile.title)}</span></h2>
-        <span className={cn("font-semibold leading-none tabular-nums text-foreground", hero ? "text-4xl" : "text-2xl")}>{pile.total}</span>
+        <h2 title={cell && pile.done.length > 0 ? `${tx("เรียบร้อยแล้ว {0}", [pile.done.length])}: ${pile.done.map((x) => x.title).join(" · ")}` : undefined} className={cn("flex min-w-0 flex-1 items-center gap-2", hero ? "text-base font-semibold text-foreground" : "text-sm text-muted-foreground")}><span className="truncate">{tx(pile.title)}</span></h2>
+        <span className={cn("font-semibold leading-none tabular-nums text-foreground", hero ? "text-5xl" : "text-2xl")}>{pile.total}</span>
       </div>
       <ul className="flex flex-1 flex-col space-y-0">
         {leading}
-        {pile.stages.map((st) => (
+        {/* owner 2026-12-01: on the hero desk what is URGENT comes first, the rows are bigger and in full colour, and an urgent row is washed in a faint red */}
+        {(hero ? [...pile.stages].sort((a, b) => Number(b.red) - Number(a.red)) : pile.stages).map((st) => (
           <li key={st.key}>
-            <Link href={focusHref(st.href, st.key)} title={st.detail || undefined} className="flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-muted/60">
+            <Link href={focusHref(st.href, st.key)} title={st.detail || undefined} className={cn("flex items-center gap-2 rounded-lg px-1.5 hover:bg-muted/60", hero ? "py-1.5" : "py-1", hero && st.red && "bg-danger-soft/50 hover:bg-danger-soft/70")}>
               <span className={cn("size-1.5 shrink-0 rounded-full", st.red ? "bg-danger" : "bg-muted-foreground/40")} />
-              <span className="min-w-0 flex-1 truncate text-sm">{st.title}{st.urgent > 0 && <span className="text-muted-foreground"> · {tx("ด่วน {0}", [st.urgent])}</span>}</span>
-              <span className={cn("shrink-0 text-sm font-medium tabular-nums", st.red ? "text-danger" : "text-foreground")}>{st.count}</span>
+              <span className={cn("min-w-0 flex-1 truncate", hero ? "text-base" : "text-sm")}>{st.title}{st.urgent > 0 && <span className="text-muted-foreground"> · {tx("ด่วน {0}", [st.urgent])}</span>}</span>
+              <span className={cn("shrink-0 font-medium tabular-nums", hero ? "text-base" : "text-sm", st.red ? "text-danger-ink" : "text-foreground", hero && st.red && "font-semibold")}>{st.count}</span>
               <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
             </Link>
           </li>

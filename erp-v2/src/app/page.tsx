@@ -306,6 +306,8 @@ export default function DashboardPage() {
   //  1 · KPI (a glance)  ·  2 · WORK TO DO (the hero — what needs doing, per topic)  +  today's classes  ·  3 · branch MOVEMENT (least urgent, helps forecast — folded)
   if (draft) {
     const openWork = piles.reduce((a, p) => a + p.total, 0)
+    // what is urgent right now: an "urgent" count where a row has one, else the whole row when it is red
+    const urgentWork = piles.filter((p) => p.key !== "impact").flatMap((p) => p.stages).reduce((a, st) => a + (st.urgent > 0 ? st.urgent : st.red ? st.count : 0), 0)
     const todaysShown = busyParam === "1" ? [...todays, ...busyFake] : todays
     // the "classes" info row of the classroom pile: how many there are (today, or this week) and how many are over → opens the Calendar
     const classesList = range === "week" ? weekSessions : todaysShown
@@ -377,6 +379,7 @@ export default function DashboardPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-xl font-semibold">{tx("ต้องทำ")}</h2>
             <span className="rounded-full bg-foreground px-2.5 py-0.5 text-sm font-semibold tabular-nums text-background">{openWork}</span>
+            {urgentWork > 0 && <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-sm font-semibold tabular-nums text-danger-ink">{tx("เร่งด่วน {0}", [urgentWork])}</span>}
             <span className="text-xs text-muted-foreground">{tx("กดที่แถวเพื่อไปทำต่อ")}</span>
             {/* owner 2026-12-01: the impact icon sits at the end of this line (not in the page header) */}
             <span className="ml-auto">

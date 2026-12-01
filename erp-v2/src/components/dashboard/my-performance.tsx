@@ -30,7 +30,7 @@ function Tip({ tip, children, className }: { tip: React.ReactNode; children: Rea
 function Main({ label, value, valueClass, tip }: { label: string; value: string; valueClass?: string; tip: React.ReactNode }) {
   return (
     <Tip tip={tip} className="min-w-0 flex-1">
-      <p className={cn("text-4xl font-light tabular-nums tracking-tight sm:text-5xl", valueClass)}>{value}</p>
+      <p className={cn("text-3xl font-light tabular-nums tracking-tight", valueClass)}>{value}</p>
       <p className="mt-1 truncate text-sm opacity-70">{label}</p>
     </Tip>
   )
@@ -58,12 +58,12 @@ export function MyPerformance({ me, today, className }: { me: Staff; today: stri
   const lead = rate(m.tests, m.leads), conv = rate(m.enrolled, m.tests), churn = rate(m.churned, m.students)
   const teaches = me.roles.includes("teacher")
   return (
-    <div className={cn("perf-flow relative flex h-full min-h-44 flex-col overflow-hidden rounded-3xl shadow-sm ring-1 ring-current/10", className)}>
+    <div className={cn("perf-flow relative flex h-full min-h-36 flex-col overflow-hidden rounded-3xl ring-1 ring-current/10", className)}>
       {/* the same frame as the trend cards, on a dark gradient with light text: title row, the number right under it (top-aligned), then the footer strip behind a hairline */}
       {/* background (owner 2026-12-01): the fluid field at the bottom, a heavy pane of frosted glass (blur 48) over it, then the content */}
       <FluidField />
       <GlassBlur blur={48} />
-      <div className="relative z-10 flex min-h-44 flex-1 flex-col gap-3 p-5">
+      <div className="relative z-10 flex min-h-36 flex-1 flex-col gap-3 p-5">
         <div className="flex items-center justify-between gap-3">
           <h3 className="shrink-0 whitespace-nowrap text-base font-medium">My Performance</h3>
           <span className="truncate text-sm opacity-70">{nm(me.nickname)} · {tenureParts(m.since, today).filter(Boolean).join(" ")}</span>

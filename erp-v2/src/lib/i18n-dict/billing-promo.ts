@@ -504,4 +504,5 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "นักเรียนที่ออก": { en: "Students who left", ja: "退会した生徒" },
   "นักเรียนทั้งหมด": { en: "All students", ja: "全生徒" },
   "ออก ÷ นักเรียนทั้งหมด": { en: "Left ÷ all students", ja: "退会 ÷ 全生徒" },
+  "เร่งด่วน {0}": { en: "Urgent {0}", ja: "緊急 {0}" },
 }
