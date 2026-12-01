@@ -89,7 +89,7 @@ function SessionCard({ s, now, attendance, onOpen, students }: { s: Session; now
         canDrag={false} onDropStudent={() => undefined}
         room={<RoomLine sessions={[s]} classes={klass ? [klass] : []} clash={[]} inCell noCoTeacher />} />
       {/* who teaches it (check-in is automatic now — everyone counts as present — so no check-in count here) */}
-      <div className="border-t px-3 py-1.5 text-xs text-muted-foreground"><span className="block truncate">{[s.teacherId, ...s.coTeacherIds].map((id) => nm(L.teacher(id).label)).join(" · ")}</span></div>
+      {!students && <div className="border-t px-3 py-1.5 text-xs text-muted-foreground"><span className="block truncate">{[s.teacherId, ...s.coTeacherIds].map((id) => nm(L.teacher(id).label)).join(" · ")}</span></div>}
     </div>
   )
 }
