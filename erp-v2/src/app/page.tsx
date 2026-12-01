@@ -16,7 +16,6 @@ import { ActivityButton } from "@/components/dashboard/activity-box"
 import { ImpactButton } from "@/components/dashboard/impact-button"
 import { GoalLine } from "@/components/dashboard/goal-line"
 import { TrendCard, type TrendPoint } from "@/components/dashboard/trend-card"
-import { InfoTip } from "@/components/app/info-tip"
 import { Delta, fmtShort } from "@/components/reports/charts"
 import { Button } from "@/components/ui/button"
 import { buildActivity } from "@/domain/rules/activity"
@@ -353,19 +352,11 @@ export default function DashboardPage() {
         {/* tier 1 · a glance: money in · money still owed · people being chased · who must renew */}
         <KpiRow>
           <KpiV icon={BanknoteIcon} label={tx("รายรับเดือนนี้")} value={kpiMoney(monthRev)}
-            sub={monthChange !== null && isFinite(monthChange) ? <Delta value={Math.round(monthChange)} /> : null}
-            visual={<PaceLines now={cumNow} prev={cumPrev} days={mb.days} tip={<TipRows title={tx("สะสมถึงวันที่ {0}", [mb.day])} rows={[
-              { label: tx("เดือนนี้"), value: fmtMoney(monthRev), mark: "primary" }, { label: tx("เดือนก่อน วันเดียวกัน"), value: fmtMoney(prevSameDay), mark: "faint" }]} />} />} />
+            sub={monthChange !== null && isFinite(monthChange) ? <Delta value={Math.round(monthChange)} /> : null} />
           <KpiV icon={WalletIcon} label={tx("เงินรอชำระ")} value={kpiMoney(owedWaiting + owedSoon + owedLate)}
-            sub={owedLate > 0 ? <span className="text-danger-ink">{tx("เลยกำหนด {0}", [fmtMoney(owedLate)])}</span> : tx("ยังไม่มีใบเลยกำหนด")}
-            visual={<PlanBar parts={[{ value: owedWaiting, tone: "a" }, { value: owedSoon, tone: "c" }, { value: owedLate, tone: "danger" }]} tip={<TipRows title={tx("ใบที่ส่งแล้ว รอผู้ปกครองจ่าย")} rows={[
-              { label: tx("ยังไม่ถึงกำหนด"), value: fmtMoney(owedWaiting), mark: "primary" }, { label: tx("ใกล้ครบ (ใน 3 วัน)"), value: fmtMoney(owedSoon), mark: "p40" },
-              { label: tx("เลยกำหนด"), value: fmtMoney(owedLate), tone: owedLate > 0 ? "danger" : undefined, mark: "danger" }]} />} />} />
-          <KpiV icon={UserSearchIcon} label={tx("ลีดที่กำลังตาม")} value={activeLeads.length} sub={tx("เข้ามาเดือนนี้ {0}", [monthLeads])}
-            visual={<StageBar stages={leadStages} tip={<TipRows title={tx("ลีดแบ่งตามขั้น")} rows={leadStages.map((x, i) => ({ label: x.label, value: x.value, mark: (["primary", "p70", "p45", "p25"] as const)[i] }))} />} />} />
-          <KpiV icon={RefreshCwIcon} label={tx("รอต่อคอร์ส")} value={renewalNow} sub={renewalUrgent > 0 ? <span className="text-warning-ink">{tx("ด่วน {0}", [renewalUrgent])}</span> : tx("ไม่มีรายด่วน")}
-            visual={<PlanBar parts={renewalNow > 0 ? [{ value: renewalUrgent, tone: "danger" }, { value: renewalNow - renewalUrgent, tone: "c" }] : [{ value: 1, tone: "plain" }]} tip={<TipRows title={tx("นักเรียนที่แพ็กใกล้หมด")} rows={[
-              { label: tx("ด่วน (หมดใน 2 วัน)"), value: renewalUrgent, tone: renewalUrgent > 0 ? "danger" : undefined, mark: "danger" }, { label: tx("เหลือน้อย"), value: renewalNow - renewalUrgent, mark: "p40" }]} />} />} />
+            sub={owedLate > 0 ? <span className="text-danger-ink">{tx("เลยกำหนด {0}", [fmtMoney(owedLate)])}</span> : tx("ยังไม่มีใบเลยกำหนด")} />
+          <KpiV icon={UserSearchIcon} label={tx("ลีดที่กำลังตาม")} value={activeLeads.length} sub={tx("เข้ามาเดือนนี้ {0}", [monthLeads])} />
+          <KpiV icon={RefreshCwIcon} label={tx("รอต่อคอร์ส")} value={renewalNow} sub={renewalUrgent > 0 ? <span className="text-warning-ink">{tx("ด่วน {0}", [renewalUrgent])}</span> : tx("ไม่มีรายด่วน")} />
         </KpiRow>
 
         {/* tier 2 · the work — the HERO: big numbers, strong shadow, an accent edge; every row opens the place where it is done */}
