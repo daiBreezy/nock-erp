@@ -35,7 +35,7 @@ export function FinanceKpi({ received, receivedN, waiting, soon, late, waitingN,
           <p className="mt-1 truncate text-sm text-muted-foreground">{tx("รับแล้วเดือนนี้")} <span className="tabular-nums">· {tx("{0} ใบ", [receivedN])}</span></p>
         </div>
         <div className="min-w-0">
-          <p className="text-3xl leading-tight font-semibold tracking-tight tabular-nums">{kpiMoney(owed)}</p>
+          <p className="text-3xl leading-tight font-semibold tracking-tight tabular-nums text-foreground/50">{kpiMoney(owed)}</p>
           <p className="mt-1 truncate text-sm text-muted-foreground">{tx("รอชำระ")} <span className="tabular-nums">· {tx("{0} ใบ", [waitingN + soonN + lateN])}</span></p>
         </div>
       </div>
@@ -43,7 +43,7 @@ export function FinanceKpi({ received, receivedN, waiting, soon, late, waitingN,
       <ul className="mt-auto grid grid-cols-3 gap-x-4 border-t pt-3">
         {rows.map((r) => (
           <li key={r.key} className="min-w-0">
-            <p className={cn("text-lg leading-tight font-medium tabular-nums", r.red ? "text-danger-ink" : "text-foreground")}>{fmtMoney(r.value)}</p>
+            <p className={cn("text-lg leading-tight font-medium tabular-nums", r.red ? "text-danger-ink" : "text-foreground/55")}>{fmtMoney(r.value)}</p>
             <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className={cn("size-1.5 shrink-0 rounded-full", r.dot)} />
               <span className="truncate">{r.label} <span className="tabular-nums">· {tx("{0} ใบ", [r.n])}</span></span>
