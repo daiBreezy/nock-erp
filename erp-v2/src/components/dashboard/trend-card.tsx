@@ -57,17 +57,24 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
             content={({ active, payload }) => {
               const p = active ? (payload?.[0]?.payload as TrendPoint | undefined) : undefined
               if (!p) return null
+              // the arrow: against last year's same day when there is one, else against the point before
+              const idx = points.findIndex((x) => x.date === p.date)
+              const base = hasPrev && typeof p.prev === "number" ? p.prev : idx > 0 ? points[idx - 1].value : null
+              const dir = base === null || p.value === base ? 0 : p.value > base ? 1 : -1
               return (
                 <div className="min-w-32 space-y-1 rounded-xl bg-background px-3 py-2 text-foreground shadow-md ring-1 ring-foreground/10">
                   <div className="text-2xs text-muted-foreground">{fmtDate(p.date)}</div>
                   {/* the legend lives here: a solid swatch = this year, a dashed one = last year */}
                   <div className="flex items-center justify-between gap-4 text-sm tabular-nums">
                     {hasPrev && <span className="flex items-center gap-1.5 text-muted-foreground"><span className={cn("h-0.5 w-3.5 rounded-full", up ? "bg-success" : "bg-danger")} />{tx("ปีนี้")}</span>}
-                    <span className="font-medium">{fmt(p.value)}</span>
+                    <span className="flex items-center gap-1 font-medium">
+                      {dir !== 0 && <span className={cn("grid size-4 place-items-center rounded text-2xs leading-none", dir > 0 ? "bg-success-soft text-success-ink" : "bg-danger-soft text-danger-ink")}>{dir > 0 ? "↑" : "↓"}</span>}
+                      {fmt(p.value)}
+                    </span>
                   </div>
                   {hasPrev && typeof p.prev === "number" && (
                     <div className="flex items-center justify-between gap-4 text-sm tabular-nums">
-                      <span className="flex items-center gap-1.5 text-muted-foreground"><span className="w-3.5 border-t-2 border-dashed border-muted-foreground/70" />{tx("ปีที่แล้ว")}</span>
+                      <span className="flex items-center gap-1.5 text-muted-foreground"><span className="w-3.5 border-t-2 border-dashed border-muted-foreground/40" />{tx("ปีที่แล้ว")}</span>
                       <span className="font-medium text-muted-foreground">{fmt(p.prev)}</span>
                     </div>
                   )}
@@ -75,7 +82,7 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
               )
             }} />
           {/* the same days one year earlier — a quiet dashed grey line, no fill */}
-          {hasPrev && <Area dataKey="prev" type="natural" stroke="var(--color-muted-foreground)" strokeOpacity={0.6} strokeWidth={1.5} strokeDasharray="4 4" fill="none" dot={false} activeDot={false} connectNulls isAnimationActive={false} />}
+          {hasPrev && <Area dataKey="prev" type="natural" stroke="var(--color-muted-foreground)" strokeOpacity={0.35} strokeWidth={1.25} strokeDasharray="2 5" strokeLinecap="round" fill="none" dot={false} activeDot={false} connectNulls isAnimationActive={false} />}
           <Area dataKey="value" type="natural" stroke="currentColor" strokeOpacity={0.55} strokeWidth={2} fill={`url(#${gid})`} dot={false} activeDot={{ r: 4, fill: "currentColor", stroke: "var(--color-background)", strokeWidth: 2 }} isAnimationActive={false} />
           {last && <ReferenceDot x={last.date} y={last.value} r={4} fill="currentColor" stroke="var(--color-background)" strokeWidth={2} />}
         </AreaChart>
