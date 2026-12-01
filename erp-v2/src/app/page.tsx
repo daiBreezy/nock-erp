@@ -295,6 +295,8 @@ export default function DashboardPage() {
           actions={<><Segmented label={tx("ช่วงเวลา")} value={range} onChange={(v) => setRange(v)} options={[{ value: "today", label: tx("วันนี้") }, { value: "week", label: tx("สัปดาห์") }]} />
             <ActivityButton events={feed} today={today} />
             {scope.select}</>} />
+        {/* owner 2026-12-01: air between the tiers (40px) — spacing, not lines or cards, tells the sections apart */}
+        <div className="space-y-10 pt-2">
         {rolloverOpen && <RolloverDialog branchId={branch.id} onClose={() => setRolloverOpen(false)} />}
 
         {/* tier 1 · a glance: money in · money still owed · people being chased · who must renew */}
@@ -316,7 +318,7 @@ export default function DashboardPage() {
         </KpiRow>
 
         {/* tier 2 · the work — the HERO: big numbers, strong shadow, an accent edge; every row opens the place where it is done */}
-        <section className="space-y-3">
+        <section className="space-y-5">
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-xl font-semibold">{tx("ต้องทำ")}</h2>
             <span className="rounded-full bg-foreground px-2.5 py-0.5 text-sm font-semibold tabular-nums text-background">{openWork}</span>
@@ -345,7 +347,7 @@ export default function DashboardPage() {
           {/* bento: ONE card, the piles are its cells, hairlines between them (gap-px on a border-coloured ground); the last cell stretches over any empty place.
               "ผลกระทบ" is not a cell — it sits to the right of today's classes below (owner 2026-12-01) */}
           {/* owner 2026-12-01: no card, no shadow, no line under a header — spacing carries the structure; only the hairlines BETWEEN the sections stay (gap-px on a border-coloured ground, cells on the page colour) */}
-          <div>
+          <div className="sm:-mx-5">
             <div className={cn("grid items-stretch gap-px bg-border sm:grid-cols-2", deskPiles.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
               {deskPiles.map((p, i) => {
                 const last = i === deskPiles.length - 1
@@ -364,7 +366,7 @@ export default function DashboardPage() {
         </div>
 
         {/* tier 3 · movement — the quietest part: folded, read it to see where the branch is heading */}
-        <section className="border-t pt-3">
+        <section className="border-t pt-4">
           <Button variant="ghost" size="inline" type="button" aria-expanded={movementOpen} onClick={() => setMovementOpen((v) => !v)} className="flex w-full items-center gap-2 rounded-lg px-1 py-1.5 text-left text-muted-foreground hover:text-foreground">
             <ChevronRightIcon className={cn("size-4 shrink-0 transition-transform", movementOpen && "rotate-90")} />
             <span className="text-sm font-medium">{tx("ความเคลื่อนไหวของสาขา")}</span>
@@ -372,6 +374,8 @@ export default function DashboardPage() {
           </Button>
           {movementOpen && <div className="pt-2"><Pulse data={pulseData} /></div>}
         </section>
+
+        </div>
 
         <SessionSheet sessionId={openSessionId} onClose={() => setOpenSessionId(null)} />
       </Page>
