@@ -34,7 +34,7 @@ export function PileCard({ pile, children, className, hero, cell }: { pile: Pile
       {/* owner 2026-11-27: compact so the whole desk fits one screen — the pile carries its own number, rows are ONE line each (detail on hover) */}
       <div className="mb-1 flex items-center gap-2 border-b pb-2">
         <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-4" /></span>
-        <h2 className={cn("flex min-w-0 flex-1 items-center gap-2 text-sm", hero ? "font-semibold text-foreground" : "text-muted-foreground")}><span className="truncate">{tx(pile.title)}</span></h2>
+        <h2 title={cell && pile.done.length > 0 ? `${tx("เรียบร้อยแล้ว {0}", [pile.done.length])}: ${pile.done.map((x) => x.title).join(" · ")}` : undefined} className={cn("flex min-w-0 flex-1 items-center gap-2 text-sm", hero ? "font-semibold text-foreground" : "text-muted-foreground")}><span className="truncate">{tx(pile.title)}</span></h2>
         <span className={cn("font-semibold leading-none tabular-nums text-foreground", hero ? "text-4xl" : "text-2xl")}>{pile.total}</span>
       </div>
       <ul className="flex flex-1 flex-col space-y-0">
@@ -60,7 +60,7 @@ export function PileCard({ pile, children, className, hero, cell }: { pile: Pile
           </li>
         ))}
         {/* finished rows folded into ONE faded line at the bottom (names on hover); not on a phone */}
-        {pile.done.length > 0 && (
+        {pile.done.length > 0 && !cell && (
           <li className="mt-auto hidden pt-1 sm:block">
             <span title={pile.done.map((x) => x.title).join(" · ")} className={cn("mt-0.5 flex items-center gap-1.5 px-1.5 pt-1 text-xs text-muted-foreground/70", (pile.stages.length > 0 || pile.hints.length > 0) && "border-t")}>
               <CheckIcon className="size-3.5 shrink-0" /> {tx("เรียบร้อย {0}", [pile.done.length])}
