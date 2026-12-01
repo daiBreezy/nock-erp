@@ -57,7 +57,7 @@ describe("invoice next step (student panel)", () => {
     expect(step({ status: "approved", number: null })?.todo).toMatch(/ออกเลข/)
     expect(step({ status: "approved", number: "INV-1" })?.todo).toMatch(/ส่งใบ/)
     expect(step({ status: "sent" })?.tone).toBe("blue")
-    expect(step({ status: "sent", delivery: "failed" })?.tone).toBe("red")
+    expect(step({ status: "sent", delivery: "failed" })?.tone).toBe("amber") // a failed push is a todo, never red (owner 2026-12-01)
     expect(step({ status: "sent", payments: [{ id: "p", amount: 1 }] as never })?.todo).toMatch(/ยืนยันยอด/)
     expect(step({ status: "paid" })?.todo).toBe("ออกใบเสร็จ")
     expect(step({ status: "paid", receiptNumber: "RC-1" })).toBeNull()

@@ -4,6 +4,7 @@ import { Tabs } from "@/components/app/page-layout"
 import { sendEnrollWithInvoices, syncEnrollInvoice } from "@/lib/forms"
 import { isNewcomer } from "@/domain/rules/form-hub"
 import { SendWithEnrollDialog } from "./send-with-enroll-dialog"
+import { ManualSendDialog } from "./manual-send-dialog"
 import { ForceApprove } from "@/components/app/force-approve"
 import Link from "next/link"
 import { Fragment, useEffect, useState } from "react"
@@ -365,7 +366,11 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
   // owner 2026-11-19: the admin can always send again once it has been sent — the parent may not have seen it, for any reason
   const enrollConv = fam ? conversations.find((c) => c.familyId === fam.id) : undefined
   const newcomer = isNewcomer(inv.studentId, invoices)
-  const sendAlone = () => report(act.send(inv.id, note), (v) => (v.delivered ? "ส่งทาง LINE แล้ว" : "บันทึกแล้ว แต่ยังไม่ถึงผู้ปกครอง (ไม่มี LINE)"))
+  // owner 2026-12-01: no LINE → the admin confirms she sends it herself (a dialog), instead of a warning
+  const noLine = !fam?.parents.some((p) => p.lineLinked)
+  const [manualSend, setManualSend] = useState(false)
+  const doSend = () => report(act.send(inv.id, note), (v) => (v.delivered ? "ส่งทาง LINE แล้ว" : "บันทึกแล้ว — ส่งเองทางช่องทางอื่น"))
+  const sendAlone = () => (noLine ? setManualSend(true) : doSend())
   const canSendNote = ((inv.status === "approved" && !!inv.number) || inv.status === "sent") && manage
   const noteEditable = manage && inv.status !== "paid" && inv.status !== "void"
   const noteSaved = (inv.noteToParent || "") === note.trim()
@@ -404,7 +409,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
                 <span className="block">ใส่ข้อความถึงผู้ปกครองที่จะไปพร้อมใบแจ้งหนี้ — บันทึกให้อัตโนมัติเมื่อพิมพ์เสร็จ แก้ได้จนกว่าใบจะชำระแล้ว</span>
                 <span className="mt-1 block">ข้อความของ{stu?.nickname}ในครั้งก่อนจะขึ้นมาให้เสมอ แก้หรือลบได้ก่อนส่ง</span>
                 {canSendNote && <span className="mt-1 block">กด “ส่งผู้ปกครอง” ที่ปุ่มด้านล่าง — ยอด รายการ และเลขบัญชีจะอยู่ในข้อความ{fam?.lineUserId ? ` (ส่งเข้าแชท LINE ของ${fam.name}จริง)` : ""}</span>}
-                {canSendNote && !fam?.parents.some((p) => p.lineLinked) && <span className="mt-1 block text-warning">ผู้ปกครองยังไม่ผูก LINE — ระบบจะบันทึกว่าส่งแล้วแต่ “ยังไม่ถึงผู้ปกครอง” ต้องส่งทางอื่น</span>}
+                {canSendNote && noLine && <span className="mt-1 block text-muted-foreground">ผู้ปกครองยังไม่ผูก LINE — กดส่งแล้วดาวน์โหลดใบไปส่งเองทางช่องทางอื่น</span>}
               </>} />
             </Label>
             <Textarea rows={2} value={note} disabled={!noteEditable} onChange={(e) => setNote(e.target.value)}
@@ -575,6 +580,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
           {inv.status === "draft" && manage && <Button disabled={!!noBank} title={noBank ?? undefined} onClick={generate}><FileTextIcon /> สร้างใบแจ้งหนี้</Button>}
         </PanelFooter>
       )}
+      {manualSend && <ManualSendDialog ids={[inv.id]} onClose={() => setManualSend(false)} onConfirm={() => { setManualSend(false); doSend() }} />}
       {sendChoice && enrollConv && (
         <SendWithEnrollDialog bound={!!(inv.withEnroll || setMembers.some((x) => x.withEnroll) || fam?.enrollWaiting)} setLabel={setMembers.length > 1 ? `ชุดครอบครัว · ${setMembers.map(nickOf).join(" + ")}` : (inv.number ?? "")}
           onClose={() => setSendChoice(false)} onInvoiceOnly={() => { setSendChoice(false); sendAlone() }}

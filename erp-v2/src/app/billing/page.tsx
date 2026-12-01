@@ -22,6 +22,8 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { Pill } from "@/components/app/badges"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { invoiceTone } from "@/components/billing/status"
+import { InvoiceStepper } from "@/components/billing/invoice-stepper"
+import { combineSteps, invoiceSteps } from "@/domain/rules/invoice-steps"
 import { Button } from "@/components/ui/button"
 import { fmtDate, toDateStr } from "@/domain/dates"
 import * as Bill from "@/domain/rules/billing"
@@ -216,6 +218,8 @@ function BillingPage() {
     { id: "lines", label: "รายการ", width: "340px", className: "text-muted-foreground", cell: (r) => <ItemCell title={r.group ? r.group.map(titleOf).join(" · ") : titleOf(r)} facts={r.group ? combineFacts(r.group.map((g) => g.facts)) : r.facts} picked={picked} onPick={togglePick} /> },
     // owner 2026-11-30: what the parent pays on top; when something lowered it the full price is struck through below, with the icons of what lowered it (discount · concession · credit)
     { id: "total", label: "ยอด", width: "92px", sort: "total", align: "right", className: "font-medium tabular-nums", cell: (r) => <AmountCell facts={r.group ? combineFacts(r.group.map((g) => g.facts)) : r.facts} /> },
+    // owner 2026-12-01: อนุมัติ → ส่ง → ชำระ → ใบเสร็จ as four joined icons (a set shows its slowest member per step)
+    { id: "steps", label: "ขั้นตอน", width: "132px", cell: ({ inv, group }) => <InvoiceStepper steps={group ? combineSteps(group.map((g) => invoiceSteps(g.inv))) : invoiceSteps(inv)} /> },
     // owner 2026-10-07: the old "การส่ง / เงิน" column folded in — a small icon after the status, hover = what's wrong
     { id: "status", label: "สถานะ", width: "112px", sort: "status", align: "right", cell: ({ inv: own, toConfirm, group }) => {
       // a set shows its least-advanced member's status (+ how many are at it)
@@ -226,8 +230,7 @@ function BillingPage() {
       const open = inv.status !== "paid" && inv.status !== "void"
       const issue = !open ? null
         : toConfirm ? { text: "รอยืนยันเงิน", tone: "special" as const, why: "บันทึกรับเงินแล้ว รออีกคนตรวจยืนยัน" }
-          : inv.delivery === "no_line" ? { text: "ไม่ถึงผู้ปกครอง", tone: "amber" as const, why: "ครอบครัวยังไม่ผูก LINE ต้องส่งใบเอง" }
-            : inv.delivery === "failed" ? { text: "ส่ง LINE ไม่สำเร็จ", tone: "red" as const, why: "เช่น ผู้ปกครอง block OA" } : null
+          : inv.delivery === "failed" ? { text: "ส่ง LINE ไม่สำเร็จ", tone: "amber" as const, why: "เช่น ผู้ปกครอง block OA" } : null
       const label = inv.pdf === "generating" ? "กำลังสร้าง PDF" : inv.pdf === "failed" ? "PDF ไม่สำเร็จ" : Bill.invoiceStatusLabel(inv)
       const pill = <Pill tone={issue?.tone ?? invoiceTone(inv)}>{issue ? issue.text : label}{group && same < group.length ? ` ${same}/${group.length}` : ""}</Pill>
       return (

@@ -772,8 +772,8 @@ export function invoiceNextStep(inv: Pick<Invoice, "status" | "pdf" | "payments"
     case "approved": return inv.number === null ? { stage: "รอออกเลข", todo: "Admin ออกเลข Official", tone: "amber" } : { stage: "รอส่ง", todo: "ส่งใบให้ผู้ปกครอง", tone: "amber" }
     case "sent":
       if (inv.payments.some((p) => !p.confirmedBy)) return { stage: "มีการรับเงิน", todo: "ยืนยันยอดเงิน (อีกคนที่ไม่ใช่คนบันทึก)", tone: "amber" }
-      if (inv.delivery === "no_line") return { stage: "ส่งทางอื่น (ผู้ปกครองไม่มี LINE)", todo: "ดาวน์โหลด/พิมพ์ใบให้ผู้ปกครอง แล้วรอชำระ", tone: "amber" }
-      if (inv.delivery === "failed") return { stage: "ยังไม่ถึงผู้ปกครอง", todo: "ส่งใบอีกครั้ง หรือแจ้งทางอื่น", tone: "red" }
+      if (inv.delivery === "no_line") return { stage: "ส่งเอง (ไม่มี LINE)", todo: "ผู้ปกครองไม่มี LINE — Admin ส่งใบทางอื่นแล้ว รอชำระ", tone: "blue" }
+      if (inv.delivery === "failed") return { stage: "ยังไม่ถึงผู้ปกครอง", todo: "ส่งใบอีกครั้ง หรือส่งเองทางอื่น", tone: "amber" }
       return { stage: "ส่งแล้ว", todo: "รอผู้ปกครองชำระ — ส่งซ้ำได้ถ้าเขายังไม่เห็น", tone: "blue" }
     case "paid": return inv.receiptNumber ? null : { stage: "ชำระครบ", todo: "ออกใบเสร็จ", tone: "green" }
   }

@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useState } from "react"
+import { ManualSendDialog } from "./manual-send-dialog"
 import { CheckIcon, FileTextIcon, PencilIcon, PlusIcon, ReceiptIcon, MessagesSquareIcon, SendIcon, Trash2Icon, UnlinkIcon, WalletIcon, XCircleIcon } from "lucide-react"
 import { ForceApprove } from "@/components/app/force-approve"
 import { PaymentRefInput } from "./payment-ref"
@@ -49,6 +50,8 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
   const first = members[0]
   const stu = (id: ID) => students.find((x) => x.id === id)
   const fam = families.find((f) => f.id === stu(first.studentId)?.familyId)
+  // owner 2026-12-01: no LINE → the admin confirms she sends the set herself (a dialog), not a warning
+  const [manualSend, setManualSend] = useState(false)
   const ctxOf = (i: Invoice) => ({ branch: branches.find((b) => b.id === i.branchId)!, courses, classes, holidays })
   const rows = members.map((inv) => ({ inv, total: Bill.invoiceTotals(inv, ctxOf(inv)).total, owed: Bill.owedOn(inv, Bill.invoiceTotals(inv, ctxOf(inv)).total) }))
   // family names already start with "ครอบครัว" ("ครอบครัวชัยมงคล")
@@ -73,6 +76,7 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
   const drafts = members.filter((x) => x.status === "draft")
   const pending = members.filter((x) => x.status === "pending_approval")
   const toSend = members.filter((x) => (x.status === "approved" && !!x.number) || (x.status === "sent" && (x.delivery === "no_line" || x.delivery === "failed")))
+  const sendSet = () => report(act.send(toSend[0].id, notes[toSend[0].id] ?? toSend[0].noteToParent), (v) => (v.delivered ? "ส่งทั้งชุดทาง LINE แล้ว (ข้อความเดียว)" : "บันทึกแล้ว — ส่งเองทางช่องทางอื่น"))
   const payable = rows.filter((r) => ((r.inv.status === "approved" && !!r.inv.number) || r.inv.status === "sent") && r.owed > 0)
   const canApproveAll = pending.every((x) => Bill.canApprove(x, me).ok)
   const canForceAll = pending.every((x) => Bill.canApprove(x, me).ok || Bill.canForceApprove(x, me, "x").ok)
@@ -335,8 +339,9 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
             <Button className={canRegroup ? undefined : "ml-auto"} onClick={() => each(pending, (i) => act.approve(i.id)) && report({ ok: true, value: undefined }, "อนุมัติทั้งชุดแล้ว — Admin ออกเลข Official ได้")}><CheckIcon /> อนุมัติทั้งชุด</Button>
           )}
           {drafts.length === 0 && pending.length === 0 && toSend.length > 0 && (
-            <Button className={canRegroup ? undefined : "ml-auto"} disabled={!anyNote} onClick={() => report(act.send(toSend[0].id, notes[toSend[0].id] ?? toSend[0].noteToParent), (v) => (v.delivered ? "ส่งทั้งชุดทาง LINE แล้ว (ข้อความเดียว)" : "บันทึกแล้ว แต่ยังไม่ถึงผู้ปกครอง (ไม่มี LINE)"))}><SendIcon /> ส่งผู้ปกครอง (ข้อความเดียว)</Button>
+            <Button className={canRegroup ? undefined : "ml-auto"} disabled={!anyNote} onClick={() => (fam?.parents.some((p) => p.lineLinked) ? sendSet() : setManualSend(true))}><SendIcon /> ส่งผู้ปกครอง (ข้อความเดียว)</Button>
           )}
+          {manualSend && <ManualSendDialog set ids={members.filter((x) => x.status !== "void" && x.status !== "paid").map((x) => x.id)} onClose={() => setManualSend(false)} onConfirm={() => { setManualSend(false); sendSet() }} />}
           {needReceipt.length > 0 && payable.length === 0 && (
             <Button className={canRegroup ? undefined : "ml-auto"} onClick={() => setReceiptOpen(true)}><ReceiptIcon /> ออกใบเสร็จ</Button>
           )}
