@@ -35,9 +35,9 @@ export function PileCard({ pile, children, className, hero, cell, leading }: { p
     <section id={`pile-${pile.key}`} className={cn("flex scroll-mt-4 flex-col bg-card", cell ? "bg-background p-5" : cn("rounded-3xl ring-1 ring-foreground/5", hero ? "p-4 shadow-lg" : "p-3 shadow-sm"), className)}>
       {/* owner 2026-11-27: compact so the whole desk fits one screen — the pile carries its own number, rows are ONE line each (detail on hover) */}
       <div className={cn("mb-1 flex items-center gap-2", hero ? "pb-4" : "border-b pb-2")}>
-        {/* owner 2026-12-01 (hero desk): a bigger icon in a squarer tile (it looked small and too round) */}
-        <span className={cn("grid shrink-0 place-items-center bg-primary/10 text-primary", hero ? "size-10 rounded-lg" : "size-8 rounded-xl")}><Icon className={hero ? "size-5" : "size-4"} /></span>
-        <h2 title={cell && pile.done.length > 0 ? `${tx("เรียบร้อยแล้ว {0}", [pile.done.length])}: ${pile.done.map((x) => x.title).join(" · ")}` : undefined} className={cn("flex min-w-0 flex-1 items-center gap-2", hero ? "text-base font-semibold text-foreground" : "text-sm text-muted-foreground")}><span className="truncate">{tx(pile.title)}</span></h2>
+        {/* owner 2026-12-01 (hero desk): the icon is a plain line icon in front of the name — the same as a KPI card — not a tile */}
+        {!hero && <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-4" /></span>}
+        <h2 title={cell && pile.done.length > 0 ? `${tx("เรียบร้อยแล้ว {0}", [pile.done.length])}: ${pile.done.map((x) => x.title).join(" · ")}` : undefined} className={cn("flex min-w-0 flex-1 items-center gap-1.5", hero ? "text-base font-semibold text-foreground" : "text-sm text-muted-foreground")}>{hero && <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}<span className="truncate">{tx(pile.title)}</span></h2>
         <span className={cn("leading-none tabular-nums text-foreground", hero ? "text-4xl font-light" : "text-2xl font-semibold")}>{pile.total}</span>
       </div>
       <ul className="flex flex-1 flex-col space-y-0">
