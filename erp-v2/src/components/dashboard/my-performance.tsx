@@ -1,7 +1,7 @@
 "use client"
 
-import { DotGridField } from "@/components/ui/dot-grid-field"
 import { FluidField } from "@/components/ui/fluid-field"
+import { GlassBlur } from "@/components/ui/glass-blur"
 import { fmtNum, fmtPct } from "@/components/reports/charts"
 import { TipFacts } from "@/components/app/info-tip"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
@@ -60,9 +60,9 @@ export function MyPerformance({ me, today, className }: { me: Staff; today: stri
   return (
     <div className={cn("perf-flow relative flex h-full min-h-44 flex-col overflow-hidden rounded-3xl shadow-sm ring-1 ring-current/10", className)}>
       {/* the same frame as the trend cards, on a dark gradient with light text: title row, the number right under it (top-aligned), then the footer strip behind a hairline */}
-      {/* two background layers (owner 2026-12-01): the fluid field at the BOTTOM, the dashes that shy away from the cursor on TOP — both in the theme colour, behind the content */}
+      {/* background (owner 2026-12-01): the fluid field at the bottom, a heavy pane of frosted glass (blur 48) over it, then the content */}
       <FluidField />
-      <DotGridField />
+      <GlassBlur blur={48} />
       <div className="relative z-10 flex min-h-44 flex-1 flex-col gap-3 p-5">
         <div className="flex items-center justify-between gap-3">
           <h3 className="shrink-0 whitespace-nowrap text-base font-medium">My Performance</h3>
