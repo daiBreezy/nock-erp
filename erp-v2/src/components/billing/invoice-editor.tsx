@@ -12,7 +12,7 @@ import { PackageBadge } from "@/components/app/package-badge"
 import { branchHasBus, busRate } from "@/domain/rules/settings"
 import { useSidePanel } from "@/hooks/use-mobile"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { AlertTriangleIcon, BusIcon, CalendarIcon, CheckIcon, ChevronDownIcon, EyeIcon, HistoryIcon, MapPinIcon, PlusIcon, SunIcon, UserRoundSearchIcon, XIcon } from "lucide-react"
+import { AlertTriangleIcon, BusIcon, CalendarIcon, CheckIcon, ChevronRightIcon, EyeIcon, HistoryIcon, MapPinIcon, PlusIcon, SunIcon, UserRoundSearchIcon, XIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -363,7 +363,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
                 subWarn={family && !family.parents.some((p) => p.lineLinked) ? "ยังไม่ผูก LINE" : undefined} grade={student.grade}
                 trailing={<>
                   {student.imported && <span className="rounded-full bg-info-soft px-2 py-0.5 text-2xs text-info-ink">นักเรียนเก่า</span>}
-                  {!invoice && <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />}
+                  {!invoice && <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />}
                 </>} />
             </div>
           ) : (
