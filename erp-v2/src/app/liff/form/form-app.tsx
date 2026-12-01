@@ -408,8 +408,8 @@ export function LiffForm() {
               {i > 0 && <span className="h-px w-3 bg-border" />}
               {/* owner 2026-10-15: in a preview the steps are buttons — jump anywhere, no typing needed */}
               <Button variant="ghost" size="inline" type="button" disabled={!(preview || previewEnroll || editSubId) || phase === "done"} onClick={() => setStep(STEP_KEYS[i])}
-                className={cn("flex items-center gap-1 rounded-full px-2.5 py-1 disabled:cursor-default", (preview || previewEnroll || editSubId) && phase !== "done" && "hover:ring-2 hover:ring-primary/30",
-                  phase === "done" || i < stepIndex ? "bg-primary/10 text-primary" : i === stepIndex ? "bg-primary text-primary-foreground" : "border text-muted-foreground")}>
+                className={cn("flex items-center gap-1 rounded-full px-2.5 py-1 disabled:cursor-default", (preview || previewEnroll || editSubId) && phase !== "done" && "hover:ring-2 hover:ring-foreground/20",
+                  phase === "done" || i < stepIndex ? "bg-muted text-muted-foreground" : i === stepIndex ? "bg-foreground text-background" : "border text-muted-foreground")}>
                 {phase === "done" || i < stepIndex ? <CheckIcon className="size-3" /> : <PencilIcon className="size-3" />}{label}
               </Button>
             </li>
@@ -499,7 +499,7 @@ function ParentCard({ t, lang, p, primary, linked, onEdit }: { t: T; lang: FormL
   return (
     <div className="space-y-3 border-t pt-4">
       <div className="flex items-center gap-2">
-        <span className="grid size-10 place-items-center rounded-full bg-primary/10 font-semibold text-primary">{p.first.slice(0, 1)}</span>
+        <span className="grid size-10 place-items-center rounded-full bg-muted font-semibold text-foreground/70">{p.first.slice(0, 1)}</span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{fullName(p)}</p>
           <p className="text-xs text-muted-foreground">{[p.rel ? t.rel[p.rel] : "", primary ? t.primaryParent : ""].filter(Boolean).join(" · ")}</p>
@@ -548,7 +548,7 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
       ) : (
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="grid size-10 place-items-center rounded-full bg-primary/10 font-semibold text-primary">{(s.nickname || s.first).slice(0, 1)}</span>
+            <span className="grid size-10 place-items-center rounded-full bg-muted font-semibold text-foreground/70">{(s.nickname || s.first).slice(0, 1)}</span>
             <p className="min-w-0 flex-1 truncate font-semibold">{fullName(s)}{s.nickname && <span className="font-normal text-muted-foreground"> ({s.nickname})</span>}</p>
             <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-ink">{names.grade(s.grade)}</span>
             <Button size="icon-sm" variant="outline" aria-label={t.edit} onClick={() => onChange({ editing: true })}><PencilIcon /></Button>
@@ -570,7 +570,7 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
       <div className="space-y-2">
         <p className="text-sm font-semibold">{t.subjectsFor(formType)}</p>
         <div className="flex flex-wrap gap-1.5">
-          {s.activeSubjects.map((subject) => <span key={subject} className="rounded-full border border-primary bg-primary/10 px-3 py-1.5 text-sm font-medium">{names.subject(subject)}</span>)}
+          {s.activeSubjects.map((subject) => <span key={subject} className="rounded-full border bg-muted px-3 py-1.5 text-sm font-medium">{names.subject(subject)}</span>)}
         </div>
       </div>
 
@@ -586,7 +586,7 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
               const clash = !active && slotClashes(x, s.chosen, subject)
               return (
                 <Button variant="row" size="inline" key={x.id} type="button" disabled={clash} onClick={() => onChange({ chosen: { ...s.chosen, [subject]: x } })}
-                  className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition disabled:opacity-40", active ? "bg-primary/10 ring-1 ring-primary" : "hover:bg-muted")}>
+                  className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition disabled:opacity-40", active ? "ring-1 ring-primary" : "hover:bg-muted")}>
                   <span className={cn("grid size-4 shrink-0 place-items-center rounded-full border-2", active ? "border-primary" : "border-muted-foreground/50")}>{active && <span className="size-2 rounded-full bg-primary" />}</span>
                   <span>
                     <span className="block text-sm font-medium tabular-nums">{x.start}–{endTime(x.start, x.minutes)}</span>
@@ -611,7 +611,7 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
               const active = picked?.date === x.date && picked.start === x.start
               return (
                 <Button variant="row" size="inline" key={x.date + x.start} type="button" onClick={() => (together ? pickVisit(x.bySubject) : onChange({ chosen: x.bySubject }))}
-                  className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition", active ? "bg-primary/10 ring-1 ring-primary" : "hover:bg-muted")}>
+                  className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition", active ? "ring-1 ring-primary" : "hover:bg-muted")}>
                   <span className={cn("grid size-4 shrink-0 place-items-center rounded-full border-2", active ? "border-primary" : "border-muted-foreground/50")}>{active && <span className="size-2 rounded-full bg-primary" />}</span>
                   <span>
                     <span className="block text-sm font-medium tabular-nums">{x.start}–{endTime(x.start, x.minutes)}</span>
@@ -643,7 +643,7 @@ function Summary({ t, lang, names, parents, primaryIdx, fam, linked, students, o
     <div className="space-y-3">
       <p className="text-sm font-semibold">{t.parentTitle}</p>
       <Fold t={t} head={<>
-          <UsersIcon className="size-5 text-primary" />
+          <UsersIcon className="size-5 text-muted-foreground" />
           <p className="flex-1 font-semibold">{fam.name.trim() || t.familyNamePh(parents[primaryIdx]?.last ?? "")}{fam.nameEn.trim() && <span className="font-normal text-muted-foreground"> · {fam.nameEn}</span>}</p>
 </>} edit={onEdit && <Button size="icon-sm" variant="outline" aria-label={t.edit} onClick={() => onEdit("parent")}><PencilIcon /></Button>}>
         {parents.map((p, i) => (
@@ -676,18 +676,18 @@ function Summary({ t, lang, names, parents, primaryIdx, fam, linked, students, o
         const visit = (<>
         {separate && Object.entries(s.chosen).map(([subject, x]) => (
           <div key={subject} className="flex flex-wrap items-center gap-2 text-sm">
-            <HeartIcon className="size-4 fill-red-500 text-danger" /> <span className="font-medium">{names.subject(subject)}</span>
+            <HeartIcon className="size-4 text-muted-foreground" /> <span className="font-medium">{names.subject(subject)}</span>
             <span className="mx-1 h-px min-w-6 flex-1 border-t border-dashed" />
-            <CalendarClockIcon className="size-4 text-primary" />
+            <CalendarClockIcon className="size-4 text-muted-foreground" />
             <span className="rounded-full border px-2 py-0.5 text-xs">{fmtFormDate(x.date, lang)}</span>
             <span className="rounded-full border px-2 py-0.5 text-xs tabular-nums">{x.start}–{endTime(x.start, x.minutes)}</span>
           </div>
         ))}
         {!separate && visitOf(s) && (
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <HeartIcon className="size-4 fill-red-500 text-danger" /> <span className="font-medium">{Object.keys(s.chosen).map(names.subject).join(" + ")}</span>
+            <HeartIcon className="size-4 text-muted-foreground" /> <span className="font-medium">{Object.keys(s.chosen).map(names.subject).join(" + ")}</span>
             <span className="mx-1 h-px min-w-6 flex-1 border-t border-dashed" />
-            <CalendarClockIcon className="size-4 text-primary" />
+            <CalendarClockIcon className="size-4 text-muted-foreground" />
             <span className="rounded-full border px-2 py-0.5 text-xs">{fmtFormDate(visitOf(s)!.date, lang)}</span>
             <span className="rounded-full border px-2 py-0.5 text-xs tabular-nums">{visitOf(s)!.start}–{endTime(visitOf(s)!.start, visitOf(s)!.minutes)}</span>
           </div>
@@ -695,7 +695,7 @@ function Summary({ t, lang, names, parents, primaryIdx, fam, linked, students, o
         </>)
         return (
           <Fold key={s.key} t={t} peek={visit} head={<>
-              <span className="grid size-10 place-items-center rounded-full bg-primary/10 font-semibold text-primary">{(s.nickname || s.first).slice(0, 1)}</span>
+              <span className="grid size-10 place-items-center rounded-full bg-muted font-semibold text-foreground/70">{(s.nickname || s.first).slice(0, 1)}</span>
               <p className="min-w-0 flex-1 truncate font-semibold">{fullName(s)}{s.nickname && <span className="font-normal text-muted-foreground"> ({s.nickname})</span>}</p>
               <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-ink">{names.grade(s.grade)}</span>
 </>} edit={onEdit && <Button size="icon-sm" variant="outline" aria-label={t.edit} onClick={() => onEdit("student")}><PencilIcon /></Button>}>
@@ -731,7 +731,7 @@ function Summary({ t, lang, names, parents, primaryIdx, fam, linked, students, o
 function SectionHead({ icon: Icon, title, sub, action }: { icon: React.ComponentType<{ className?: string }>; title: string; sub: string; action?: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="grid size-10 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon className="size-5" /></span>
+      <span className="grid size-10 place-items-center rounded-2xl bg-muted text-foreground/70"><Icon className="size-5" /></span>
       <div className="min-w-0 flex-1"><p className="font-semibold">{title}</p><p className="text-xs text-muted-foreground">{sub}</p></div>
       {action}
     </div>
@@ -766,9 +766,9 @@ function Section({ t, n, total, title, required, error, children }: { t: T; n: n
   return (
     <div data-invalid={error ? "" : undefined} className={cn("space-y-3 rounded-2xl bg-card p-4 shadow-sm ring-1", error ? "ring-2 ring-destructive" : "ring-foreground/5")}>
       <div className="flex items-center gap-2">
-        <span aria-label={t.secN(n, total)} className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-2xs font-semibold tabular-nums text-primary-foreground">{n}/{total}</span>
+        <span aria-label={t.secN(n, total)} className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-2xs font-semibold tabular-nums text-muted-foreground">{n}/{total}</span>
         <p className="min-w-0 flex-1 text-sm font-semibold">{title}</p>
-        <span className={cn("shrink-0 text-2xs", required ? "font-medium text-primary" : "text-muted-foreground")}>{required ? t.req : t.optional}</span>
+        <span className={cn("shrink-0 text-2xs", required ? "font-medium text-foreground/70" : "text-muted-foreground")}>{required ? t.req : t.optional}</span>
       </div>
       {error && <p className="text-xs font-medium text-danger">{error}</p>}
       {children}

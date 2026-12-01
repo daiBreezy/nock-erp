@@ -121,7 +121,7 @@ export function ParentFields({ t, value: p, onChange, linked, errors = {}, bareN
           {p.phones.map((ph, k) => (
             <div key={k} className="flex items-center gap-1.5">
               <Input inputMode="tel" aria-invalid={k === 0 && !!errors.phone} value={ph} placeholder="0812345678" onChange={(e) => onChange({ phones: p.phones.map((x, j) => (j === k ? e.target.value : x)) })} />
-              {k === 0 ? <span className="shrink-0 rounded-full bg-primary/10 px-2 py-1 text-2xs text-primary">{t.defaultTag}</span> : (
+              {k === 0 ? <span className="shrink-0 rounded-full bg-muted px-2 py-1 text-2xs text-muted-foreground">{t.defaultTag}</span> : (
                 <>
                   <Button size="xs" variant="ghost" className="shrink-0" onClick={() => onChange({ phones: [ph, ...p.phones.filter((_, j) => j !== k)] })}>{t.makeDefault}</Button>
                   <Button size="icon-xs" variant="ghost" className="shrink-0 text-danger" aria-label={t.remove} onClick={() => onChange({ phones: p.phones.filter((_, j) => j !== k) })}><TrashIcon /></Button>
@@ -221,7 +221,7 @@ export function FamilyPdpa({ t, f, onChange, noTitle }: PartProps & { /** the se
           <div className="space-y-1">
             {(["allow", "blur", "deny"] as const).map((k) => (
               <Button variant="row" size="inline" key={k} type="button" aria-pressed={f.pdpa === k} onClick={() => onChange({ pdpa: k })}
-                className={cn("flex w-full items-start gap-3 rounded-2xl border px-3 py-1.5 text-left text-sm leading-snug", f.pdpa === k ? "border-primary bg-primary/10" : "hover:bg-muted")}>
+                className={cn("flex w-full items-start gap-3 rounded-2xl border px-3 py-1.5 text-left text-sm leading-snug", f.pdpa === k ? "border-primary" : "hover:bg-muted")}>
                 <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border", f.pdpa === k && "border-primary bg-primary text-primary-foreground")}>{f.pdpa === k && <CheckIcon className="size-3.5" />}</span>
                 <span className="min-w-0 flex-1">{t.pdpa[k]}</span>
               </Button>
