@@ -382,4 +382,7 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "ส่วนลดพิเศษผู้บริหาร": { en: "Special executive discount", ja: "役員特別割引" },
   "ออกผิดคอร์ส — ออกใบใหม่แทน": { en: "Issued for the wrong course — reissued", ja: "コースの誤りのため再発行" },
   "ผู้ปกครองยกเลิกก่อนอนุมัติ": { en: "Parent cancelled before approval", ja: "承認前に保護者が取り消し" },
+  "กดเพื่อเลือกนักเรียนใหม่": { en: "Click to choose another student", ja: "クリックして別の生徒を選択" },
+  "นักเรียนคนนี้อยู่ในอีกแท็บของชุดนี้แล้ว": { en: "This student is already in another tab of this set", ja: "この生徒はセットの別のタブに既に入っています" },
+  "แสดงตัวอย่าง": { en: "Show preview", ja: "プレビューを表示" },
 }

@@ -354,10 +354,13 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
         <div className="space-y-1">
           <Label className="text-xs">นักเรียน *</Label>
           {student ? (
-            <div className="flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm">
+            // owner 2026-12-01: the chosen student is a BUTTON — click it to pick another (a new invoice, alone or as a tab of a set); an invoice being edited keeps its student
+            <div role={invoice ? undefined : "button"} tabIndex={invoice ? undefined : 0} title={invoice ? undefined : "กดเพื่อเลือกนักเรียนใหม่"}
+              onClick={invoice ? undefined : () => setPicking(true)} onKeyDown={invoice ? undefined : (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPicking(true) } }}
+              className={cn("flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm", !invoice && "cursor-pointer hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none")}>
               <span className="font-medium">{student.nickname}</span><span className="text-xs text-muted-foreground">{student.grade} · {student.name}</span>
               {student.imported && <span className="rounded-full bg-info-soft px-2 py-0.5 text-2xs text-info-ink">นักเรียนเก่า</span>}
-              {!invoice && !workspace && <Button variant="link" size="inline" type="button" className="ml-auto text-xs text-primary underline" onClick={() => setPicking(true)}>เปลี่ยน</Button>}
+              {!invoice && <span className="ml-auto inline-flex items-center gap-1 text-xs text-primary"><UserRoundSearchIcon className="size-3.5" />เปลี่ยน</span>}
             </div>
           ) : (
             <Button type="button" variant="outline" className="w-full justify-start" onClick={() => setPicking(true)}><UserRoundSearchIcon /> เลือกนักเรียน / Lead</Button>
@@ -365,6 +368,9 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
           {picking && (
             <CustomerPicker kinds={["student", "lead"]} customersOnly={false} title="เลือกลูกค้า" onClose={() => setPicking(false)}
               onConfirm={(row) => {
+                // a set: the same child cannot sit in two tabs
+                const other = workspace && Object.entries(workspace.drafts).find(([k, d]) => k !== workspace.tabKey && d?.studentId === row.id)
+                if (row.kind !== "lead" && other) { report({ ok: false, error: "นักเรียนคนนี้อยู่ในอีกแท็บของชุดนี้แล้ว" }, ""); return }
                 if (row.kind === "lead") {
                   // a lead gets its student + family now; it becomes "ลงทะเบียนแล้ว" when this invoice is paid
                   const r = leadToStudent(row.id)

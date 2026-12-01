@@ -41,11 +41,11 @@ export function NewInvoiceWorkspace({ defaultStudentId, renewEntitlementId, defa
   const callApi = (key: string) => apis.current[key]
   const created = useRef<ID[]>([])
 
-  const nameOf = (t: Tab) => { const id = t.studentId ?? status[t.key]?.studentId; return students.find((x) => x.id === id)?.nickname ?? "—" }
+  const nameOf = (t: Tab) => { const id = status[t.key]?.studentId ?? t.studentId; return students.find((x) => x.id === id)?.nickname ?? "—" }
   const firstId = status[tabs[0].key]?.studentId ?? tabs[0].studentId
   const first = students.find((x) => x.id === firstId)
   // the other children of the family (not already in a tab, not gone)
-  const brothers = !editing && first?.familyId ? students.filter((x) => x.familyId === first.familyId && x.branchId === first.branchId && !x.archived && x.exit?.status !== "closed" && !tabs.some((t) => (t.studentId ?? status[t.key]?.studentId) === x.id)) : []
+  const brothers = !editing && first?.familyId ? students.filter((x) => x.familyId === first.familyId && x.branchId === first.branchId && !x.archived && x.exit?.status !== "closed" && !tabs.some((t) => (status[t.key]?.studentId ?? t.studentId) === x.id)) : []
   const many = tabs.length > 1
 
   const setStatusFor = (key: string) => (st: EditorStatus) => setStatus((cur) => (JSON.stringify(cur[key]) === JSON.stringify(st) ? cur : { ...cur, [key]: st }))
@@ -63,7 +63,7 @@ export function NewInvoiceWorkspace({ defaultStudentId, renewEntitlementId, defa
 
   // ---- set mode: ONE button for every tab — all must be ready; the invoices are made in turn, then joined into one set
   const everyError = tabs.flatMap((t) => (status[t.key]?.errors ?? []).map((e) => `${nameOf(t)}: ${e}`))
-  const allHaveStudent = tabs.every((t) => !!(t.studentId ?? status[t.key]?.studentId))
+  const allHaveStudent = tabs.every((t) => !!(status[t.key]?.studentId ?? t.studentId))
   const saveAll = (create: boolean) => {
     if (editing) {
       for (const t of tabs) {
