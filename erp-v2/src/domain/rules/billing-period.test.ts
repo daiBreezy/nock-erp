@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { SpecialPeriod } from "../types"
-import { quoteCourse } from "./billing"
+import { quoteCourse, shortNumbers } from "./billing"
 
 // owner 2026-11-25: a monthly renewal inside an Active Special Period is not billed for the weeks the school stops regular classes
 const course = { unit: "month", duration: 1, price: 4800 } as never
@@ -48,5 +48,20 @@ describe("a weekly pack is handled like a monthly one (owner 2026-11-25)", () =>
     const v = qw(period("2027-01-01", "2027-02-28"))
     expect(v.total).toBe(0)
     expect(v.periodSkipped.length).toBeGreaterThan(0)
+  })
+})
+
+describe("shortNumbers (Billing list)", () => {
+  const n = (day: string, q: string) => `INV-LIS-TL-${day}-${q}`
+  it("one number loses its prefix", () => expect(shortNumbers([n("691201", "010")])).toBe("691201-010"))
+  it("a set of the same day lists the running numbers", () => expect(shortNumbers([n("691201", "011"), n("691201", "010")])).toBe("691201-010, 011"))
+  it("three in a row become a range, a gap stays a list", () => {
+    expect(shortNumbers([n("691201", "010"), n("691201", "011"), n("691201", "012")])).toBe("691201-010–012")
+    expect(shortNumbers([n("691201", "010"), n("691201", "012"), n("691201", "013")])).toBe("691201-010, 012, 013")
+  })
+  it("a set across days shows both in full", () => expect(shortNumbers([n("691201", "017"), n("691130", "031")])).toBe("691130-031 · 691201-017"))
+  it("unnumbered members are skipped, odd shapes kept", () => {
+    expect(shortNumbers([null, undefined])).toBe("")
+    expect(shortNumbers([n("691201", "010"), "OLD-1"])).toBe("691201-010 · OLD-1")
   })
 })

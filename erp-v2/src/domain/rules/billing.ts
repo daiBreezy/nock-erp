@@ -528,6 +528,28 @@ export const documentNumber = (kind: "INV" | "CN" | "RC", branch: Pick<Branch, "
 export const receiptNumberOf = (invoiceNumber: string | null | undefined) => (invoiceNumber ?? "").replace(/^INV-/, "RC-")
 
 /**
+ * owner 2026-12-01 — the short number the Billing list shows: the business + branch prefix is dropped (the Branch column says it), leaving the day + running number.
+ * One number → `691201-010` · a set of the same day → `691201-010, 011` (3 or more in a row → `691201-010–012`) · a set across days → `691201-017 · 691130-031`.
+ * A number that is not in the standard shape is kept as it is. Unnumbered (draft) members are skipped.
+ */
+export function shortNumbers(numbers: (string | null | undefined)[]): string {
+  const days: { ymd: string; seqs: number[]; width: number }[] = []
+  const odd: string[] = []
+  for (const n of numbers.filter((x): x is string => !!x).sort()) {
+    const m = /^[A-Z]{2,3}-[A-Z]+-[A-Z]+-(\d{6})-(\d{3})$/.exec(n)
+    if (!m) { odd.push(n); continue }
+    const day = days.find((d) => d.ymd === m[1]) ?? (days.push({ ymd: m[1], seqs: [], width: 3 }), days[days.length - 1])
+    day.seqs.push(Number(m[2]))
+  }
+  const pad = (n: number) => String(n).padStart(3, "0")
+  const parts = days.map(({ ymd, seqs }) => {
+    const run = seqs.length >= 3 && seqs.every((q, i) => i === 0 || q === seqs[i - 1] + 1)
+    return run ? `${ymd}-${pad(seqs[0])}–${pad(seqs[seqs.length - 1])}` : `${ymd}-${seqs.map(pad).join(", ")}`
+  })
+  return [...parts, ...odd].join(" · ")
+}
+
+/**
  * Issued the moment the invoice is created (a real document from then on: problems are voided, never deleted). The
  * running number restarts each day per business + branch · 3 digits.
  */

@@ -28,7 +28,7 @@ import * as Bill from "@/domain/rules/billing"
 import * as Bank from "@/domain/rules/bank-accounts"
 import { can } from "@/domain/rules/permissions"
 import { useBranch, useNow, useQueryState } from "@/lib/hooks"
-import { GradeCell, gradeCompare, MidText, Pager, usePage, useSort } from "@/components/app/data-table"
+import { GradeCell, gradeCompare, Pager, usePage, useSort } from "@/components/app/data-table"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { gradeTone } from "@/components/app/subject-color"
 import { invoiceOverdue, paymentUnconfirmed } from "@/domain/rules/reports"
@@ -176,13 +176,22 @@ function BillingPage() {
         <ChevronDownIcon className={cn("size-5 transition-transform", openGroups.includes(inv.bundleId!) && "rotate-180")} />
       </Button>
     ) : inv.status === "draft" && inv.pdf !== "ready" ? <AddPdfTile inv={inv} /> : <InvThumb id={inv.id} />) },
-    { id: "number", label: "เลขที่", width: "112px", sort: "number", required: true, className: "text-xs tabular-nums text-foreground/70", cell: ({ inv, group, member }) => (
+    { id: "number", label: "เลขที่", width: "104px", sort: "number", required: true, className: "text-sm tabular-nums text-foreground/70", cell: ({ inv, group, member }) => {
+      // owner 2026-12-01: the list shows the SHORT number (day + running; a set lists its members) — hover = every full number
+      const all = (group ? group.map((g) => g.inv.number) : [inv.number]).filter((n): n is string => !!n)
+      return (
       <span className="flex items-center gap-1">
-        <span className="min-w-0 flex-1">{inv.number ? <MidText text={inv.number} head={3} tail={10} /> : <span className="text-muted-foreground">—</span>}</span>
-        {group ? <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-semibold text-primary">{group.length}</span>
+        <span className="min-w-0 flex-1">{all.length ? (
+          <HoverCard>
+            <HoverCardTrigger render={<span className="block truncate" />}>{Bill.shortNumbers(all)}</HoverCardTrigger>
+            <HoverCardContent className="w-auto px-3 py-2 text-xs tabular-nums">{all.map((n) => <span key={n} className="block">{n}</span>)}</HoverCardContent>
+          </HoverCard>
+        ) : <span className="text-muted-foreground">—</span>}</span>
+        {group ? (all.length === 0 && <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-semibold text-primary">{group.length}</span>)
           : !member && inv.bundleId && bundles.get(inv.bundleId) && <BundleChip inv={inv} members={bundles.get(inv.bundleId)!} students={students} />}
       </span>
-    ) },
+      )
+    } },
     { id: "created", label: "สร้างเมื่อ", width: "96px", sort: "created", className: "text-muted-foreground tabular-nums", cell: ({ inv }) => fmtDate(inv.createdAt.slice(0, 10)) },
     { id: "student", label: "นักเรียน", width: "120px", sort: "student", cell: ({ student, group }) => (group ? group.map((g) => g.student?.nickname).filter(Boolean).join(", ") : student?.nickname ?? "—") },
     // owner 2026-10-15: every list shows which branch each row comes from
