@@ -196,7 +196,7 @@ export function EnrollFields({ t, lang, grade, subjects, subjectLabel, courses, 
         <p className="mb-1.5 text-sm font-semibold">{t.subjects} *</p>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
           {subjects.map((s) => { const on = v.subjects.includes(s); return (
-            <label key={s} className={cn("flex cursor-pointer items-center gap-2 rounded-2xl border px-3 py-2 text-sm", on ? "border-primary" : "text-muted-foreground")}>
+            <label key={s} className={cn("flex cursor-pointer items-center gap-2 rounded-2xl border px-3 py-2 text-sm", on ? "border-primary bg-primary/5" : "text-muted-foreground")}>
               <Checkbox checked={on} onCheckedChange={() => toggle("subjects", s)} /> {subjectLabel(s)}
             </label>
           ) })}
@@ -209,7 +209,7 @@ export function EnrollFields({ t, lang, grade, subjects, subjectLabel, courses, 
           <div className="space-y-1.5">
             {fit.map((c) => { const on = v.courseIds.includes(c.id); return (
               <Button variant="row" size="inline" key={c.id} type="button" onClick={() => toggle("courseIds", c.id)}
-                className={cn("flex w-full items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm", on ? "border-primary" : "hover:bg-muted")}>
+                className={cn("flex w-full items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm", on ? "border-primary bg-primary/5" : "hover:bg-muted")}>
                 <span className={cn("grid size-4 shrink-0 place-items-center rounded border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3" />}</span>
                 <span className="min-w-0 flex-1"><span className="block truncate">{c.name}</span><span className="block text-xs text-muted-foreground">{courseLine(c, t)}</span></span>
               </Button>
@@ -253,7 +253,7 @@ export function EnrollFields({ t, lang, grade, subjects, subjectLabel, courses, 
 function PickRow({ on, disabled, onClick, children, trailing }: { on: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode; trailing?: React.ReactNode }) {
   return (
     <Button variant="row" size="inline" type="button" disabled={disabled} aria-pressed={on} onClick={onClick}
-      className={cn("flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left text-sm disabled:opacity-50", on ? "border-primary" : "hover:bg-muted")}>
+      className={cn("flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left text-sm disabled:opacity-50", on ? "border-primary bg-primary/5" : "hover:bg-muted")}>
       <span className={cn("grid size-5 shrink-0 place-items-center rounded-md border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3.5" />}</span>
       <span className="min-w-0 flex-1">{children}</span>
       {trailing}
@@ -268,7 +268,7 @@ const CHIP_GRID = "grid grid-cols-3 gap-2 @min-[26rem]:grid-cols-4"
 function PickChip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <Button variant="row" size="inline" type="button" aria-pressed={on} onClick={onClick}
-      className={cn("flex h-11 w-full items-center justify-center whitespace-nowrap rounded-2xl border px-1 text-center text-xs @min-[26rem]:text-sm", on ? "border-primary font-medium text-foreground" : "border-border bg-card text-foreground hover:bg-muted")}>
+      className={cn("flex h-11 w-full items-center justify-center whitespace-nowrap rounded-2xl border px-1 text-center text-xs @min-[26rem]:text-sm", on ? "border-primary bg-primary/5 font-medium text-primary" : "border-border bg-card text-foreground hover:bg-muted")}>
       {children}
     </Button>
   )
@@ -339,10 +339,10 @@ export function InvoicePay({ t, inv, slips, onSlips, reviewOnly, onDecline }: { 
                 <Button type="button" size="xs" variant="outline" onClick={() => onSlips(slips.filter((_, k) => k !== i))}><XIcon /> {t.slipRemove}</Button>
               </div>
             ))}
-            <label className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed px-4 py-5 text-center transition-colors hover:bg-muted/50">
+            <label className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed border-primary/40 px-4 py-5 text-center transition-colors hover:bg-primary/5">
               <Input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) onSlips([...slips, { ref: "", amount: slips.length ? 0 : inv.owed, image: await slipDataUrl(f) }]); e.target.value = "" }} />
-              <ImageIcon className="size-6 text-muted-foreground" />
-              <span className="text-sm font-medium text-muted-foreground">{slips.length ? t.slipAnother : t.slipDrop}</span>
+              <ImageIcon className="size-6 text-primary" />
+              <span className="text-sm font-semibold text-primary">{slips.length ? t.slipAnother : t.slipDrop}</span>
             </label>
             {slips.length > 0 && (() => { const c = slipsCheck(slips, inv.owed); return <p className={cn("text-xs", c.ok ? "text-muted-foreground" : "text-danger")}>{t.slipSum} {baht(c.sum)} / {baht(inv.owed)}{c.ok ? "" : ` · ${c.error === "ทุกสลิปต้องมี Ref ID" ? t.slipNeedRef : t.slipNeedSum}`}</p> })()}
           </div>
@@ -383,7 +383,7 @@ export function DeclinePanel({ t, lang, reasons, note, onReasons, onNote, error 
           const on = reasons.includes(r.id)
           return (
             <Button key={r.id} type="button" variant="row" size="inline" aria-pressed={on} onClick={() => onReasons(on ? reasons.filter((x) => x !== r.id) : [...reasons, r.id])}
-              className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm", on ? "border-primary text-foreground" : "hover:bg-muted")}>
+              className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm", on ? "border-primary bg-primary/5 text-primary" : "hover:bg-muted")}>
               {on && <CheckIcon className="size-3.5" />}{r[lang]}
             </Button>
           )
