@@ -34,7 +34,7 @@ const OUTSTANDING: Record<OutstandingReason, { label: string; tone: "amber" | "b
   draft: { label: "ร่าง · รอสร้าง PDF", tone: "amber" },
   pending_approval: { label: "รออนุมัติ", tone: "amber" },
   approved: { label: "อนุมัติแล้ว · รอส่งผู้ปกครอง", tone: "blue" },
-  sent: { label: "ส่งแล้ว · รอชำระ", tone: "blue" },
+  sent: { label: "รอชำระ", tone: "blue" },
 }
 
 /** share a link: the device's share sheet where there is one, otherwise copy it */

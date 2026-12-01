@@ -783,7 +783,7 @@ export const INVOICE_STATUS_LABEL: Record<Invoice["status"], string> = {
   draft: "ร่าง",
   pending_approval: "รออนุมัติ",
   approved: "อนุมัติแล้ว",
-  sent: "ส่งแล้ว · รอชำระ",
+  sent: "รอชำระ",
   paid: "ชำระครบ",
   void: "ยกเลิก",
 }
