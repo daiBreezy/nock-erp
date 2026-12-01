@@ -10,6 +10,7 @@ import { CountdownRows } from "@/components/app/period-countdown"
 import * as Desk from "@/domain/rules/desk"
 import { WeekSessions } from "@/components/dashboard/week-sessions"
 import { DaySessions } from "@/components/dashboard/day-sessions"
+import { DaySummary } from "@/components/dashboard/day-summary"
 import { Pulse, type PulseData } from "@/components/dashboard/pulse"
 import { ActivityButton } from "@/components/dashboard/activity-box"
 import { ImpactButton } from "@/components/dashboard/impact-button"
@@ -298,6 +299,9 @@ export default function DashboardPage() {
   //  1 · KPI (a glance)  ·  2 · WORK TO DO (the hero — what needs doing, per topic)  +  today's classes  ·  3 · branch MOVEMENT (least urgent, helps forecast — folded)
   if (draft) {
     const openWork = piles.reduce((a, p) => a + p.total, 0)
+    const todaysShown = busyParam === "1" ? [...todays, ...busyFake] : todays
+    // today's problems: a class with no (active) teacher, plus clashes among today's classes
+    const todayProblems = todaysShown.filter((s) => !s.teacherId || !staff.find((t) => t.id === s.teacherId)?.active).length + findConflicts(todaysShown, branch, staff).length
     const deskPiles = piles.filter((p) => p.key !== "impact")
     const impactPile = piles.find((p) => p.key === "impact")
     return (
@@ -373,7 +377,7 @@ export default function DashboardPage() {
 
         {/* today's classes — no card (owner 2026-12-01); the impact pile is an icon button in the header */}
         <div className="min-w-0">
-          {range === "week" ? <WeekSessions bare sessions={weekSessions} weekStart={weekStart} today={today} now={now} /> : <DaySessions bare todays={busyParam === "1" ? [...todays, ...busyFake] : todays} now={now} attendance={attendance} mineOnly={mineOnly} onOpen={setOpenSessionId} />}
+          {range === "week" ? <WeekSessions bare sessions={weekSessions} weekStart={weekStart} today={today} now={now} /> : <DaySummary todays={todaysShown} now={now} problems={todayProblems} mineOnly={mineOnly} onOpen={setOpenSessionId} />}
         </div>
 
         {/* tier 3 · movement — the quietest part: folded, read it to see where the branch is heading */}

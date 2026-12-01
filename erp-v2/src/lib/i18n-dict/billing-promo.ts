@@ -434,4 +434,11 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "ดูแนวโน้ม เพื่อคาดการณ์สิ่งที่จะเกิดขึ้น": { en: "Trends — to see what is likely to happen", ja: "傾向を見て今後を予測" },
   "เรียบร้อยแล้ว {0}": { en: "{0} done", ja: "完了 {0}件" },
   "ช่วงพิเศษและการเลื่อนชั้นที่จะกระทบนักเรียน": { en: "Special periods and the year-change that will affect students", ja: "生徒に影響する特別期間と進級" },
+  "คาบทั้งหมด": { en: "All classes", ja: "全授業" },
+  "จบแล้ว {0}": { en: "{0} finished", ja: "終了 {0}" },
+  "ไม่มีคาบที่กำลังเรียน": { en: "None running now", ja: "進行中なし" },
+  "หมดคาบของวันนี้แล้ว": { en: "No more classes today", ja: "本日の授業は終了" },
+  "นักเรียนวันนี้": { en: "Students today", ja: "本日の生徒" },
+  "คน (นับไม่ซ้ำ)": { en: "students (counted once)", ja: "名（重複なし）" },
+  "ไม่มีครู / ชนกัน": { en: "No teacher / clashes", ja: "講師なし／重複" },
 }
