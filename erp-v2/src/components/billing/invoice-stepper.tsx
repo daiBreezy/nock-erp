@@ -19,7 +19,7 @@ const DISC: Record<StepState, string> = {
 
 /**
  * owner 2026-12-01 — an invoice's life as four icons joined by a line (อนุมัติ → ส่ง → ชำระ → ใบเสร็จ). Each disc takes its colour from the step's state; the line is solid
- * green up to the last finished step and dashed after. A finished step that went BY HAND (no LINE) keeps its green and carries a small link badge at the top right.
+ * (a hairline in the colour of the disc it leaves). A finished step that went BY HAND (no LINE) keeps its green and carries a small link badge at the top right.
  * Hover an icon for what it means. `null` (a void invoice) shows a dash.
  */
 export function InvoiceStepper({ steps }: { steps: InvoiceStep[] | null }) {
@@ -30,7 +30,7 @@ export function InvoiceStepper({ steps }: { steps: InvoiceStep[] | null }) {
         const Icon = ICON[s.key]
         return (
           <Fragment key={s.key}>
-            {i > 0 && <span aria-hidden className={cn("h-0 w-2 border-t-2", steps[i - 1].state === "done" ? "border-success/60" : "border-dashed border-border")} />}
+            {i > 0 && <span aria-hidden className={cn("h-px w-2 shrink-0", steps[i - 1].state === "done" ? "bg-success-soft" : "bg-muted")} />}
             <HoverCard>
               <HoverCardTrigger render={<span role="listitem" tabIndex={0} aria-label={`${s.label}: ${s.detail}`} className={cn("relative grid size-6 shrink-0 cursor-default place-items-center rounded-full", DISC[s.state])} />}>
                 <Icon className="size-3" />
