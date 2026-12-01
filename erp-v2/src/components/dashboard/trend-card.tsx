@@ -16,7 +16,7 @@ const config = { value: { label: "ค่า", color: "currentColor" } } satisfie
  * (the number is the answer, the curve only shows which way it is going). The tone (up = green, down = red) tints the curve, the chip and the glow.
  * Hover = a dashed line and a small floating label with the value and the date.
  */
-export function TrendCard({ title, value, sub, change, up, points, fmt, className }: {
+export function TrendCard({ title, value, sub, change, up, points, fmt, footer, className }: {
   title: string
   /** the big number */
   value: string
@@ -28,15 +28,18 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, classNam
   up: boolean
   points: TrendPoint[]
   fmt: (n: number) => string
+  /** a thin strip under the curve, set off by a hairline (e.g. the yearly goal) */
+  footer?: React.ReactNode
   className?: string
 }) {
   const gid = useId().replace(/:/g, "")
   const last = points[points.length - 1]
   const lo = Math.min(...points.map((p) => p.value)), hi = Math.max(...points.map((p) => p.value), lo + 1)
   return (
-    <div className={cn("relative h-52 overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5", up ? "text-success" : "text-danger", className)}>
+    <div className={cn("relative flex h-full min-h-52 flex-col overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5", up ? "text-success" : "text-danger", className)}>
       {/* the soft glow, from the bottom-right corner */}
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, currentColor 14%, transparent), transparent 65%)" }} />
+      <div className="relative min-h-52 flex-1">
       <ChartContainer config={config} className="absolute inset-x-0 bottom-0 aspect-auto h-4/5 w-full [mask-image:linear-gradient(to_right,transparent_15%,black_60%)]">
         <AreaChart data={points} margin={{ left: 0, right: 0, top: 24, bottom: 0 }}>
           <defs>
@@ -62,7 +65,7 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, classNam
           {last && <ReferenceDot x={last.date} y={last.value} r={4} fill="currentColor" stroke="var(--color-background)" strokeWidth={2} />}
         </AreaChart>
       </ChartContainer>
-      <div className="pointer-events-none relative flex h-full flex-col justify-between p-5 text-foreground">
+      <div className="pointer-events-none relative flex h-full min-h-52 flex-col justify-between p-5 text-foreground">
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-base font-medium">{tx(title)}</h3>
           {change !== null && (
@@ -77,6 +80,8 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, classNam
           {sub && <div className="mt-1 text-sm text-muted-foreground">{sub}</div>}
         </div>
       </div>
+      </div>
+      {footer && <div className="relative border-t border-foreground/10 px-5 py-3 text-foreground">{footer}</div>}
     </div>
   )
 }

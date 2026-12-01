@@ -14,7 +14,7 @@ import { DaySessions } from "@/components/dashboard/day-sessions"
 import { Pulse, type PulseData } from "@/components/dashboard/pulse"
 import { ActivityButton } from "@/components/dashboard/activity-box"
 import { ImpactButton } from "@/components/dashboard/impact-button"
-import { GoalStrip } from "@/components/dashboard/goal-strip"
+import { GoalLine } from "@/components/dashboard/goal-line"
 import { TrendCard, type TrendPoint } from "@/components/dashboard/trend-card"
 import { InfoTip } from "@/components/app/info-tip"
 import { fmtShort } from "@/components/reports/charts"
@@ -425,12 +425,11 @@ export default function DashboardPage() {
               options={[{ value: "7", label: tx("7 วัน") }, { value: "30", label: tx("30 วัน") }, { value: "90", label: tx("90 วัน") }]} />
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
-            <TrendCard title="รายรับ" value={baht(revWin)} up={revChange === null || revChange >= 0} change={revChange} points={revPts} fmt={baht}
+            <TrendCard title="รายรับ" footer={<GoalLine goal={goal} year={Number(today.slice(0, 4))} fmt={baht} elapsed={elapsed} />} value={baht(revWin)} up={revChange === null || revChange >= 0} change={revChange} points={revPts} fmt={baht}
               sub={<>{revToday > 0 ? <span className="font-medium text-success-ink">+{baht(revToday)}</span> : <span>{baht(0)}</span>} {tx("วันนี้")} · {tx("{0} วันที่ผ่านมา", [mvDays])}</>} />
             <TrendCard title="นักเรียนกำลังเรียน" value={String(stuNow)} up={stuDelta >= 0} change={stuChange} points={stuPts} fmt={(n) => `${n} ${tx("คน")}`}
               sub={<><span className={cn("font-medium", stuDelta >= 0 ? "text-success-ink" : "text-danger-ink")}>{stuDelta > 0 ? "+" : ""}{stuDelta}</span> {tx("จาก {0} วันก่อน", [mvDays])}</>} />
           </div>
-          <GoalStrip goal={goal} year={Number(today.slice(0, 4))} fmt={baht} elapsed={elapsed} />
         </section>
 
         </div>
