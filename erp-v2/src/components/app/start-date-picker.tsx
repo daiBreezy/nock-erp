@@ -24,7 +24,7 @@ const LOCALES = { th, en: enUS, ja } as const
  * name themselves on hover. `closed` = the holidays that close THIS branch's brand (domain closesBranch).
  */
 export function StartDatePicker({ value, onChange, today, closed, periods, className }: {
-  value: DateStr; onChange: (d: DateStr) => void; today: DateStr; closed: Pick<Holiday, "date" | "name">[]
+  /** "" = nothing chosen yet (the field says so; the calendar opens on today) */ value: DateStr | ""; onChange: (d: DateStr) => void; today: DateStr; closed: Pick<Holiday, "date" | "name">[]
   /** owner 2026-11-25: the branch's Special Periods (Active or not) — their days are teal with the period's name on hover; picking one is allowed with a notice */
   periods?: SpecialPeriod[]; className?: string
 }) {
@@ -33,14 +33,15 @@ export function StartDatePicker({ value, onChange, today, closed, periods, class
   const [open, setOpen] = useState(false)
   const names = new Map<DateStr, string>()
   for (const h of closed) names.set(h.date, names.get(h.date) ? `${names.get(h.date)} · ${h.name}` : h.name)
-  const holidayName = names.get(value)
-  const periodHere = periodsCovering(periods, value)
+  const shown = value || today
+  const holidayName = value ? names.get(value) : undefined
+  const periodHere = value ? periodsCovering(periods, value) : []
   const periodNames = (d: DateStr) => periodsCovering(periods, d).map((h) => h.period.name).join(" · ")
-  const past = value < today
+  const past = !!value && value < today
   const pick = (d: Date) => { onChange(toDateStr(d)); setOpen(false) }
   const isSel = (d: Date) => toDateStr(d) === value
   const calendar = (
-    <Calendar mode="single" locale={LOCALES[lang]} defaultMonth={parseDate(value)} selected={parseDate(value)} onSelect={(d) => d && pick(d)}
+    <Calendar mode="single" locale={LOCALES[lang]} defaultMonth={parseDate(shown)} selected={value ? parseDate(value) : undefined} onSelect={(d) => d && pick(d)}
       className="w-full" classNames={{ root: "w-full" }}
       modifiers={{
         isToday: (d) => toDateStr(d) === today && !isSel(d),
@@ -94,7 +95,7 @@ export function StartDatePicker({ value, onChange, today, closed, periods, class
   const trigger = cn("flex h-9 w-full items-center gap-2 rounded-3xl border px-3 text-sm tabular-nums",
     // eslint-disable-next-line no-restricted-syntax -- ds-exception: same orange as the gone days
     holidayName ? "border-warning/40 bg-warning-soft/60 text-warning-ink" : past ? "border-orange-300 bg-orange-50 text-orange-900" : "bg-card hover:bg-muted", className)
-  const label = <><CalendarIcon className="size-4 shrink-0" /><span className="truncate">{fmtDate(value, { weekday: true, year: true })}</span>{past && <span className="ml-auto shrink-0 text-xs">{tx("ย้อนหลัง")}</span>}</>
+  const label = <><CalendarIcon className="size-4 shrink-0" /><span className={cn("truncate", !value && "text-muted-foreground")}>{value ? fmtDate(value, { weekday: true, year: true }) : tx("เลือกวันที่")}</span>{past && <span className="ml-auto shrink-0 text-xs">{tx("ย้อนหลัง")}</span>}</>
 
   if (isMobile) {
     return (

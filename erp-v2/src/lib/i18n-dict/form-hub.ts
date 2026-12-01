@@ -180,6 +180,7 @@ export const FORM_HUB: Record<string, Entry> = {
   "เอาครอบครัวกลับจากคลัง": { en: "Family restored from archive", ja: "ご家庭をアーカイブから復元" },
   "นักเรียนคนแรกกลับมาเรียน — ครอบครัวกลับมาเอง": { en: "The first child is back — the family is restored automatically", ja: "最初の生徒が復帰 — ご家庭も自動で復元されました" },
   "เลือกกำหนดชำระ (14 วัน / 30 วัน / กำหนดเอง)": { en: "Choose a pay-by date (14 days / 30 days / custom)", ja: "支払期限を選択（14日／30日／指定）" },
+  "เลือกกำหนดชำระ (14 วัน / 30 วัน / เลือกวันที่)": { en: "Choose a pay-by date (14 days / 30 days / pick a date)", ja: "支払期限を選択（14日／30日／日付を選択）" },
   "กำหนดชำระต้องไม่ก่อนวันที่ออกใบ": { en: "The pay-by date cannot be before the invoice date", ja: "支払期限は請求日より前にできません" },
   "กำหนดชำระ *": { en: "Pay by *", ja: "支払期限 *" },
   "ชำระภายใน {0}": { en: "Pay by {0}", ja: "{0}までに支払い" },

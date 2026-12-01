@@ -278,7 +278,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
   ]
 
   // creating (not drafting) needs the pay-by date
-  const createErrors = [...errors, ...(!dueDate ? ["เลือกกำหนดชำระ (14 วัน / 30 วัน / กำหนดเอง)"] : dueDate < dueBase ? ["กำหนดชำระต้องไม่ก่อนวันที่ออกใบ"] : [])]
+  const createErrors = [...errors, ...(!dueDate ? ["เลือกกำหนดชำระ (14 วัน / 30 วัน / เลือกวันที่)"] : dueDate < dueBase ? ["กำหนดชำระต้องไม่ก่อนวันที่ออกใบ"] : [])]
   // owner 2026-11-24: two different things — Draft (not created yet) vs Create Invoice (real data, pending approval, NO number until the Admin issues it)
   const full = { ...draft, familyPromoPct: familyPct || undefined, familyMode: familyPct ? familyMode : undefined }
   const submit = (create: boolean) => {
@@ -617,10 +617,12 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
         <div className="space-y-1.5 pt-3">
           <Label className="text-xs">กำหนดชำระ *</Label>
           <div className="flex flex-wrap items-center gap-1.5">
-            {([["14", "14 วัน"], ["30", "30 วัน"], ["custom", "กำหนดเอง"]] as const).map(([k, label]) => (
-              <Button key={k} variant="chip" size="inline" type="button" aria-pressed={dueMode === k} onClick={() => setDueMode(k)} className="px-2.5 py-1 text-xs">{label}</Button>
+            {([["14", "14 วัน"], ["30", "30 วัน"]] as const).map(([k, label]) => (
+              <Button key={k} variant="chip" size="inline" type="button" aria-pressed={dueMode === k} onClick={() => setDueMode(k)} className="h-9 px-3 text-sm">{label}</Button>
             ))}
-            {dueMode === "custom" && <Input type="date" min={dueBase} value={dueCustom} onChange={(e) => setDueCustom(e.target.value)} className="h-8 w-40" />}
+            {/* owner 2026-12-01: the date picker is always there (no "own date" button) — picking a day is the custom case; a day that is exactly 14 / 30 days out lights that chip */}
+            <StartDatePicker value={dueDate ?? ""} today={today} closed={holidays.filter((h) => closesBranch(h, branch.id))} periods={branch.specialPeriods} className="w-52"
+              onChange={(d) => { setDueCustom(d); const g = dueGap(d); setDueMode(g === 14 ? "14" : g === 30 ? "30" : "custom") }} />
           </div>
           <p className="text-xs text-muted-foreground">{dueDate ? `ชำระภายใน ${fmtDate(dueDate)}` : "เลือกทุกครั้งที่สร้างใบแจ้งหนี้ — ใช้ติดตามใบที่ส่งไปแล้วยังไม่จ่าย"}</p>
         </div>
