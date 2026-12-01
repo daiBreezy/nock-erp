@@ -68,9 +68,9 @@ export default function DashboardPage() {
   const countdown = usePeriodCountdown({ includeRunning: true })
   const rollover = useRolloverNotice(branch.id)
   const [rolloverOpen, setRolloverOpen] = useState(false)
-  // owner 2026-12-01: `/?draft=1` shows the 3-tier draft (KPI · work to do · branch movement) beside the real page — nothing else changes
+  // owner 2026-12-01: the 3-tier dashboard (KPI · work to do · branch movement) IS the page now. `/?draft=0` still shows the old one (kept only until the owner says to delete it; git tag `before-dashboard-redesign`)
   const [draftParam] = useQueryState<string>("draft", "")
-  const draft = draftParam === "1"
+  const draft = draftParam !== "0"
   // `/?draft=1&busy=1`: pretend today is packed (10 extra classes, 1–8 students each) to see how crowded the strip gets — display only, nothing is saved
   const [busyParam] = useQueryState<string>("busy", "")
   const sessions = useStore((s) => s.sessions)
@@ -305,7 +305,7 @@ export default function DashboardPage() {
       }))
     : []
 
-  // ======== owner 2026-12-01 — DRAFT (`/?draft=1`): the same data, in 3 tiers of weight ========
+  // ======== owner 2026-12-01 — the dashboard: the same data, in 3 tiers of weight (made the real page the same day; the old one below is `/?draft=0`) ========
   //  1 · KPI (a glance)  ·  2 · WORK TO DO (the hero — what needs doing, per topic)  +  today's classes  ·  3 · branch MOVEMENT (least urgent, helps forecast — folded)
   if (draft) {
     const openWork = piles.reduce((a, p) => a + p.total, 0)
