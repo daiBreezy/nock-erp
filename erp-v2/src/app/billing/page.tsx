@@ -195,9 +195,15 @@ function BillingPage() {
       </span>
       )
     } },
-    { id: "created", label: "สร้างเมื่อ", width: "96px", sort: "created", className: "text-muted-foreground tabular-nums", cell: ({ inv }) => fmtDate(inv.createdAt.slice(0, 10)) },
+    { id: "created", label: "สร้างเมื่อ", width: "96px", defaultHidden: true, sort: "created", className: "text-muted-foreground tabular-nums", cell: ({ inv }) => fmtDate(inv.createdAt.slice(0, 10)) },
+    { id: "student", label: "นักเรียน", width: "120px", sort: "student", cell: ({ student, group }) => (group ? group.map((g) => g.student?.nickname).filter(Boolean).join(", ") : student?.nickname ?? "—") },
+    // owner 2026-10-15: every list shows which branch each row comes from
+    { id: "branch", label: "สาขา", width: "72px", cell: ({ inv }) => <BranchCode code={scope.code(inv.branchId)} /> },
+    { id: "grade", label: "ชั้น", width: "76px", sort: "grade", cell: ({ student, group }) => !group && student && <GradeCell grade={student.grade} tone={gradeTone(student.grade)} /> },
+    // owner 2026-11-30: two lines — the title on top, small icons below (bus · book · exam · special period); hover = detail, click = filter
+    { id: "lines", label: "รายการ", width: "340px", className: "text-muted-foreground", cell: (r) => <ItemCell title={r.group ? r.group.map(titleOf).join(" · ") : titleOf(r)} facts={r.group ? combineFacts(r.group.map((g) => g.facts)) : r.facts} picked={picked} onPick={togglePick} /> },
     // owner 2026-12-01: the pay-by date (grey, like "สร้างเมื่อ"); a SENT invoice under 7 days away adds a small countdown line — yellow, and red under 3 days / overdue. A set shows its soonest date
-    { id: "due", label: "กำหนดชำระ", width: "92px", sort: "due", className: "tabular-nums", cell: ({ inv, group }) => {
+    { id: "due", label: "กำหนดชำระ", width: "1%", fitCells: true, sort: "due", className: "tabular-nums", cell: ({ inv, group }) => {
       const list = (group ? group.map((g) => g.inv) : [inv]).filter((i) => i.status !== "void")
       if (!list.length) return <span className="text-muted-foreground">—</span>
       const soonest = (xs: Invoice[]) => xs.map((i) => Bill.dueDateOf(i).date).sort()[0]
@@ -210,12 +216,6 @@ function BillingPage() {
         </span>
       )
     } },
-    { id: "student", label: "นักเรียน", width: "120px", sort: "student", cell: ({ student, group }) => (group ? group.map((g) => g.student?.nickname).filter(Boolean).join(", ") : student?.nickname ?? "—") },
-    // owner 2026-10-15: every list shows which branch each row comes from
-    { id: "branch", label: "สาขา", width: "72px", cell: ({ inv }) => <BranchCode code={scope.code(inv.branchId)} /> },
-    { id: "grade", label: "ชั้น", width: "76px", sort: "grade", cell: ({ student, group }) => !group && student && <GradeCell grade={student.grade} tone={gradeTone(student.grade)} /> },
-    // owner 2026-11-30: two lines — the title on top, small icons below (bus · book · exam · special period); hover = detail, click = filter
-    { id: "lines", label: "รายการ", width: "340px", className: "text-muted-foreground", cell: (r) => <ItemCell title={r.group ? r.group.map(titleOf).join(" · ") : titleOf(r)} facts={r.group ? combineFacts(r.group.map((g) => g.facts)) : r.facts} picked={picked} onPick={togglePick} /> },
     // owner 2026-11-30: what the parent pays on top; when something lowered it the full price is struck through below, with the icons of what lowered it (discount · concession · credit)
     { id: "total", label: "ยอด", width: "92px", sort: "total", align: "right", className: "font-medium tabular-nums", cell: (r) => <AmountCell facts={r.group ? combineFacts(r.group.map((g) => g.facts)) : r.facts} /> },
     // owner 2026-12-01: อนุมัติ → ส่ง → ชำระ → ใบเสร็จ as four joined icons (a set shows its slowest member per step)

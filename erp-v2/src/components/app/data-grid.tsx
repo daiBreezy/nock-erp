@@ -41,6 +41,8 @@ export interface Column<R> {
   required?: boolean
   /** owner 2026-10-15: starts unticked in the column menu — shown only when someone turns it on */
   defaultHidden?: boolean
+  /** owner 2026-12-01: the column is as wide as its CELLS, not its header — a long header label is clipped with … (the full name is in the hover title) */
+  fitCells?: boolean
 }
 
 /** widths: px per column once someone dragged a column edge (owner 2026-10-29) — none = columns fit their content */
@@ -261,9 +263,11 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
                     {/* owner 2026-10-12: the pin / drag icons take no room until the header is hovered — then they slide in
                         and the label gets shorter (…) inside the SAME column width: hovering never widens a column.
                         owner 2026-10-29: drag handle goes LAST, lock → pin. The invisible sizer gives the column its width. */}
-                    <span aria-hidden className="invisible flex h-0 items-center gap-1 overflow-hidden">
-                      {c.label}{c.sort && onSort && <span className="size-3.5" />}{c.info && <span className="ml-1 size-4" />}{isLocked && <span className="w-5" />}
-                    </span>
+                    {!c.fitCells && (
+                      <span aria-hidden className="invisible flex h-0 items-center gap-1 overflow-hidden">
+                        {c.label}{c.sort && onSort && <span className="size-3.5" />}{c.info && <span className="ml-1 size-4" />}{isLocked && <span className="w-5" />}
+                      </span>
+                    )}
                     {/* the header's natural width (label + its own icons), measured when the pointer enters */}
                     <span aria-hidden data-natural className="pointer-events-none invisible absolute top-0 left-0 inline-flex items-center gap-1 whitespace-nowrap">
                       {c.label}{c.sort && onSort && <span className="size-3.5" />}{c.info && <span className="ml-1 size-4" />}{isLocked && <span className="w-5" />}
