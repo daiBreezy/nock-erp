@@ -203,7 +203,7 @@ function BillingPage() {
     // owner 2026-11-30: two lines — the title on top, small icons below (bus · book · exam · special period); hover = detail, click = filter
     { id: "lines", label: "รายการ", width: "340px", className: "text-muted-foreground", cell: (r) => <ItemCell title={r.group ? r.group.map(titleOf).join(" · ") : titleOf(r)} facts={r.group ? combineFacts(r.group.map((g) => g.facts)) : r.facts} picked={picked} onPick={togglePick} /> },
     // owner 2026-12-01: the pay-by date (grey, like "สร้างเมื่อ"); a SENT invoice under 7 days away adds a small countdown line — yellow, and red under 3 days / overdue. A set shows its soonest date
-    { id: "due", label: "กำหนดชำระ", width: "1%", fitCells: true, sort: "due", className: "tabular-nums", cell: ({ inv, group }) => {
+    { id: "due", label: "Due", width: "1%", fitCells: true, sort: "due", className: "tabular-nums", cell: ({ inv, group }) => {
       const list = (group ? group.map((g) => g.inv) : [inv]).filter((i) => i.status !== "void")
       if (!list.length) return <span className="text-muted-foreground">—</span>
       const soonest = (xs: Invoice[]) => xs.map((i) => Bill.dueDateOf(i).date).sort()[0]
