@@ -99,7 +99,7 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
           )}
         </div>
         <div>
-          <div className="text-5xl font-light tabular-nums tracking-tight sm:text-6xl">{value}</div>
+          <div className="text-4xl font-light tabular-nums tracking-tight sm:text-5xl">{value}</div>
           {sub && <div className="mt-1 text-sm text-muted-foreground">{sub}</div>}
         </div>
       </div>
