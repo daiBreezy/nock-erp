@@ -188,6 +188,7 @@ export default function DashboardPage() {
   const sentWaiting = sentDays.filter((d) => d >= 3).length
   const owedRows = invoices.filter((i) => i.status === "sent").map((i) => ({ days: daysToDue(dueDateOf(i).date, today), total: invoiceTotals(i, { branch, courses, classes, holidays }).total }))
   const owedSum = (f: (d: number) => boolean) => owedRows.filter((x) => f(x.days)).reduce((a, x) => a + x.total, 0)
+  const owedN = (f: (d: number) => boolean) => owedRows.filter((x) => f(x.days)).length
   const owedWaiting = owedSum((d) => d >= 3), owedSoon = owedSum((d) => d >= 0 && d < 3), owedLate = owedSum((d) => d < 0)
   const sentDueSoon = sentDays.filter((d) => d >= 0 && d < 3).length
   const sentOverdue = sentDays.filter((d) => d < 0).length
@@ -369,7 +370,8 @@ export default function DashboardPage() {
         {/* tier 1 · a glance (owner 2026-12-01): ONE big finance card (2 columns × 2 rows: money in + money owed + how close the owed money is to its due date); beside it two small cards, stacked */}
         <div className="@container">
           <KpiGroup className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
-            <FinanceKpi className="col-span-2 @3xl:row-span-2" received={monthRev} change={monthChange !== null && isFinite(monthChange) ? monthChange : null} waiting={owedWaiting} soon={owedSoon} late={owedLate} />
+            <FinanceKpi className="col-span-2 @3xl:row-span-2" received={monthRev} receivedN={new Set(revRows.filter((r) => !r.credit && r.date >= mb.from && r.date <= today).map((r) => r.invoiceId)).size}
+              waiting={owedWaiting} soon={owedSoon} late={owedLate} waitingN={owedN((d) => d >= 3)} soonN={owedN((d) => d >= 0 && d < 3)} lateN={owedN((d) => d < 0)} />
             <div className="@3xl:col-span-2"><KpiV icon={UserSearchIcon} label={tx("ลีดที่กำลังตาม")} value={activeLeads.length} sub={tx("เข้ามาเดือนนี้ {0}", [monthLeads])} /></div>
             <div className="@3xl:col-span-2"><KpiV icon={RefreshCwIcon} label={tx("รอต่อคอร์ส")} value={renewalNow} sub={renewalUrgent > 0 ? <span className="text-warning-ink">{tx("ด่วน {0}", [renewalUrgent])}</span> : tx("ไม่มีรายด่วน")} /></div>
           </KpiGroup>
