@@ -51,6 +51,19 @@ const PAPER_BACKDROP = "@[48rem]:bg-neutral-200/70"
 
 export type LineDraft = { id: string; courseId: string; classIds: string[]; startDate: string; periodsText: string; overlapRemark: string; backdateRemark?: string; leftover?: Leftover; seats?: Record<string, Seat>; creditId?: string }
 
+/** owner 2026-12-01: on a wide editor the eye button shows / hides the paper preview beside the form (no modal); remembered, and shared by every tab of a set */
+const PAPER_KEY = "nockerp-invoice-paper-hidden"
+const paperListeners = new Set<() => void>()
+function usePaperHidden(): [boolean, (v: boolean) => void] {
+  const [hidden, setHidden] = useState(false)
+  useEffect(() => {
+    const read = () => setHidden(localStorage.getItem(PAPER_KEY) === "1")
+    read(); paperListeners.add(read)
+    return () => { paperListeners.delete(read) }
+  }, [])
+  return [hidden, (v) => { localStorage.setItem(PAPER_KEY, v ? "1" : "0"); paperListeners.forEach((f) => f()) }]
+}
+
 /**
  * owner 2026-11-30: the editor can be one TAB of a "new invoice" workspace (several children at once). It hands its state up (`onStatus`), lets the workspace save it
  * (`api`) and lets the workspace lay out the top (tabs · the add-a-sibling prompt · the set / split switch) and, for a set, the ONE footer.
@@ -132,6 +145,9 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
   // owner 2026-11-30: how wide the form column is (the rest is the paper) — dragged on the divider, remembered per browser
   const inPanel = useInPanel()
   const gridRef = useRef<HTMLDivElement>(null)
+  const [paperHidden, setPaperHidden] = usePaperHidden()
+  // wide editor (the paper sits beside the form) → the eye toggles that paper; a phone → the paper opens over the form
+  const togglePreview = () => { if (gridRef.current && getComputedStyle(gridRef.current).display === "grid") setPaperHidden(!paperHidden); else setPreviewing(true) }
   const [formW, setFormW] = useState<number | null>(() => { try { const v = Number(localStorage.getItem("nockerp-invoice-form-width")); return v > 0 ? v : null } catch { return null } })
   const saveFormW = (w: number | null) => { setFormW(w); try { if (w) localStorage.setItem("nockerp-invoice-form-width", String(w)); else localStorage.removeItem("nockerp-invoice-form-width") } catch {} }
   const startDrag = useEdgeDrag((x) => { const r = gridRef.current?.getBoundingClientRect(); if (r) saveFormW(Math.round(Math.min(Math.max(r.right - x, 320), Math.max(r.width - 260, 320)))) })
@@ -294,7 +310,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
   const draftKey = workspace ? JSON.stringify(full) : ""
   const statusKey = [studentId, createErrors.join("|"), errors.join("|"), !wasCreated && noBank ? noBank : "", hoursNow].join("§")
   useEffect(() => {
-    workspace?.registerApi({ save: (create) => save(full, { submit: create }), preview: () => setPreviewing(true) })
+    workspace?.registerApi({ save: (create) => save(full, { submit: create }), preview: togglePreview })
   })
   useEffect(() => {
     workspace?.onStatus({ studentId, errors: [...createErrors, ...(!wasCreated && noBank ? [noBank] : [])], draftErrors: errors, hours: hoursNow, draft: full })
@@ -307,18 +323,18 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
         {/* owner 2026-11-24: Cancel sits on the left; the preview button is an icon only (tonal) */}
         <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>
         {(createErrors.length > 0 || (!wasCreated && noBank)) && <span className="mr-auto text-xs text-danger">{createErrors[0] ?? noBank}</span>}
-        <Button variant="tonal" size="icon" className={createErrors.length > 0 ? undefined : "ml-auto"} aria-label="ดูตัวอย่าง" title="ดูตัวอย่าง" disabled={!studentId} onClick={() => setPreviewing(true)}><EyeIcon /></Button>
+        <Button variant={paperHidden ? "outline" : "tonal"} size="icon" className={createErrors.length > 0 ? undefined : "ml-auto"} aria-label="ดูตัวอย่าง" title={paperHidden ? "แสดงตัวอย่าง" : "ดูตัวอย่าง"} disabled={!studentId} onClick={togglePreview}><EyeIcon /></Button>
         {!wasCreated && <Button variant="outline" disabled={errors.length > 0} onClick={() => submit(false)}>บันทึกร่าง</Button>}
         <Button disabled={createErrors.length > 0 || (!wasCreated && !!noBank)} onClick={() => submit(true)}>{wasCreated ? "บันทึก" : "สร้างใบแจ้งหนี้"}</Button>
       </>}>
         {previewing && <InvoicePreview draft={full} onClose={() => setPreviewing(false)} />}
         <div data-invoice-editor className="@container h-full">
         {/* owner 2026-11-24: no button — drag the panel wider and the preview appears by itself; the form stops at 28rem and every extra pixel goes to the preview */}
-        <div ref={gridRef} style={{ "--form-w": `${formW ?? 448}px` } as React.CSSProperties} className={`@[48rem]:h-full @[48rem]:grid @[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,var(--form-w))] ${inPanel ? "@[48rem]:gap-0" : "@[48rem]:gap-4"}`}>
+        <div ref={gridRef} style={{ "--form-w": `${formW ?? 448}px` } as React.CSSProperties} className={`@[48rem]:h-full @[48rem]:grid ${paperHidden ? "@[48rem]:grid-cols-[minmax(0,1fr)]" : "@[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,var(--form-w))]"} ${inPanel ? "@[48rem]:gap-0" : "@[48rem]:gap-4"}`}>
         <div className={`relative min-w-0 space-y-4 ${inPanel ? "@[48rem]:pl-4" : "@[48rem]:border-l @[48rem]:pl-4"}`}>
         {/* owner 2026-11-30: the divider between the paper and the form is draggable like the panel edge (double-click = back to 28rem) */}
         <div role="separator" aria-orientation="vertical" aria-label="ลากเพื่อขยาย / ย่อ" title="ลากเพื่อขยาย / ย่อ · ดับเบิลคลิก = ขนาดเดิม" onPointerDown={startDrag} onDoubleClick={() => saveFormW(null)}
-          className={`group/divider absolute z-10 hidden w-3 ${inPanel ? "-bottom-4 -left-1.5 -top-4" : "inset-y-0 -left-2.5"} cursor-col-resize touch-none @[48rem]:block`}><span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-transparent transition-colors group-hover/divider:bg-primary/40 group-active/divider:bg-primary" /></div>
+          className={`group/divider absolute z-10 hidden w-3 ${inPanel ? "-bottom-4 -left-1.5 -top-4" : "inset-y-0 -left-2.5"} cursor-col-resize touch-none ${paperHidden ? "" : "@[48rem]:block"}`}><span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-transparent transition-colors group-hover/divider:bg-primary/40 group-active/divider:bg-primary" /></div>
         {workspace?.top}
 
         <Section n={1} open={openSec === 1} onToggle={() => setOpenSec(openSec === 1 ? 0 : 1)} summary={student ? `${student.nickname} · ${student.grade}` : "ยังไม่ได้เลือก"} title="Student">
@@ -629,7 +645,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
         </Section>
         </div>
         {/* owner 2026-11-24: the paper preview sits next to the form while filling it (wide screens); phones keep the "ดูตัวอย่าง" button */}
-        <aside className={`hidden min-h-0 @[48rem]:order-first @[48rem]:flex @[48rem]:flex-col ${inPanel ? `@[48rem]:relative @[48rem]:-my-4 @[48rem]:-ml-4 ${PAPER_BACKDROP}` : ""}`} aria-label="ตัวอย่างใบแจ้งหนี้">
+        <aside className={`hidden min-h-0 @[48rem]:order-first ${paperHidden ? "" : "@[48rem]:flex @[48rem]:flex-col"} ${inPanel ? `@[48rem]:relative @[48rem]:-my-4 @[48rem]:-ml-4 ${PAPER_BACKDROP}` : ""}`} aria-label="ตัวอย่างใบแจ้งหนี้">
           {/* owner 2026-11-30: the "no number yet" note is an ⓘ after the switch, not a line of text. In a panel the paper box fills the whole grey side and scrolls UNDER the switch, which always stays on top */}
           <div className={inPanel ? "absolute left-4 top-4 z-20 flex items-center gap-2 @[48rem]:[&>div]:mb-0" : "mb-2 flex items-center gap-2"}>{workspace?.previewBar}<InfoTip text="ตัวอย่างใบแจ้งหนี้ — ยังไม่มีเลข (Admin ออกเลขหลังอนุมัติ)" /></div>
           {workspace?.previewAll && workspace.order.length > 1 ? (
