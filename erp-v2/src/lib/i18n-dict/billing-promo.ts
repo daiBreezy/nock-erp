@@ -488,5 +488,6 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "ส่วนเฉลี่ยต่อเดือน = {0} ÷ 12 = {1}": { en: "Monthly share = {0} ÷ 12 = {1}", ja: "月の目安＝{0} ÷ 12 = {1}" },
   "เดือนนี้ปรับเหลือ {0} เพราะเดือนก่อนๆ ได้เกิน/ขาดไปแล้ว": { en: "This month is adjusted to {0} because earlier months came in over/under", ja: "前の月の超過/不足により今月は {0} に調整" },
   "เดือนไหนได้เกินหรือขาด ส่วนของเดือนถัดไปจะปรับตามอัตโนมัติ": { en: "A month that comes in over or under adjusts the next months' share automatically", ja: "超過・不足は次月以降の目安に自動で反映されます" },
-  "เส้นประ = ช่วงเดียวกันปีก่อน": { en: "Dashed = same period last year", ja: "破線＝前年同期" },
+  "ปีนี้": { en: "This year", ja: "今年" },
+  "ปีที่แล้ว": { en: "Last year", ja: "昨年" },
 }

@@ -58,10 +58,19 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
               const p = active ? (payload?.[0]?.payload as TrendPoint | undefined) : undefined
               if (!p) return null
               return (
-                <div className="rounded-xl bg-background px-2.5 py-1.5 text-foreground shadow-md ring-1 ring-foreground/10">
-                  <div className="text-sm font-medium tabular-nums">{fmt(p.value)}</div>
-                  <div className="text-2xs text-muted-foreground">{fmtDate(p.date, { year: true })}</div>
-                  {hasPrev && typeof p.prev === "number" && <div className="mt-1 border-t pt-1 text-2xs text-muted-foreground tabular-nums">{tx("ปีก่อน")} {fmt(p.prev)}</div>}
+                <div className="min-w-32 space-y-1 rounded-xl bg-background px-3 py-2 text-foreground shadow-md ring-1 ring-foreground/10">
+                  <div className="text-2xs text-muted-foreground">{fmtDate(p.date)}</div>
+                  {/* the legend lives here: a solid swatch = this year, a dashed one = last year */}
+                  <div className="flex items-center justify-between gap-4 text-sm tabular-nums">
+                    {hasPrev && <span className="flex items-center gap-1.5 text-muted-foreground"><span className={cn("h-0.5 w-3.5 rounded-full", up ? "bg-success" : "bg-danger")} />{tx("ปีนี้")}</span>}
+                    <span className="font-medium">{fmt(p.value)}</span>
+                  </div>
+                  {hasPrev && typeof p.prev === "number" && (
+                    <div className="flex items-center justify-between gap-4 text-sm tabular-nums">
+                      <span className="flex items-center gap-1.5 text-muted-foreground"><span className="w-3.5 border-t-2 border-dashed border-muted-foreground/70" />{tx("ปีที่แล้ว")}</span>
+                      <span className="font-medium text-muted-foreground">{fmt(p.prev)}</span>
+                    </div>
+                  )}
                 </div>
               )
             }} />

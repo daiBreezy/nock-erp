@@ -431,9 +431,9 @@ export default function DashboardPage() {
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
             <TrendCard title="รายรับ" footer={<GoalLine goal={goal} year={Number(today.slice(0, 4))} fmt={baht} elapsed={elapsed} />} value={baht(revWin)} up={revChange === null || revChange >= 0} change={revChange} points={revPts} fmt={baht}
-              sub={<>{revToday > 0 ? <span className="font-medium text-success-ink">+{baht(revToday)}</span> : <span>{baht(0)}</span>} {tx("วันนี้")} · {tx("{0} วันที่ผ่านมา", [mvDays])} · {tx("เส้นประ = ช่วงเดียวกันปีก่อน")}</>} />
+              sub={<>{revToday > 0 ? <span className="font-medium text-success-ink">+{baht(revToday)}</span> : <span>{baht(0)}</span>} {tx("วันนี้")} · {tx("{0} วันที่ผ่านมา", [mvDays])}</>} />
             <TrendCard title="นักเรียนกำลังเรียน" value={String(stuNow)} up={stuChange === null ? stuDelta >= 0 : stuChange >= 0} change={stuChange} points={stuPts} fmt={(n) => `${n} ${tx("คน")}`}
-              sub={<><span className={cn("font-medium", stuDelta >= 0 ? "text-success-ink" : "text-danger-ink")}>{stuDelta > 0 ? "+" : ""}{stuDelta}</span> {tx("จาก {0} วันก่อน", [mvDays])} · {tx("เส้นประ = ช่วงเดียวกันปีก่อน")}</>} />
+              sub={<><span className={cn("font-medium", stuDelta >= 0 ? "text-success-ink" : "text-danger-ink")}>{stuDelta > 0 ? "+" : ""}{stuDelta}</span> {tx("จาก {0} วันก่อน", [mvDays])}</>} />
           </div>
         </section>
 
