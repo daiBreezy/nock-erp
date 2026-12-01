@@ -494,4 +494,6 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "นักเรียนเข้า–ออก": { en: "Students in / out", ja: "生徒の入・退" },
   "ปิดได้ {0} ({1}%)": { en: "Won {0} ({1}%)", ja: "成約 {0}（{1}%）" },
   "เข้า {0} · ออก {1}": { en: "In {0} · out {1}", ja: "入 {0} · 退 {1}" },
+  "Lead ตามขั้นตอนตอนนี้": { en: "Leads by stage, now", ja: "現在のステージ別リード" },
+  "กำลังตาม {0} ราย": { en: "{0} being chased", ja: "対応中 {0}件" },
 }

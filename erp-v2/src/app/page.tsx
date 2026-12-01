@@ -14,6 +14,7 @@ import { DaySessions } from "@/components/dashboard/day-sessions"
 import { Pulse, type PulseData } from "@/components/dashboard/pulse"
 import { ActivityButton } from "@/components/dashboard/activity-box"
 import { ImpactButton } from "@/components/dashboard/impact-button"
+import { LeadStages, type StageCount } from "@/components/dashboard/lead-stages"
 import { GoalLine } from "@/components/dashboard/goal-line"
 import { TrendCard, type TrendPoint } from "@/components/dashboard/trend-card"
 import { Delta, fmtShort } from "@/components/reports/charts"
@@ -280,7 +281,7 @@ export default function DashboardPage() {
   ])
   const monthProblem = monthOpen.filter((s) => problemIds.has(s.id)).length
   const monthLeads = leads.filter((l) => R.inRange(l.createdAt.slice(0, 10), mtdNow)).length
-  const leadStages = PIPELINE_GROUPS.slice(0, 4).map((g) => ({ label: g.label, value: activeLeads.filter((l) => g.stages.includes(l.stage)).length }))
+  const leadStages = PIPELINE_GROUPS.slice(0, 4).map((g) => ({ key: g.key, label: g.label, value: activeLeads.filter((l) => g.stages.includes(l.stage)).length }))
 
   const pulseData: PulseData = { periodLabel: tx(RANGE_LABEL[range]), revByDay, revTotal: rev.total, revDelta: revChange, attendance: attParts, attendanceRate: attRate, newCount, lostCount, leadsBySource, today }
 
@@ -432,7 +433,7 @@ export default function DashboardPage() {
           <div className="grid gap-4 @4xl:grid-cols-3">
             <TrendCard title="รายรับ" footer={<GoalLine goal={goal} year={Number(today.slice(0, 4))} fmt={baht} elapsed={elapsed} />} value={baht(revWin)} up={revChange === null || revChange >= 0} change={revChange} points={revPts} fmt={baht}
               sub={<>{revToday > 0 ? <span className="font-medium text-success-ink">+{baht(revToday)}</span> : <span>{baht(0)}</span>} {tx("วันนี้")} · {tx("{0} วันที่ผ่านมา", [mvDays])}</>} />
-            <TrendCard title="Lead ใหม่" value={String(leadWin)} up={leadChange === null || leadChange >= 0} change={leadChange} points={leadPts} fmt={(n) => String(n)}
+            <TrendCard title="Lead ใหม่" footer={<LeadStages stages={leadStages as StageCount[]} />} value={String(leadWin)} up={leadChange === null || leadChange >= 0} change={leadChange} points={leadPts} fmt={(n) => String(n)}
               sub={<>{leadToday > 0 && <span className="font-medium text-success-ink">+{leadToday} {tx("วันนี้")} · </span>}{tx("ปิดได้ {0} ({1}%)", [leadWon, leadWin ? Math.round((leadWon / leadWin) * 100) : 0])}</>} />
             <TrendCard title="นักเรียนเข้า–ออก" value={signed(flowSum)} up={flowSum >= 0} change={null} points={flowPts} fmt={signed}
               sub={tx("เข้า {0} · ออก {1}", [flowIn, flowOut])} />
