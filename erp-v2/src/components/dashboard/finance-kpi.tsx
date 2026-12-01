@@ -28,26 +28,26 @@ export function FinanceKpi({ received, receivedN, waiting, soon, late, waitingN,
   return (
     <div className={cn("relative flex h-full min-w-0 flex-col gap-4 rounded-xl bg-card p-5 shadow-sm ring-1 ring-foreground/5", className)}>
       <p className="flex items-center gap-1.5 text-xs leading-4 text-muted-foreground"><BanknoteIcon className="size-3.5 shrink-0" aria-hidden />{tx("การเงิน")}</p>
+      {/* owner 2026-12-01: every figure is NUMBER on top, its name under it, and the groups run left → right */}
       <div className="grid grid-cols-2 gap-x-6">
-        <div className="min-w-0 space-y-1">
-          <p className="truncate text-sm text-muted-foreground">{tx("รับแล้วเดือนนี้")}</p>
+        <div className="min-w-0">
           <p className="text-3xl leading-tight font-semibold tracking-tight tabular-nums">{kpiMoney(received)}</p>
-          <p className="min-h-4 truncate text-xs tabular-nums text-muted-foreground">{tx("{0} ใบ", [receivedN])}</p>
+          <p className="mt-1 truncate text-sm text-muted-foreground">{tx("รับแล้วเดือนนี้")} <span className="tabular-nums">· {tx("{0} ใบ", [receivedN])}</span></p>
         </div>
-        <div className="min-w-0 space-y-1">
-          <p className="truncate text-sm text-muted-foreground">{tx("รอชำระ")}</p>
+        <div className="min-w-0">
           <p className="text-3xl leading-tight font-semibold tracking-tight tabular-nums">{kpiMoney(owed)}</p>
-          <p className="min-h-4 truncate text-xs tabular-nums text-muted-foreground">{tx("{0} ใบ", [waitingN + soonN + lateN])}</p>
+          <p className="mt-1 truncate text-sm text-muted-foreground">{tx("รอชำระ")} <span className="tabular-nums">· {tx("{0} ใบ", [waitingN + soonN + lateN])}</span></p>
         </div>
       </div>
-      {/* the owed money by how close it is to its due date */}
-      <ul className="mt-auto space-y-1.5 border-t pt-3 text-sm">
+      {/* the owed money by how close it is to its due date — three columns, left → right */}
+      <ul className="mt-auto grid grid-cols-3 gap-x-4 border-t pt-3">
         {rows.map((r) => (
-          <li key={r.key} className="flex items-center gap-2">
-            <span className={cn("size-1.5 shrink-0 rounded-full", r.dot)} />
-            <span className="min-w-0 flex-1 truncate text-muted-foreground">{r.label}</span>
-            <span className="w-14 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{tx("{0} ใบ", [r.n])}</span>
-            <span className={cn("w-24 shrink-0 text-right font-medium tabular-nums", r.red ? "text-danger-ink" : "text-foreground")}>{fmtMoney(r.value)}</span>
+          <li key={r.key} className="min-w-0">
+            <p className={cn("text-lg leading-tight font-medium tabular-nums", r.red ? "text-danger-ink" : "text-foreground")}>{fmtMoney(r.value)}</p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className={cn("size-1.5 shrink-0 rounded-full", r.dot)} />
+              <span className="truncate">{r.label} <span className="tabular-nums">· {tx("{0} ใบ", [r.n])}</span></span>
+            </p>
           </li>
         ))}
       </ul>
