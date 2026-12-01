@@ -7,7 +7,8 @@ import { fmtDate } from "@/domain/dates"
 import { tx } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
-export interface TrendPoint { date: string; value: number }
+/** `prev` = the same day one year earlier (drawn as a dashed line); null/absent = no data */
+export interface TrendPoint { date: string; value: number; prev?: number | null }
 
 const config = { value: { label: "ค่า", color: "currentColor" } } satisfies ChartConfig
 
@@ -34,7 +35,9 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
 }) {
   const gid = useId().replace(/:/g, "")
   const last = points[points.length - 1]
-  const lo = Math.min(...points.map((p) => p.value)), hi = Math.max(...points.map((p) => p.value), lo + 1)
+  const hasPrev = points.some((p) => typeof p.prev === "number" && p.prev > 0)
+  const vals = points.flatMap((p) => (hasPrev && typeof p.prev === "number" ? [p.value, p.prev] : [p.value]))
+  const lo = Math.min(...vals), hi = Math.max(...vals, lo + 1)
   return (
     <div className={cn("relative flex h-full min-h-52 flex-col overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5", up ? "text-success" : "text-danger", className)}>
       {/* the soft glow, from the bottom-right corner */}
@@ -58,9 +61,12 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
                 <div className="rounded-xl bg-background px-2.5 py-1.5 text-foreground shadow-md ring-1 ring-foreground/10">
                   <div className="text-sm font-medium tabular-nums">{fmt(p.value)}</div>
                   <div className="text-2xs text-muted-foreground">{fmtDate(p.date, { year: true })}</div>
+                  {hasPrev && typeof p.prev === "number" && <div className="mt-1 border-t pt-1 text-2xs text-muted-foreground tabular-nums">{tx("ปีก่อน")} {fmt(p.prev)}</div>}
                 </div>
               )
             }} />
+          {/* the same days one year earlier — a quiet dashed grey line, no fill */}
+          {hasPrev && <Area dataKey="prev" type="natural" stroke="var(--color-muted-foreground)" strokeOpacity={0.6} strokeWidth={1.5} strokeDasharray="4 4" fill="none" dot={false} activeDot={false} connectNulls isAnimationActive={false} />}
           <Area dataKey="value" type="natural" stroke="currentColor" strokeOpacity={0.55} strokeWidth={2} fill={`url(#${gid})`} dot={false} activeDot={{ r: 4, fill: "currentColor", stroke: "var(--color-background)", strokeWidth: 2 }} isAnimationActive={false} />
           {last && <ReferenceDot x={last.date} y={last.value} r={4} fill="currentColor" stroke="var(--color-background)" strokeWidth={2} />}
         </AreaChart>

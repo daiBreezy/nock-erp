@@ -313,22 +313,27 @@ export default function DashboardPage() {
     const deskPiles = piles.filter((p) => p.key !== "impact")
     const impactPile = piles.find((p) => p.key === "impact")
     // ---- branch movement over the last N days (one filter for all charts; default 30) ----
-    const mvFrom = addDays(today, -(mvDays - 1)), mvPrevFrom = addDays(mvFrom, -mvDays)
+    const mvFrom = addDays(today, -(mvDays - 1))
     const revByDate = new Map<string, number>()
     for (const x of revRows) revByDate.set(x.date, (revByDate.get(x.date) ?? 0) + x.total)
+    // the same window one year earlier (29 Feb → 28 Feb), compared day by day
+    const yearAgo = (d: string) => { const [y, m, dd] = d.split("-").map(Number); return `${y - 1}-${String(m).padStart(2, "0")}-${String(m === 2 && dd === 29 ? 28 : dd).padStart(2, "0")}` }
     const revCum = cumulativeByDay(revRows, mvFrom, mvDays, mvDays)
-    const revPts: TrendPoint[] = revCum.map((value, i) => ({ date: addDays(mvFrom, i), value }))
+    const revCumLy = cumulativeByDay(revRows, yearAgo(mvFrom), mvDays, mvDays)
+    const revPts: TrendPoint[] = revCum.map((value, i) => ({ date: addDays(mvFrom, i), value, prev: revCumLy[i] }))
     const revWin = revCum[revCum.length - 1] ?? 0
-    const revPrevWin = Array.from({ length: mvDays }, (_, i) => revByDate.get(addDays(mvPrevFrom, i)) ?? 0).reduce((a, b) => a + b, 0)
-    const revChange = revPrevWin > 0 ? ((revWin - revPrevWin) / revPrevWin) * 100 : null
+    const revLy = revCumLy[revCumLy.length - 1] ?? 0
+    const revChange = revLy > 0 ? ((revWin - revLy) / revLy) * 100 : null
     const revToday = revByDate.get(today) ?? 0
     // head count per day (sampled to ~30 points so a 90-day window stays cheap)
     const step = Math.max(1, Math.ceil(mvDays / 30))
     const stuDays = Array.from({ length: mvDays }, (_, i) => addDays(mvFrom, i)).filter((_, i, a) => i % step === 0 || i === a.length - 1)
-    const stuPts: TrendPoint[] = stuDays.map((d) => ({ date: d, value: students.filter((st) => R.stateOn(st.id, d, scopedEnts, leaves) === "active").length }))
+    const headOn = (d: string) => students.filter((st) => R.stateOn(st.id, d, scopedEnts, leaves) === "active").length
+    const stuPts: TrendPoint[] = stuDays.map((d) => ({ date: d, value: headOn(d), prev: headOn(yearAgo(d)) }))
     const stuNow = stuPts[stuPts.length - 1]?.value ?? 0, stuFirst = stuPts[0]?.value ?? 0
     const stuDelta = stuNow - stuFirst
-    const stuChange = stuFirst > 0 ? (stuDelta / stuFirst) * 100 : null
+    const stuLy = stuPts[stuPts.length - 1]?.prev ?? 0
+    const stuChange = stuLy > 0 ? ((stuNow - stuLy) / stuLy) * 100 : null
     const goal = revenueGoal(revRows, today)
     const yrStart = `${today.slice(0, 4)}-01-01`
     const yearDays = new Date(Number(today.slice(0, 4)), 1, 29).getDate() === 29 ? 366 : 365
@@ -426,9 +431,9 @@ export default function DashboardPage() {
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
             <TrendCard title="รายรับ" footer={<GoalLine goal={goal} year={Number(today.slice(0, 4))} fmt={baht} elapsed={elapsed} />} value={baht(revWin)} up={revChange === null || revChange >= 0} change={revChange} points={revPts} fmt={baht}
-              sub={<>{revToday > 0 ? <span className="font-medium text-success-ink">+{baht(revToday)}</span> : <span>{baht(0)}</span>} {tx("วันนี้")} · {tx("{0} วันที่ผ่านมา", [mvDays])}</>} />
-            <TrendCard title="นักเรียนกำลังเรียน" value={String(stuNow)} up={stuDelta >= 0} change={stuChange} points={stuPts} fmt={(n) => `${n} ${tx("คน")}`}
-              sub={<><span className={cn("font-medium", stuDelta >= 0 ? "text-success-ink" : "text-danger-ink")}>{stuDelta > 0 ? "+" : ""}{stuDelta}</span> {tx("จาก {0} วันก่อน", [mvDays])}</>} />
+              sub={<>{revToday > 0 ? <span className="font-medium text-success-ink">+{baht(revToday)}</span> : <span>{baht(0)}</span>} {tx("วันนี้")} · {tx("{0} วันที่ผ่านมา", [mvDays])} · {tx("เส้นประ = ช่วงเดียวกันปีก่อน")}</>} />
+            <TrendCard title="นักเรียนกำลังเรียน" value={String(stuNow)} up={stuChange === null ? stuDelta >= 0 : stuChange >= 0} change={stuChange} points={stuPts} fmt={(n) => `${n} ${tx("คน")}`}
+              sub={<><span className={cn("font-medium", stuDelta >= 0 ? "text-success-ink" : "text-danger-ink")}>{stuDelta > 0 ? "+" : ""}{stuDelta}</span> {tx("จาก {0} วันก่อน", [mvDays])} · {tx("เส้นประ = ช่วงเดียวกันปีก่อน")}</>} />
           </div>
         </section>
 
