@@ -480,4 +480,12 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "เหลืออีก {0} ถึงเป้าปี": { en: "{0} left to the yearly goal", ja: "年間目標まで残り {0}" },
   "เดือนนี้ครบส่วนแล้ว": { en: "This month's share is met", ja: "今月分は達成" },
   "เดือนนี้เหลืออีก {0}": { en: "{0} left this month", ja: "今月あと {0}" },
+  "เป้าทั้งปี": { en: "Goal for the year", ja: "年間目標" },
+  "ได้แล้วทั้งปี": { en: "Earned this year", ja: "今年の入金" },
+  "ทะลุเป้า": { en: "Over the goal", ja: "目標超過" },
+  "เหลืออีก": { en: "Left", ja: "残り" },
+  "เป้าทั้งปี = ปีก่อน {0} + {1}%": { en: "Yearly goal = last year {0} + {1}%", ja: "年間目標＝前年 {0} + {1}%" },
+  "ส่วนเฉลี่ยต่อเดือน = {0} ÷ 12 = {1}": { en: "Monthly share = {0} ÷ 12 = {1}", ja: "月の目安＝{0} ÷ 12 = {1}" },
+  "เดือนนี้ปรับเหลือ {0} เพราะเดือนก่อนๆ ได้เกิน/ขาดไปแล้ว": { en: "This month is adjusted to {0} because earlier months came in over/under", ja: "前の月の超過/不足により今月は {0} に調整" },
+  "เดือนไหนได้เกินหรือขาด ส่วนของเดือนถัดไปจะปรับตามอัตโนมัติ": { en: "A month that comes in over or under adjusts the next months' share automatically", ja: "超過・不足は次月以降の目安に自動で反映されます" },
 }

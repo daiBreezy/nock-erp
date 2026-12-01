@@ -39,7 +39,9 @@ export function revenueGoal(rows: { date: DateStr; total: number }[], today: Dat
   const monthNeed = Math.max(0, Math.round((yearTarget - before) / monthsLeft)) // what THIS month should bring, given everything before it
   return {
     hasBase: lastYear > 0, growthPct, lastYear, yearTarget, ytd, yearLeft: Math.max(0, yearTarget - ytd), reached: yearTarget > 0 && ytd >= yearTarget,
-    flatMonth: Math.round(yearTarget / 12), monthNeed, monthGot, monthLeft: Math.max(0, monthNeed - monthGot), monthsLeft,
+    flatMonth: Math.round(yearTarget / 12), monthNeed,
+    /** what to show as "this month should bring": the adjusted share, or — once the whole year is already covered (adjusted = 0) — the plain 1/12 */
+    monthShare: monthNeed > 0 ? monthNeed : Math.round(yearTarget / 12), monthGot, monthLeft: Math.max(0, monthNeed - monthGot), monthsLeft,
     /** what each month AFTER this one should bring once this month's result is counted */
     nextNeed: monthsLeft > 1 ? Math.max(0, Math.round((yearTarget - ytd) / (monthsLeft - 1))) : 0,
   }
