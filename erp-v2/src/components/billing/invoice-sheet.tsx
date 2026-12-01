@@ -139,6 +139,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
   const holidays = useStore((s) => s.holidays)
   const brandMemos = useStore((s) => s.system.invoiceMemos)
   const act = useStore(useShallow((s) => ({ create: s.createInvoice, issue: s.issueInvoice, del: s.deleteInvoice, delSet: s.deleteInvoiceSet, approve: s.approveInvoice, send: s.sendInvoice, void: s.voidInvoice, notifyVoid: s.notifyVoid, duplicate: s.duplicateInvoice, setNote: s.setInvoiceNote, pay: s.recordPayment, payGroup: s.recordGroupPayment, confirm: s.confirmPayment, regroup: s.setReceiptGrouping, sendAgreement: s.sendAgreement, confirmAgreement: s.confirmAgreement })))
+  const [manualSend, setManualSend] = useState(false) // owner 2026-12-01: "I will send it myself" dialog (no LINE)
   const invoices = useStore((s) => s.invoices)
   const conversations = useStore((s) => s.conversations)
   // the message to the parent: this invoice's, else the one from this student's last invoice — editable until it is sent
@@ -368,7 +369,6 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
   const newcomer = isNewcomer(inv.studentId, invoices)
   // owner 2026-12-01: no LINE → the admin confirms she sends it herself (a dialog), instead of a warning
   const noLine = !fam?.parents.some((p) => p.lineLinked)
-  const [manualSend, setManualSend] = useState(false)
   const doSend = () => report(act.send(inv.id, note), (v) => (v.delivered ? "ส่งทาง LINE แล้ว" : "บันทึกแล้ว — ส่งเองทางช่องทางอื่น"))
   const sendAlone = () => (noLine ? setManualSend(true) : doSend())
   const canSendNote = ((inv.status === "approved" && !!inv.number) || inv.status === "sent") && manage
