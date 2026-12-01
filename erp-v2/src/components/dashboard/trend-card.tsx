@@ -65,7 +65,7 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
           {last && <ReferenceDot x={last.date} y={last.value} r={4} fill="currentColor" stroke="var(--color-background)" strokeWidth={2} />}
         </AreaChart>
       </ChartContainer>
-      <div className="pointer-events-none relative flex h-full min-h-52 flex-col justify-between p-5 text-foreground">
+      <div className="pointer-events-none relative flex h-full min-h-52 flex-col gap-3 p-5 text-foreground">
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-base font-medium">{tx(title)}</h3>
           {change !== null && (
