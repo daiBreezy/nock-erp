@@ -1,5 +1,6 @@
 "use client"
 
+import { PeriodNote } from "@/components/app/period-note"
 import { useState } from "react"
 import { CheckIcon, ImageIcon, ReceiptIcon, UploadIcon, WalletIcon } from "lucide-react"
 import { Pill } from "@/components/app/badges"
@@ -223,6 +224,7 @@ function CreateCreditNote({ inv, onClose }: { inv: Invoice; onClose: () => void 
           <div className="space-y-1">
             <Label className="text-xs">หยุดเรียนตั้งแต่ (ถ้าเลิกเรียนคอร์สที่คืน)</Label>
             <Input type="date" value={stopFrom} onChange={(e) => setStopFrom(e.target.value)} className="w-48" />
+            <PeriodNote date={stopFrom} branchId={inv.branchId} />
             <p className="text-xs text-muted-foreground">เมื่ออนุมัติ แพ็กเกจของคอร์สที่เลือกจะจบก่อนวันนี้ และนักเรียนถูกเอาออกจากคาบหลังจากนั้น (คาบที่เช็คชื่อแล้วไม่แตะ)</p>
           </div>
         )}
