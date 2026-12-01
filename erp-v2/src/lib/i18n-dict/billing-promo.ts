@@ -449,4 +449,9 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "รับแล้ว {0}": { en: "Received {0}", ja: "入金済み {0}" },
   "กำลังเรียนอยู่ {0} คน": { en: "{0} students studying", ja: "受講中 {0}名" },
   "รับแล้ว = เงินที่ยืนยันยอดแล้วในแต่ละเดือน · เส้นประ = คาดการณ์ ใช้ค่าเฉลี่ย 3 เดือนล่าสุดต่อเดือนที่เหลือ (ยังไม่คิดฤดูกาล)": { en: "Received = money confirmed in each month · dashed = forecast: the average of the last 3 months for each month left (no seasonality yet)", ja: "入金済み＝各月に確認された入金 · 破線＝予測：残り各月に直近3か月の平均を使用（季節性は未考慮）" },
+  "เส้นทึบ = เงินที่ยืนยันยอดแล้ว สะสมถึงวันนี้ · เส้นประ = เดือนเดียวกันของปีก่อน (ทั้งเดือน)": { en: "Solid = confirmed money, accumulated to today · dashed = the same month of last year (whole month)", ja: "実線＝確認済み入金（本日までの累計）· 破線＝前年同月（月全体）" },
+  "ปีก่อน ณ วันเดียวกัน {0}": { en: "Last year, same day {0}", ja: "前年同日 {0}" },
+  "ยังไม่มีข้อมูลปีก่อน": { en: "No data from last year yet", ja: "前年のデータはまだありません" },
+  "เดือนเดียวกันปีก่อน": { en: "Same month last year", ja: "前年同月" },
+  "รายรับเดือน{0}": { en: "Revenue · {0}", ja: "{0}の収入" },
 }
