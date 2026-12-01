@@ -361,7 +361,8 @@ export default function DashboardPage() {
             <ActivityButton events={feed} today={today} />
             {scope.select}</>} />
         {/* owner 2026-12-01: air between the tiers (40px) — spacing, not lines or cards, tells the sections apart */}
-        <div className="space-y-10 pt-2">
+        {/* owner 2026-12-01: the page fills the screen — the work (the most important part) takes the spare height, so the movement section sits at the bottom */}
+        <div className="flex min-h-[calc(100svh-11rem)] flex-col gap-10 pt-2">
         {rolloverOpen && <RolloverDialog branchId={branch.id} onClose={() => setRolloverOpen(false)} />}
 
         {/* tier 1 · a glance: money in · money still owed · people being chased · who must renew */}
@@ -375,7 +376,7 @@ export default function DashboardPage() {
         </KpiRow>
 
         {/* tier 2 · the work — the HERO: big numbers, strong shadow, an accent edge; every row opens the place where it is done */}
-        <section className="space-y-5">
+        <section className="flex flex-1 flex-col gap-5">
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-xl font-semibold">{tx("ต้องทำ")}</h2>
             <span className="rounded-full bg-foreground px-2.5 py-0.5 text-sm font-semibold tabular-nums text-background">{openWork}</span>
@@ -405,8 +406,8 @@ export default function DashboardPage() {
           {/* bento: ONE card, the piles are its cells, hairlines between them (gap-px on a border-coloured ground); the last cell stretches over any empty place.
               "ผลกระทบ" is not a cell — it sits to the right of today's classes below (owner 2026-12-01) */}
           {/* owner 2026-12-01: no card, no shadow, no line under a header — spacing carries the structure; only the hairlines BETWEEN the sections stay (gap-px on a border-coloured ground, cells on the page colour) */}
-          <div className="sm:-mx-5">
-            <div className={cn("grid items-stretch gap-px bg-border sm:grid-cols-2", deskPiles.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
+          <div className="flex flex-1 flex-col sm:-mx-5">
+            <div className={cn("grid flex-1 items-stretch gap-px bg-border sm:grid-cols-2", deskPiles.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
               {deskPiles.map((p, i) => {
                 const last = i === deskPiles.length - 1
                 const cols = deskPiles.length === 4 ? 4 : 3
