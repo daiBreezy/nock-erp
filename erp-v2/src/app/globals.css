@@ -292,32 +292,13 @@ tr.focus-hit > td { animation: focus-pulse-cell 1.1s ease-in-out 5; }
   .ai-aurora::before { animation: none; }
 }
 
-/* owner 2026-12-01: the My Performance card — a deep gradient that FLOWS like the sea: three soft blobs of the chosen THEME colour (different shades over near-black) drift across the card on slow,
-   different paths, so the colours swell and melt into each other. Only the gradient moves — no shapes. Near-white text tinted by the same colour. Not the blue "AI" aurora: this card is the person's own. */
+/* owner 2026-12-01: the My Performance card sits on two canvas layers (components/ui/fluid-field.tsx at the bottom, dot-grid-field.tsx on top — both in the theme colour); this is the plain dark
+   base under them (what shows if WebGL is unavailable) and the near-white text colour tinted by the theme. Not the blue "AI" aurora: this card is the person's own. */
 .perf-flow {
   --perf-ink: color-mix(in oklab, var(--color-primary) 12%, white);
-  --perf-deep: color-mix(in oklab, var(--color-primary) 30%, #07040a);
   position: relative;
   color: var(--perf-ink);
-  background-color: var(--perf-deep);
-  background-image:
-    radial-gradient(closest-side, color-mix(in oklab, var(--color-primary) 80%, #07040a) 0%, transparent 100%),
-    radial-gradient(closest-side, color-mix(in oklab, var(--color-primary) 62%, #07040a) 0%, transparent 100%),
-    radial-gradient(closest-side, color-mix(in oklab, var(--color-primary) 88%, #07040a) 0%, transparent 100%);
-  background-repeat: no-repeat;
-  background-size: 110% 130%, 95% 120%, 85% 100%;
-  background-position: 0% 0%, 100% 100%, 50% 100%;
-  animation: perf-flow 20s ease-in-out infinite;
-}
-@keyframes perf-flow {
-  0%   { background-position: 0% 10%, 100% 90%, 40% 100%; }
-  25%  { background-position: 45% 60%, 60% 20%, 90% 70%; }
-  50%  { background-position: 100% 20%, 0% 80%, 60% 0%; }
-  75%  { background-position: 55% 90%, 40% 10%, 5% 40%; }
-  100% { background-position: 0% 10%, 100% 90%, 40% 100%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .perf-flow { animation: none; }
+  background-color: color-mix(in oklab, var(--color-primary) 30%, #07040a);
 }
 
 /* Theme tuner (owner 2026-10-13, โหมดสาธิต › ปรับสีธีม) — hooks for the values it sets; with no tuning they change nothing */

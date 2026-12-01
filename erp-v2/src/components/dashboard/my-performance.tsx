@@ -1,5 +1,7 @@
 "use client"
 
+import { DotGridField } from "@/components/ui/dot-grid-field"
+import { FluidField } from "@/components/ui/fluid-field"
 import { fmtNum, fmtPct } from "@/components/reports/charts"
 import { TipFacts } from "@/components/app/info-tip"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
@@ -58,7 +60,10 @@ export function MyPerformance({ me, today, className }: { me: Staff; today: stri
   return (
     <div className={cn("perf-flow relative flex h-full min-h-44 flex-col overflow-hidden rounded-3xl shadow-sm ring-1 ring-current/10", className)}>
       {/* the same frame as the trend cards, on a dark gradient with light text: title row, the number right under it (top-aligned), then the footer strip behind a hairline */}
-      <div className="flex min-h-44 flex-1 flex-col gap-3 p-5">
+      {/* two background layers (owner 2026-12-01): the fluid field at the BOTTOM, the dashes that shy away from the cursor on TOP — both in the theme colour, behind the content */}
+      <FluidField />
+      <DotGridField />
+      <div className="relative z-10 flex min-h-44 flex-1 flex-col gap-3 p-5">
         <div className="flex items-center justify-between gap-3">
           <h3 className="shrink-0 whitespace-nowrap text-base font-medium">My Performance</h3>
           <span className="truncate text-sm opacity-70">{nm(me.nickname)} · {tenureParts(m.since, today).filter(Boolean).join(" ")}</span>
@@ -69,7 +74,7 @@ export function MyPerformance({ me, today, className }: { me: Staff; today: stri
             tip={<TipFacts title="Academic Improvement (ACI)" value={m.aci.toFixed(1)} rows={[{ label: tx("จำนวนคนที่ตอบ"), value: m.aciN }]} measure={tx("เฉลี่ยคะแนน NPS (0–10) ที่ผู้ปกครองให้")} />} />
         </div>
       </div>
-      <div className="@container grid min-h-22 grid-flow-col auto-cols-fr content-center items-center gap-x-3 border-t border-current/15 px-5 py-3">
+      <div className="relative z-10 @container grid min-h-22 grid-flow-col auto-cols-fr content-center items-center gap-x-3 border-t border-current/15 px-5 py-3">
         <Minor label="Lead → Test/Trial" short="Lead→T/T" value={fmtPct(lead)} tip={leadTip(m)} />
         <Minor label="Referral" short="Ref" value={refs ? (Number.isInteger(refs) ? String(refs) : refs.toFixed(2)) : "—"}
           tip={<TipFacts title="Referral Enrollments" value={refs || "—"} measure={tx("ผู้ปกครองใหม่กรอก Ref ID ของผู้แนะนำตอนสมัคร")} />} />
