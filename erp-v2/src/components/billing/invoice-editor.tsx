@@ -359,8 +359,8 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
               onClick={invoice ? undefined : () => setPicking(true)} onKeyDown={invoice ? undefined : (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPicking(true) } }}
               className={cn("rounded-2xl border p-2.5 text-sm", !invoice && "cursor-pointer hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none")}>
               <CustomerItem id={student.id} short={student.nickname} title={`${student.name} (${student.nickname})`}
-                sub={family ? `${familyDisplay(family.name)} · ${family.parents.find((p) => p.primary)?.name ?? ""}` : "ยังไม่ผูกครอบครัว"}
-                subWarn={family && !family.parents.some((p) => p.lineLinked) ? "ยังไม่ผูก LINE" : undefined} grade={student.grade}
+                sub={family ? familyDisplay(family.name) : "ยังไม่ผูกครอบครัว"}
+                noLine={!!family && !family.parents.some((p) => p.lineLinked)} grade={student.grade}
                 trailing={<>
                   {student.imported && <span className="rounded-full bg-info-soft px-2 py-0.5 text-2xs text-info-ink">นักเรียนเก่า</span>}
                   {!invoice && <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />}

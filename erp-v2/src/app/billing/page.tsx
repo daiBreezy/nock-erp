@@ -23,7 +23,7 @@ import { Pill } from "@/components/app/badges"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { invoiceTone } from "@/components/billing/status"
 import { Button } from "@/components/ui/button"
-import { fmtDate } from "@/domain/dates"
+import { fmtDate, toDateStr } from "@/domain/dates"
 import * as Bill from "@/domain/rules/billing"
 import * as Bank from "@/domain/rules/bank-accounts"
 import { can } from "@/domain/rules/permissions"
@@ -37,7 +37,7 @@ import { useStore } from "@/store/store"
 import { report } from "@/lib/feedback"
 import type { Invoice, Student } from "@/domain/types"
 
-type BillSort = "number" | "created" | "student" | "grade" | "total" | "status"
+type BillSort = "number" | "created" | "due" | "student" | "grade" | "total" | "status"
 type DateBasis = "created" | "paid"
 type Filter = "all" | "pending" | "draft" | "pending_approval" | "awaiting_payment" | "to_confirm" | "paid" | "void"
 
@@ -137,6 +137,7 @@ function BillingPage() {
       const v = k === "number" ? (a.inv.number ?? "").localeCompare(b.inv.number ?? "")
         : k === "student" ? (a.student?.nickname ?? "").localeCompare(b.student?.nickname ?? "", "th")
           : k === "grade" ? byGrade(a.student?.grade ?? "", b.student?.grade ?? "")
+            : k === "due" ? Bill.dueDateOf(a.inv).date.localeCompare(Bill.dueDateOf(b.inv).date)
             : k === "total" ? a.total - b.total
               : k === "status" ? Bill.INVOICE_STATUS_LABEL[a.inv.status].localeCompare(Bill.INVOICE_STATUS_LABEL[b.inv.status], "th")
                 : a.inv.createdAt.localeCompare(b.inv.createdAt)
@@ -193,6 +194,20 @@ function BillingPage() {
       )
     } },
     { id: "created", label: "สร้างเมื่อ", width: "96px", sort: "created", className: "text-muted-foreground tabular-nums", cell: ({ inv }) => fmtDate(inv.createdAt.slice(0, 10)) },
+    // owner 2026-12-01: the pay-by date (grey, like "สร้างเมื่อ"); a SENT invoice under 7 days away adds a small countdown line — yellow, and red under 3 days / overdue. A set shows its soonest date
+    { id: "due", label: "กำหนดชำระ", width: "92px", sort: "due", className: "tabular-nums", cell: ({ inv, group }) => {
+      const list = (group ? group.map((g) => g.inv) : [inv]).filter((i) => i.status !== "void")
+      if (!list.length) return <span className="text-muted-foreground">—</span>
+      const soonest = (xs: Invoice[]) => xs.map((i) => Bill.dueDateOf(i).date).sort()[0]
+      const sent = list.filter(Bill.isFollowed)
+      const cd = sent.length ? Bill.dueCountdown(Bill.daysToDue(soonest(sent), toDateStr(now))) : null
+      return (
+        <span className="block leading-tight">
+          <span className="text-muted-foreground">{fmtDate(soonest(list))}</span>
+          {cd && <span className={cn("block text-2xs", cd.tone === "red" ? "text-danger" : "text-warning-ink")}>{cd.text}</span>}
+        </span>
+      )
+    } },
     { id: "student", label: "นักเรียน", width: "120px", sort: "student", cell: ({ student, group }) => (group ? group.map((g) => g.student?.nickname).filter(Boolean).join(", ") : student?.nickname ?? "—") },
     // owner 2026-10-15: every list shows which branch each row comes from
     { id: "branch", label: "สาขา", width: "72px", cell: ({ inv }) => <BranchCode code={scope.code(inv.branchId)} /> },

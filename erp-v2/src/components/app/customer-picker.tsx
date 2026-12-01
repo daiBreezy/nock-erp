@@ -1,8 +1,9 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { CheckIcon, UserRoundIcon, UsersIcon } from "lucide-react"
+import { CheckIcon, MessageCircleOffIcon, UserRoundIcon, UsersIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { CUSTOMER_KIND_LABEL, customerRows, filterCustomers, type CustomerKind, type CustomerRow, type CustomerSort } from "@/domain/rules/customers"
 import type { ID } from "@/domain/types"
@@ -19,10 +20,10 @@ import { SearchBox } from "./page-layout"
  * owner 2026-12-01: the ONE look of a person in a list or a field — avatar (initial, tone by id) · name · family line · grade tag. Used by the picker's rows and by
  * every field that shows the chosen person (the invoice editor's Student), so a chosen student looks exactly like the one in the list.
  */
-export function CustomerItem({ id, short, title, sub, subWarn, grade, trailing, className }: {
+export function CustomerItem({ id, short, title, sub, noLine, grade, trailing, className }: {
   id: string; short: string; title: string; sub?: string
-  /** a short warning after the family line (e.g. "ยังไม่ผูก LINE") */
-  subWarn?: string
+  /** the family has no LINE linked yet — an icon (hover says so), never a line of text (owner 2026-12-01) */
+  noLine?: boolean
   grade?: string; trailing?: React.ReactNode; className?: string
 }) {
   return (
@@ -30,8 +31,14 @@ export function CustomerItem({ id, short, title, sub, subWarn, grade, trailing, 
       <span className={cn("grid size-10 shrink-0 place-items-center rounded-full font-semibold", avatarTone(id))}>{initial(short)}</span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{title}</span>
-        {(sub || subWarn) && <span className="flex items-center gap-1 truncate text-xs text-muted-foreground"><UsersIcon className="size-3 shrink-0" /><span className="truncate">{sub}</span>{subWarn && <span className="shrink-0 text-warning">· {subWarn}</span>}</span>}
+        {sub && <span className="flex items-center gap-1 truncate text-xs text-muted-foreground"><UsersIcon className="size-3 shrink-0" /><span className="truncate">{sub}</span></span>}
       </span>
+      {noLine && (
+        <HoverCard>
+          <HoverCardTrigger render={<span role="img" aria-label="ยังไม่ผูก LINE" className="inline-grid size-6 shrink-0 place-items-center rounded-full text-warning-ink" />}><MessageCircleOffIcon className="size-4" /></HoverCardTrigger>
+          <HoverCardContent side="top" className="w-auto px-3 py-2 text-xs">ยังไม่ผูก LINE</HoverCardContent>
+        </HoverCard>
+      )}
       {grade && <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", gradeTone(grade))}>{grade}</span>}
       {trailing}
     </span>

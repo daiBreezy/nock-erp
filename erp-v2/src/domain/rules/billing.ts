@@ -843,6 +843,16 @@ export const daysToDue = (due: DateStr, today: DateStr) => Math.round((new Date(
 /** colour of the follow-up icon: under 3 days (or overdue) red · under 7 yellow · 7+ grey */
 export const dueTone = (days: number): "red" | "amber" | "gray" => (days < 3 ? "red" : days < 7 ? "amber" : "gray")
 
+/**
+ * owner 2026-12-01 — the small line under the pay-by date in the Billing list: only when the date is close (under 7 days) or past.
+ * Under 3 days / overdue = red · 3–6 days = yellow · 7+ days = nothing (the date alone, grey).
+ */
+export function dueCountdown(days: number): { text: string; tone: "red" | "amber" } | null {
+  if (days >= 7) return null
+  const text = days < 0 ? `เกิน ${-days} วัน` : days === 0 ? "วันนี้" : days === 1 ? "พรุ่งนี้" : `อีก ${days} วัน`
+  return { text, tone: days < 3 ? "red" : "amber" }
+}
+
 /** an invoice that LEFT the office (sent to the parent) and is not cleared yet — what the Invoice column follows */
 export const isFollowed = (inv: Pick<Invoice, "status">) => inv.status === "sent"
 
