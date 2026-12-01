@@ -286,6 +286,8 @@ export default function DashboardPage() {
   //  1 · KPI (a glance)  ·  2 · WORK TO DO (the hero — what needs doing, per topic)  +  today's classes  ·  3 · branch MOVEMENT (least urgent, helps forecast — folded)
   if (draft) {
     const openWork = piles.reduce((a, p) => a + p.total, 0)
+    const deskPiles = piles.filter((p) => p.key !== "impact")
+    const impactPile = piles.find((p) => p.key === "impact")
     return (
       <Page>
         <PageHeader title={`${tx("สวัสดี")} ${nm(me.nickname)}`} description={`${fmtDate(today, { weekday: true, year: true })} ${tx("· สาขา")}${nm(branch.name)}`}
@@ -318,37 +320,37 @@ export default function DashboardPage() {
             <span className="text-xs text-muted-foreground">{tx("กดที่แถวเพื่อไปทำต่อ")}</span>
           </div>
           {piles.length === 0 && <p className="rounded-3xl bg-card p-8 text-center text-sm text-muted-foreground shadow-sm ring-1 ring-foreground/5">{tx("เคลียร์หมดแล้ว — ไม่มีงานค้าง")}</p>}
-          {/* bento: ONE card, the piles are its cells, hairlines between them (gap-px on a border-coloured ground); the last cell stretches over any empty place */}
+          {/* bento: ONE card, the piles are its cells, hairlines between them (gap-px on a border-coloured ground); the last cell stretches over any empty place.
+              "ผลกระทบ" is not a cell — it sits to the right of today's classes below (owner 2026-12-01) */}
           <div className="overflow-hidden rounded-3xl bg-card shadow-lg ring-1 ring-foreground/5">
-            <div className="grid items-stretch gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
-              {piles.map((p, i) => {
-                const last = i === piles.length - 1
-                const span = last ? cn(piles.length % 2 === 1 && "sm:col-span-2", piles.length % 3 === 1 ? "lg:col-span-3" : piles.length % 3 === 2 ? "lg:col-span-2" : "lg:col-span-1") : undefined
-                return (
-                  <PileCard key={p.key} pile={p} hero cell className={span}>
-                    {p.key === "impact" && (
-                      <>
-                        {rollover && (
-                          <li><Button variant="row" size="inline" type="button" onClick={rollover.action ? () => setRolloverOpen(true) : undefined} className="flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left hover:bg-muted/60">
-                            <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
-                            <span className="min-w-0 flex-1"><span className="block truncate text-sm">{rollover.title}</span><span className="block truncate text-xs text-muted-foreground">{rollover.sub}</span></span>
-                            <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-                          </Button></li>
-                        )}
-                        <CountdownRows items={countdown.items} branchId={countdown.branchId} />
-                      </>
-                    )}
-                  </PileCard>
-                )
+            <div className={cn("grid items-stretch gap-px bg-border sm:grid-cols-2", deskPiles.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
+              {deskPiles.map((p, i) => {
+                const last = i === deskPiles.length - 1
+                const cols = deskPiles.length === 4 ? 4 : 3
+                const rest = deskPiles.length % cols
+                const span = last ? cn(deskPiles.length % 2 === 1 && "sm:col-span-2", rest === 0 ? "lg:col-span-1" : rest === 1 ? (cols === 4 ? "lg:col-span-1" : "lg:col-span-3") : rest === 2 ? "lg:col-span-2" : "lg:col-span-1") : undefined
+                return <PileCard key={p.key} pile={p} hero cell className={span} />
               })}
             </div>
           </div>
         </section>
 
-        <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-4">
+        <div className={cn("grid items-stretch gap-4", impactPile ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)]")}>
           <div className="min-w-0 [&>*]:h-full">
             {range === "week" ? <WeekSessions sessions={weekSessions} weekStart={weekStart} today={today} now={now} /> : <DaySessions todays={todays} now={now} attendance={attendance} mineOnly={mineOnly} onOpen={setOpenSessionId} />}
           </div>
+          {impactPile && (
+            <PileCard pile={impactPile} hero>
+              {rollover && (
+                <li><Button variant="row" size="inline" type="button" onClick={rollover.action ? () => setRolloverOpen(true) : undefined} className="flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left hover:bg-muted/60">
+                  <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm">{rollover.title}</span><span className="block truncate text-xs text-muted-foreground">{rollover.sub}</span></span>
+                  <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+                </Button></li>
+              )}
+              <CountdownRows items={countdown.items} branchId={countdown.branchId} />
+            </PileCard>
+          )}
         </div>
 
         {/* tier 3 · movement — the quietest part: folded, read it to see where the branch is heading */}
