@@ -51,11 +51,12 @@ export function KpiRow({ children }: { children: React.ReactNode }) {
   const cols =
     n === 2 ? "grid-cols-[repeat(2,minmax(0,18rem))]"
     : n === 3 ? "grid-cols-3 sm:grid-cols-[repeat(3,minmax(0,18rem))]"
-    // 4 = the standard (teaching menu, 2026-11-13): 2×2 on phones / iPad portrait, one row of four from 1024, columns share the full width equally
-    : n === 4 ? "grid-cols-2 lg:grid-cols-4"
+    // 4 = the standard (teaching menu, 2026-11-13): 2×2 on phones / iPad portrait, columns share the full width equally. owner 2026-12-01: the row of four is decided by the WIDTH OF THE ROW
+    // (a container query, 768px+ ≈ 190px a card) not the screen — with the menu open a 1000px screen leaves a ~900px row, which used to wrap to 2×2 too early
+    : n === 4 ? "grid-cols-2 @3xl:grid-cols-4"
     : n === 6 ? "grid-cols-[repeat(2,minmax(0,18rem))] sm:grid-cols-[repeat(3,minmax(0,18rem))]"
     : "grid-cols-[repeat(2,minmax(0,18rem))] sm:grid-cols-[repeat(3,minmax(0,18rem))] lg:grid-cols-[repeat(5,minmax(0,18rem))]"
-  return <KpiGroup className={cn("grid gap-3", cols)}>{children}</KpiGroup>
+  return <div className="@container"><KpiGroup className={cn("grid gap-3", cols)}>{children}</KpiGroup></div>
 }
 
 /** filters on the left (branch chip first), `end` on the right */
