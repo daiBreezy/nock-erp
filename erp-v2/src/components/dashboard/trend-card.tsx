@@ -40,10 +40,10 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
   const vals = points.flatMap((p) => (hasPrev && typeof p.prev === "number" ? [p.value, p.prev] : [p.value]))
   const lo = Math.min(...vals), hi = Math.max(...vals, lo + 1)
   return (
-    <div className={cn("relative flex h-full min-h-52 flex-col overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5", up ? "text-success" : "text-danger", className)}>
+    <div className={cn("relative flex h-full min-h-44 flex-col overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5", up ? "text-success" : "text-danger", className)}>
       {/* the soft glow, from the bottom-right corner */}
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, currentColor 14%, transparent), transparent 65%)" }} />
-      <div className="relative min-h-52 flex-1">
+      <div className="relative min-h-44 flex-1">
       <ChartContainer config={config} className="absolute inset-x-0 bottom-0 aspect-auto h-4/5 w-full [&_.recharts-surface]:[mask-image:linear-gradient(to_right,transparent_15%,black_60%)] [&_.recharts-tooltip-wrapper]:!z-30">
         <AreaChart data={points} margin={{ left: 0, right: 0, top: 24, bottom: 0 }}>
           <defs>
@@ -88,7 +88,7 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
           {last && <ReferenceDot x={last.date} y={last.value} r={4} fill="currentColor" stroke="var(--color-background)" strokeWidth={2} />}
         </AreaChart>
       </ChartContainer>
-      <div className="pointer-events-none relative flex h-full min-h-52 flex-col gap-3 p-5 text-foreground">
+      <div className="pointer-events-none relative flex h-full min-h-44 flex-col gap-3 p-5 text-foreground">
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-base font-medium">{tx(title)}</h3>
           {change !== null && (
@@ -104,7 +104,7 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
         </div>
       </div>
       </div>
-      {footer && <div className="relative flex min-h-28 flex-col justify-center border-t border-foreground/10 px-5 py-3 text-foreground">{footer}</div>}
+      {footer && <div className="relative flex min-h-22 flex-col justify-center border-t border-foreground/10 px-5 py-3 text-foreground">{footer}</div>}
     </div>
   )
 }
