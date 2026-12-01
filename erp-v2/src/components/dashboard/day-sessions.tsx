@@ -83,8 +83,9 @@ function SessionCard({ s, now, attendance, onOpen, students }: { s: Session; now
     <div data-session={s.id} role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen() } }}
       // the outline is an `outline` drawn just INSIDE the edge (negative offset): it is painted above the card's children, so the divider line of the
       // bottom row can no longer run over it (a box-shadow ring sits under its children)
-      className={cn("w-64 shrink-0 cursor-pointer snap-start overflow-hidden rounded-2xl bg-card shadow-md outline transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-foreground/40",
-      st === "live" ? "-outline-offset-2 outline-2 outline-foreground/70" : over ? "opacity-60 -outline-offset-1 outline-1 outline-foreground/10" : "-outline-offset-1 outline-1 outline-foreground/25")}>
+      className={cn("w-64 shrink-0 cursor-pointer snap-start overflow-hidden rounded-2xl bg-card outline transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-foreground/40",
+      // owner 2026-12-01: the shadow follows the state — running = strongest · coming up = normal · over = none (hover only tints the card, it does not lift it)
+      st === "live" ? "shadow-lg -outline-offset-2 outline-2 outline-foreground/70" : over ? "opacity-60 -outline-offset-1 outline-1 outline-foreground/10" : "shadow-md -outline-offset-1 outline-1 outline-foreground/25")}>
       <SessionBlock compact={!students} s={s} state={w.state} ended={over} dayDate={(d) => d} canEdit={false} onOpen={onOpen} klass={klass} attendance={attendance} allSessions={students ? allSessions : []}
         canDrag={false} onDropStudent={() => undefined}
         room={<RoomLine sessions={[s]} classes={klass ? [klass] : []} clash={[]} inCell noCoTeacher />} />
