@@ -10,7 +10,8 @@ import { CoursePicker } from "./course-picker"
 import { autoCredits } from "@/domain/rules/refunds"
 import { PackageBadge } from "@/components/app/package-badge"
 import { branchHasBus, busRate } from "@/domain/rules/settings"
-import { useEffect, useRef, useState } from "react"
+import { useSidePanel } from "@/hooks/use-mobile"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { AlertTriangleIcon, BusIcon, CalendarIcon, CheckIcon, EyeIcon, HistoryIcon, MapPinIcon, PlusIcon, SunIcon, UserRoundSearchIcon, XIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
@@ -54,6 +55,13 @@ export type LineDraft = { id: string; courseId: string; classIds: string[]; star
 /** owner 2026-12-01: on a wide editor the eye button shows / hides the paper preview beside the form (no modal); remembered, and shared by every tab of a set */
 const PAPER_KEY = "nockerp-invoice-paper-hidden"
 const paperListeners = new Set<() => void>()
+/** the width (px) the side panel should fold to while the paper is hidden — reported by the mounted editor, read by InvoiceSheet; null = no override */
+let panelShrink: number | null = null
+const shrinkListeners = new Set<() => void>()
+const setPanelShrink = (w: number | null) => { if (panelShrink === w) return; panelShrink = w; shrinkListeners.forEach((f) => f()) }
+export function useInvoicePanelShrink(): number | null {
+  return useSyncExternalStore((cb) => { shrinkListeners.add(cb); return () => { shrinkListeners.delete(cb) } }, () => panelShrink, () => null)
+}
 function usePaperHidden(): [boolean, (v: boolean) => void] {
   const [hidden, setHidden] = useState(false)
   useEffect(() => {
@@ -147,9 +155,13 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
   const gridRef = useRef<HTMLDivElement>(null)
   const [paperHidden, setPaperHidden] = usePaperHidden()
   // wide editor (the paper sits beside the form) → the eye toggles that paper; a phone → the paper opens over the form
-  const togglePreview = () => { if (gridRef.current && getComputedStyle(gridRef.current).display === "grid") setPaperHidden(!paperHidden); else setPreviewing(true) }
+  const sidePanel = useSidePanel()
+  const canSplit = () => (inPanel ? sidePanel : !!gridRef.current && getComputedStyle(gridRef.current).display === "grid")
+  const togglePreview = () => { if (canSplit()) setPaperHidden(!paperHidden); else setPreviewing(true) }
   const [formW, setFormW] = useState<number | null>(() => { try { const v = Number(localStorage.getItem("nockerp-invoice-form-width")); return v > 0 ? v : null } catch { return null } })
   const saveFormW = (w: number | null) => { setFormW(w); try { if (w) localStorage.setItem("nockerp-invoice-form-width", String(w)); else localStorage.removeItem("nockerp-invoice-form-width") } catch {} }
+  // owner 2026-12-01: paper hidden → the SIDE PANEL itself folds to the form's width (it does not stretch the form over the empty half)
+  useEffect(() => { setPanelShrink(inPanel && sidePanel && paperHidden ? (formW ?? 448) + 32 : null); return () => setPanelShrink(null) }, [inPanel, sidePanel, paperHidden, formW])
   const startDrag = useEdgeDrag((x) => { const r = gridRef.current?.getBoundingClientRect(); if (r) saveFormW(Math.round(Math.min(Math.max(r.right - x, 320), Math.max(r.width - 260, 320)))) })
   const [previewing, setPreviewing] = useState(false) // owner 2026-11-23: paper preview before Create
   const [familyOn, setFamilyOn] = useState(invoice?.familyPromoPct != null)

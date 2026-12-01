@@ -57,7 +57,9 @@ export function FormShell({ title, description, onClose, footer, children, class
 
 /** The side panel itself — Header · Body · Bottom, only the body scrolls (owner 2026-10-09).
  *  resizeKey (owner 2026-11-24): drag the left edge to widen / narrow the panel (double-click = back to normal); the width is remembered per browser. */
-export function EntityPanel({ open, onClose, children, wide, className, resizeKey }: { open: boolean; onClose: () => void; children: React.ReactNode; wide?: boolean; className?: string; resizeKey?: string }) {
+export function EntityPanel({ open, onClose, children, wide, className, resizeKey, fixedWidth }: { open: boolean; onClose: () => void; children: React.ReactNode; wide?: boolean; className?: string; resizeKey?: string
+  /** owner 2026-12-01: the panel folds to exactly this width (px) while set — e.g. the invoice editor with its paper preview hidden; null = the normal / dragged width */
+  fixedWidth?: number | null }) {
   // phones + tablet-portrait: a bottom sheet; only a wide landscape screen gets the right-hand panel (owner 2026-11-02)
   const sidePanel = useSidePanel()
   const store = resizeKey ? `panel-width:${resizeKey}` : ""
@@ -77,7 +79,7 @@ export function EntityPanel({ open, onClose, children, wide, className, resizeKe
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
       <SheetContent side={sidePanel ? "right" : "bottom"}
-        style={sidePanel ? (resizeKey && width ? { width: clamp(width), maxWidth: "calc(100vw - 2rem)" } : undefined) : { height: "92dvh" }}
+        style={sidePanel ? (fixedWidth ? { width: fixedWidth, maxWidth: "calc(100vw - 2rem)" } : resizeKey && width ? { width: clamp(width), maxWidth: "calc(100vw - 2rem)" } : undefined) : { height: "92dvh" }}
         className={cn("flex w-full flex-col gap-0 overflow-hidden p-0",
           sidePanel ? cn("h-full", wide ? "data-[side=right]:sm:max-w-2xl" : "data-[side=right]:sm:max-w-xl", className) : "rounded-t-2xl")}>
         {!sidePanel && <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-muted" />}

@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { EntityPanel, PanelBody, PanelFooter, PanelForm, PanelMore } from "@/components/app/form-shell"
-import { InvoiceEditor } from "./invoice-editor"
+import { InvoiceEditor, useInvoicePanelShrink } from "./invoice-editor"
 import { Textarea } from "@/components/ui/textarea"
 import { fmtDate, fmtDateTime, fmtMoney, fmtMonth } from "@/domain/dates"
 import { mainLineAccount, familyDisplay } from "@/domain/rules/people"
@@ -62,8 +62,9 @@ function Block({ title, hint, children }: { title: string; hint?: string; childr
  * the panel to the editor; "new" opens the editor and becomes the invoice view once saved. Header · Body · Bottom.
  */
 export function InvoiceSheet({ id, slipMediaId, defaultStudentId, renewEntitlementId, defaultCourseIds, onClose }: { id: ID | "new" | null; slipMediaId?: string; defaultStudentId?: ID; renewEntitlementId?: ID; /** courses the family is interested in — start ticked on a new invoice */ defaultCourseIds?: ID[]; onClose: () => void }) {
+  const shrink = useInvoicePanelShrink()
   return (
-    <EntityPanel open={!!id} onClose={onClose} wide resizeKey="invoice">
+    <EntityPanel open={!!id} onClose={onClose} wide resizeKey="invoice" fixedWidth={shrink}>
       {id && <Panel key={id} id={id} slipMediaId={slipMediaId} defaultStudentId={defaultStudentId} renewEntitlementId={renewEntitlementId} defaultCourseIds={defaultCourseIds} onClose={onClose} />}
     </EntityPanel>
   )
