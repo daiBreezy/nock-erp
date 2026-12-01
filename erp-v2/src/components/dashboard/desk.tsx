@@ -13,14 +13,16 @@ const ICON: Record<PileKey, LucideIcon> = { classroom: SchoolIcon, finance: Bank
 export const orderPiles = (piles: Pile[]) => PILE_ORDER.map((k) => piles.find((p) => p.key === k)!).filter((p) => p && (p.total > 0 || p.done.length > 0))
 
 /** one pile on the desk: its name + how much is in it, then its rows in story order. `children` = rows the page draws itself (impact). */
-export function PileCard({ pile, children, className, hero }: { pile: Pile; children?: React.ReactNode; className?: string
+export function PileCard({ pile, children, className, hero, cell }: { pile: Pile; children?: React.ReactNode; className?: string
+  /** owner 2026-12-01 (bento): the pile is one CELL of a shared grid — no card of its own (no ring / shadow / radius); the hairlines between cells come from the grid */
+  cell?: boolean
   /** owner 2026-12-01 (dashboard draft): the work is the HERO of the page — a bigger number and a stronger shadow (no coloured edge — owner 2026-12-01) */
   hero?: boolean }) {
   const Icon = ICON[pile.key]
   // nothing left in the whole pile: a slim faded card (not on a phone — there only what is still open is shown)
   if (pile.total === 0 && pile.hints.length === 0) {
     return (
-      <section id={`pile-${pile.key}`} className={cn("hidden scroll-mt-4 items-start gap-3 rounded-3xl bg-card/60 p-3 text-muted-foreground ring-1 ring-foreground/5 sm:flex", className)}>
+      <section id={`pile-${pile.key}`} className={cn("hidden scroll-mt-4 items-start gap-3 bg-card/60 p-3 text-muted-foreground sm:flex", !cell && "rounded-3xl ring-1 ring-foreground/5", className)}>
         <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted"><Icon className="size-4" /></span>
         <span className="flex h-8 items-center text-sm">{tx(pile.title)}</span>
         <span className="ml-auto flex h-8 items-center gap-1 text-xs"><CheckIcon className="size-3.5" /> {tx("เคลียร์แล้ว")}</span>
@@ -28,7 +30,7 @@ export function PileCard({ pile, children, className, hero }: { pile: Pile; chil
     )
   }
   return (
-    <section id={`pile-${pile.key}`} className={cn("flex scroll-mt-4 flex-col rounded-3xl bg-card ring-1 ring-foreground/5", hero ? "p-4 shadow-lg" : "p-3 shadow-sm", className)}>
+    <section id={`pile-${pile.key}`} className={cn("flex scroll-mt-4 flex-col bg-card", cell ? "p-4" : cn("rounded-3xl ring-1 ring-foreground/5", hero ? "p-4 shadow-lg" : "p-3 shadow-sm"), className)}>
       {/* owner 2026-11-27: compact so the whole desk fits one screen — the pile carries its own number, rows are ONE line each (detail on hover) */}
       <div className="mb-1 flex items-center gap-2 border-b pb-2">
         <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-4" /></span>

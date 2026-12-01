@@ -318,23 +318,30 @@ export default function DashboardPage() {
             <span className="text-xs text-muted-foreground">{tx("กดที่แถวเพื่อไปทำต่อ")}</span>
           </div>
           {piles.length === 0 && <p className="rounded-3xl bg-card p-8 text-center text-sm text-muted-foreground shadow-sm ring-1 ring-foreground/5">{tx("เคลียร์หมดแล้ว — ไม่มีงานค้าง")}</p>}
-          <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {piles.map((p, i) => (
-              <PileCard key={p.key} pile={p} hero className={i === piles.length - 1 ? (piles.length % 3 === 1 ? "lg:col-span-3" : piles.length % 3 === 2 ? "lg:col-span-2" : undefined) : undefined}>
-                {p.key === "impact" && (
-                  <>
-                    {rollover && (
-                      <li><Button variant="row" size="inline" type="button" onClick={rollover.action ? () => setRolloverOpen(true) : undefined} className="flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left hover:bg-muted/60">
-                        <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
-                        <span className="min-w-0 flex-1"><span className="block truncate text-sm">{rollover.title}</span><span className="block truncate text-xs text-muted-foreground">{rollover.sub}</span></span>
-                        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-                      </Button></li>
+          {/* bento: ONE card, the piles are its cells, hairlines between them (gap-px on a border-coloured ground); the last cell stretches over any empty place */}
+          <div className="overflow-hidden rounded-3xl bg-card shadow-lg ring-1 ring-foreground/5">
+            <div className="grid items-stretch gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
+              {piles.map((p, i) => {
+                const last = i === piles.length - 1
+                const span = last ? cn(piles.length % 2 === 1 && "sm:col-span-2", piles.length % 3 === 1 ? "lg:col-span-3" : piles.length % 3 === 2 ? "lg:col-span-2" : "lg:col-span-1") : undefined
+                return (
+                  <PileCard key={p.key} pile={p} hero cell className={span}>
+                    {p.key === "impact" && (
+                      <>
+                        {rollover && (
+                          <li><Button variant="row" size="inline" type="button" onClick={rollover.action ? () => setRolloverOpen(true) : undefined} className="flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left hover:bg-muted/60">
+                            <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
+                            <span className="min-w-0 flex-1"><span className="block truncate text-sm">{rollover.title}</span><span className="block truncate text-xs text-muted-foreground">{rollover.sub}</span></span>
+                            <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+                          </Button></li>
+                        )}
+                        <CountdownRows items={countdown.items} branchId={countdown.branchId} />
+                      </>
                     )}
-                    <CountdownRows items={countdown.items} branchId={countdown.branchId} />
-                  </>
-                )}
-              </PileCard>
-            ))}
+                  </PileCard>
+                )
+              })}
+            </div>
           </div>
         </section>
 
