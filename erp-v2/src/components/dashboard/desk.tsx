@@ -13,7 +13,9 @@ const ICON: Record<PileKey, LucideIcon> = { classroom: SchoolIcon, finance: Bank
 export const orderPiles = (piles: Pile[]) => PILE_ORDER.map((k) => piles.find((p) => p.key === k)!).filter((p) => p && (p.total > 0 || p.done.length > 0))
 
 /** one pile on the desk: its name + how much is in it, then its rows in story order. `children` = rows the page draws itself (impact). */
-export function PileCard({ pile, children, className, hero, cell, leading }: { pile: Pile; children?: React.ReactNode; className?: string
+export function PileCard({ pile, children, className, hero, cell, leading, footer }: { pile: Pile; children?: React.ReactNode; className?: string
+  /** owner 2026-12-01: an INFORMATION row (not work — e.g. today's classes 4/12) that always sits on the LAST line of the cell, aligned to its bottom, apart from the work rows by a hairline */
+  footer?: React.ReactNode
   /** a row of INFORMATION shown first (e.g. "today's classes 4/12") — it is not work, so it is not counted in the pile's number */
   leading?: React.ReactNode
   /** owner 2026-12-01 (bento): the pile is one CELL of a shared grid — no card of its own (no ring / shadow / radius); the hairlines between cells come from the grid */
@@ -65,6 +67,7 @@ export function PileCard({ pile, children, className, hero, cell, leading }: { p
             </Link>
           </li>
         ))}
+        {footer && <li className="mt-auto border-t pt-1.5">{footer}</li>}
         {/* finished rows folded into ONE faded line at the bottom (names on hover); not on a phone */}
         {pile.done.length > 0 && !cell && (
           <li className="mt-auto hidden pt-1 sm:block">

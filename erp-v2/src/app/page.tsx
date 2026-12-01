@@ -415,13 +415,13 @@ export default function DashboardPage() {
                 const span = last ? cn(deskPiles.length % 2 === 1 && "@3xl:col-span-2", rest === 0 ? "@6xl:col-span-1" : rest === 1 ? (cols === 4 ? "@6xl:col-span-1" : "@6xl:col-span-3") : rest === 2 ? "@6xl:col-span-2" : "@6xl:col-span-1") : undefined
                 return (
                   <PileCard key={p.key} pile={p} hero cell className={span}
-                    leading={p.key === "classroom" && classesRow.total > 0 ? (
-                      <li><Link href="/calendar" title={tx("เปิดปฏิทิน")} className="flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-muted/60">
+                    footer={p.key === "classroom" && classesRow.total > 0 ? (
+                      <Link href="/calendar" title={tx("เปิดปฏิทิน")} className="flex items-center gap-2 rounded-lg px-1.5 py-1.5 hover:bg-muted/60">
                         <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
-                        <span className="min-w-0 flex-1 truncate text-sm">{range === "week" ? tx("คาบสัปดาห์นี้") : tx("คาบวันนี้")}</span>
-                        <span className="shrink-0 text-sm font-medium tabular-nums text-foreground">{classesRow.done}/{classesRow.total}</span>
+                        <span className="min-w-0 flex-1 truncate text-base">{range === "week" ? tx("คาบสัปดาห์นี้") : tx("คาบวันนี้")}</span>
+                        <span className="shrink-0 text-base font-medium tabular-nums text-foreground">{classesRow.done}/{classesRow.total}</span>
                         <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-                      </Link></li>
+                      </Link>
                     ) : undefined} />
                 )
               })}
