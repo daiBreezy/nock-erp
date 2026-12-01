@@ -23,7 +23,7 @@ export function GoalLine({ goal, year, fmt, elapsed, className }: { goal: Goal; 
   return (
     <div className={cn("space-y-2", className)}>
       <div className="flex items-center gap-2 text-xs">
-        <span className="flex items-center gap-1 font-medium">{tx("เป้าปี {0}", [year + 543])}
+        <span className="flex shrink-0 items-center gap-1 whitespace-nowrap font-medium">{tx("เป้าปี {0}", [year + 543])}
           <InfoTip title={tx("เป้ารายรับปี {0}", [year + 543])} text={
             <div className="space-y-2.5">
               <TipRows rows={[
@@ -42,7 +42,7 @@ export function GoalLine({ goal, year, fmt, elapsed, className }: { goal: Goal; 
                 <p>{adjusted ? tx("เดือนนี้ปรับเหลือ {0} เพราะเดือนก่อนๆ ได้เกิน/ขาดไปแล้ว", [fmt(goal.monthShare)]) : tx("เดือนไหนได้เกินหรือขาด ส่วนของเดือนถัดไปจะปรับตามอัตโนมัติ")}</p>
               </div>
             </div>} /></span>
-        <span className="ml-auto tabular-nums text-muted-foreground">{fmt(goal.ytd)} / {fmt(goal.yearTarget)} · {realPct}%</span>
+        <span className="ml-auto truncate whitespace-nowrap tabular-nums text-muted-foreground">{fmt(goal.ytd)} / {fmt(goal.yearTarget)} · {realPct}%</span>
       </div>
       <div className="relative h-2 overflow-hidden rounded-full bg-muted">
         <div className={cn("h-full rounded-full", goal.reached ? "bg-success" : behind ? "bg-warning" : "bg-primary")} style={{ width: `${pct}%` }} />
