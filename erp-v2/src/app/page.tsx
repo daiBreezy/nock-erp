@@ -1,7 +1,7 @@
 "use client"
 import { RolloverDialog, useRolloverNotice } from "@/components/students/rollover-banner"
 import { useState } from "react"
-import { BanknoteIcon, CalendarDaysIcon, ChevronRightIcon, GraduationCapIcon, UserSearchIcon } from "lucide-react"
+import { BanknoteIcon, CalendarDaysIcon, ChevronRightIcon, GraduationCapIcon, RefreshCwIcon, UserSearchIcon, WalletIcon } from "lucide-react"
 import { KpiRow, Page, PageHeader, RangeStepper, Segmented } from "@/components/app/page-layout"
 import { useBranchScope } from "@/components/app/branch-scope"
 import { SessionSheet } from "@/components/app/session-sheet"
@@ -36,6 +36,7 @@ import { useBranch, useEntitlements, useNow, useQueryState } from "@/lib/hooks"
 import { useStore } from "@/store/store"
 import { usePeriodCountdown } from "@/components/app/period-countdown"
 import { tx, nm } from "@/lib/i18n"
+import { cn } from "@/lib/utils"
 
 type RangeKey = "today" | "week" | "month"
 const RANGE_LABEL: Record<RangeKey, string> = { today: "วันนี้", week: "สัปดาห์นี้", month: "เดือนนี้" }
@@ -58,6 +59,10 @@ export default function DashboardPage() {
   const countdown = usePeriodCountdown({ includeRunning: true })
   const rollover = useRolloverNotice(branch.id)
   const [rolloverOpen, setRolloverOpen] = useState(false)
+  // owner 2026-12-01: `/?draft=1` shows the 3-tier draft (KPI · work to do · branch movement) beside the real page — nothing else changes
+  const [draftParam] = useQueryState<string>("draft", "")
+  const draft = draftParam === "1"
+  const [movementOpen, setMovementOpen] = useState(false)
   const sessions = useStore((s) => s.sessions)
   const attendance = useStore((s) => s.attendance)
   const summaries = useStore((s) => s.summaries)
@@ -169,6 +174,9 @@ export default function DashboardPage() {
   // a sent, unpaid invoice by its pay-by date: still far (waiting for the parent) · due in under 3 days · past due
   const sentDays = invoices.filter((i) => i.status === "sent").map((i) => daysToDue(dueDateOf(i).date, today))
   const sentWaiting = sentDays.filter((d) => d >= 3).length
+  const owedRows = invoices.filter((i) => i.status === "sent").map((i) => ({ days: daysToDue(dueDateOf(i).date, today), total: invoiceTotals(i, { branch, courses, classes, holidays }).total }))
+  const owedSum = (f: (d: number) => boolean) => owedRows.filter((x) => f(x.days)).reduce((a, x) => a + x.total, 0)
+  const owedWaiting = owedSum((d) => d >= 3), owedSoon = owedSum((d) => d >= 0 && d < 3), owedLate = owedSum((d) => d < 0)
   const sentDueSoon = sentDays.filter((d) => d >= 0 && d < 3).length
   const sentOverdue = sentDays.filter((d) => d < 0).length
 
@@ -273,6 +281,83 @@ export default function DashboardPage() {
     parentRequests: parentRequests.filter((r) => inScope(r.branchId ?? allStudents.find((x) => x.id === r.studentId)?.branchId ?? "")), creditNotes, formSends, tr: tx,
   }, { branchIds: scope.ids })
   const feed = branchView ? feedAll : feedAll.filter((e) => (e.kind === "attendance" || e.kind === "request") && !!e.studentId && myStudentIds.has(e.studentId))
+
+  // ======== owner 2026-12-01 — DRAFT (`/?draft=1`): the same data, in 3 tiers of weight ========
+  //  1 · KPI (a glance)  ·  2 · WORK TO DO (the hero — what needs doing, per topic)  +  today's classes  ·  3 · branch MOVEMENT (least urgent, helps forecast — folded)
+  if (draft) {
+    const openWork = piles.reduce((a, p) => a + p.total, 0)
+    return (
+      <Page>
+        <PageHeader title={`${tx("สวัสดี")} ${nm(me.nickname)}`} description={`${fmtDate(today, { weekday: true, year: true })} ${tx("· สาขา")}${nm(branch.name)}`}
+          actions={<><Segmented label={tx("ช่วงเวลา")} value={range} onChange={(v) => setRange(v)} options={[{ value: "today", label: tx("วันนี้") }, { value: "week", label: tx("สัปดาห์") }]} />{scope.select}</>} />
+        {rolloverOpen && <RolloverDialog branchId={branch.id} onClose={() => setRolloverOpen(false)} />}
+
+        {/* tier 1 · a glance: money in · money still owed · people being chased · who must renew */}
+        <KpiRow>
+          <KpiV icon={BanknoteIcon} label={tx("รายรับเดือนนี้")} value={kpiMoney(monthRev)}
+            sub={monthChange !== null && isFinite(monthChange) ? <span className={monthChange >= 0 ? "text-success-ink" : "text-danger-ink"}>{monthChange >= 0 ? "▲ +" : "▼ "}{Math.round(monthChange)}%</span> : null}
+            visual={<PaceLines now={cumNow} prev={cumPrev} days={mb.days} tip={<TipRows title={tx("สะสมถึงวันที่ {0}", [mb.day])} rows={[
+              { label: tx("เดือนนี้"), value: fmtMoney(monthRev), mark: "primary" }, { label: tx("เดือนก่อน วันเดียวกัน"), value: fmtMoney(prevSameDay), mark: "faint" }]} />} />} />
+          <KpiV icon={WalletIcon} label={tx("เงินรอชำระ")} value={kpiMoney(owedWaiting + owedSoon + owedLate)}
+            sub={owedLate > 0 ? <span className="text-danger-ink">{tx("เลยกำหนด {0}", [fmtMoney(owedLate)])}</span> : tx("ยังไม่มีใบเลยกำหนด")}
+            visual={<PlanBar parts={[{ value: owedWaiting, tone: "a" }, { value: owedSoon, tone: "c" }, { value: owedLate, tone: "danger" }]} tip={<TipRows title={tx("ใบที่ส่งแล้ว รอผู้ปกครองจ่าย")} rows={[
+              { label: tx("ยังไม่ถึงกำหนด"), value: fmtMoney(owedWaiting), mark: "primary" }, { label: tx("ใกล้ครบ (ใน 3 วัน)"), value: fmtMoney(owedSoon), mark: "p40" },
+              { label: tx("เลยกำหนด"), value: fmtMoney(owedLate), tone: owedLate > 0 ? "danger" : undefined, mark: "danger" }]} />} />} />
+          <KpiV icon={UserSearchIcon} label={tx("ลีดที่กำลังตาม")} value={activeLeads.length} sub={tx("เข้ามาเดือนนี้ {0}", [monthLeads])}
+            visual={<StageBar stages={leadStages} tip={<TipRows title={tx("ลีดแบ่งตามขั้น")} rows={leadStages.map((x, i) => ({ label: x.label, value: x.value, mark: (["primary", "p70", "p45", "p25"] as const)[i] }))} />} />} />
+          <KpiV icon={RefreshCwIcon} label={tx("รอต่อคอร์ส")} value={renewalNow} sub={renewalUrgent > 0 ? <span className="text-warning-ink">{tx("ด่วน {0}", [renewalUrgent])}</span> : tx("ไม่มีรายด่วน")}
+            visual={<PlanBar parts={renewalNow > 0 ? [{ value: renewalUrgent, tone: "danger" }, { value: renewalNow - renewalUrgent, tone: "c" }] : [{ value: 1, tone: "plain" }]} tip={<TipRows title={tx("นักเรียนที่แพ็กใกล้หมด")} rows={[
+              { label: tx("ด่วน (หมดใน 2 วัน)"), value: renewalUrgent, tone: renewalUrgent > 0 ? "danger" : undefined, mark: "danger" }, { label: tx("เหลือน้อย"), value: renewalNow - renewalUrgent, mark: "p40" }]} />} />} />
+        </KpiRow>
+
+        {/* tier 2 · the work — the HERO: big numbers, strong shadow, an accent edge; every row opens the place where it is done */}
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-xl font-semibold">{tx("ต้องทำ")}</h2>
+            <span className="rounded-full bg-foreground px-2.5 py-0.5 text-sm font-semibold tabular-nums text-background">{openWork}</span>
+            <span className="text-xs text-muted-foreground">{tx("กดที่แถวเพื่อไปทำต่อ")}</span>
+          </div>
+          {piles.length === 0 && <p className="rounded-3xl bg-card p-8 text-center text-sm text-muted-foreground shadow-sm ring-1 ring-foreground/5">{tx("เคลียร์หมดแล้ว — ไม่มีงานค้าง")}</p>}
+          <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {piles.map((p, i) => (
+              <PileCard key={p.key} pile={p} hero className={i === piles.length - 1 ? (piles.length % 3 === 1 ? "lg:col-span-3" : piles.length % 3 === 2 ? "lg:col-span-2" : undefined) : undefined}>
+                {p.key === "impact" && (
+                  <>
+                    {rollover && (
+                      <li><Button variant="row" size="inline" type="button" onClick={rollover.action ? () => setRolloverOpen(true) : undefined} className="flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left hover:bg-muted/60">
+                        <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
+                        <span className="min-w-0 flex-1"><span className="block truncate text-sm">{rollover.title}</span><span className="block truncate text-xs text-muted-foreground">{rollover.sub}</span></span>
+                        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+                      </Button></li>
+                    )}
+                    <CountdownRows items={countdown.items} branchId={countdown.branchId} />
+                  </>
+                )}
+              </PileCard>
+            ))}
+          </div>
+        </section>
+
+        <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-4">
+          <div className="min-w-0 [&>*]:h-full">
+            {range === "week" ? <WeekSessions sessions={weekSessions} weekStart={weekStart} today={today} now={now} /> : <DaySessions todays={todays} now={now} attendance={attendance} mineOnly={mineOnly} onOpen={setOpenSessionId} />}
+          </div>
+        </div>
+
+        {/* tier 3 · movement — the quietest part: folded, read it to see where the branch is heading */}
+        <section className="border-t pt-3">
+          <Button variant="ghost" size="inline" type="button" aria-expanded={movementOpen} onClick={() => setMovementOpen((v) => !v)} className="flex w-full items-center gap-2 rounded-lg px-1 py-1.5 text-left text-muted-foreground hover:text-foreground">
+            <ChevronRightIcon className={cn("size-4 shrink-0 transition-transform", movementOpen && "rotate-90")} />
+            <span className="text-sm font-medium">{tx("ความเคลื่อนไหวของสาขา")}</span>
+            <span className="text-xs">{tx("ดูแนวโน้ม เพื่อคาดการณ์สิ่งที่จะเกิดขึ้น")}</span>
+          </Button>
+          {movementOpen && <div className="pt-2"><Pulse data={pulseData} /></div>}
+        </section>
+
+        <SessionSheet sessionId={openSessionId} onClose={() => setOpenSessionId(null)} />
+      </Page>
+    )
+  }
 
   return (
     <Page>

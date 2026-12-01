@@ -13,7 +13,9 @@ const ICON: Record<PileKey, LucideIcon> = { classroom: SchoolIcon, finance: Bank
 export const orderPiles = (piles: Pile[]) => PILE_ORDER.map((k) => piles.find((p) => p.key === k)!).filter((p) => p && (p.total > 0 || p.done.length > 0))
 
 /** one pile on the desk: its name + how much is in it, then its rows in story order. `children` = rows the page draws itself (impact). */
-export function PileCard({ pile, children, className }: { pile: Pile; children?: React.ReactNode; className?: string }) {
+export function PileCard({ pile, children, className, hero }: { pile: Pile; children?: React.ReactNode; className?: string
+  /** owner 2026-12-01 (dashboard draft): the work is the HERO of the page — a bigger number, a stronger shadow and an accent edge (red = something urgent in it, yellow = open work) */
+  hero?: boolean }) {
   const Icon = ICON[pile.key]
   // nothing left in the whole pile: a slim faded card (not on a phone — there only what is still open is shown)
   if (pile.total === 0 && pile.hints.length === 0) {
@@ -26,12 +28,12 @@ export function PileCard({ pile, children, className }: { pile: Pile; children?:
     )
   }
   return (
-    <section id={`pile-${pile.key}`} className={cn("flex scroll-mt-4 flex-col rounded-3xl bg-card p-3 shadow-sm ring-1 ring-foreground/5", className)}>
+    <section id={`pile-${pile.key}`} className={cn("flex scroll-mt-4 flex-col rounded-3xl bg-card ring-1 ring-foreground/5", hero ? cn("p-4 shadow-lg border-l-4", pile.stages.some((x) => x.red) ? "border-l-danger" : "border-l-warning") : "p-3 shadow-sm", className)}>
       {/* owner 2026-11-27: compact so the whole desk fits one screen — the pile carries its own number, rows are ONE line each (detail on hover) */}
       <div className="mb-1 flex items-center gap-2 border-b pb-2">
         <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-4" /></span>
-        <h2 className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground"><span className="truncate">{tx(pile.title)}</span></h2>
-        <span className={cn("text-2xl font-semibold leading-none tabular-nums", "text-foreground")}>{pile.total}</span>
+        <h2 className={cn("flex min-w-0 flex-1 items-center gap-2 text-sm", hero ? "font-semibold text-foreground" : "text-muted-foreground")}><span className="truncate">{tx(pile.title)}</span></h2>
+        <span className={cn("font-semibold leading-none tabular-nums text-foreground", hero ? "text-4xl" : "text-2xl")}>{pile.total}</span>
       </div>
       <ul className="flex flex-1 flex-col space-y-0">
         {pile.stages.map((st) => (
