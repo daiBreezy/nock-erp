@@ -121,7 +121,8 @@ function BillingPage() {
     .filter((r) => showVoid === "1" || filter === "void" || r.inv.status !== "void")
     .filter((r) => showDone === "1" || filter === "paid" || r.inv.status !== "paid" || r.toConfirm)
     // the date range narrows the history views (All / Paid / Void); Pending and the "needs action" cards always show everything open
-    .filter((r) => !["all", "paid", "void"].includes(filter) || (basis === "paid" ? r.inv.payments.some((p) => inPeriod(payDay(p))) : inPeriod(r.inv.createdAt.slice(0, 10))))
+    // owner 2026-12-01: All must never hide what Pending shows — an open invoice made last month stays in All too (it was "Pending 4, All empty" on the 1st of a month)
+    .filter((r) => !["all", "paid", "void"].includes(filter) || (filter === "all" && isPending(r)) || (basis === "paid" ? r.inv.payments.some((p) => inPeriod(payDay(p))) : inPeriod(r.inv.createdAt.slice(0, 10))))
     .filter((r) => {
       if (filter === "all") return true
       if (filter === "pending") return isPending(r)
