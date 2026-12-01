@@ -40,7 +40,7 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
       {/* the soft glow, from the bottom-right corner */}
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, currentColor 14%, transparent), transparent 65%)" }} />
       <div className="relative min-h-52 flex-1">
-      <ChartContainer config={config} className="absolute inset-x-0 bottom-0 aspect-auto h-4/5 w-full [mask-image:linear-gradient(to_right,transparent_15%,black_60%)]">
+      <ChartContainer config={config} className="absolute inset-x-0 bottom-0 aspect-auto h-4/5 w-full [&_.recharts-surface]:[mask-image:linear-gradient(to_right,transparent_15%,black_60%)] [&_.recharts-tooltip-wrapper]:!z-30">
         <AreaChart data={points} margin={{ left: 0, right: 0, top: 24, bottom: 0 }}>
           <defs>
             <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
