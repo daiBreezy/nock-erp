@@ -14,7 +14,7 @@ import { DaySessions } from "@/components/dashboard/day-sessions"
 import { Pulse, type PulseData } from "@/components/dashboard/pulse"
 import { ActivityButton } from "@/components/dashboard/activity-box"
 import { ImpactButton } from "@/components/dashboard/impact-button"
-import { MonthLine, type MonthPoint } from "@/components/dashboard/month-line"
+import { TrendCard, type TrendPoint } from "@/components/dashboard/trend-card"
 import { InfoTip } from "@/components/app/info-tip"
 import { fmtShort } from "@/components/reports/charts"
 import { Button } from "@/components/ui/button"
@@ -99,6 +99,9 @@ export default function DashboardPage() {
   // Day / Week toggle controls the whole page (default Day). No month here — month+ lives in Reports.
   const [rangeParam, setRange] = useQueryState<string>("range", "today")
   const range: RangeKey = rangeParam === "week" ? "week" : "today"
+  // owner 2026-12-01: one filter for every chart of the "branch movement" section (default 30 days)
+  const [mvParam, setMvDays] = useQueryState<string>("mv", "30")
+  const mvDays = [7, 30, 90].includes(Number(mvParam)) ? Number(mvParam) : 30
   const [weekStart, setWeekStart] = useState(() => mondayOf(today))
   const weekRange: R.Range = { from: weekStart, to: addDays(weekStart, 6) }
   const periodRange: R.Range = range === "week" ? weekRange : R.periodRange("today", today)
@@ -308,21 +311,23 @@ export default function DashboardPage() {
     // today's problems: a class with no (active) teacher, plus clashes among today's classes
     const deskPiles = piles.filter((p) => p.key !== "impact")
     const impactPile = piles.find((p) => p.key === "impact")
-    // ---- branch movement, MONTH by month of this year, focused on the current month (owner 2026-12-01) ----
-    const yr = Number(today.slice(0, 4)), curM = Number(today.slice(5, 7)) - 1
-    const MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."]
-    const mkey = (m: number) => `${yr}-${String(m + 1).padStart(2, "0")}`
-    const revMonth = MONTHS.map((_, m) => revRows.filter((x) => x.date.slice(0, 7) === mkey(m)).reduce((a, x) => a + x.total, 0))
-    const prior3 = revMonth.slice(Math.max(0, curM - 3), curM).filter((v) => v > 0)
-    const runRate = prior3.length ? prior3.reduce((a, b) => a + b, 0) / prior3.length : null // the average of the last 3 finished months
-    const revPoints: MonthPoint[] = MONTHS.map((label, m) => ({ label, value: m <= curM ? revMonth[m] : runRate, forecast: m > curM, expected: m === curM && runRate !== null ? Math.max(runRate, revMonth[m]) : undefined }))
-    const revYtd = revMonth.slice(0, curM + 1).reduce((a, b) => a + b, 0)
-    const revYearEst = runRate === null ? null : revYtd + Math.max(0, runRate - revMonth[curM]) + runRate * (11 - curM)
-    const monthEndOf = (m: number) => (m === curM ? today : m === 11 ? `${yr}-12-31` : addDays(mkey(m + 1) + "-01", -1))
-    const headCount = MONTHS.map((_, m) => (m <= curM ? students.filter((st) => R.stateOn(st.id, monthEndOf(m), scopedEnts, leaves) === "active").length : null))
-    const stuPoints: MonthPoint[] = MONTHS.map((label, m) => ({ label, value: headCount[m] }))
-    const stuNow = headCount[curM] ?? 0, stuPrev = curM > 0 ? headCount[curM - 1] : null
-    const stuDelta = stuPrev === null ? null : stuNow - stuPrev
+    // ---- branch movement over the last N days (one filter for all charts; default 30) ----
+    const mvFrom = addDays(today, -(mvDays - 1)), mvPrevFrom = addDays(mvFrom, -mvDays)
+    const revByDate = new Map<string, number>()
+    for (const x of revRows) revByDate.set(x.date, (revByDate.get(x.date) ?? 0) + x.total)
+    const revCum = cumulativeByDay(revRows, mvFrom, mvDays, mvDays)
+    const revPts: TrendPoint[] = revCum.map((value, i) => ({ date: addDays(mvFrom, i), value }))
+    const revWin = revCum[revCum.length - 1] ?? 0
+    const revPrevWin = Array.from({ length: mvDays }, (_, i) => revByDate.get(addDays(mvPrevFrom, i)) ?? 0).reduce((a, b) => a + b, 0)
+    const revChange = revPrevWin > 0 ? ((revWin - revPrevWin) / revPrevWin) * 100 : null
+    const revToday = revByDate.get(today) ?? 0
+    // head count per day (sampled to ~30 points so a 90-day window stays cheap)
+    const step = Math.max(1, Math.ceil(mvDays / 30))
+    const stuDays = Array.from({ length: mvDays }, (_, i) => addDays(mvFrom, i)).filter((_, i, a) => i % step === 0 || i === a.length - 1)
+    const stuPts: TrendPoint[] = stuDays.map((d) => ({ date: d, value: students.filter((st) => R.stateOn(st.id, d, scopedEnts, leaves) === "active").length }))
+    const stuNow = stuPts[stuPts.length - 1]?.value ?? 0, stuFirst = stuPts[0]?.value ?? 0
+    const stuDelta = stuNow - stuFirst
+    const stuChange = stuFirst > 0 ? (stuDelta / stuFirst) * 100 : null
     const baht = (n: number) => `฿${fmtShort(n)}`
 
     return (
@@ -408,30 +413,17 @@ export default function DashboardPage() {
 
         {/* tier 3 · movement — always shown (owner 2026-12-01: not folded), but the quietest: a small muted heading, no big title */}
         <section className="space-y-4">
-          <div className="flex flex-wrap items-baseline gap-2.5">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
             <h2 className="text-base font-medium text-muted-foreground">{tx("ความเคลื่อนไหวของสาขา")}</h2>
             <span className="text-xs text-muted-foreground">{tx("ดูแนวโน้ม เพื่อคาดการณ์สิ่งที่จะเกิดขึ้น")}</span>
+            <Segmented className="ml-auto" label={tx("ช่วงเวลา")} value={String(mvDays)} onChange={(v) => setMvDays(v)}
+              options={[{ value: "7", label: tx("7 วัน") }, { value: "30", label: tx("30 วัน") }, { value: "90", label: tx("90 วัน") }]} />
           </div>
-          {/* two month lines — the current month is the focus; bleeds 20px so the content lines up with the page edge, a hairline between */}
-          <div className="sm:-mx-5">
-            <div className="grid gap-px bg-border lg:grid-cols-2">
-              <div className="space-y-3 bg-background p-5">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 className="flex items-center gap-1 text-sm font-medium">{tx("รายรับปี {0}", [yr + 543])}
-                    <InfoTip text={tx("รับแล้ว = เงินที่ยืนยันยอดแล้วในแต่ละเดือน · เส้นประ = คาดการณ์ ใช้ค่าเฉลี่ย 3 เดือนล่าสุดต่อเดือนที่เหลือ (ยังไม่คิดฤดูกาล)")} /></h3>
-                  <span className="text-xs text-muted-foreground tabular-nums">{tx("รับแล้ว {0}", [baht(revYtd)])}{revYearEst !== null && ` · ${tx("คาดทั้งปี ≈ {0}", [baht(revYearEst)])}`}</span>
-                </div>
-                <MonthLine points={revPoints} current={curM} fmt={baht} zero />
-              </div>
-              <div className="space-y-3 bg-background p-5">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 className="text-sm font-medium">{tx("นักเรียนกำลังเพิ่มหรือลด")}</h3>
-                  <span className="text-xs text-muted-foreground tabular-nums">{tx("กำลังเรียนอยู่ {0} คน", [stuNow])}
-                    {stuDelta !== null && <span className={cn("ml-1.5 font-medium", stuDelta > 0 ? "text-success-ink" : stuDelta < 0 ? "text-warning-ink" : "text-muted-foreground")}>{stuDelta > 0 ? "▲ +" : stuDelta < 0 ? "▼ " : "– "}{stuDelta} {tx("จากเดือนก่อน")}</span>}</span>
-                </div>
-                <MonthLine points={stuPoints} current={curM} fmt={(n) => String(n)} />
-              </div>
-            </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <TrendCard title="รายรับ" value={baht(revWin)} up={revChange === null || revChange >= 0} change={revChange} points={revPts} fmt={baht}
+              sub={<>{revToday > 0 ? <span className="font-medium text-success-ink">+{baht(revToday)}</span> : <span>{baht(0)}</span>} {tx("วันนี้")} · {tx("{0} วันที่ผ่านมา", [mvDays])}</>} />
+            <TrendCard title="นักเรียนกำลังเรียน" value={String(stuNow)} up={stuDelta >= 0} change={stuChange} points={stuPts} fmt={(n) => `${n} ${tx("คน")}`}
+              sub={<><span className={cn("font-medium", stuDelta >= 0 ? "text-success-ink" : "text-danger-ink")}>{stuDelta > 0 ? "+" : ""}{stuDelta}</span> {tx("จาก {0} วันก่อน", [mvDays])}</>} />
           </div>
         </section>
 

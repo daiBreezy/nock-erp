@@ -1,0 +1,82 @@
+"use client"
+
+import { useId } from "react"
+import { Area, AreaChart, ReferenceDot, Tooltip, XAxis, YAxis } from "recharts"
+import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
+import { fmtDate } from "@/domain/dates"
+import { tx } from "@/lib/i18n"
+import { cn } from "@/lib/utils"
+
+export interface TrendPoint { date: string; value: number }
+
+const config = { value: { label: "ค่า", color: "currentColor" } } satisfies ChartConfig
+
+/**
+ * owner 2026-12-01 — a "big number" card: the title and a change chip on top, a huge number bottom-left, and a soft curve that fills the lower part of the card behind it
+ * (the number is the answer, the curve only shows which way it is going). The tone (up = green, down = red) tints the curve, the chip and the glow.
+ * Hover = a dashed line and a small floating label with the value and the date.
+ */
+export function TrendCard({ title, value, sub, change, up, points, fmt, className }: {
+  title: string
+  /** the big number */
+  value: string
+  /** the small line under it, e.g. "+330 today" */
+  sub?: React.ReactNode
+  /** the % chip next to the title; null = none */
+  change: number | null
+  /** the good direction? decides green or red (it may be a rise that is bad, or a fall) */
+  up: boolean
+  points: TrendPoint[]
+  fmt: (n: number) => string
+  className?: string
+}) {
+  const gid = useId().replace(/:/g, "")
+  const last = points[points.length - 1]
+  const lo = Math.min(...points.map((p) => p.value)), hi = Math.max(...points.map((p) => p.value), lo + 1)
+  return (
+    <div className={cn("relative h-52 overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5", up ? "text-success" : "text-danger", className)}>
+      {/* the soft glow, from the bottom-right corner */}
+      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, currentColor 14%, transparent), transparent 65%)" }} />
+      <ChartContainer config={config} className="absolute inset-x-0 bottom-0 aspect-auto h-4/5 w-full [mask-image:linear-gradient(to_right,transparent_15%,black_60%)]">
+        <AreaChart data={points} margin={{ left: 0, right: 0, top: 24, bottom: 0 }}>
+          <defs>
+            <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="currentColor" stopOpacity={0.28} />
+              <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <XAxis dataKey="date" hide />
+          <YAxis hide domain={[Math.max(0, lo - (hi - lo) * 0.2), hi + (hi - lo) * 0.15]} />
+          <Tooltip cursor={{ stroke: "currentColor", strokeOpacity: 0.35, strokeDasharray: "3 3" }} isAnimationActive={false}
+            content={({ active, payload }) => {
+              const p = active ? (payload?.[0]?.payload as TrendPoint | undefined) : undefined
+              if (!p) return null
+              return (
+                <div className="rounded-xl bg-background px-2.5 py-1.5 text-foreground shadow-md ring-1 ring-foreground/10">
+                  <div className="text-sm font-medium tabular-nums">{fmt(p.value)}</div>
+                  <div className="text-2xs text-muted-foreground">{fmtDate(p.date, { year: true })}</div>
+                </div>
+              )
+            }} />
+          <Area dataKey="value" type="natural" stroke="currentColor" strokeOpacity={0.55} strokeWidth={2} fill={`url(#${gid})`} dot={false} activeDot={{ r: 4, fill: "currentColor", stroke: "var(--color-background)", strokeWidth: 2 }} isAnimationActive={false} />
+          {last && <ReferenceDot x={last.date} y={last.value} r={4} fill="currentColor" stroke="var(--color-background)" strokeWidth={2} />}
+        </AreaChart>
+      </ChartContainer>
+      <div className="pointer-events-none relative flex h-full flex-col justify-between p-5 text-foreground">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-base font-medium">{tx(title)}</h3>
+          {change !== null && (
+            <span className={cn("flex items-center gap-1.5 text-sm font-medium tabular-nums", up ? "text-success-ink" : "text-danger-ink")}>
+              <span className={cn("grid size-6 place-items-center rounded-md text-xs", up ? "bg-success-soft" : "bg-danger-soft")}>{change >= 0 ? "↑" : "↓"}</span>
+              {Math.abs(change).toFixed(1)}%
+            </span>
+          )}
+        </div>
+        <div>
+          <div className="text-5xl font-light tabular-nums tracking-tight sm:text-6xl">{value}</div>
+          {sub && <div className="mt-1 text-sm text-muted-foreground">{sub}</div>}
+        </div>
+      </div>
+    </div>
+  )
+}
