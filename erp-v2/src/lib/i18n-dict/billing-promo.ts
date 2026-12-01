@@ -441,4 +441,5 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "นักเรียนวันนี้": { en: "Students today", ja: "本日の生徒" },
   "คน (นับไม่ซ้ำ)": { en: "students (counted once)", ja: "名（重複なし）" },
   "ไม่มีครู / ชนกัน": { en: "No teacher / clashes", ja: "講師なし／重複" },
+  "เปิดปฏิทิน": { en: "Open the calendar", ja: "カレンダーを開く" },
 }

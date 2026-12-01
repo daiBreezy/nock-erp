@@ -1,5 +1,6 @@
 "use client"
 import { RolloverDialog, useRolloverNotice } from "@/components/students/rollover-banner"
+import Link from "next/link"
 import { useState } from "react"
 import { BanknoteIcon, CalendarDaysIcon, ChevronRightIcon, GraduationCapIcon, RefreshCwIcon, UserSearchIcon, WalletIcon } from "lucide-react"
 import { KpiRow, Page, PageHeader, RangeStepper, Segmented } from "@/components/app/page-layout"
@@ -10,7 +11,6 @@ import { CountdownRows } from "@/components/app/period-countdown"
 import * as Desk from "@/domain/rules/desk"
 import { WeekSessions } from "@/components/dashboard/week-sessions"
 import { DaySessions } from "@/components/dashboard/day-sessions"
-import { DaySummary } from "@/components/dashboard/day-summary"
 import { Pulse, type PulseData } from "@/components/dashboard/pulse"
 import { ActivityButton } from "@/components/dashboard/activity-box"
 import { ImpactButton } from "@/components/dashboard/impact-button"
@@ -300,8 +300,10 @@ export default function DashboardPage() {
   if (draft) {
     const openWork = piles.reduce((a, p) => a + p.total, 0)
     const todaysShown = busyParam === "1" ? [...todays, ...busyFake] : todays
+    // the "classes" info row of the classroom pile: how many there are (today, or this week) and how many are over → opens the Calendar
+    const classesList = range === "week" ? weekSessions : todaysShown
+    const classesRow = { total: classesList.length, done: classesList.filter((s) => ["ended", "closed"].includes(sessionState(s, now))).length }
     // today's problems: a class with no (active) teacher, plus clashes among today's classes
-    const todayProblems = todaysShown.filter((s) => !s.teacherId || !staff.find((t) => t.id === s.teacherId)?.active).length + findConflicts(todaysShown, branch, staff).length
     const deskPiles = piles.filter((p) => p.key !== "impact")
     const impactPile = piles.find((p) => p.key === "impact")
     return (
@@ -369,16 +371,21 @@ export default function DashboardPage() {
                 const cols = deskPiles.length === 4 ? 4 : 3
                 const rest = deskPiles.length % cols
                 const span = last ? cn(deskPiles.length % 2 === 1 && "sm:col-span-2", rest === 0 ? "lg:col-span-1" : rest === 1 ? (cols === 4 ? "lg:col-span-1" : "lg:col-span-3") : rest === 2 ? "lg:col-span-2" : "lg:col-span-1") : undefined
-                return <PileCard key={p.key} pile={p} hero cell className={span} />
+                return (
+                  <PileCard key={p.key} pile={p} hero cell className={span}
+                    leading={p.key === "classroom" && classesRow.total > 0 ? (
+                      <li><Link href="/calendar" title={tx("เปิดปฏิทิน")} className="flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-muted/60">
+                        <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
+                        <span className="min-w-0 flex-1 truncate text-sm">{range === "week" ? tx("คาบสัปดาห์นี้") : tx("คาบวันนี้")}</span>
+                        <span className="shrink-0 text-sm font-medium tabular-nums text-foreground">{classesRow.done}/{classesRow.total}</span>
+                        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+                      </Link></li>
+                    ) : undefined} />
+                )
               })}
             </div>
           </div>
         </section>
-
-        {/* today's classes — no card (owner 2026-12-01); the impact pile is an icon button in the header */}
-        <div className="min-w-0">
-          {range === "week" ? <WeekSessions bare sessions={weekSessions} weekStart={weekStart} today={today} now={now} /> : <DaySummary todays={todaysShown} now={now} problems={todayProblems} mineOnly={mineOnly} onOpen={setOpenSessionId} />}
-        </div>
 
         {/* tier 3 · movement — the quietest part: folded, read it to see where the branch is heading */}
         <section className="border-t pt-4">

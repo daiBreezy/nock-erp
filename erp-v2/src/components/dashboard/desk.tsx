@@ -13,7 +13,9 @@ const ICON: Record<PileKey, LucideIcon> = { classroom: SchoolIcon, finance: Bank
 export const orderPiles = (piles: Pile[]) => PILE_ORDER.map((k) => piles.find((p) => p.key === k)!).filter((p) => p && (p.total > 0 || p.done.length > 0))
 
 /** one pile on the desk: its name + how much is in it, then its rows in story order. `children` = rows the page draws itself (impact). */
-export function PileCard({ pile, children, className, hero, cell }: { pile: Pile; children?: React.ReactNode; className?: string
+export function PileCard({ pile, children, className, hero, cell, leading }: { pile: Pile; children?: React.ReactNode; className?: string
+  /** a row of INFORMATION shown first (e.g. "today's classes 4/12") — it is not work, so it is not counted in the pile's number */
+  leading?: React.ReactNode
   /** owner 2026-12-01 (bento): the pile is one CELL of a shared grid — no card of its own (no ring / shadow / radius); the hairlines between cells come from the grid */
   cell?: boolean
   /** owner 2026-12-01 (dashboard draft): the work is the HERO of the page — a bigger number and a stronger shadow (no coloured edge — owner 2026-12-01) */
@@ -38,6 +40,7 @@ export function PileCard({ pile, children, className, hero, cell }: { pile: Pile
         <span className={cn("font-semibold leading-none tabular-nums text-foreground", hero ? "text-4xl" : "text-2xl")}>{pile.total}</span>
       </div>
       <ul className="flex flex-1 flex-col space-y-0">
+        {leading}
         {pile.stages.map((st) => (
           <li key={st.key}>
             <Link href={focusHref(st.href, st.key)} title={st.detail || undefined} className="flex items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-muted/60">
