@@ -14,6 +14,7 @@ import { DaySessions } from "@/components/dashboard/day-sessions"
 import { Pulse, type PulseData } from "@/components/dashboard/pulse"
 import { ActivityButton } from "@/components/dashboard/activity-box"
 import { ImpactButton } from "@/components/dashboard/impact-button"
+import { GoalStrip } from "@/components/dashboard/goal-strip"
 import { TrendCard, type TrendPoint } from "@/components/dashboard/trend-card"
 import { InfoTip } from "@/components/app/info-tip"
 import { fmtShort } from "@/components/reports/charts"
@@ -22,7 +23,7 @@ import { buildActivity } from "@/domain/rules/activity"
 import { kpiMoney } from "@/components/app/kpi"
 import { KpiV } from "@/components/app/kpi-v"
 import { PaceLines, PlanBar, ShareBar, StageBar, TipRows } from "@/components/app/kpi-visuals"
-import { cumulativeByDay, monthBounds } from "@/domain/rules/kpi-series"
+import { cumulativeByDay, monthBounds, revenueGoal } from "@/domain/rules/kpi-series"
 import { PIPELINE_GROUPS } from "@/domain/rules/crm"
 import { addDays, fmtDate, fmtMoney, toDateStr } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
@@ -328,6 +329,10 @@ export default function DashboardPage() {
     const stuNow = stuPts[stuPts.length - 1]?.value ?? 0, stuFirst = stuPts[0]?.value ?? 0
     const stuDelta = stuNow - stuFirst
     const stuChange = stuFirst > 0 ? (stuDelta / stuFirst) * 100 : null
+    const goal = revenueGoal(revRows, today)
+    const yrStart = `${today.slice(0, 4)}-01-01`
+    const yearDays = new Date(Number(today.slice(0, 4)), 1, 29).getDate() === 29 ? 366 : 365
+    const elapsed = Math.min(1, (Math.round((new Date(today).getTime() - new Date(yrStart).getTime()) / 86400000) + 1) / yearDays)
     const baht = (n: number) => `฿${fmtShort(n)}`
 
     return (
@@ -425,6 +430,7 @@ export default function DashboardPage() {
             <TrendCard title="นักเรียนกำลังเรียน" value={String(stuNow)} up={stuDelta >= 0} change={stuChange} points={stuPts} fmt={(n) => `${n} ${tx("คน")}`}
               sub={<><span className={cn("font-medium", stuDelta >= 0 ? "text-success-ink" : "text-danger-ink")}>{stuDelta > 0 ? "+" : ""}{stuDelta}</span> {tx("จาก {0} วันก่อน", [mvDays])}</>} />
           </div>
+          <GoalStrip goal={goal} year={Number(today.slice(0, 4))} fmt={baht} elapsed={elapsed} />
         </section>
 
         </div>
