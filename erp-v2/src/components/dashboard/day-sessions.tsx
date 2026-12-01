@@ -41,7 +41,7 @@ export function DaySessions({ todays, now, attendance, mineOnly, onOpen, bare }:
   const step = (dir: -1 | 1) => strip.current?.scrollBy({ left: dir * 248, behavior: "smooth" })
 
   return (
-    <DashCard className={cn("flex h-full flex-col", bare && "gap-3 bg-transparent py-0 shadow-none ring-0 data-[size=sm]:[--card-spacing:0px]")}>
+    <DashCard className={cn("flex h-full flex-col", bare && "gap-3 overflow-visible rounded-none bg-transparent py-0 shadow-none ring-0 data-[size=sm]:[--card-spacing:0px]")}>
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <CardTitle className="flex items-center gap-2 text-sm font-semibold"><CalendarIcon className="size-4 text-muted-foreground" /> {mineOnly ? tx("คาบของฉันวันนี้") : tx("คาบเรียนวันนี้")}</CardTitle>
