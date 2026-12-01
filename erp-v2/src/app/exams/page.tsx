@@ -114,7 +114,7 @@ export default function ExamsPage() {
           return edit ? <ScoreInput studentId={s.id} year={p.year} term={p.term} subject={subject} /> : <ScoreCell score={sc} change={sc ? Exam.examChangeAt(results, s.id, p.year, p.term, subject) : null} />
         } }))
       : [
-        { id: "avg", label: "เฉลี่ย", width: "110px", sort: "avg" as const, align: "right" as const, info: "% เฉลี่ยของวิชาที่กรอกในการสอบนี้ · ▲▼ = เทียบครั้งก่อน", cell: ({ avg, change }: Row) => (edit ? <span className="text-muted-foreground">—</span> : <PctChange pct={avg} change={change} />) },
+        { id: "avg", label: "เฉลี่ย", width: "110px", sort: "avg" as const, align: "right" as const, info: "% เฉลี่ยของวิชาที่กรอกในการสอบนี้ · ลูกศร = เทียบครั้งก่อน", cell: ({ avg, change }: Row) => (edit ? <span className="text-muted-foreground">—</span> : <PctChange pct={avg} change={change} />) },
         ...allSubjects.map((sub): Column<Row> => ({ id: `sub-${sub}`, label: tx(sub), width: edit ? "176px" : "124px", align: "right", defaultHidden: Exam.isOptionalSubject(sub), cell: ({ s, res }) => (edit
           ? <ScoreInput studentId={s.id} year={year} term={term} subject={sub} />
           : <ScoreCell score={res?.scores[sub]} change={res?.scores[sub] ? Exam.examChangeAt(results, s.id, year, term, sub) : null} />) })),

@@ -1,6 +1,7 @@
 "use client"
 
 import { useId } from "react"
+import { ArrowDownIcon, ArrowUpIcon } from "lucide-react"
 import { Area, AreaChart, ReferenceDot, Tooltip, XAxis, YAxis } from "recharts"
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
 import { fmtDate } from "@/domain/dates"
@@ -68,7 +69,7 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
                   <div className="flex items-center justify-between gap-4 text-sm tabular-nums">
                     {hasPrev && <span className="flex items-center gap-1.5 text-muted-foreground"><span className={cn("h-0.5 w-3.5 rounded-full", up ? "bg-success" : "bg-danger")} />{tx("ปีนี้")}</span>}
                     <span className="flex items-center gap-1 font-medium">
-                      {dir !== 0 && <span className={cn("grid size-4 place-items-center rounded text-2xs leading-none", dir > 0 ? "bg-success-soft text-success-ink" : "bg-danger-soft text-danger-ink")}>{dir > 0 ? "↑" : "↓"}</span>}
+                      {dir !== 0 && <span className={cn("grid size-4 place-items-center rounded text-2xs leading-none", dir > 0 ? "bg-success-soft text-success-ink" : "bg-danger-soft text-danger-ink")}>{dir > 0 ? <ArrowUpIcon className="size-3" /> : <ArrowDownIcon className="size-3" />}</span>}
                       {fmt(p.value)}
                     </span>
                   </div>
@@ -92,7 +93,7 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
           <h3 className="text-base font-medium">{tx(title)}</h3>
           {change !== null && (
             <span className={cn("flex items-center gap-1.5 text-sm font-medium tabular-nums", up ? "text-success-ink" : "text-danger-ink")}>
-              <span className={cn("grid size-6 place-items-center rounded-md text-xs", up ? "bg-success-soft" : "bg-danger-soft")}>{change >= 0 ? "↑" : "↓"}</span>
+              <span className={cn("grid size-6 place-items-center rounded-md text-xs", up ? "bg-success-soft" : "bg-danger-soft")}>{change >= 0 ? <ArrowUpIcon className="size-3.5" /> : <ArrowDownIcon className="size-3.5" />}</span>
               {Math.abs(change).toFixed(1)}%
             </span>
           )}

@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
+import { ArrowDownIcon, ArrowUpIcon } from "lucide-react"
 import { Panel, Empty } from "@/components/reports/charts"
 import { tx } from "@/lib/i18n"
 import * as Exam from "@/domain/rules/exams"
@@ -56,7 +57,7 @@ export function ExamProgress({ students }: { students: { id: ID; branchId: ID }[
                   <span className="bg-muted-foreground/30" style={{ width: `${(p.same / p.compared) * 100}%` }} />
                   <span className="bg-danger" style={{ width: `${(p.down / p.compared) * 100}%` }} />
                 </div>
-                <p className="flex gap-3 text-xs tabular-nums"><span className="text-success">▲ {p.up}</span><span className="text-muted-foreground">= {p.same}</span><span className="text-danger">▼ {p.down}</span><span className="ml-auto text-muted-foreground">{tx("จาก {0} คน", [p.compared])}</span></p>
+                <p className="flex gap-3 text-xs tabular-nums"><span className="inline-flex items-center gap-0.5 text-success"><ArrowUpIcon className="size-3" />{p.up}</span><span className="text-muted-foreground">= {p.same}</span><span className="inline-flex items-center gap-0.5 text-danger"><ArrowDownIcon className="size-3" />{p.down}</span><span className="ml-auto text-muted-foreground">{tx("จาก {0} คน", [p.compared])}</span></p>
               </>
             )}
           </div>

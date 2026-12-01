@@ -1619,7 +1619,7 @@ function NpsScore({ nps, prev, responses }: { nps: number | null; prev: number |
     <div className="space-y-3">
       <div className="flex items-end gap-3">
         <p className={cn("text-4xl font-semibold tabular-nums", nps !== null && nps < 0 ? "text-danger" : "text-success")}>{nps === null ? "—" : `${nps > 0 ? "+" : ""}${nps}`}</p>
-        <p className="pb-1 text-xs text-muted-foreground">{dNps === null ? tx("ปีก่อน —") : <span className={dNps >= 0 ? "text-success" : "text-danger"}>{dNps >= 0 ? "▲" : "▼"} {Math.abs(dNps)} {tx("จากปีก่อน")}</span>}<span className="block">{tx("ตอบ {0} ครอบครัว", [responses.length])}</span></p>
+        <p className="pb-1 text-xs text-muted-foreground">{dNps === null ? tx("ปีก่อน —") : <span className="inline-flex items-center gap-1"><DeltaCount value={dNps} /><span>{tx("จากปีก่อน")}</span></span>}<span className="block">{tx("ตอบ {0} ครอบครัว", [responses.length])}</span></p>
       </div>
       <NpsSplit responses={responses} />
     </div>
@@ -1738,7 +1738,7 @@ function SatisfactionTab({ d, compare, f }: { d: ReportData; compare: boolean; f
   return (
     <div className="space-y-4">
       <KpiGroup className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-        <Kpi variant="tonal" label="NPS" value={s.nps === null ? "—" : `${s.nps > 0 ? "+" : ""}${s.nps}`} tone={s.nps !== null && s.nps < 0 ? "red" : "emerald"} emphasis sub={dNps === null ? <span>{tx("ปีก่อน —")}</span> : <span className={dNps >= 0 ? "text-success" : "text-danger"}>{dNps >= 0 ? "▲" : "▼"} {Math.abs(dNps)}  {tx("จากปีก่อน (")}{p.nps})</span>} />
+        <Kpi variant="tonal" label="NPS" value={s.nps === null ? "—" : `${s.nps > 0 ? "+" : ""}${s.nps}`} tone={s.nps !== null && s.nps < 0 ? "red" : "emerald"} emphasis sub={dNps === null ? <span>{tx("ปีก่อน —")}</span> : <span className="inline-flex items-center gap-1"><DeltaCount value={dNps} /><span>{tx("จากปีก่อน (")}{p.nps})</span></span>} />
         <Kpi variant="tonal" label={tx("ตอบแล้ว")} value={group ? String(s.responses) : `${s.responses}/${s.sent}`} sub={s.rate !== null ? <span>{fmtPct(s.rate)}</span> : undefined} />
         <Kpi variant="tonal" label={tx("พอใจเฉลี่ย 5 ด้าน")} value={s.overall === null ? "—" : s.overall.toFixed(1)} sub={<span>{tx("ปีก่อน")} {p.overall === null ? "—" : p.overall.toFixed(1)}</span>} />
         <Kpi variant="tonal" label={tx("ไม่แนะนำ (0–6)")} value={String(s.unhappy)} tone="red" emphasis={!!(s.unhappy)} sub={<span>{tx("โทรคุยภายใน 3 วัน")}</span>} />

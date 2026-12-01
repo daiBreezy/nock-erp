@@ -17,7 +17,7 @@ import { ImpactButton } from "@/components/dashboard/impact-button"
 import { GoalLine } from "@/components/dashboard/goal-line"
 import { TrendCard, type TrendPoint } from "@/components/dashboard/trend-card"
 import { InfoTip } from "@/components/app/info-tip"
-import { fmtShort } from "@/components/reports/charts"
+import { Delta, fmtShort } from "@/components/reports/charts"
 import { Button } from "@/components/ui/button"
 import { buildActivity } from "@/domain/rules/activity"
 import { kpiMoney } from "@/components/app/kpi"
@@ -353,7 +353,7 @@ export default function DashboardPage() {
         {/* tier 1 · a glance: money in · money still owed · people being chased · who must renew */}
         <KpiRow>
           <KpiV icon={BanknoteIcon} label={tx("รายรับเดือนนี้")} value={kpiMoney(monthRev)}
-            sub={monthChange !== null && isFinite(monthChange) ? <span className={monthChange >= 0 ? "text-success-ink" : "text-danger-ink"}>{monthChange >= 0 ? "▲ +" : "▼ "}{Math.round(monthChange)}%</span> : null}
+            sub={monthChange !== null && isFinite(monthChange) ? <Delta value={Math.round(monthChange)} /> : null}
             visual={<PaceLines now={cumNow} prev={cumPrev} days={mb.days} tip={<TipRows title={tx("สะสมถึงวันที่ {0}", [mb.day])} rows={[
               { label: tx("เดือนนี้"), value: fmtMoney(monthRev), mark: "primary" }, { label: tx("เดือนก่อน วันเดียวกัน"), value: fmtMoney(prevSameDay), mark: "faint" }]} />} />} />
           <KpiV icon={WalletIcon} label={tx("เงินรอชำระ")} value={kpiMoney(owedWaiting + owedSoon + owedLate)}
@@ -463,7 +463,7 @@ export default function DashboardPage() {
       {/* owner 2026-11-27: the SAME four cards for every role — numbers that concern this person · the shared Design System `Kpi` (one KPI card for the whole app) */}
       <KpiRow>
         <KpiV icon={BanknoteIcon} label={tx("รายรับเดือนนี้")} value={kpiMoney(monthRev)}
-          sub={monthChange !== null && isFinite(monthChange) ? <span className={monthChange >= 0 ? "text-success-ink" : "text-danger-ink"}>{monthChange >= 0 ? "▲ +" : "▼ "}{Math.round(monthChange)}%</span> : null}
+          sub={monthChange !== null && isFinite(monthChange) ? <Delta value={Math.round(monthChange)} /> : null}
           visual={<PaceLines now={cumNow} prev={cumPrev} days={mb.days} tip={<TipRows title={tx("สะสมถึงวันที่ {0}", [mb.day])} rows={[
             { label: tx("เดือนนี้"), value: fmtMoney(monthRev), mark: "primary" }, { label: tx("เดือนก่อน วันเดียวกัน"), value: fmtMoney(prevSameDay), mark: "faint" },
             { label: tx("เดือนก่อน ทั้งเดือน"), value: fmtMoney(cumPrev.at(-1) ?? 0), mark: "faint" }]} />} />} />
