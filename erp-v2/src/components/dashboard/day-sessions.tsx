@@ -57,8 +57,8 @@ export function DaySessions({ todays, now, attendance, mineOnly, onOpen, bare }:
       </CardHeader>
       <CardContent className="flex min-h-0 flex-1 flex-col">
         {todays.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{tx("วันนี้ไม่มีคาบเรียน")}</p>}
-        <div ref={strip} onScroll={measure} className="no-scrollbar relative -mx-3 -my-2 flex snap-x gap-2 overflow-x-auto px-3 pb-6 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {ordered.map((s) => <SessionCard key={s.id} s={s} now={now} attendance={attendance} onOpen={() => onOpen(s.id)} />)}
+        <div ref={strip} onScroll={measure} className={cn("no-scrollbar relative -mx-3 -my-2 flex snap-x gap-2 overflow-x-auto px-3 pb-6 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", bare && "items-start")}>
+          {ordered.map((s) => <SessionCard key={s.id} s={s} now={now} attendance={attendance} students={bare} onOpen={() => onOpen(s.id)} />)}
         </div>
       </CardContent>
     </DashCard>
@@ -70,7 +70,8 @@ export function DaySessions({ todays, now, attendance, mineOnly, onOpen, bare }:
  * list. Same grey for every card; the OUTLINE's strength is the state: coming up = light · running = strong · over = faint (+ faded). The ring is drawn
  * inset so the scroll strip never clips it.
  */
-function SessionCard({ s, now, attendance, onOpen }: { s: Session; now: Date; attendance: Attendance[]; onOpen: () => void }) {
+function SessionCard({ s, now, attendance, onOpen, students }: { s: Session; now: Date; attendance: Attendance[]; onOpen: () => void; /** owner 2026-12-01 (draft): the Calendar's FULL block — the students listed under the header */ students?: boolean }) {
+  const allSessions = useStore((st) => st.sessions)
   const summaries = useStore((st) => st.summaries)
   const classes = useStore((st) => st.classes)
   const klass = classes.find((k) => k.id === s.classId)
@@ -84,7 +85,7 @@ function SessionCard({ s, now, attendance, onOpen }: { s: Session; now: Date; at
       // bottom row can no longer run over it (a box-shadow ring sits under its children)
       className={cn("w-64 shrink-0 cursor-pointer snap-start overflow-hidden rounded-2xl bg-card shadow-md outline transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-foreground/40",
       st === "live" ? "-outline-offset-2 outline-2 outline-foreground/70" : over ? "opacity-60 -outline-offset-1 outline-1 outline-foreground/10" : "-outline-offset-1 outline-1 outline-foreground/25")}>
-      <SessionBlock compact s={s} state={w.state} ended={over} dayDate={(d) => d} canEdit={false} onOpen={onOpen} klass={klass} attendance={attendance} allSessions={[]}
+      <SessionBlock compact={!students} s={s} state={w.state} ended={over} dayDate={(d) => d} canEdit={false} onOpen={onOpen} klass={klass} attendance={attendance} allSessions={students ? allSessions : []}
         canDrag={false} onDropStudent={() => undefined}
         room={<RoomLine sessions={[s]} classes={klass ? [klass] : []} clash={[]} inCell noCoTeacher />} />
       {/* who teaches it (check-in is automatic now — everyone counts as present — so no check-in count here) */}
