@@ -63,6 +63,8 @@ export default function DashboardPage() {
   // owner 2026-12-01: `/?draft=1` shows the 3-tier draft (KPI · work to do · branch movement) beside the real page — nothing else changes
   const [draftParam] = useQueryState<string>("draft", "")
   const draft = draftParam === "1"
+  // `/?draft=1&busy=1`: pretend today is packed (10 extra classes, 1–8 students each) to see how crowded the strip gets — display only, nothing is saved
+  const [busyParam] = useQueryState<string>("busy", "")
   const [movementOpen, setMovementOpen] = useState(false)
   const sessions = useStore((s) => s.sessions)
   const attendance = useStore((s) => s.attendance)
@@ -283,6 +285,15 @@ export default function DashboardPage() {
   }, { branchIds: scope.ids })
   const feed = branchView ? feedAll : feedAll.filter((e) => (e.kind === "attendance" || e.kind === "request") && !!e.studentId && myStudentIds.has(e.studentId))
 
+  // simulation for `/?draft=1&busy=1` — copies of today's (or the branch's first) class at 08:00 … 17:00 with 1–8 children each; display only
+  const busyBase = todays[0] ?? branchSessions[0]
+  const busyFake: Session[] = busyParam === "1" && busyBase
+    ? Array.from({ length: 10 }, (_, i) => ({
+        ...busyBase, id: `busy_${i}`, date: today, start: `${String(8 + i).padStart(2, "0")}:00`, minutes: 60, trial: false, cancelled: false,
+        subject: ["คณิต", "อังกฤษ", "วิทย์"][i % 3], studentIds: students.slice(i * 3, i * 3 + [2, 5, 3, 8, 1, 6, 4, 7, 3, 5][i]).map((x) => x.id),
+      }))
+    : []
+
   // ======== owner 2026-12-01 — DRAFT (`/?draft=1`): the same data, in 3 tiers of weight ========
   //  1 · KPI (a glance)  ·  2 · WORK TO DO (the hero — what needs doing, per topic)  +  today's classes  ·  3 · branch MOVEMENT (least urgent, helps forecast — folded)
   if (draft) {
@@ -362,7 +373,7 @@ export default function DashboardPage() {
 
         {/* today's classes — no card (owner 2026-12-01); the impact pile is an icon button in the header */}
         <div className="min-w-0">
-          {range === "week" ? <WeekSessions bare sessions={weekSessions} weekStart={weekStart} today={today} now={now} /> : <DaySessions bare todays={todays} now={now} attendance={attendance} mineOnly={mineOnly} onOpen={setOpenSessionId} />}
+          {range === "week" ? <WeekSessions bare sessions={weekSessions} weekStart={weekStart} today={today} now={now} /> : <DaySessions bare todays={busyParam === "1" ? [...todays, ...busyFake] : todays} now={now} attendance={attendance} mineOnly={mineOnly} onOpen={setOpenSessionId} />}
         </div>
 
         {/* tier 3 · movement — the quietest part: folded, read it to see where the branch is heading */}
