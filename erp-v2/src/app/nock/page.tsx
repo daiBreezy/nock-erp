@@ -5,7 +5,7 @@
 // on each answer decide which one Nock uses. Who asked (role, branch), when, which part of the system (Location).
 import { useState } from "react"
 import { BookOpenCheckIcon, CircleHelpIcon, CodeXmlIcon, MessagesSquareIcon, PencilIcon, PlusIcon, SaveIcon, SparklesIcon, StarIcon, ThumbsDownIcon, ThumbsUpIcon, TrashIcon } from "lucide-react"
-import { Pill, RoleChip, type Tone } from "@/components/app/badges"
+import { Pill, RoleChip, STATUS, type Tone } from "@/components/app/badges"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { VoteBadge } from "@/components/nock/vote-badge"
@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { ChipOverflow } from "@/components/app/chip-overflow"
 
-const STATUS_TONE: Record<NockStatus, Tone> = { ai: "blue", unanswered: "red", answered: "green" }
+const STATUS_TONE: Record<NockStatus, Tone> = { ai: STATUS.waiting, unanswered: STATUS.todo, answered: STATUS.done }
 const STATUS_SHORT: Record<NockStatus, string> = { ai: "Nock ตอบแล้ว", unanswered: "ยังไม่มีคำตอบ", answered: "คลังความรู้" }
 const ROLES: Role[] = ["super_admin", "director", "area_manager", "manager", "admin", "teacher", "developer"]
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })

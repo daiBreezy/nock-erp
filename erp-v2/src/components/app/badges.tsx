@@ -17,6 +17,18 @@ export const TONE = {
 } as const
 export type Tone = keyof typeof TONE
 
+/**
+ * owner 2026-12-01 — THE colour language of every status (one word = one colour, in every list, panel and card). Ask "who has to do something next?":
+ *   idle    gray    not started · finished · closed          (ร่าง · Inactive · ปิดใช้งาน)
+ *   waiting blue    on its way — waiting for SOMEONE ELSE    (รอชำระ · ส่งแล้ว รอผู้ปกครอง · กำลังทำ)
+ *   todo    amber   OUR team has to act next                 (รออนุมัติ · รอตรวจ · ต้องเขียน)
+ *   done    green   succeeded / in use                       (ชำระครบ · อนุมัติแล้ว · Active)
+ *   bad     red     failed · cancelled · gone                (ยกเลิก · ส่ง LINE ไม่สำเร็จ · Archived)
+ *   money   special money received, waiting to be confirmed
+ * A new status picks its colour here — never a fresh hue.
+ */
+export const STATUS = { idle: "gray", waiting: "blue", todo: "amber", done: "green", bad: "red", money: "special" } as const satisfies Record<string, Tone>
+
 export function Pill({ tone = "gray", children, className, title }: { tone?: Tone; children: React.ReactNode; className?: string; title?: string }) {
   return <span title={title} className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", TONE[tone], className)}>{children}</span>
 }

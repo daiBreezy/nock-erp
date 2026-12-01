@@ -12,7 +12,7 @@ import { staffAt } from "@/domain/rules/permissions"
 import { useBranch } from "@/lib/hooks"
 import { matchesQuery } from "@/domain/rules/people"
 import { InfoTip } from "@/components/reports/charts"
-import type { Tone } from "@/components/app/badges"
+import { STATUS, type Tone } from "@/components/app/badges"
 import { Kpi, type KpiTone } from "@/components/app/kpi"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { useState } from "react"
@@ -36,15 +36,15 @@ import { SpanTip } from "@/components/app/span-tip"
 // owner 2026-10-13: six statuses, in the order the work moves — "not written" and "draft" are no longer one pile
 type Bucket = "to_write" | "draft" | "submitted" | "approved" | "sent" | "changes"
 const BUCKETS: { key: Bucket; label: string; tone: string }[] = [
-  { key: "to_write", label: "ยังไม่ได้เขียน", tone: "text-danger" },
-  { key: "draft", label: "เขียนแล้ว", tone: "text-special-ink" },
-  { key: "submitted", label: "รออนุมัติ", tone: "text-warning" },
-  { key: "approved", label: "ได้ Approve แล้ว กำลังรอส่ง", tone: "text-info" },
-  { key: "sent", label: "ส่งแล้ว", tone: "text-success" },
-  { key: "changes", label: "ขอแก้ไข", tone: "text-danger" },
+  { key: "to_write", label: "ยังไม่ได้เขียน", tone: "text-warning-ink" },
+  { key: "draft", label: "เขียนแล้ว", tone: "text-muted-foreground" },
+  { key: "submitted", label: "รออนุมัติ", tone: "text-warning-ink" },
+  { key: "approved", label: "ได้ Approve แล้ว กำลังรอส่ง", tone: "text-success-ink" },
+  { key: "sent", label: "ส่งแล้ว", tone: "text-info" },
+  { key: "changes", label: "ขอแก้ไข", tone: "text-warning-ink" },
 ]
 
-const PILL_TONE: Record<Bucket, Tone> = { to_write: "red", draft: "gray", submitted: "amber", approved: "blue", sent: "green", changes: "red" }
+const PILL_TONE: Record<Bucket, Tone> = { to_write: STATUS.todo, draft: STATUS.idle, submitted: STATUS.todo, approved: STATUS.done, sent: STATUS.waiting, changes: STATUS.todo }
 const bucketOf = (status: SummaryStatus | undefined): Bucket => (!status ? "to_write" : status === "changes_requested" ? "changes" : status)
 
 /**
@@ -53,10 +53,10 @@ const bucketOf = (status: SummaryStatus | undefined): Bucket => (!status ? "to_w
  */
 type Stage = "write" | "draft" | "pending" | "sent"
 const STAGES: { key: Stage; label: string; icon: LucideIcon; tone: KpiTone; buckets: Bucket[] }[] = [
-  { key: "write", label: "ต้องเขียน / แก้ไข", icon: PenLineIcon, tone: "red", buckets: ["to_write", "changes"] },
-  { key: "draft", label: "เขียนแล้ว", icon: FilePenIcon, tone: "special", buckets: ["draft"] },
+  { key: "write", label: "ต้องเขียน / แก้ไข", icon: PenLineIcon, tone: "amber", buckets: ["to_write", "changes"] },
+  { key: "draft", label: "เขียนแล้ว", icon: FilePenIcon, tone: "gray", buckets: ["draft"] },
   { key: "pending", label: "รออนุมัติ / รอส่ง", icon: HourglassIcon, tone: "amber", buckets: ["submitted", "approved"] },
-  { key: "sent", label: "ส่งแล้ว", icon: SendIcon, tone: "emerald", buckets: ["sent"] },
+  { key: "sent", label: "ส่งแล้ว", icon: SendIcon, tone: "sky", buckets: ["sent"] },
 ]
 const stageOf = (b: Bucket): Stage => STAGES.find((x) => x.buckets.includes(b))!.key
 

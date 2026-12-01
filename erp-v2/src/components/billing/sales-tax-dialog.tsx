@@ -29,11 +29,11 @@ function monthsBetween(from: string, to: string) {
 }
 
 /** what the admin still has to do — and the colour of the pill */
-const OUTSTANDING: Record<OutstandingReason, { label: string; tone: "amber" | "blue" | "special" }> = {
+const OUTSTANDING: Record<OutstandingReason, { label: string; tone: "gray" | "amber" | "blue" | "green" | "special" }> = {
   unconfirmed: { label: "เงินเข้าแล้ว รอยืนยัน · ยังไม่อยู่ในรายงาน", tone: "special" },
-  draft: { label: "ร่าง · รอสร้าง PDF", tone: "amber" },
+  draft: { label: "ร่าง · รอสร้าง PDF", tone: "gray" },
   pending_approval: { label: "รออนุมัติ", tone: "amber" },
-  approved: { label: "อนุมัติแล้ว · รอส่งผู้ปกครอง", tone: "blue" },
+  approved: { label: "อนุมัติแล้ว · รอส่งผู้ปกครอง", tone: "green" },
   sent: { label: "รอชำระ", tone: "blue" },
 }
 

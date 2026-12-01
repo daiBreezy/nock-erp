@@ -590,7 +590,7 @@ function SessionList({ kids, ents }: { kids: Student[]; ents: Entitlement[] }) {
     const a = att(s, k)
     if (a) return { label: ATT_LABEL[a.status], tone: ATT_TONE[a.status] }
     const st = sessionState(s, now)
-    return st === "cancelled" ? { label: "ยกเลิก", tone: "gray" } : st === "upcoming" ? { label: "รอเริ่ม", tone: "gray" } : st === "live" ? { label: "กำลังเรียน", tone: "blue" } : { label: "ยังไม่เช็คชื่อ", tone: "amber" }
+    return st === "cancelled" ? { label: "ยกเลิก", tone: "red" } : st === "upcoming" ? { label: "รอเริ่ม", tone: "blue" } : st === "live" ? { label: "กำลังเรียน", tone: "green" } : { label: "ยังไม่เช็คชื่อ", tone: "amber" }
   }
 
   // owner 2026-10-29: day and date in their own columns · time on top, minutes below · bus = one P / D / B tag,

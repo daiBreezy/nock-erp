@@ -5,7 +5,7 @@
 import Link from "next/link"
 import { useState } from "react"
 import { ArchiveIcon, CheckCircle2Icon, CircleDotIcon, ImagePlusIcon, LoaderIcon, SendIcon } from "lucide-react"
-import { Pill, RoleChip, type Tone } from "@/components/app/badges"
+import { Pill, RoleChip, STATUS, type Tone } from "@/components/app/badges"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { useSort } from "@/components/app/data-table"
@@ -34,7 +34,7 @@ import { useStore } from "@/store/store"
 import { DEV_KIND_ICON } from "./dev-kind-icon"
 import { ChipOverflow } from "@/components/app/chip-overflow"
 
-const STATUS_TONE: Record<DevTicketStatus, Tone> = { new: "red", in_progress: "blue", done: "green", wont_do: "gray", on_hold: "amber" }
+const STATUS_TONE: Record<DevTicketStatus, Tone> = { new: STATUS.todo, in_progress: STATUS.waiting, done: STATUS.done, wont_do: STATUS.idle, on_hold: STATUS.idle }
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })
 type SortKey = "date" | "status"
 
@@ -83,9 +83,9 @@ export function DevTicketsView({ creating, onCreated }: { creating: boolean; onC
   return (
     <>
       <KpiRow>
-        <Kpi icon={CircleDotIcon} label="ใหม่ (ยังไม่มีคนรับ)" value={count(["new"])} tone="red" emphasis={!!(count(["new"]))} onClick={() => setStatus(status === "new" ? "" : "new")} active={status === "new"} />
+        <Kpi icon={CircleDotIcon} label="ใหม่ (ยังไม่มีคนรับ)" value={count(["new"])} tone="amber" emphasis={!!(count(["new"]))} onClick={() => setStatus(status === "new" ? "" : "new")} active={status === "new"} />
         <Kpi icon={LoaderIcon} label="กำลังทำ" value={count(["in_progress"])} tone="sky" onClick={() => setStatus(status === "in_progress" ? "" : "in_progress")} active={status === "in_progress"} />
-        <Kpi icon={ArchiveIcon} label="เก็บไว้ก่อน" value={count(["on_hold"])} tone="amber" onClick={() => setStatus(status === "on_hold" ? "" : "on_hold")} active={status === "on_hold"} />
+        <Kpi icon={ArchiveIcon} label="เก็บไว้ก่อน" value={count(["on_hold"])} tone="gray" onClick={() => setStatus(status === "on_hold" ? "" : "on_hold")} active={status === "on_hold"} />
         <Kpi icon={CheckCircle2Icon} label="เสร็จแล้ว" value={count(["done"])} tone="emerald" sub={count(["wont_do"]) ? `ไม่ทำ ${count(["wont_do"])} เรื่อง` : undefined} onClick={() => setStatus(status === "done" ? "" : "done")} active={status === "done"} />
       </KpiRow>
       <Toolbar>

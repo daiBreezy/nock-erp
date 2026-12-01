@@ -14,6 +14,8 @@ export const KPI_TONE = {
   amber: "bg-warning-soft text-warning-ink",
   special: "bg-special-soft text-special-ink",
   sky: "bg-info-soft text-info-ink",
+  /** idle / closed — the status language's gray (badges.tsx › STATUS) */
+  gray: "bg-muted text-muted-foreground",
 } as const
 export type KpiTone = keyof typeof KPI_TONE
 
@@ -38,6 +40,7 @@ const KPI_INK: Record<KpiTone, string> = {
   amber: "text-warning-ink",
   special: "text-special-ink",
   sky: "text-info-ink",
+  gray: "text-muted-foreground",
 }
 
 /**
