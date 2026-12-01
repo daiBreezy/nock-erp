@@ -14,7 +14,7 @@ export interface TrendPoint { date: string; value: number; prev?: number | null 
 const config = { value: { label: "ค่า", color: "currentColor" } } satisfies ChartConfig
 
 /**
- * owner 2026-12-01 — a "big number" card: the title and a change chip on top, a huge number bottom-left, and a soft curve that fills the lower part of the card behind it
+ * owner 2026-12-01 — a "big number" CELL (no frame of its own — the hairlines between cells come from the grid, like the work section): the title and a change chip on top, a huge number bottom-left, and a soft curve that fills the lower part of the card behind it
  * (the number is the answer, the curve only shows which way it is going). The tone (up = green, down = red) tints the curve, the chip and the glow.
  * Hover = a dashed line and a small floating label with the value and the date.
  */
@@ -40,7 +40,7 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
   const vals = points.flatMap((p) => (hasPrev && typeof p.prev === "number" ? [p.value, p.prev] : [p.value]))
   const lo = Math.min(...vals), hi = Math.max(...vals, lo + 1)
   return (
-    <div className={cn("relative flex h-full min-h-36 flex-col overflow-hidden rounded-3xl bg-card ring-1 ring-foreground/10", up ? "text-success" : "text-danger", className)}>
+    <div className={cn("relative flex h-full min-h-36 flex-col overflow-hidden bg-background", up ? "text-success" : "text-danger", className)}>
       {/* the soft glow, from the bottom-right corner */}
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, currentColor 14%, transparent), transparent 65%)" }} />
       <div className="relative min-h-36 flex-1">
