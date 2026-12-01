@@ -104,7 +104,7 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
         </div>
       </div>
       </div>
-      {footer && <div className="relative border-t border-foreground/10 px-5 py-3 text-foreground">{footer}</div>}
+      {footer && <div className="relative flex min-h-28 flex-col justify-center border-t border-foreground/10 px-5 py-3 text-foreground">{footer}</div>}
     </div>
   )
 }
