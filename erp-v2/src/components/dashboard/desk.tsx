@@ -34,7 +34,8 @@ export function PileCard({ pile, children, className, hero, cell, leading }: { p
   return (
     <section id={`pile-${pile.key}`} className={cn("flex scroll-mt-4 flex-col bg-card", cell ? "bg-background p-5" : cn("rounded-3xl ring-1 ring-foreground/5", hero ? "p-4 shadow-lg" : "p-3 shadow-sm"), className)}>
       {/* owner 2026-11-27: compact so the whole desk fits one screen — the pile carries its own number, rows are ONE line each (detail on hover) */}
-      <div className={cn("mb-1 flex items-center gap-2", hero ? "pb-4" : "border-b pb-2")}>
+      {/* owner 2026-12-01 (hero desk): the NUMBER on top, the icon and name under it — the same order as the trend cards below (flex-col-reverse: the name stays first in the markup) */}
+      <div className={cn("mb-1 flex gap-2", hero ? "flex-col-reverse items-start pb-4" : "items-center border-b pb-2")}>
         {/* owner 2026-12-01 (hero desk): the icon is a plain line icon in front of the name — the same as a KPI card — not a tile */}
         {!hero && <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-4" /></span>}
         <h2 title={cell && pile.done.length > 0 ? `${tx("เรียบร้อยแล้ว {0}", [pile.done.length])}: ${pile.done.map((x) => x.title).join(" · ")}` : undefined} className={cn("flex min-w-0 flex-1 items-center gap-1.5", hero ? "text-base font-semibold text-foreground" : "text-sm text-muted-foreground")}>{hero && <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}<span className="truncate">{tx(pile.title)}</span></h2>
