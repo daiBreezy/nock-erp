@@ -14,6 +14,9 @@ import { DaySessions } from "@/components/dashboard/day-sessions"
 import { Pulse, type PulseData } from "@/components/dashboard/pulse"
 import { ActivityButton } from "@/components/dashboard/activity-box"
 import { ImpactButton } from "@/components/dashboard/impact-button"
+import { MonthLine, type MonthPoint } from "@/components/dashboard/month-line"
+import { InfoTip } from "@/components/app/info-tip"
+import { fmtShort } from "@/components/reports/charts"
 import { Button } from "@/components/ui/button"
 import { buildActivity } from "@/domain/rules/activity"
 import { kpiMoney } from "@/components/app/kpi"
@@ -305,6 +308,23 @@ export default function DashboardPage() {
     // today's problems: a class with no (active) teacher, plus clashes among today's classes
     const deskPiles = piles.filter((p) => p.key !== "impact")
     const impactPile = piles.find((p) => p.key === "impact")
+    // ---- branch movement, MONTH by month of this year, focused on the current month (owner 2026-12-01) ----
+    const yr = Number(today.slice(0, 4)), curM = Number(today.slice(5, 7)) - 1
+    const MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."]
+    const mkey = (m: number) => `${yr}-${String(m + 1).padStart(2, "0")}`
+    const revMonth = MONTHS.map((_, m) => revRows.filter((x) => x.date.slice(0, 7) === mkey(m)).reduce((a, x) => a + x.total, 0))
+    const prior3 = revMonth.slice(Math.max(0, curM - 3), curM).filter((v) => v > 0)
+    const runRate = prior3.length ? prior3.reduce((a, b) => a + b, 0) / prior3.length : null // the average of the last 3 finished months
+    const revPoints: MonthPoint[] = MONTHS.map((label, m) => ({ label, value: m <= curM ? revMonth[m] : runRate, forecast: m > curM, expected: m === curM && runRate !== null ? Math.max(runRate, revMonth[m]) : undefined }))
+    const revYtd = revMonth.slice(0, curM + 1).reduce((a, b) => a + b, 0)
+    const revYearEst = runRate === null ? null : revYtd + Math.max(0, runRate - revMonth[curM]) + runRate * (11 - curM)
+    const monthEndOf = (m: number) => (m === curM ? today : m === 11 ? `${yr}-12-31` : addDays(mkey(m + 1) + "-01", -1))
+    const headCount = MONTHS.map((_, m) => (m <= curM ? students.filter((st) => R.stateOn(st.id, monthEndOf(m), scopedEnts, leaves) === "active").length : null))
+    const stuPoints: MonthPoint[] = MONTHS.map((label, m) => ({ label, value: headCount[m] }))
+    const stuNow = headCount[curM] ?? 0, stuPrev = curM > 0 ? headCount[curM - 1] : null
+    const stuDelta = stuPrev === null ? null : stuNow - stuPrev
+    const baht = (n: number) => `฿${fmtShort(n)}`
+
     return (
       <Page>
         <PageHeader title={`${tx("สวัสดี")} ${nm(me.nickname)}`} description={`${fmtDate(today, { weekday: true, year: true })} ${tx("· สาขา")}${nm(branch.name)}`}
@@ -392,7 +412,27 @@ export default function DashboardPage() {
             <h2 className="text-base font-medium text-muted-foreground">{tx("ความเคลื่อนไหวของสาขา")}</h2>
             <span className="text-xs text-muted-foreground">{tx("ดูแนวโน้ม เพื่อคาดการณ์สิ่งที่จะเกิดขึ้น")}</span>
           </div>
-          <Pulse bare data={pulseData} />
+          {/* two month lines — the current month is the focus; bleeds 20px so the content lines up with the page edge, a hairline between */}
+          <div className="sm:-mx-5">
+            <div className="grid gap-px bg-border lg:grid-cols-2">
+              <div className="space-y-3 bg-background p-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="flex items-center gap-1 text-sm font-medium">{tx("รายรับปี {0}", [yr + 543])}
+                    <InfoTip text={tx("รับแล้ว = เงินที่ยืนยันยอดแล้วในแต่ละเดือน · เส้นประ = คาดการณ์ ใช้ค่าเฉลี่ย 3 เดือนล่าสุดต่อเดือนที่เหลือ (ยังไม่คิดฤดูกาล)")} /></h3>
+                  <span className="text-xs text-muted-foreground tabular-nums">{tx("รับแล้ว {0}", [baht(revYtd)])}{revYearEst !== null && ` · ${tx("คาดทั้งปี ≈ {0}", [baht(revYearEst)])}`}</span>
+                </div>
+                <MonthLine points={revPoints} current={curM} fmt={baht} zero />
+              </div>
+              <div className="space-y-3 bg-background p-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="text-sm font-medium">{tx("นักเรียนกำลังเพิ่มหรือลด")}</h3>
+                  <span className="text-xs text-muted-foreground tabular-nums">{tx("กำลังเรียนอยู่ {0} คน", [stuNow])}
+                    {stuDelta !== null && <span className={cn("ml-1.5 font-medium", stuDelta > 0 ? "text-success-ink" : stuDelta < 0 ? "text-warning-ink" : "text-muted-foreground")}>{stuDelta > 0 ? "▲ +" : stuDelta < 0 ? "▼ " : "– "}{stuDelta} {tx("จากเดือนก่อน")}</span>}</span>
+                </div>
+                <MonthLine points={stuPoints} current={curM} fmt={(n) => String(n)} />
+              </div>
+            </div>
+          </div>
         </section>
 
         </div>

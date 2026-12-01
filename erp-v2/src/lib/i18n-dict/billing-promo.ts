@@ -442,4 +442,11 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "คน (นับไม่ซ้ำ)": { en: "students (counted once)", ja: "名（重複なし）" },
   "ไม่มีครู / ชนกัน": { en: "No teacher / clashes", ja: "講師なし／重複" },
   "เปิดปฏิทิน": { en: "Open the calendar", ja: "カレンダーを開く" },
+  "คาดทั้งปี ≈ {0}": { en: "Full year ≈ {0}", ja: "年間見込み ≈ {0}" },
+  "นักเรียนกำลังเพิ่มหรือลด": { en: "Are students growing or shrinking?", ja: "生徒数は増加？減少？" },
+  "จากเดือนก่อน": { en: "vs last month", ja: "前月比" },
+  "รายรับปี {0}": { en: "Revenue {0}", ja: "{0}年の収入" },
+  "รับแล้ว {0}": { en: "Received {0}", ja: "入金済み {0}" },
+  "กำลังเรียนอยู่ {0} คน": { en: "{0} students studying", ja: "受講中 {0}名" },
+  "รับแล้ว = เงินที่ยืนยันยอดแล้วในแต่ละเดือน · เส้นประ = คาดการณ์ ใช้ค่าเฉลี่ย 3 เดือนล่าสุดต่อเดือนที่เหลือ (ยังไม่คิดฤดูกาล)": { en: "Received = money confirmed in each month · dashed = forecast: the average of the last 3 months for each month left (no seasonality yet)", ja: "入金済み＝各月に確認された入金 · 破線＝予測：残り各月に直近3か月の平均を使用（季節性は未考慮）" },
 }
