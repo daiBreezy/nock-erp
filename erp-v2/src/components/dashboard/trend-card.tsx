@@ -40,7 +40,7 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
   const vals = points.flatMap((p) => (hasPrev && typeof p.prev === "number" ? [p.value, p.prev] : [p.value]))
   const lo = Math.min(...vals), hi = Math.max(...vals, lo + 1)
   return (
-    <div className={cn("relative flex h-full min-h-36 flex-col overflow-hidden rounded-3xl bg-card ring-1 ring-foreground/10", up ? "text-success" : "text-danger", className)}>
+    <div className={cn("relative flex h-full min-h-36 flex-col overflow-hidden rounded-[1.125rem] bg-card ring-1 ring-foreground/10", up ? "text-success" : "text-danger", className)}>
       {/* the soft glow, from the bottom-right corner */}
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, currentColor 14%, transparent), transparent 65%)" }} />
       <div className="relative min-h-36 flex-1">

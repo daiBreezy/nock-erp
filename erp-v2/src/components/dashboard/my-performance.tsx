@@ -58,7 +58,7 @@ export function MyPerformance({ me, today, className }: { me: Staff; today: stri
   const lead = rate(m.tests, m.leads), conv = rate(m.enrolled, m.tests), churn = rate(m.churned, m.students)
   const teaches = me.roles.includes("teacher")
   return (
-    <div className={cn("perf-flow relative flex h-full min-h-36 flex-col overflow-hidden rounded-3xl ring-1 ring-current/10", className)}>
+    <div className={cn("perf-flow relative flex h-full min-h-36 flex-col overflow-hidden rounded-[1.125rem] ring-1 ring-current/10", className)}>
       {/* the same frame as the trend cards, on a dark gradient with light text: title row, the number right under it (top-aligned), then the footer strip behind a hairline */}
       {/* background (owner 2026-12-01): the fluid field at the bottom, a heavy pane of frosted glass (blur 48) over it, then the content */}
       <FluidField />

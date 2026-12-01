@@ -11,7 +11,7 @@ export function StatKpi({ icon: Icon, title, value, note, footer, className }: {
   /** details under a hairline at the card's bottom (like the finance card's three columns) */
   footer?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("relative flex h-full min-w-0 flex-col gap-4 rounded-xl bg-card p-5 shadow-sm ring-1 ring-foreground/5", className)}>
+    <div className={cn("relative flex h-full min-w-0 flex-col gap-4 rounded-[1.125rem] bg-card p-5 shadow-sm ring-1 ring-foreground/5", className)}>
       <p className="flex items-center gap-1.5 text-xs leading-4 text-muted-foreground"><Icon className="size-3.5 shrink-0" aria-hidden /><span className="truncate">{title}</span></p>
       <div className="min-w-0">
         <p className="text-3xl leading-tight font-semibold tracking-tight tabular-nums">{value}</p>

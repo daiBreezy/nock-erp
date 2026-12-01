@@ -26,7 +26,7 @@ export function FinanceKpi({ received, receivedN, waiting, soon, late, waitingN,
     { key: "late", label: tx("เลยกำหนด"), value: late, n: lateN, dot: "bg-danger", red: late > 0 },
   ]
   return (
-    <div className={cn("relative flex h-full min-w-0 flex-col gap-4 rounded-xl bg-card p-5 shadow-sm ring-1 ring-foreground/5", className)}>
+    <div className={cn("relative flex h-full min-w-0 flex-col gap-4 rounded-[1.125rem] bg-card p-5 shadow-sm ring-1 ring-foreground/5", className)}>
       <p className="flex items-center gap-1.5 text-xs leading-4 text-muted-foreground"><BanknoteIcon className="size-3.5 shrink-0" aria-hidden />{tx("การเงิน")}</p>
       {/* owner 2026-12-01: every figure is NUMBER on top, its name under it, and the groups run left → right */}
       <div className="grid grid-cols-2 gap-x-6">
