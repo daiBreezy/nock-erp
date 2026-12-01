@@ -24,24 +24,22 @@ function Tip({ tip, children, className }: { tip: React.ReactNode; children: Rea
   )
 }
 
-/** the two that matter most: a big number */
-function Main({ label, value, sub, valueClass, tip }: { label: string; value: string; sub?: string; valueClass?: string; tip: React.ReactNode }) {
+/** the two that matter most: the big number on top (the same size and spot as the trend cards' number), its name and count UNDER it */
+function Main({ label, value, valueClass, tip }: { label: string; value: string; valueClass?: string; tip: React.ReactNode }) {
   return (
     <Tip tip={tip} className="min-w-0 flex-1">
-      <p className="truncate text-sm text-muted-foreground">{label}</p>
-      <p className={cn("text-5xl font-light tabular-nums tracking-tight", valueClass)}>{value}</p>
-      <p className="h-5 truncate text-sm tabular-nums text-muted-foreground">{sub}</p>
+      <p className={cn("text-4xl font-light tabular-nums tracking-tight sm:text-5xl", valueClass)}>{value}</p>
+      <p className="mt-1 truncate text-sm text-muted-foreground">{label}</p>
     </Tip>
   )
 }
 
-/** the rest: quiet, one small line each — small enough that a role without some of them looks the same */
-function Minor({ label, value, sub, tip }: { label: string; value: string; sub?: string; tip: React.ReactNode }) {
+/** the rest: the footer strip — a small number with its name under it, the same order as the big ones; `short` is the name when the card is narrow (the counts live in the hover) */
+function Minor({ label, short, value, tip }: { label: string; short?: string; value: string; tip: React.ReactNode }) {
   return (
-    <Tip tip={tip} className="px-1 py-0.5">
-      <span className="text-xs text-muted-foreground">{label} </span>
-      <span className="text-sm font-medium tabular-nums">{value}</span>
-      {sub && <span className="text-xs tabular-nums text-muted-foreground"> {sub}</span>}
+    <Tip tip={tip} className="min-w-0 py-0.5">
+      <p className="text-base font-medium tabular-nums leading-tight">{value}</p>
+      <p className="truncate text-xs text-muted-foreground">{short ? <><span className="@sm:hidden">{short}</span><span className="hidden @sm:inline">{label}</span></> : label}</p>
     </Tip>
   )
 }
@@ -58,24 +56,27 @@ export function MyPerformance({ me, today, className }: { me: Staff; today: stri
   const lead = rate(m.tests, m.leads), conv = rate(m.enrolled, m.tests), churn = rate(m.churned, m.students)
   const teaches = me.roles.includes("teacher")
   return (
-    <div className={cn("perf-flow flex h-full min-h-44 flex-col gap-4 rounded-3xl p-5 shadow-sm ring-1 ring-foreground/5", className)}>
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-base font-medium">My Performance</h3>
-        <span className="truncate text-sm text-muted-foreground">{nm(me.nickname)} · {tx("อายุงาน")} {tenureParts(m.since, today).filter(Boolean).join(" ")}</span>
+    <div className={cn("perf-flow relative flex h-full min-h-44 flex-col overflow-hidden rounded-3xl shadow-sm ring-1 ring-foreground/5", className)}>
+      {/* the same frame as the trend cards: title row, the number right under it (top-aligned), then the footer strip behind a hairline */}
+      <div className="flex min-h-44 flex-1 flex-col gap-3 p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="shrink-0 whitespace-nowrap text-base font-medium">My Performance</h3>
+          <span className="truncate text-sm text-muted-foreground">{nm(me.nickname)} · {tenureParts(m.since, today).filter(Boolean).join(" ")}</span>
+        </div>
+        <div className="flex items-start gap-6">
+          <Main label="Conversion" value={fmtPct(conv)} valueClass={tone(conv)} tip={convTip(m)} />
+          <Main label="ACI" value={m.aci.toFixed(1)} valueClass={m.aci >= 8.5 ? "text-success-ink" : m.aci < 7 ? "text-danger-ink" : ""}
+            tip={<TipFacts title="Academic Improvement (ACI)" value={m.aci.toFixed(1)} rows={[{ label: tx("จำนวนคนที่ตอบ"), value: m.aciN }]} measure={tx("เฉลี่ยคะแนน NPS (0–10) ที่ผู้ปกครองให้")} />} />
+        </div>
       </div>
-      <div className="flex flex-1 items-center gap-6">
-        <Main label="Conversion" value={fmtPct(conv)} sub={`${m.enrolled}/${m.tests}`} valueClass={tone(conv)} tip={convTip(m)} />
-        <Main label="ACI" value={m.aci.toFixed(1)} sub={`(${m.aciN})`} valueClass={m.aci >= 8.5 ? "text-success-ink" : m.aci < 7 ? "text-danger-ink" : ""}
-          tip={<TipFacts title="Academic Improvement (ACI)" value={m.aci.toFixed(1)} rows={[{ label: tx("จำนวนคนที่ตอบ"), value: m.aciN }]} measure={tx("เฉลี่ยคะแนน NPS (0–10) ที่ผู้ปกครองให้")} />} />
-      </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-foreground/10 pt-3">
-        <Minor label="Lead → Test/Trial" value={fmtPct(lead)} sub={`${m.tests}/${m.leads}`} tip={leadTip(m)} />
-        <Minor label="Referral" value={refs ? (Number.isInteger(refs) ? String(refs) : refs.toFixed(2)) : "—"}
+      <div className="@container grid min-h-22 grid-flow-col auto-cols-fr content-center items-center gap-x-3 border-t border-foreground/10 px-5 py-3">
+        <Minor label="Lead → Test/Trial" short="Lead→T/T" value={fmtPct(lead)} tip={leadTip(m)} />
+        <Minor label="Referral" short="Ref" value={refs ? (Number.isInteger(refs) ? String(refs) : refs.toFixed(2)) : "—"}
           tip={<TipFacts title="Referral Enrollments" value={refs || "—"} measure={tx("ผู้ปกครองใหม่กรอก Ref ID ของผู้แนะนำตอนสมัคร")} />} />
         {teaches && <>
           <Minor label={tx("นักเรียน")} value={fmtNum(m.students)} tip={<TipFacts title={tx("นักเรียน")} value={fmtNum(m.students)} measure={tx("นักเรียนที่ครูสอนอยู่")} />} />
           <Minor label={tx("คอร์ส")} value={fmtNum(m.courses)} tip={<TipFacts title={tx("คอร์ส")} value={fmtNum(m.courses)} measure={tx("คอร์สที่ครูรับผิดชอบ")} />} />
-          <Minor label="Churn" value={fmtNum(m.churned)} sub={fmtPct(churn)}
+          <Minor label="Churn" value={fmtNum(m.churned)}
             tip={<TipFacts title="Churn" value={fmtPct(churn)} rows={[{ label: tx("นักเรียนที่ออก"), value: m.churned }, { label: tx("นักเรียนทั้งหมด"), value: m.students }]} measure={tx("ออก ÷ นักเรียนทั้งหมด")} />} />
         </>}
       </div>
