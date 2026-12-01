@@ -324,15 +324,6 @@ export default function DashboardPage() {
     const revLy = revCumLy[revCumLy.length - 1] ?? 0
     const revChange = revLy > 0 ? ((revWin - revLy) / revLy) * 100 : null
     const revToday = revByDate.get(today) ?? 0
-    // head count per day (sampled to ~30 points so a 90-day window stays cheap)
-    const step = Math.max(1, Math.ceil(mvDays / 30))
-    const stuDays = Array.from({ length: mvDays }, (_, i) => addDays(mvFrom, i)).filter((_, i, a) => i % step === 0 || i === a.length - 1)
-    const headOn = (d: string) => students.filter((st) => R.stateOn(st.id, d, scopedEnts, leaves) === "active").length
-    const stuPts: TrendPoint[] = stuDays.map((d) => ({ date: d, value: headOn(d), prev: headOn(yearAgo(d)) }))
-    const stuNow = stuPts[stuPts.length - 1]?.value ?? 0, stuFirst = stuPts[0]?.value ?? 0
-    const stuDelta = stuNow - stuFirst
-    const stuLy = stuPts[stuPts.length - 1]?.prev ?? 0
-    const stuChange = stuLy > 0 ? ((stuNow - stuLy) / stuLy) * 100 : null
     // new leads in the window (+ how many of them enrolled) and students coming in / going out (events: new + returning = in, lost = out)
     const leadDates = leads.map((l) => l.createdAt.slice(0, 10))
     const cumCount = (dates: string[], from: string, sign = 1) => cumulativeByDay(dates.map((date) => ({ date, total: sign })), from, mvDays, mvDays)
@@ -437,11 +428,9 @@ export default function DashboardPage() {
             <Segmented className="ml-auto" label={tx("ช่วงเวลา")} value={String(mvDays)} onChange={(v) => setMvDays(v)}
               options={[{ value: "7", label: tx("7 วัน") }, { value: "30", label: tx("30 วัน") }, { value: "90", label: tx("90 วัน") }]} />
           </div>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-3">
             <TrendCard title="รายรับ" footer={<GoalLine goal={goal} year={Number(today.slice(0, 4))} fmt={baht} elapsed={elapsed} />} value={baht(revWin)} up={revChange === null || revChange >= 0} change={revChange} points={revPts} fmt={baht}
               sub={<>{revToday > 0 ? <span className="font-medium text-success-ink">+{baht(revToday)}</span> : <span>{baht(0)}</span>} {tx("วันนี้")} · {tx("{0} วันที่ผ่านมา", [mvDays])}</>} />
-            <TrendCard title="นักเรียนกำลังเรียน" value={String(stuNow)} up={stuChange === null ? stuDelta >= 0 : stuChange >= 0} change={stuChange} points={stuPts} fmt={(n) => `${n} ${tx("คน")}`}
-              sub={<><span className={cn("font-medium", stuDelta >= 0 ? "text-success-ink" : "text-danger-ink")}>{stuDelta > 0 ? "+" : ""}{stuDelta}</span> {tx("จาก {0} วันก่อน", [mvDays])}</>} />
             <TrendCard title="Lead ใหม่" value={String(leadWin)} up={leadChange === null || leadChange >= 0} change={leadChange} points={leadPts} fmt={(n) => String(n)}
               sub={<>{leadToday > 0 && <span className="font-medium text-success-ink">+{leadToday} {tx("วันนี้")} · </span>}{tx("ปิดได้ {0} ({1}%)", [leadWon, leadWin ? Math.round((leadWon / leadWin) * 100) : 0])}</>} />
             <TrendCard title="นักเรียนเข้า–ออก" value={signed(flowSum)} up={flowSum >= 0} change={null} points={flowPts} fmt={signed}
