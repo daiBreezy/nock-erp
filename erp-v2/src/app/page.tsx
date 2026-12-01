@@ -17,7 +17,7 @@ import { ImpactButton } from "@/components/dashboard/impact-button"
 import { StatKpi } from "@/components/dashboard/stat-kpi"
 import { FinanceKpi } from "@/components/dashboard/finance-kpi"
 import { MyPerformance } from "@/components/dashboard/my-performance"
-import { LeadStages, type StageCount } from "@/components/dashboard/lead-stages"
+import { LeadStageColumns, type StageCount } from "@/components/dashboard/lead-stages"
 import { GoalLine } from "@/components/dashboard/goal-line"
 import { TrendCard, type TrendPoint } from "@/components/dashboard/trend-card"
 import { Delta, fmtShort } from "@/components/reports/charts"
@@ -373,7 +373,7 @@ export default function DashboardPage() {
           <KpiGroup className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
             <FinanceKpi className="col-span-2" received={monthRev} receivedN={new Set(revRows.filter((r) => !r.credit && r.date >= mb.from && r.date <= today).map((r) => r.invoiceId)).size}
               waiting={owedWaiting} soon={owedSoon} late={owedLate} waitingN={owedN((d) => d >= 3)} soonN={owedN((d) => d >= 0 && d < 3)} lateN={owedN((d) => d < 0)} />
-            <StatKpi icon={UserSearchIcon} title={tx("ลีดที่กำลังตาม")} value={activeLeads.length} note={tx("เข้ามาเดือนนี้ {0}", [monthLeads])} />
+            <StatKpi icon={UserSearchIcon} title={tx("ลีดที่กำลังตาม")} value={activeLeads.length} note={tx("เข้ามาเดือนนี้ {0}", [monthLeads])} footer={<LeadStageColumns stages={leadFooter} />} />
             <StatKpi icon={RefreshCwIcon} title={tx("รอต่อคอร์ส")} value={renewalNow} note={renewalUrgent > 0 ? <span className="text-warning-ink">{tx("ด่วน {0}", [renewalUrgent])}</span> : tx("ไม่มีรายด่วน")} />
           </KpiGroup>
         </div>
@@ -444,7 +444,7 @@ export default function DashboardPage() {
           <div className="grid gap-4 @3xl:grid-cols-2 @6xl:grid-cols-4">
             <TrendCard title="รายรับ" footer={<GoalLine goal={goal} year={Number(today.slice(0, 4))} fmt={baht} elapsed={elapsed} />} value={baht(revWin)} up={revChange === null || revChange >= 0} change={revChange} points={revPts} fmt={baht}
               sub={<>{revToday > 0 ? <span className="font-medium text-success-ink">+{baht(revToday)}</span> : <span>{baht(0)}</span>} {tx("วันนี้")} · {tx("{0} วันที่ผ่านมา", [mvDays])}</>} />
-            <TrendCard title="Lead ใหม่" footer={<LeadStages stages={leadFooter} />} value={String(leadWin)} up={leadChange === null || leadChange >= 0} change={leadChange} points={leadPts} fmt={(n) => String(n)}
+            <TrendCard title="Lead ใหม่" value={String(leadWin)} up={leadChange === null || leadChange >= 0} change={leadChange} points={leadPts} fmt={(n) => String(n)}
               sub={<>{leadToday > 0 && <span className="font-medium text-success-ink">+{leadToday} {tx("วันนี้")} · </span>}{tx("ปิดได้ {0} ({1}%)", [leadWon, leadWin ? Math.round((leadWon / leadWin) * 100) : 0])}</>} />
             <TrendCard title="นักเรียนเข้า–ออก" value={signed(flowSum)} up={flowSum >= 0} change={null} points={flowPts} fmt={signed}
               sub={tx("เข้า {0} · ออก {1}", [flowIn, flowOut])} />
