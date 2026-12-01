@@ -68,10 +68,10 @@ export function GradeCell({ grade, tone }: { grade: string; tone: string }) {
  * owner 2026-12-01 — text that loses its FRONT as the column narrows: `variants` run widest → shortest and the longest one that fits is shown
  * (an invoice number: INV-LIS-TL-691201-001 → INV…691201-001 → 691201-001 → 001). The column fits the longest by default; the hover has the whole `title`.
  */
-export function FrontTrunc({ variants, title, className }: { variants: string[]; title?: string; className?: string }) {
+export function FrontTrunc({ variants, title, className, initial = 0 }: { variants: string[]; title?: string; className?: string; /** the variant shown before the column is measured — a short one keeps a "fit the cells" column from starting wide */ initial?: number }) {
   const box = useRef<HTMLSpanElement>(null)
   const meas = useRef<(HTMLSpanElement | null)[]>([])
-  const [pick, setPick] = useState(0)
+  const [pick, setPick] = useState(Math.min(initial, variants.length - 1))
   useLayoutEffect(() => {
     const el = box.current
     if (!el) return

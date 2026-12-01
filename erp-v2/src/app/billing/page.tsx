@@ -179,12 +179,12 @@ function BillingPage() {
         <ChevronDownIcon className={cn("size-5 transition-transform", openGroups.includes(inv.bundleId!) && "rotate-180")} />
       </Button>
     ) : inv.status === "draft" && inv.pdf !== "ready" ? <AddPdfTile inv={inv} /> : <InvThumb id={inv.id} />) },
-    { id: "number", label: "เลขที่", width: "176px", sort: "number", required: true, className: "text-sm tabular-nums text-foreground/70", cell: ({ inv, group, member }) => {
+    { id: "number", label: "เลขที่", width: "1%", fitCells: true, sort: "number", required: true, className: "text-sm tabular-nums text-foreground/70", cell: ({ inv, group, member }) => {
       // owner 2026-12-01: the list shows the SHORT number (day + running; a set lists its members) — hover = every full number
       const all = (group ? group.map((g) => g.inv.number) : [inv.number]).filter((n): n is string => !!n)
       return (
       <span className="flex items-center gap-1">
-        <span className="min-w-0 flex-1">{all.length === 0 ? <span className="text-muted-foreground">—</span> : all.length === 1 ? <FrontTrunc variants={Bill.numberVariants(all[0])} /> : (
+        <span className="min-w-0 flex-1">{all.length === 0 ? <span className="text-muted-foreground">—</span> : all.length === 1 ? <FrontTrunc variants={Bill.numberVariants(all[0])} initial={2} /> : (
           <HoverCard>
             <HoverCardTrigger render={<span className="block cursor-default truncate" />}>{Bill.shortNumbers(all)}</HoverCardTrigger>
             <HoverCardContent className="w-auto px-3 py-2 text-xs tabular-nums">{all.map((n) => <span key={n} className="block">{n}</span>)}</HoverCardContent>
