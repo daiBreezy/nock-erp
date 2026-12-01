@@ -439,9 +439,9 @@ export default function DashboardPage() {
               sub={<>{revToday > 0 ? <span className="font-medium text-success-ink">+{baht(revToday)}</span> : <span>{baht(0)}</span>} {tx("วันนี้")} · {tx("{0} วันที่ผ่านมา", [mvDays])}</>} />
             <TrendCard title="Lead ใหม่" footer={<LeadStages stages={leadFooter} />} value={String(leadWin)} up={leadChange === null || leadChange >= 0} change={leadChange} points={leadPts} fmt={(n) => String(n)}
               sub={<>{leadToday > 0 && <span className="font-medium text-success-ink">+{leadToday} {tx("วันนี้")} · </span>}{tx("ปิดได้ {0} ({1}%)", [leadWon, leadWin ? Math.round((leadWon / leadWin) * 100) : 0])}</>} />
-            <MyPerformance me={me} today={today} />
             <TrendCard title="นักเรียนเข้า–ออก" value={signed(flowSum)} up={flowSum >= 0} change={null} points={flowPts} fmt={signed}
               sub={tx("เข้า {0} · ออก {1}", [flowIn, flowOut])} />
+            <MyPerformance me={me} today={today} />
           </div>
           </div>
         </section>

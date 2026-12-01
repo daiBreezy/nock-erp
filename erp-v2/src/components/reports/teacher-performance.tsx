@@ -78,12 +78,12 @@ function Frac({ a, b, r }: { a: number; b: number; r: number | null }) {
 const Head = ({ tip, children }: { tip: React.ReactNode; children: React.ReactNode }) => <span className="inline-flex items-center gap-1">{children}<InfoTip text={tip} splitTitle={typeof tip === "string"} /></span>
 
 /** owner 2026-11-26: the ⓘ of "Lead → Test/Trial": the title, the %, the two counts it is made of — one line each. Without a row (a table header) the counts are described, not numbered. */
-function leadTip(r?: { tests: number; leads: number }) {
+export function leadTip(r?: { tests: number; leads: number }) {
   return <TipFacts title="Lead → Test/Trial" value={r ? fmtPct(rate(r.tests, r.leads)) : undefined}
     rows={[{ label: tx("Lead ทั้งหมดที่ดูแล"), value: r ? r.leads : tx("ทั้งหมด") }, { label: tx("ผ่าน Test/Trial"), value: r ? r.tests : tx("ที่ผ่าน") }]}
     measure={tx("ผ่าน Test/Trial ÷ Lead ทั้งหมด · Test กับ Trial นับรวมกัน")} />
 }
-function convTip(r?: { enrolled: number; tests: number }) {
+export function convTip(r?: { enrolled: number; tests: number }) {
   return <TipFacts title="Conversion Rate" value={r ? fmtPct(rate(r.enrolled, r.tests)) : undefined}
     rows={[{ label: "Test/Trial", value: r ? r.tests : tx("ที่ผ่าน") }, { label: "Enrollment", value: r ? r.enrolled : tx("ที่สมัครเรียนจริง") }]}
     measure={tx("Test/Trial → Enrollment · สมัครเรียนจริง ÷ ผ่าน Test/Trial")} />

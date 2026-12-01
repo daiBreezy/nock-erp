@@ -292,6 +292,25 @@ tr.focus-hit > td { animation: focus-pulse-cell 1.1s ease-in-out 5; }
   .ai-aurora::before { animation: none; }
 }
 
+/* owner 2026-12-01: the My Performance card — a slow, soft warm gradient drifting behind the numbers (not the blue "AI" aurora: this one is the person's own, not AI-written) */
+.perf-flow {
+  background-image: linear-gradient(115deg,
+    color-mix(in oklab, var(--color-primary) 13%, var(--color-card)) 0%,
+    color-mix(in oklab, #fbbf24 13%, var(--color-card)) 34%,
+    color-mix(in oklab, #fb7185 12%, var(--color-card)) 68%,
+    color-mix(in oklab, var(--color-primary) 13%, var(--color-card)) 100%);
+  background-size: 300% 300%;
+  animation: perf-flow 16s ease-in-out infinite;
+}
+@keyframes perf-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .perf-flow { animation: none; }
+}
+
 /* Theme tuner (owner 2026-10-13, โหมดสาธิต › ปรับสีธีม) — hooks for the values it sets; with no tuning they change nothing */
 [data-slot="sidebar-inset"] { background-image: var(--page-gradient, none); background-attachment: fixed; }
 /* owner 2026-10-14: a tuned theme reaches the menu bar and the side panels — the page gradient shows through them */

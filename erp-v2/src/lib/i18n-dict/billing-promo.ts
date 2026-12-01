@@ -496,4 +496,12 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "เข้า {0} · ออก {1}": { en: "In {0} · out {1}", ja: "入 {0} · 退 {1}" },
   "Lead ตามขั้นตอนตอนนี้": { en: "Leads by stage, now", ja: "現在のステージ別リード" },
   "กำลังตาม {0} ราย": { en: "{0} being chased", ja: "対応中 {0}件" },
+  "จำนวนคนที่ตอบ": { en: "Number of answers", ja: "回答数" },
+  "เฉลี่ยคะแนน NPS (0–10) ที่ผู้ปกครองให้": { en: "Average NPS (0–10) given by parents", ja: "保護者が付けたNPS（0–10）の平均" },
+  "ผู้ปกครองใหม่กรอก Ref ID ของผู้แนะนำตอนสมัคร": { en: "New parents enter the referrer's Ref ID when they enrol", ja: "新規の保護者が入会時に紹介者のRef IDを入力" },
+  "นักเรียนที่ครูสอนอยู่": { en: "Students this teacher is teaching", ja: "この講師が担当中の生徒" },
+  "คอร์สที่ครูรับผิดชอบ": { en: "Courses this teacher is responsible for", ja: "この講師が担当するコース" },
+  "นักเรียนที่ออก": { en: "Students who left", ja: "退会した生徒" },
+  "นักเรียนทั้งหมด": { en: "All students", ja: "全生徒" },
+  "ออก ÷ นักเรียนทั้งหมด": { en: "Left ÷ all students", ja: "退会 ÷ 全生徒" },
 }
