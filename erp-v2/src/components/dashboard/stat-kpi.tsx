@@ -21,3 +21,20 @@ export function StatKpi({ icon: Icon, title, value, note, footer, className }: {
     </div>
   )
 }
+
+/** the card's detail strip: small numbers left → right, each with its name under it (and a coloured dot when the colour means something). `warn` = a number that needs doing, in the warning ink when above 0. */
+export function StatColumns({ items }: { items: { key: string; label: string; value: number; /** a Tailwind background class for the dot */ dot?: string; warn?: boolean }[] }) {
+  return (
+    <ul className="grid grid-cols-3 gap-x-3">
+      {items.map((it) => (
+        <li key={it.key} className="min-w-0">
+          <p className={cn("text-lg leading-tight font-medium tabular-nums", it.warn && it.value > 0 && "text-warning-ink")}>{it.value}</p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+            {it.dot && <span className={cn("size-1.5 shrink-0 rounded-full", it.dot)} />}
+            <span className="truncate">{it.label}</span>
+          </p>
+        </li>
+      ))}
+    </ul>
+  )
+}

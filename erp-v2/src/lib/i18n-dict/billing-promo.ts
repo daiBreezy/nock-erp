@@ -507,4 +507,6 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "เร่งด่วน {0}": { en: "Urgent {0}", ja: "緊急 {0}" },
   "รับแล้วเดือนนี้": { en: "Received this month", ja: "今月の入金" },
   "เทียบเดือนก่อน วันเดียวกัน": { en: "vs same day last month", ja: "前月同日比" },
+  "เลื่อนติดตามไว้ {0}": { en: "{0} follow-ups postponed", ja: "フォロー延期 {0}" },
+  "ต่อแล้วเดือนนี้": { en: "Renewed this month", ja: "今月更新済み" },
 }

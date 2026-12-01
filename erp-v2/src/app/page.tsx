@@ -14,7 +14,7 @@ import { DaySessions } from "@/components/dashboard/day-sessions"
 import { Pulse, type PulseData } from "@/components/dashboard/pulse"
 import { ActivityButton } from "@/components/dashboard/activity-box"
 import { ImpactButton } from "@/components/dashboard/impact-button"
-import { StatKpi } from "@/components/dashboard/stat-kpi"
+import { StatColumns, StatKpi } from "@/components/dashboard/stat-kpi"
 import { FinanceKpi } from "@/components/dashboard/finance-kpi"
 import { MyPerformance } from "@/components/dashboard/my-performance"
 import { LeadStageColumns, type StageCount } from "@/components/dashboard/lead-stages"
@@ -374,7 +374,12 @@ export default function DashboardPage() {
             <FinanceKpi className="col-span-2" received={monthRev} receivedN={new Set(revRows.filter((r) => !r.credit && r.date >= mb.from && r.date <= today).map((r) => r.invoiceId)).size}
               waiting={owedWaiting} soon={owedSoon} late={owedLate} waitingN={owedN((d) => d >= 3)} soonN={owedN((d) => d >= 0 && d < 3)} lateN={owedN((d) => d < 0)} />
             <StatKpi icon={UserSearchIcon} title={tx("ลีดที่กำลังตาม")} value={activeLeads.length} note={tx("เข้ามาเดือนนี้ {0}", [monthLeads])} footer={<LeadStageColumns stages={leadFooter} />} />
-            <StatKpi icon={RefreshCwIcon} title={tx("รอต่อคอร์ส")} value={renewalNow} note={renewalUrgent > 0 ? <span className="text-warning-ink">{tx("ด่วน {0}", [renewalUrgent])}</span> : tx("ไม่มีรายด่วน")} />
+            <StatKpi icon={RefreshCwIcon} title={tx("รอต่อคอร์ส")} value={renewalNow}
+              note={renewalNow > renewals.length ? tx("เลื่อนติดตามไว้ {0}", [renewalNow - renewals.length]) : undefined}
+              footer={<StatColumns items={[
+                { key: "urgent", label: tx("ด่วน"), value: renewalUrgent, dot: "bg-warning", warn: true },
+                { key: "low", label: tx("เหลือน้อย"), value: Math.max(renewalNow - renewalUrgent, 0), dot: "bg-muted-foreground/40" },
+                { key: "done", label: tx("ต่อแล้วเดือนนี้"), value: R.countEvents(events, mtdNow, "renewed"), dot: "bg-success" }]} />} />
           </KpiGroup>
         </div>
 
