@@ -11,14 +11,14 @@ import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 
 const rate = (a: number, b: number) => (b ? a / b : null)
-/** a rate's colour: 60 %+ good, under 40 % bad, otherwise plain — the same thresholds as the Teacher Performance table */
-const tone = (r: number | null) => (r === null ? "" : r >= 0.6 ? "text-success-soft" : r < 0.4 ? "text-danger-soft" : "")
+/** on this dark card only the BAD signal is coloured (a rate under 40 %, ACI under 7); good is the plain theme-tinted white */
+const tone = (r: number | null) => (r !== null && r < 0.4 ? "text-danger-soft" : "")
 
 /** every figure answers a hover: what it is and what it is made of */
 function Tip({ tip, children, className }: { tip: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <HoverCard>
-      <HoverCardTrigger render={<div tabIndex={0} className={cn("cursor-default rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-white/40", className)} />}>{children}</HoverCardTrigger>
+      <HoverCardTrigger render={<div tabIndex={0} className={cn("cursor-default rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-current/40", className)} />}>{children}</HoverCardTrigger>
       <HoverCardContent side="bottom" align="start" className="w-auto min-w-56">{tip}</HoverCardContent>
     </HoverCard>
   )
@@ -29,7 +29,7 @@ function Main({ label, value, valueClass, tip }: { label: string; value: string;
   return (
     <Tip tip={tip} className="min-w-0 flex-1">
       <p className={cn("text-4xl font-light tabular-nums tracking-tight sm:text-5xl", valueClass)}>{value}</p>
-      <p className="mt-1 truncate text-sm text-white/65">{label}</p>
+      <p className="mt-1 truncate text-sm opacity-70">{label}</p>
     </Tip>
   )
 }
@@ -39,7 +39,7 @@ function Minor({ label, short, value, tip }: { label: string; short?: string; va
   return (
     <Tip tip={tip} className="min-w-0 py-0.5">
       <p className="text-base font-medium tabular-nums leading-tight">{value}</p>
-      <p className="truncate text-xs text-white/65">{short ? <><span className="@sm:hidden">{short}</span><span className="hidden @sm:inline">{label}</span></> : label}</p>
+      <p className="truncate text-xs opacity-70">{short ? <><span className="@sm:hidden">{short}</span><span className="hidden @sm:inline">{label}</span></> : label}</p>
     </Tip>
   )
 }
@@ -56,20 +56,20 @@ export function MyPerformance({ me, today, className }: { me: Staff; today: stri
   const lead = rate(m.tests, m.leads), conv = rate(m.enrolled, m.tests), churn = rate(m.churned, m.students)
   const teaches = me.roles.includes("teacher")
   return (
-    <div className={cn("perf-flow relative flex text-white h-full min-h-44 flex-col overflow-hidden rounded-3xl shadow-sm ring-1 ring-white/10", className)}>
+    <div className={cn("perf-flow relative flex h-full min-h-44 flex-col overflow-hidden rounded-3xl shadow-sm ring-1 ring-current/10", className)}>
       {/* the same frame as the trend cards, on a dark gradient with light text: title row, the number right under it (top-aligned), then the footer strip behind a hairline */}
       <div className="flex min-h-44 flex-1 flex-col gap-3 p-5">
         <div className="flex items-center justify-between gap-3">
           <h3 className="shrink-0 whitespace-nowrap text-base font-medium">My Performance</h3>
-          <span className="truncate text-sm text-white/65">{nm(me.nickname)} · {tenureParts(m.since, today).filter(Boolean).join(" ")}</span>
+          <span className="truncate text-sm opacity-70">{nm(me.nickname)} · {tenureParts(m.since, today).filter(Boolean).join(" ")}</span>
         </div>
         <div className="flex items-start gap-6">
           <Main label="Conversion" value={fmtPct(conv)} valueClass={tone(conv)} tip={convTip(m)} />
-          <Main label="ACI" value={m.aci.toFixed(1)} valueClass={m.aci >= 8.5 ? "text-success-soft" : m.aci < 7 ? "text-danger-soft" : ""}
+          <Main label="ACI" value={m.aci.toFixed(1)} valueClass={m.aci < 7 ? "text-danger-soft" : ""}
             tip={<TipFacts title="Academic Improvement (ACI)" value={m.aci.toFixed(1)} rows={[{ label: tx("จำนวนคนที่ตอบ"), value: m.aciN }]} measure={tx("เฉลี่ยคะแนน NPS (0–10) ที่ผู้ปกครองให้")} />} />
         </div>
       </div>
-      <div className="@container grid min-h-22 grid-flow-col auto-cols-fr content-center items-center gap-x-3 border-t border-white/15 px-5 py-3">
+      <div className="@container grid min-h-22 grid-flow-col auto-cols-fr content-center items-center gap-x-3 border-t border-current/15 px-5 py-3">
         <Minor label="Lead → Test/Trial" short="Lead→T/T" value={fmtPct(lead)} tip={leadTip(m)} />
         <Minor label="Referral" short="Ref" value={refs ? (Number.isInteger(refs) ? String(refs) : refs.toFixed(2)) : "—"}
           tip={<TipFacts title="Referral Enrollments" value={refs || "—"} measure={tx("ผู้ปกครองใหม่กรอก Ref ID ของผู้แนะนำตอนสมัคร")} />} />
