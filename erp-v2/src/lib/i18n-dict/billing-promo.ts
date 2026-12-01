@@ -509,4 +509,6 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "เทียบเดือนก่อน วันเดียวกัน": { en: "vs same day last month", ja: "前月同日比" },
   "เลื่อนติดตามไว้ {0}": { en: "{0} follow-ups postponed", ja: "フォロー延期 {0}" },
   "ต่อแล้วเดือนนี้": { en: "Renewed this month", ja: "今月更新済み" },
+  "เกินเป้า +{0}": { en: "Over goal +{0}", ja: "目標超過 +{0}" },
+  "อีก {0} ถึงเป้า": { en: "{0} to goal", ja: "目標まで {0}" },
 }

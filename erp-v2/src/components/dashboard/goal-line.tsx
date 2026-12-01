@@ -49,7 +49,7 @@ export function GoalLine({ goal, year, fmt, elapsed, className }: { goal: Goal; 
         <div aria-hidden className="absolute inset-y-0 w-0.5 bg-foreground/50" style={{ left: `${Math.min(100, elapsed * 100)}%` }} />
       </div>
       <div className="flex flex-wrap justify-between gap-x-3 text-xs tabular-nums">
-        <span className={goal.reached ? "font-medium text-success-ink" : "text-muted-foreground"}>{goal.reached ? tx("ทะลุเป้าปีแล้ว +{0}", [fmt(goal.ytd - goal.yearTarget)]) : tx("เหลืออีก {0} ถึงเป้าปี", [fmt(goal.yearLeft)])}</span>
+        <span className={goal.reached ? "font-medium text-success-ink" : "text-muted-foreground"}>{goal.reached ? tx("เกินเป้า +{0}", [fmt(goal.ytd - goal.yearTarget)]) : tx("อีก {0} ถึงเป้า", [fmt(goal.yearLeft)])}</span>
         <span className={monthOk ? "font-medium text-success-ink" : "text-muted-foreground"}>{tx("เดือนนี้")} {fmt(goal.monthGot)} / {fmt(goal.monthShare)}</span>
       </div>
     </div>
