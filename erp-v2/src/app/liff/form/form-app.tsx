@@ -403,7 +403,8 @@ export function LiffForm() {
         {phase === "done" && <p className="flex items-center gap-2 rounded-2xl bg-success-soft px-3 py-2.5 text-sm text-success-ink"><CheckCircle2Icon className="size-4 shrink-0" />{enroll ? (declinedDone ? `${te.declineSent} · ${te.declineSentSub}` : `${te.sent} · ${te.sentSub}`) : `${t.sent(formType)} · ${t.sentSub}`}</p>}
 
 
-        <ol className="flex flex-wrap items-center gap-1.5 text-xs">
+        {/* owner 2026-12-01: the header already has 10px of its own below the title — pull the steps up by 10px so the gap above (title → steps) equals the gap below (steps → section) */}
+        <ol className="-mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
           {t.steps.map((label, i) => (
             <li key={label} className="flex items-center gap-1.5">
               {i > 0 && <span className="h-px w-3 bg-border" />}
