@@ -4,7 +4,7 @@ import { kidForStudent, lineFromWish } from "@/domain/rules/crm"
 import { InvoicePaper, InvoicePapers, InvoicePreview } from "./invoice-preview"
 import { useEdgeDrag } from "@/components/ui/sheet"
 import * as Bank from "@/domain/rules/bank-accounts"
-import { CustomerPicker } from "@/components/app/customer-picker"
+import { CustomerItem, CustomerPicker } from "@/components/app/customer-picker"
 import { COURSE_FORMAT_LABEL, packageLabel, priceUnitSuffix } from "@/domain/rules/course"
 import { CoursePicker } from "./course-picker"
 import { autoCredits } from "@/domain/rules/refunds"
@@ -12,7 +12,7 @@ import { PackageBadge } from "@/components/app/package-badge"
 import { branchHasBus, busRate } from "@/domain/rules/settings"
 import { useSidePanel } from "@/hooks/use-mobile"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { AlertTriangleIcon, BusIcon, CalendarIcon, CheckIcon, EyeIcon, HistoryIcon, MapPinIcon, PlusIcon, SunIcon, UserRoundSearchIcon, XIcon } from "lucide-react"
+import { AlertTriangleIcon, BusIcon, CalendarIcon, CheckIcon, ChevronDownIcon, EyeIcon, HistoryIcon, MapPinIcon, PlusIcon, SunIcon, UserRoundSearchIcon, XIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -354,13 +354,17 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
         <div className="space-y-1">
           <Label className="text-xs">นักเรียน *</Label>
           {student ? (
-            // owner 2026-12-01: the chosen student is a BUTTON — click it to pick another (a new invoice, alone or as a tab of a set); an invoice being edited keeps its student
+            // owner 2026-12-01: the chosen student looks like a student everywhere (CustomerItem: avatar · name · family · grade) and is a BUTTON — click it to pick another (a new invoice, alone or as a tab of a set); an invoice being edited keeps its student
             <div role={invoice ? undefined : "button"} tabIndex={invoice ? undefined : 0} title={invoice ? undefined : "กดเพื่อเลือกนักเรียนใหม่"}
               onClick={invoice ? undefined : () => setPicking(true)} onKeyDown={invoice ? undefined : (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPicking(true) } }}
-              className={cn("flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm", !invoice && "cursor-pointer hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none")}>
-              <span className="font-medium">{student.nickname}</span><span className="text-xs text-muted-foreground">{student.grade} · {student.name}</span>
-              {student.imported && <span className="rounded-full bg-info-soft px-2 py-0.5 text-2xs text-info-ink">นักเรียนเก่า</span>}
-              {!invoice && <span className="ml-auto inline-flex items-center gap-1 text-xs text-primary"><UserRoundSearchIcon className="size-3.5" />เปลี่ยน</span>}
+              className={cn("rounded-2xl border p-2.5 text-sm", !invoice && "cursor-pointer hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none")}>
+              <CustomerItem id={student.id} short={student.nickname} title={`${student.name} (${student.nickname})`}
+                sub={family ? `${familyDisplay(family.name)} · ${family.parents.find((p) => p.primary)?.name ?? ""}` : "ยังไม่ผูกครอบครัว"}
+                subWarn={family && !family.parents.some((p) => p.lineLinked) ? "ยังไม่ผูก LINE" : undefined} grade={student.grade}
+                trailing={<>
+                  {student.imported && <span className="rounded-full bg-info-soft px-2 py-0.5 text-2xs text-info-ink">นักเรียนเก่า</span>}
+                  {!invoice && <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />}
+                </>} />
             </div>
           ) : (
             <Button type="button" variant="outline" className="w-full justify-start" onClick={() => setPicking(true)}><UserRoundSearchIcon /> เลือกนักเรียน / Lead</Button>
@@ -379,12 +383,6 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
                 } else pickStudent(row.id)
                 setPicking(false)
               }} />
-          )}
-          {student && (
-            <p className="text-xs text-muted-foreground">
-              {family ? `${familyDisplay(family.name)} · ${family.parents.find((p) => p.primary)?.name}` : "ยังไม่ผูกครอบครัว"}
-              {family && !family.parents.some((p) => p.lineLinked) && <span className="text-warning"> · ยังไม่ผูก LINE</span>}
-            </p>
           )}
         </div>
 

@@ -16,6 +16,29 @@ import { avatarTone, gradeTone, initial } from "./subject-color"
 import { SearchBox } from "./page-layout"
 
 /**
+ * owner 2026-12-01: the ONE look of a person in a list or a field — avatar (initial, tone by id) · name · family line · grade tag. Used by the picker's rows and by
+ * every field that shows the chosen person (the invoice editor's Student), so a chosen student looks exactly like the one in the list.
+ */
+export function CustomerItem({ id, short, title, sub, subWarn, grade, trailing, className }: {
+  id: string; short: string; title: string; sub?: string
+  /** a short warning after the family line (e.g. "ยังไม่ผูก LINE") */
+  subWarn?: string
+  grade?: string; trailing?: React.ReactNode; className?: string
+}) {
+  return (
+    <span className={cn("flex min-w-0 items-center gap-3", className)}>
+      <span className={cn("grid size-10 shrink-0 place-items-center rounded-full font-semibold", avatarTone(id))}>{initial(short)}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium">{title}</span>
+        {(sub || subWarn) && <span className="flex items-center gap-1 truncate text-xs text-muted-foreground"><UsersIcon className="size-3 shrink-0" /><span className="truncate">{sub}</span>{subWarn && <span className="shrink-0 text-warning">· {subWarn}</span>}</span>}
+      </span>
+      {grade && <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", gradeTone(grade))}>{grade}</span>}
+      {trailing}
+    </span>
+  )
+}
+
+/**
  * "Select Customer" (owner design): search + type/grade filter chips + sort + paged radio list + Confirm.
  * Only one page of rows is rendered, so it stays usable with 100,000 records.
  */
@@ -76,13 +99,11 @@ export function CustomerPicker({
                 <Button variant="row" size="inline" type="button" aria-pressed={sel} onClick={() => setPicked(r)} onDoubleClick={() => onConfirm(r)}
                   className="flex w-full items-center gap-3 rounded-2xl p-2.5 transition-colors">
                   <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border-2", sel ? "border-primary" : "border-muted-foreground/50")}>{sel && <span className="size-2.5 rounded-full bg-primary" />}</span>
-                  <span className={cn("grid size-10 shrink-0 place-items-center rounded-full font-semibold", avatarTone(r.id))}>{initial(r.short)}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{r.title}</span>
-                    <span className="flex items-center gap-1 truncate text-xs text-muted-foreground"><UsersIcon className="size-3 shrink-0" />{r.sub}</span>
-                  </span>
-                  {kinds.length > 1 && <Pill tone={r.kind === "lead" ? "amber" : r.kind === "family" ? "blue" : "gray"}>{CUSTOMER_KIND_LABEL[r.kind]}</Pill>}
-                  {r.grade && <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", gradeTone(r.grade))}>{r.grade}</span>}
+                  <CustomerItem className="flex-1" id={r.id} short={r.short} title={r.title} sub={r.sub} grade={kinds.length > 1 || !r.grade ? undefined : r.grade}
+                    trailing={<>
+                      {kinds.length > 1 && <Pill tone={r.kind === "lead" ? "amber" : r.kind === "family" ? "blue" : "gray"}>{CUSTOMER_KIND_LABEL[r.kind]}</Pill>}
+                      {kinds.length > 1 && r.grade && <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", gradeTone(r.grade))}>{r.grade}</span>}
+                    </>} />
                 </Button>
               </li>
             )
