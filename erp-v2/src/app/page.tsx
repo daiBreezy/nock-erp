@@ -66,7 +66,6 @@ export default function DashboardPage() {
   const draft = draftParam === "1"
   // `/?draft=1&busy=1`: pretend today is packed (10 extra classes, 1–8 students each) to see how crowded the strip gets — display only, nothing is saved
   const [busyParam] = useQueryState<string>("busy", "")
-  const [movementOpen, setMovementOpen] = useState(false)
   const sessions = useStore((s) => s.sessions)
   const attendance = useStore((s) => s.attendance)
   const summaries = useStore((s) => s.summaries)
@@ -387,14 +386,13 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* tier 3 · movement — the quietest part: folded, read it to see where the branch is heading */}
-        <section className="border-t pt-4">
-          <Button variant="ghost" size="inline" type="button" aria-expanded={movementOpen} onClick={() => setMovementOpen((v) => !v)} className="flex w-full items-center gap-2 rounded-lg px-1 py-1.5 text-left text-muted-foreground hover:text-foreground">
-            <ChevronRightIcon className={cn("size-4 shrink-0 transition-transform", movementOpen && "rotate-90")} />
-            <span className="text-sm font-medium">{tx("ความเคลื่อนไหวของสาขา")}</span>
-            <span className="text-xs">{tx("ดูแนวโน้ม เพื่อคาดการณ์สิ่งที่จะเกิดขึ้น")}</span>
-          </Button>
-          {movementOpen && <div className="pt-2"><Pulse data={pulseData} /></div>}
+        {/* tier 3 · movement — always shown (owner 2026-12-01: not folded), but the quietest: a small muted heading, no big title */}
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <h2 className="text-base font-medium text-muted-foreground">{tx("ความเคลื่อนไหวของสาขา")}</h2>
+            <span className="text-xs text-muted-foreground">{tx("ดูแนวโน้ม เพื่อคาดการณ์สิ่งที่จะเกิดขึ้น")}</span>
+          </div>
+          <Pulse bare data={pulseData} />
         </section>
 
         </div>

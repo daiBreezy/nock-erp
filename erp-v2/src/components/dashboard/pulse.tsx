@@ -23,13 +23,13 @@ export interface PulseData {
   today: string
 }
 
-export function Pulse({ data }: { data: PulseData }) {
+export function Pulse({ data, bare }: { data: PulseData; /** no section frame of its own (no top line, no caption) — the page gives the heading (dashboard draft) */ bare?: boolean }) {
   const { periodLabel, revByDay, revTotal, revDelta, attendance, attendanceRate, newCount, lostCount, leadsBySource, today } = data
   const net = newCount - lostCount
   const attTotal = attendance.present + attendance.leave + attendance.absent
   return (
-    <section className="border-t pt-3">
-      <p className="mb-2 px-0.5 text-2xs font-medium uppercase tracking-wide text-muted-foreground">{tx("ภาพรวมสาขา · จังหวะของสาขา")}</p>
+    <section className={bare ? undefined : "border-t pt-3"}>
+      {!bare && <p className="mb-2 px-0.5 text-2xs font-medium uppercase tracking-wide text-muted-foreground">{tx("ภาพรวมสาขา · จังหวะของสาขา")}</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <DashCard>
           <CardHeader className="pb-2"><CardTitle className="flex items-baseline justify-between text-sm font-medium">{tx("รายรับ · {0}", [periodLabel])}<span className="flex items-center gap-1 text-xs text-muted-foreground"><Delta value={revDelta} /></span></CardTitle></CardHeader>
