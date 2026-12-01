@@ -342,6 +342,9 @@ export default function DashboardPage() {
     const flowIn = cumCount(inDates, mvFrom).at(-1) ?? 0, flowOut = cumCount(outDates, mvFrom).at(-1) ?? 0
     const flowSum = flowIn - flowOut
     const signed = (n: number) => `${n > 0 ? "+" : ""}${n}`
+    // the lead footer: three English stage names, Test and Trial together
+    const nIn = (...keys: string[]) => leadStages.filter((x) => keys.includes(x.key)).reduce((a, x) => a + x.value, 0)
+    const leadFooter: StageCount[] = [{ key: "contact", label: "Contact", value: nIn("contact") }, { key: "test", label: "Test/Trial", value: nIn("test", "trial") }, { key: "closing", label: "Enroll", value: nIn("closing") }]
     const goal = revenueGoal(revRows, today)
     const yrStart = `${today.slice(0, 4)}-01-01`
     const yearDays = new Date(Number(today.slice(0, 4)), 1, 29).getDate() === 29 ? 366 : 365
@@ -433,7 +436,7 @@ export default function DashboardPage() {
           <div className="grid gap-4 @4xl:grid-cols-3">
             <TrendCard title="รายรับ" footer={<GoalLine goal={goal} year={Number(today.slice(0, 4))} fmt={baht} elapsed={elapsed} />} value={baht(revWin)} up={revChange === null || revChange >= 0} change={revChange} points={revPts} fmt={baht}
               sub={<>{revToday > 0 ? <span className="font-medium text-success-ink">+{baht(revToday)}</span> : <span>{baht(0)}</span>} {tx("วันนี้")} · {tx("{0} วันที่ผ่านมา", [mvDays])}</>} />
-            <TrendCard title="Lead ใหม่" footer={<LeadStages stages={leadStages as StageCount[]} />} value={String(leadWin)} up={leadChange === null || leadChange >= 0} change={leadChange} points={leadPts} fmt={(n) => String(n)}
+            <TrendCard title="Lead ใหม่" footer={<LeadStages stages={leadFooter} />} value={String(leadWin)} up={leadChange === null || leadChange >= 0} change={leadChange} points={leadPts} fmt={(n) => String(n)}
               sub={<>{leadToday > 0 && <span className="font-medium text-success-ink">+{leadToday} {tx("วันนี้")} · </span>}{tx("ปิดได้ {0} ({1}%)", [leadWon, leadWin ? Math.round((leadWon / leadWin) * 100) : 0])}</>} />
             <TrendCard title="นักเรียนเข้า–ออก" value={signed(flowSum)} up={flowSum >= 0} change={null} points={flowPts} fmt={signed}
               sub={tx("เข้า {0} · ออก {1}", [flowIn, flowOut])} />

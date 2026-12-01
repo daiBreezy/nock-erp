@@ -17,13 +17,14 @@ export function LeadStages({ stages }: { stages: StageCount[] }) {
         <span className="whitespace-nowrap font-medium">{tx("Lead ตามขั้นตอนตอนนี้")}</span>
         <span className="truncate whitespace-nowrap tabular-nums text-muted-foreground">{tx("กำลังตาม {0} ราย", [total])}</span>
       </div>
-      <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={stages.map((s) => `${tx(s.label)} ${s.value}`).join(" · ")}>
+      <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={stages.map((s) => `${s.label} ${s.value}`).join(" · ")}>
         {stages.filter((s) => s.value > 0).map((s) => <span key={s.key} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(s.value / total) * 100}%`, background: tagHex("leadStage", s.key) }} />)}
       </div>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-xs tabular-nums">
+      <div className="flex items-center justify-between gap-3 text-xs tabular-nums">
         {stages.map((s) => (
-          <span key={s.key} className="flex items-center justify-between gap-2">
-            <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground"><span className="size-2 shrink-0 rounded-full" style={{ background: tagHex("leadStage", s.key) }} /><span className="truncate">{tx(s.label)}</span></span>
+          <span key={s.key} className="flex min-w-0 items-center gap-1.5">
+            <span className="size-2 shrink-0 rounded-full" style={{ background: tagHex("leadStage", s.key) }} />
+            <span className="truncate text-muted-foreground">{s.label}</span>
             <span className="font-medium">{s.value}</span>
           </span>
         ))}
