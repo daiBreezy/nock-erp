@@ -42,7 +42,7 @@ export function mockTeacher(t: Staff, today: string): PerfRow {
 }
 
 /** 7y 2m · 2m 14d · 18d — calendar years / months / days between the start date and today, as two fixed slots */
-function tenureParts(since: string, today: string): [string, string] {
+export function tenureParts(since: string, today: string): [string, string] {
   const a = new Date(`${since}T00:00:00`), b = new Date(`${today}T00:00:00`)
   let m = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth()
   if (b.getDate() < a.getDate()) m--
