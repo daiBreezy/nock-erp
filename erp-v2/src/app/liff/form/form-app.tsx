@@ -408,8 +408,8 @@ export function LiffForm() {
               {i > 0 && <span className="h-px w-3 bg-border" />}
               {/* owner 2026-10-15: in a preview the steps are buttons — jump anywhere, no typing needed */}
               <Button variant="ghost" size="inline" type="button" disabled={!(preview || previewEnroll || editSubId) || phase === "done"} onClick={() => setStep(STEP_KEYS[i])}
-                className={cn("flex items-center gap-1 rounded-full px-2.5 py-1 disabled:cursor-default", (preview || previewEnroll || editSubId) && phase !== "done" && "hover:ring-2 hover:ring-primary/30",
-                  phase === "done" || i < stepIndex ? "bg-primary/10 text-primary" : i === stepIndex ? "bg-primary text-primary-foreground" : "border text-muted-foreground")}>
+                className={cn("flex items-center gap-1 rounded-full px-2.5 py-1 disabled:cursor-default", (preview || previewEnroll || editSubId) && phase !== "done" && "hover:ring-2 hover:ring-foreground/20",
+                  phase === "done" || i < stepIndex ? "bg-muted text-muted-foreground" : i === stepIndex ? "bg-foreground text-background" : "border text-muted-foreground")}>
                 {phase === "done" || i < stepIndex ? <CheckIcon className="size-3" /> : <PencilIcon className="size-3" />}{label}
               </Button>
             </li>
@@ -766,7 +766,7 @@ function Section({ t, n, total, title, required, error, children }: { t: T; n: n
   return (
     <div data-invalid={error ? "" : undefined} className={cn("space-y-3 rounded-2xl bg-card p-4 shadow-sm ring-1", error ? "ring-2 ring-destructive" : "ring-foreground/5")}>
       <div className="flex items-center gap-2">
-        <span aria-label={t.secN(n, total)} className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-semibold tabular-nums text-primary">{n}/{total}</span>
+        <span aria-label={t.secN(n, total)} className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-2xs font-semibold tabular-nums text-muted-foreground">{n}/{total}</span>
         <p className="min-w-0 flex-1 text-sm font-semibold">{title}</p>
         <span className={cn("shrink-0 text-2xs", required ? "font-medium text-primary" : "text-muted-foreground")}>{required ? t.req : t.optional}</span>
       </div>
