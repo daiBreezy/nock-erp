@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { SpecialPeriod } from "../types"
-import { quoteCourse, shortNumbers } from "./billing"
+import { numberVariants, quoteCourse, shortNumbers } from "./billing"
 
 // owner 2026-11-25: a monthly renewal inside an Active Special Period is not billed for the weeks the school stops regular classes
 const course = { unit: "month", duration: 1, price: 4800 } as never
@@ -51,17 +51,20 @@ describe("a weekly pack is handled like a monthly one (owner 2026-11-25)", () =>
   })
 })
 
-describe("shortNumbers (Billing list)", () => {
+describe("shortNumbers / numberVariants (Billing list)", () => {
   const n = (day: string, q: string) => `INV-LIS-TL-${day}-${q}`
-  it("one number loses its prefix", () => expect(shortNumbers([n("691201", "010")])).toBe("691201-010"))
-  it("a set of the same day lists the running numbers", () => expect(shortNumbers([n("691201", "011"), n("691201", "010")])).toBe("691201-010, 011"))
+  it("a set shows only the running numbers", () => expect(shortNumbers([n("691201", "011"), n("691201", "010")])).toBe("010, 011"))
   it("three in a row become a range, a gap stays a list", () => {
-    expect(shortNumbers([n("691201", "010"), n("691201", "011"), n("691201", "012")])).toBe("691201-010–012")
-    expect(shortNumbers([n("691201", "010"), n("691201", "012"), n("691201", "013")])).toBe("691201-010, 012, 013")
+    expect(shortNumbers([n("691201", "010"), n("691201", "011"), n("691201", "012")])).toBe("010–012")
+    expect(shortNumbers([n("691201", "010"), n("691201", "012"), n("691201", "013")])).toBe("010, 012, 013")
   })
-  it("a set across days shows both in full", () => expect(shortNumbers([n("691201", "017"), n("691130", "031")])).toBe("691130-031 · 691201-017"))
+  it("a set across days lists the running numbers oldest day first", () => expect(shortNumbers([n("691201", "017"), n("691130", "031")])).toBe("031, 017"))
   it("unnumbered members are skipped, odd shapes kept", () => {
     expect(shortNumbers([null, undefined])).toBe("")
-    expect(shortNumbers([n("691201", "010"), "OLD-1"])).toBe("691201-010 · OLD-1")
+    expect(shortNumbers([n("691201", "010"), "OLD-1"])).toBe("010, OLD-1")
+  })
+  it("one number loses its front step by step", () => {
+    expect(numberVariants(n("691201", "001"))).toEqual(["INV-LIS-TL-691201-001", "INV…691201-001", "691201-001", "001"])
+    expect(numberVariants("OLD-1")).toEqual(["OLD-1"])
   })
 })

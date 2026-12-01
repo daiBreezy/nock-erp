@@ -65,6 +65,38 @@ export function GradeCell({ grade, tone }: { grade: string; tone: string }) {
 }
 
 /**
+ * owner 2026-12-01 — text that loses its FRONT as the column narrows: `variants` run widest → shortest and the longest one that fits is shown
+ * (an invoice number: INV-LIS-TL-691201-001 → INV…691201-001 → 691201-001 → 001). The column fits the longest by default; the hover has the whole `title`.
+ */
+export function FrontTrunc({ variants, title, className }: { variants: string[]; title?: string; className?: string }) {
+  const box = useRef<HTMLSpanElement>(null)
+  const meas = useRef<(HTMLSpanElement | null)[]>([])
+  const [pick, setPick] = useState(0)
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    const check = () => {
+      const i = variants.findIndex((_, k) => (meas.current[k]?.offsetWidth ?? Infinity) <= el.clientWidth)
+      setPick(i === -1 ? variants.length - 1 : i)
+    }
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [variants])
+  const text = variants[Math.min(pick, variants.length - 1)]
+  return (
+    <span ref={box} className="relative block w-full">
+      {variants.map((v, k) => <span key={k} ref={(e) => { meas.current[k] = e }} aria-hidden className={cn("pointer-events-none invisible absolute left-0 top-0 whitespace-nowrap", className)}>{v}</span>)}
+      <HoverCard>
+        <HoverCardTrigger render={<span className={cn("block cursor-default truncate whitespace-nowrap", className)} />}>{text}</HoverCardTrigger>
+        <HoverCardContent className="w-auto px-3 py-2 text-xs tabular-nums">{title ?? variants[0]}</HoverCardContent>
+      </HoverCard>
+    </span>
+  )
+}
+
+/**
  * Long codes shortened in the middle (owner 2026-10-07): "690401-02-001-0001" → "690401…0001" — the start (date)
  * and the end (running number) are what people scan for; hover shows the whole thing.
  */

@@ -28,7 +28,7 @@ import * as Bill from "@/domain/rules/billing"
 import * as Bank from "@/domain/rules/bank-accounts"
 import { can } from "@/domain/rules/permissions"
 import { useBranch, useNow, useQueryState } from "@/lib/hooks"
-import { GradeCell, gradeCompare, Pager, usePage, useSort } from "@/components/app/data-table"
+import { FrontTrunc, GradeCell, gradeCompare, Pager, usePage, useSort } from "@/components/app/data-table"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { gradeTone } from "@/components/app/subject-color"
 import { invoiceOverdue, paymentUnconfirmed } from "@/domain/rules/reports"
@@ -176,17 +176,17 @@ function BillingPage() {
         <ChevronDownIcon className={cn("size-5 transition-transform", openGroups.includes(inv.bundleId!) && "rotate-180")} />
       </Button>
     ) : inv.status === "draft" && inv.pdf !== "ready" ? <AddPdfTile inv={inv} /> : <InvThumb id={inv.id} />) },
-    { id: "number", label: "เลขที่", width: "104px", sort: "number", required: true, className: "text-sm tabular-nums text-foreground/70", cell: ({ inv, group, member }) => {
+    { id: "number", label: "เลขที่", width: "176px", sort: "number", required: true, className: "text-sm tabular-nums text-foreground/70", cell: ({ inv, group, member }) => {
       // owner 2026-12-01: the list shows the SHORT number (day + running; a set lists its members) — hover = every full number
       const all = (group ? group.map((g) => g.inv.number) : [inv.number]).filter((n): n is string => !!n)
       return (
       <span className="flex items-center gap-1">
-        <span className="min-w-0 flex-1">{all.length ? (
+        <span className="min-w-0 flex-1">{all.length === 0 ? <span className="text-muted-foreground">—</span> : all.length === 1 ? <FrontTrunc variants={Bill.numberVariants(all[0])} /> : (
           <HoverCard>
-            <HoverCardTrigger render={<span className="block truncate" />}>{Bill.shortNumbers(all)}</HoverCardTrigger>
+            <HoverCardTrigger render={<span className="block cursor-default truncate" />}>{Bill.shortNumbers(all)}</HoverCardTrigger>
             <HoverCardContent className="w-auto px-3 py-2 text-xs tabular-nums">{all.map((n) => <span key={n} className="block">{n}</span>)}</HoverCardContent>
           </HoverCard>
-        ) : <span className="text-muted-foreground">—</span>}</span>
+        )}</span>
         {group ? (all.length === 0 && <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-semibold text-primary">{group.length}</span>)
           : !member && inv.bundleId && bundles.get(inv.bundleId) && <BundleChip inv={inv} members={bundles.get(inv.bundleId)!} students={students} />}
       </span>
