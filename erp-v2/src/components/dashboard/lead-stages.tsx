@@ -6,16 +6,12 @@ export type StageCount = { key: "contact" | "test" | "trial" | "closing"; label:
 
 /**
  * owner 2026-12-01 — "where is each lead right now?": the leads still being chased, split by pipeline stage — on the "leads being chased" KPI card (it is the important one, so the detail lives
- * on the card itself). One stacked bar, then each stage as a small number with its name under it, left → right (the same order as the finance card's columns). The stage colours are the CRM
+ * on the card itself). Each stage as a small number with its name under it (no bar — owner 2026-12-01), left → right (the same order as the finance card's columns). The stage colours are the CRM
  * tags' own colours (tags.ts — one tag, one colour). A "right now" figure.
  */
 export function LeadStageColumns({ stages }: { stages: StageCount[] }) {
-  const total = stages.reduce((a, s) => a + s.value, 0)
   return (
-    <div className="space-y-3">
-      <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={stages.map((s) => `${s.label} ${s.value}`).join(" · ")}>
-        {stages.filter((s) => s.value > 0).map((s) => <span key={s.key} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(s.value / total) * 100}%`, background: tagHex("leadStage", s.key) }} />)}
-      </div>
+    <div>
       <ul className="grid grid-cols-3 gap-x-3">
         {stages.map((s) => (
           <li key={s.key} className="min-w-0">
