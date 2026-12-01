@@ -433,4 +433,5 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "ความเคลื่อนไหวของสาขา": { en: "Branch movement", ja: "支店の動き" },
   "ดูแนวโน้ม เพื่อคาดการณ์สิ่งที่จะเกิดขึ้น": { en: "Trends — to see what is likely to happen", ja: "傾向を見て今後を予測" },
   "เรียบร้อยแล้ว {0}": { en: "{0} done", ja: "完了 {0}件" },
+  "ช่วงพิเศษและการเลื่อนชั้นที่จะกระทบนักเรียน": { en: "Special periods and the year-change that will affect students", ja: "生徒に影響する特別期間と進級" },
 }

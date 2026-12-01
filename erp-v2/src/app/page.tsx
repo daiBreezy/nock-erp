@@ -12,6 +12,7 @@ import { WeekSessions } from "@/components/dashboard/week-sessions"
 import { DaySessions } from "@/components/dashboard/day-sessions"
 import { Pulse, type PulseData } from "@/components/dashboard/pulse"
 import { ActivityButton } from "@/components/dashboard/activity-box"
+import { ImpactButton } from "@/components/dashboard/impact-button"
 import { Button } from "@/components/ui/button"
 import { buildActivity } from "@/domain/rules/activity"
 import { kpiMoney } from "@/components/app/kpi"
@@ -291,7 +292,9 @@ export default function DashboardPage() {
     return (
       <Page>
         <PageHeader title={`${tx("สวัสดี")} ${nm(me.nickname)}`} description={`${fmtDate(today, { weekday: true, year: true })} ${tx("· สาขา")}${nm(branch.name)}`}
-          actions={<><Segmented label={tx("ช่วงเวลา")} value={range} onChange={(v) => setRange(v)} options={[{ value: "today", label: tx("วันนี้") }, { value: "week", label: tx("สัปดาห์") }]} />{scope.select}</>} />
+          actions={<><Segmented label={tx("ช่วงเวลา")} value={range} onChange={(v) => setRange(v)} options={[{ value: "today", label: tx("วันนี้") }, { value: "week", label: tx("สัปดาห์") }]} />
+            <ActivityButton events={feed} today={today} />
+            {scope.select}</>} />
         {rolloverOpen && <RolloverDialog branchId={branch.id} onClose={() => setRolloverOpen(false)} />}
 
         {/* tier 1 · a glance: money in · money still owed · people being chased · who must renew */}
@@ -318,6 +321,25 @@ export default function DashboardPage() {
             <h2 className="text-xl font-semibold">{tx("ต้องทำ")}</h2>
             <span className="rounded-full bg-foreground px-2.5 py-0.5 text-sm font-semibold tabular-nums text-background">{openWork}</span>
             <span className="text-xs text-muted-foreground">{tx("กดที่แถวเพื่อไปทำต่อ")}</span>
+            {/* owner 2026-12-01: the impact icon sits at the end of this line (not in the page header) */}
+            <span className="ml-auto">
+              {impactPile && (
+                <ImpactButton total={impactPile.total}>
+                  {(close) => (
+                    <>
+                      {rollover && (
+                        <li><Button variant="row" size="inline" type="button" onClick={() => { close(); if (rollover.action) setRolloverOpen(true) }} className="flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left hover:bg-muted/60">
+                          <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
+                          <span className="min-w-0 flex-1"><span className="block truncate text-sm">{rollover.title}</span><span className="block truncate text-xs text-muted-foreground">{rollover.sub}</span></span>
+                          <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+                        </Button></li>
+                      )}
+                      <CountdownRows items={countdown.items} branchId={countdown.branchId} />
+                    </>
+                  )}
+                </ImpactButton>
+              )}
+            </span>
           </div>
           {piles.length === 0 && <p className="rounded-3xl bg-card p-8 text-center text-sm text-muted-foreground shadow-sm ring-1 ring-foreground/5">{tx("เคลียร์หมดแล้ว — ไม่มีงานค้าง")}</p>}
           {/* bento: ONE card, the piles are its cells, hairlines between them (gap-px on a border-coloured ground); the last cell stretches over any empty place.
@@ -336,23 +358,9 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* owner 2026-12-01: today's classes + the impact pile sit side by side — no cards; one hairline between them, spacing does the rest */}
-        <div className={cn("grid items-stretch gap-px bg-border", impactPile ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)]")}>
-          <div className="min-w-0 bg-background p-4 [&>*]:h-full">
-            {range === "week" ? <WeekSessions bare sessions={weekSessions} weekStart={weekStart} today={today} now={now} /> : <DaySessions bare todays={todays} now={now} attendance={attendance} mineOnly={mineOnly} onOpen={setOpenSessionId} />}
-          </div>
-          {impactPile && (
-            <PileCard pile={impactPile} hero cell>
-              {rollover && (
-                <li><Button variant="row" size="inline" type="button" onClick={rollover.action ? () => setRolloverOpen(true) : undefined} className="flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left hover:bg-muted/60">
-                  <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40" />
-                  <span className="min-w-0 flex-1"><span className="block truncate text-sm">{rollover.title}</span><span className="block truncate text-xs text-muted-foreground">{rollover.sub}</span></span>
-                  <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-                </Button></li>
-              )}
-              <CountdownRows items={countdown.items} branchId={countdown.branchId} />
-            </PileCard>
-          )}
+        {/* today's classes — no card (owner 2026-12-01); the impact pile is an icon button in the header */}
+        <div className="min-w-0">
+          {range === "week" ? <WeekSessions bare sessions={weekSessions} weekStart={weekStart} today={today} now={now} /> : <DaySessions bare todays={todays} now={now} attendance={attendance} mineOnly={mineOnly} onOpen={setOpenSessionId} />}
         </div>
 
         {/* tier 3 · movement — the quietest part: folded, read it to see where the branch is heading */}
