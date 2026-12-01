@@ -672,8 +672,29 @@ function Summary({ t, lang, names, parents, primaryIdx, fam, linked, students, o
       <p className="text-sm font-semibold">{t.studentTitle}</p>
       {students.map((s) => {
         const age = ageOf(s.birthDate)
+        // owner 2026-12-01: the Test/Trial subject + day + time stay visible while the card is folded
+        const visit = (<>
+        {separate && Object.entries(s.chosen).map(([subject, x]) => (
+          <div key={subject} className="flex flex-wrap items-center gap-2 text-sm">
+            <HeartIcon className="size-4 fill-red-500 text-danger" /> <span className="font-medium">{names.subject(subject)}</span>
+            <span className="mx-1 h-px min-w-6 flex-1 border-t border-dashed" />
+            <CalendarClockIcon className="size-4 text-primary" />
+            <span className="rounded-full border px-2 py-0.5 text-xs">{fmtFormDate(x.date, lang)}</span>
+            <span className="rounded-full border px-2 py-0.5 text-xs tabular-nums">{x.start}–{endTime(x.start, x.minutes)}</span>
+          </div>
+        ))}
+        {!separate && visitOf(s) && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <HeartIcon className="size-4 fill-red-500 text-danger" /> <span className="font-medium">{Object.keys(s.chosen).map(names.subject).join(" + ")}</span>
+            <span className="mx-1 h-px min-w-6 flex-1 border-t border-dashed" />
+            <CalendarClockIcon className="size-4 text-primary" />
+            <span className="rounded-full border px-2 py-0.5 text-xs">{fmtFormDate(visitOf(s)!.date, lang)}</span>
+            <span className="rounded-full border px-2 py-0.5 text-xs tabular-nums">{visitOf(s)!.start}–{endTime(visitOf(s)!.start, visitOf(s)!.minutes)}</span>
+          </div>
+        )}
+        </>)
         return (
-          <Fold key={s.key} t={t} head={<>
+          <Fold key={s.key} t={t} peek={visit} head={<>
               <span className="grid size-10 place-items-center rounded-full bg-primary/10 font-semibold text-primary">{(s.nickname || s.first).slice(0, 1)}</span>
               <p className="min-w-0 flex-1 truncate font-semibold">{fullName(s)}{s.nickname && <span className="font-normal text-muted-foreground"> ({s.nickname})</span>}</p>
               <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-ink">{names.grade(s.grade)}</span>
@@ -700,24 +721,6 @@ function Summary({ t, lang, names, parents, primaryIdx, fam, linked, students, o
                 {(s.enroll.bus || s.enroll.placement) && <Line icon={CheckIcon}>{[s.enroll.bus && te.bus, s.enroll.placement && te.placement].filter(Boolean).join(" · ")}</Line>}
               </div>
             )}
-            {separate && Object.entries(s.chosen).map(([subject, x]) => (
-              <div key={subject} className="flex flex-wrap items-center gap-2 text-sm">
-                <HeartIcon className="size-4 fill-red-500 text-danger" /> <span className="font-medium">{names.subject(subject)}</span>
-                <span className="mx-1 h-px min-w-6 flex-1 border-t border-dashed" />
-                <CalendarClockIcon className="size-4 text-primary" />
-                <span className="rounded-full border px-2 py-0.5 text-xs">{fmtFormDate(x.date, lang)}</span>
-                <span className="rounded-full border px-2 py-0.5 text-xs tabular-nums">{x.start}–{endTime(x.start, x.minutes)}</span>
-              </div>
-            ))}
-            {!separate && visitOf(s) && (
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <HeartIcon className="size-4 fill-red-500 text-danger" /> <span className="font-medium">{Object.keys(s.chosen).map(names.subject).join(" + ")}</span>
-                <span className="mx-1 h-px min-w-6 flex-1 border-t border-dashed" />
-                <CalendarClockIcon className="size-4 text-primary" />
-                <span className="rounded-full border px-2 py-0.5 text-xs">{fmtFormDate(visitOf(s)!.date, lang)}</span>
-                <span className="rounded-full border px-2 py-0.5 text-xs tabular-nums">{visitOf(s)!.start}–{endTime(visitOf(s)!.start, visitOf(s)!.minutes)}</span>
-              </div>
-            )}
           </Fold>
         )
       })}
@@ -737,7 +740,7 @@ function SectionHead({ icon: Icon, title, sub, action }: { icon: React.Component
 
 /** a section being filled = flat, divider above; a section already filled in (`done`) = a card (owner 2026-11-09) */
 /** owner 2026-11-30: a card of the review step — only its header line at first; the chevron next to Edit folds the details open / shut */
-function Fold({ t, head, edit, children }: { t: T; head: React.ReactNode; edit?: React.ReactNode; children: React.ReactNode }) {
+function Fold({ t, head, edit, peek, children }: { t: T; head: React.ReactNode; edit?: React.ReactNode; /** always shown, even folded */ peek?: React.ReactNode; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   return (
     <Card done>
@@ -746,6 +749,7 @@ function Fold({ t, head, edit, children }: { t: T; head: React.ReactNode; edit?:
         {edit}
         <Button size="icon-sm" variant="outline" aria-expanded={open} aria-label={open ? t.collapse : t.expand} onClick={() => setOpen((v) => !v)}><ChevronDownIcon className={cn("transition-transform", open && "rotate-180")} /></Button>
       </div>
+      {peek}
       {open && children}
     </Card>
   )

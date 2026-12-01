@@ -28,7 +28,12 @@
         "--port",
         "3310"
       ],
-      "port": 3310
+      "port": 3310,
+      "autoPort": false
+    },
+    {
+      "name": "erp-v2-running",
+      "url": "http://localhost:3310"
     }
   ]
 }
