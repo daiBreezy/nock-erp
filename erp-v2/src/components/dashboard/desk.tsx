@@ -14,7 +14,7 @@ export const orderPiles = (piles: Pile[]) => PILE_ORDER.map((k) => piles.find((p
 
 /** one pile on the desk: its name + how much is in it, then its rows in story order. `children` = rows the page draws itself (impact). */
 export function PileCard({ pile, children, className, hero }: { pile: Pile; children?: React.ReactNode; className?: string
-  /** owner 2026-12-01 (dashboard draft): the work is the HERO of the page — a bigger number, a stronger shadow and an accent edge (red = something urgent in it, yellow = open work) */
+  /** owner 2026-12-01 (dashboard draft): the work is the HERO of the page — a bigger number and a stronger shadow (no coloured edge — owner 2026-12-01) */
   hero?: boolean }) {
   const Icon = ICON[pile.key]
   // nothing left in the whole pile: a slim faded card (not on a phone — there only what is still open is shown)
@@ -28,7 +28,7 @@ export function PileCard({ pile, children, className, hero }: { pile: Pile; chil
     )
   }
   return (
-    <section id={`pile-${pile.key}`} className={cn("flex scroll-mt-4 flex-col rounded-3xl bg-card ring-1 ring-foreground/5", hero ? cn("p-4 shadow-lg border-l-4", pile.stages.some((x) => x.red) ? "border-l-danger" : "border-l-warning") : "p-3 shadow-sm", className)}>
+    <section id={`pile-${pile.key}`} className={cn("flex scroll-mt-4 flex-col rounded-3xl bg-card ring-1 ring-foreground/5", hero ? "p-4 shadow-lg" : "p-3 shadow-sm", className)}>
       {/* owner 2026-11-27: compact so the whole desk fits one screen — the pile carries its own number, rows are ONE line each (detail on hover) */}
       <div className="mb-1 flex items-center gap-2 border-b pb-2">
         <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-4" /></span>
