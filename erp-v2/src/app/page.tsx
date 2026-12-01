@@ -415,12 +415,12 @@ export default function DashboardPage() {
               "ผลกระทบ" is not a cell — it sits to the right of today's classes below (owner 2026-12-01) */}
           {/* owner 2026-12-01: no card, no shadow, no line under a header — spacing carries the structure; only the hairlines BETWEEN the sections stay (gap-px on a border-coloured ground, cells on the page colour) */}
           <div className="flex flex-1 flex-col sm:-mx-5">
-            <div className={cn("grid flex-1 items-stretch gap-px bg-border @3xl:grid-cols-2", deskPiles.length === 4 ? "@6xl:grid-cols-4" : "@6xl:grid-cols-3")}>
+            <div className={cn("grid flex-1 items-stretch gap-px bg-border @3xl:grid-cols-2", deskPiles.length === 4 ? "@5xl:grid-cols-4" : "@5xl:grid-cols-3")}>
               {deskPiles.map((p, i) => {
                 const last = i === deskPiles.length - 1
                 const cols = deskPiles.length === 4 ? 4 : 3
                 const rest = deskPiles.length % cols
-                const span = last ? cn(deskPiles.length % 2 === 1 && "@3xl:col-span-2", rest === 0 ? "@6xl:col-span-1" : rest === 1 ? (cols === 4 ? "@6xl:col-span-1" : "@6xl:col-span-3") : rest === 2 ? "@6xl:col-span-2" : "@6xl:col-span-1") : undefined
+                const span = last ? cn(deskPiles.length % 2 === 1 && "@3xl:col-span-2", rest === 0 ? "@5xl:col-span-1" : rest === 1 ? (cols === 4 ? "@5xl:col-span-1" : "@5xl:col-span-3") : rest === 2 ? "@5xl:col-span-2" : "@5xl:col-span-1") : undefined
                 return (
                   <PileCard key={p.key} pile={p} hero cell className={span}
                     footer={p.key === "classroom" && classesRow.total > 0 ? (
@@ -446,7 +446,7 @@ export default function DashboardPage() {
               options={[{ value: "7", label: tx("7 วัน") }, { value: "30", label: tx("30 วัน") }, { value: "90", label: tx("90 วัน") }]} />
           </div>
           <div className="@container">
-          <div className="grid gap-4 @3xl:grid-cols-2 @6xl:grid-cols-4">
+          <div className="grid gap-4 @3xl:grid-cols-2 @5xl:grid-cols-4">
             <TrendCard title="รายรับ" footer={<GoalLine goal={goal} year={Number(today.slice(0, 4))} fmt={baht} elapsed={elapsed} />} value={baht(revWin)} up={revChange === null || revChange >= 0} change={revChange} points={revPts} fmt={baht}
               sub={<>{revToday > 0 ? <span className="font-medium text-success-ink">+{baht(revToday)}</span> : <span>{baht(0)}</span>} {tx("วันนี้")}</>} />
             <TrendCard title="Lead ใหม่" value={String(leadWin)} up={leadChange === null || leadChange >= 0} change={leadChange} points={leadPts} fmt={(n) => String(n)}
