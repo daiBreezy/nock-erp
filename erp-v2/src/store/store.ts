@@ -827,7 +827,7 @@ export const useStore = create<Store>()(
       return {
       // owner 2026-10-20 ("เที่ยวรถ หายไปไหนหมด"): a browser with nothing saved yet starts with the same demo as a reset /
       // an upgrade — before, only those added the vans, drivers and bus riders, so a fresh tab showed no trips at all
-      ...withInvoiceFollowDemo(withFamilyNames(withBirthdayDemo(withLinkedCourseSummary(withTransportDemo(withLinkedFamilyDemo(buildSeed()))) as unknown as Store))),
+      ...withInvoiceMonthDemo(withInvoiceFollowDemo(withFamilyNames(withBirthdayDemo(withLinkedCourseSummary(withTransportDemo(withLinkedFamilyDemo(buildSeed()))) as unknown as Store)))),
       userId: "u_nock",
       branchId: "br_thl",
       clockOffset: 0,
@@ -888,7 +888,7 @@ export const useStore = create<Store>()(
         return OK
       },
 
-      resetData: () => set({ ...withInvoiceFollowDemo(withFamilyNames(withBirthdayDemo(withLinkedCourseSummary(withTransportDemo(withLinkedFamilyDemo(keepLineLinks(get(), buildSeed())))) as unknown as Store))), clockOffset: 0 }),
+      resetData: () => set({ ...withInvoiceMonthDemo(withInvoiceFollowDemo(withFamilyNames(withBirthdayDemo(withLinkedCourseSummary(withTransportDemo(withLinkedFamilyDemo(keepLineLinks(get(), buildSeed())))) as unknown as Store)))), clockOffset: 0 }),
       restartAsVisitor: (lineUserId) => set({ ...withFamilyNames(withBirthdayDemo(withLinkedCourseSummary(withTransportDemo(withLinkedFamilyDemo(keepLineLinks(withoutLineLink(get(), lineUserId), buildSeed())))) as unknown as Store)), clockOffset: 0 }),
 
       // ---------------- classes & sessions ----------------
@@ -4828,8 +4828,8 @@ export const useStore = create<Store>()(
       skipHydration: true,
       onRehydrateStorage: () => () => idb.enableWrites(),
       // bump when the data model changes; older saved data is replaced by fresh sample data
-      version: 139, // 139: (138 again — demo invoices in the branch being viewed) · // 138: (137 again — demo invoices on customer families only) · // 137: (136 again — demo invoices on every second customer family) · // 136: (135 again — the demo invoices go to families the list really shows) · // 135: the demo invoices follow the first families of the list · // 134: demo — a few sent-and-unpaid invoices with pay-by dates (Invoice column on Student / Family) · // 133: families are stored as "[name] Family" (withFamilyNames, saved data renamed in place) · // 132: Special Period parent messages (periodSent) · 131: session credits (sessionCredits) · // 130: system audit log (systemLogs) · 129: invoices keep the bank account they had when sent / paid (bankSnapshot) · 128: demo pay slips on every transfer (kept data, `slip` added) · 127: the Nockacademy main account carries its saved QR image · 126: central Bank Accounts in Settings › System › การเงิน (saved data kept) · 125: Nock Academy exam subjects (8, basic / additional) in the exam demo ·  124: exam demo with school-style full marks (30 / 40 / 60) ·  123: school exam results demo (kept data, results added) ·  122: a few Thonglor families have a birthday today (the cake beside the name) ·  // 121: demo Course Summary + session-note texts follow the course's subject (refreshed in place) · 120: the demo Course Summary texts are longer, under headings (refreshed in place) · 119: a LINE-linked family gets a sent, long Course Summary (saved data kept) · 118: every branch gets the sample PromptPay ID (payment QR on every branch's invoice) · 117: Thonglor gets a sample PromptPay ID for the invoice payment QR (kept data, one field added) · 116: document numbers in the new format — saved data is KEPT and renumbered (renumberDocuments), not reseeded · 115: 115: form builder round 2 — system forms in steps / groups / tied data, the camp form in 3 steps · 114: (113 again — system forms show their real choices) · 113: form builder — system forms + 2 company forms with answers · 112: every survey child has a teacher (demo teacher scores) · 111: some survey answers pick "อื่นๆ" (with text) · 110: parent survey answers in the shape of the school's real form · 109: Test / Trial appointment records for the history leads (funnel by way) · 106–108: (105 again — more second courses, repeated course breaks, their check-ins summarised) · 105: second courses (kept / dropped / bought again) + course check-ins with a long break — Reports' course trend · 104: (103 again — finished) · 103: sample leads spread over each branch's admins / managers / teachers (Members Conversion rate) · 102: fresh browsers start with the transport demo too (were missing vans / drivers / riders) · 101: Thonglor bus homes in two bunches + 1 family without a home pin (location analysis) · 100: (99 again — Both run named รับ-ส่ง) · 99: Thonglor — 2 vans + 2 zones + Saturday Both trip (owner) · 98: (97 again — both Saturday vans run Both) · 97: Bus Route rebuild — drivers as staff (one outsource), Saturday Both run at Sriracha · 96: (95 again — finished demo) · 95: Sriracha — 2 vans, zones North / South · 94: transport demo — each rider on their own paid bus invoice · 93: Transport — a van, a dozen children riding at Thonglor, busTrips · 92: demo child rides the bus on Math days only (English days open to ask for a ride) · 91: demo child with classes for LINE-linked families (parent app) · 90: Liclass bus — branch pin, fee distance bands, bus runs · 89: Note Calendar (ถาวร / ชั่วคราว) replaces the free-text session notes · 88: demo exit notices all "sent" · 87: 3 open exit notices · 86: course history capped at 8 sessions (storage size) · 85: course-history check per course · 84: + running rounds · 83: finished courses with a Course Summary get their session history · 82: per-subject levels in Bundle sessions · 80–81: Bundle demo students sit in the combo class for 3 months (charts) · 79: 1–5 understanding on session summaries + Bundle notes per subject · 78: Dev statuses กำลังทำ / เสร็จแล้ว / ไม่ทำ / เก็บไว้ก่อน · 77: images on Nock + Dev tickets · 76: คำถามถึง Dev examples · 75: Developer role + เรื่องถึง Dev · 74: Nock answers per person + thumbs per answer · 73: Nock locations + knowledge = answered questions + votes · 72: Nock question bank + knowledge · 71: Summer Memo + Summer course + paid Summer invoice · 68–70: session summaries in every stage this week + sample Course Summaries (Single + Bundle) · 65–67: names without titles, parent relationship, phones without dashes, subject colours · 61: real branches (owner 2026-10-07) · 62: CB = ตึกน้ำ · 63: sample schools · 64: schools from the Ministry list
-      migrate: (old, from) => withInvoiceFollowDemo(withFamilyNames(withPeriodSent(withSessionCredits(withSystemLogs(Bank.withBankSnapshots(withDemoSlips(withBankAccounts(withExamDemo(withBirthdayDemo((from >= 115 && old ? withLinkedCourseSummary(withSamplePromptPay(from === 115 ? Bill.renumberDocuments(old as unknown as Store) : (old as unknown as Store))) : ({ ...withLinkedCourseSummary(withTransportDemo(withLinkedFamilyDemo(keepLineLinks(old as Partial<Store> | undefined, buildSeed())))), userId: "u_nock", branchId: "br_thl", clockOffset: 0 }) as unknown as Store))))))))))),
+      version: 141, // 141: demo invoice numbers use the real running rule (nextInvoiceNumber, oldest first — no more INV-DEMO-n) · // 140: demo invoices of the current month, one of every kind (withInvoiceMonthDemo) · // 139: (138 again — demo invoices in the branch being viewed) · // 138: (137 again — demo invoices on customer families only) · // 137: (136 again — demo invoices on every second customer family) · // 136: (135 again — the demo invoices go to families the list really shows) · // 135: the demo invoices follow the first families of the list · // 134: demo — a few sent-and-unpaid invoices with pay-by dates (Invoice column on Student / Family) · // 133: families are stored as "[name] Family" (withFamilyNames, saved data renamed in place) · // 132: Special Period parent messages (periodSent) · 131: session credits (sessionCredits) · // 130: system audit log (systemLogs) · 129: invoices keep the bank account they had when sent / paid (bankSnapshot) · 128: demo pay slips on every transfer (kept data, `slip` added) · 127: the Nockacademy main account carries its saved QR image · 126: central Bank Accounts in Settings › System › การเงิน (saved data kept) · 125: Nock Academy exam subjects (8, basic / additional) in the exam demo ·  124: exam demo with school-style full marks (30 / 40 / 60) ·  123: school exam results demo (kept data, results added) ·  122: a few Thonglor families have a birthday today (the cake beside the name) ·  // 121: demo Course Summary + session-note texts follow the course's subject (refreshed in place) · 120: the demo Course Summary texts are longer, under headings (refreshed in place) · 119: a LINE-linked family gets a sent, long Course Summary (saved data kept) · 118: every branch gets the sample PromptPay ID (payment QR on every branch's invoice) · 117: Thonglor gets a sample PromptPay ID for the invoice payment QR (kept data, one field added) · 116: document numbers in the new format — saved data is KEPT and renumbered (renumberDocuments), not reseeded · 115: 115: form builder round 2 — system forms in steps / groups / tied data, the camp form in 3 steps · 114: (113 again — system forms show their real choices) · 113: form builder — system forms + 2 company forms with answers · 112: every survey child has a teacher (demo teacher scores) · 111: some survey answers pick "อื่นๆ" (with text) · 110: parent survey answers in the shape of the school's real form · 109: Test / Trial appointment records for the history leads (funnel by way) · 106–108: (105 again — more second courses, repeated course breaks, their check-ins summarised) · 105: second courses (kept / dropped / bought again) + course check-ins with a long break — Reports' course trend · 104: (103 again — finished) · 103: sample leads spread over each branch's admins / managers / teachers (Members Conversion rate) · 102: fresh browsers start with the transport demo too (were missing vans / drivers / riders) · 101: Thonglor bus homes in two bunches + 1 family without a home pin (location analysis) · 100: (99 again — Both run named รับ-ส่ง) · 99: Thonglor — 2 vans + 2 zones + Saturday Both trip (owner) · 98: (97 again — both Saturday vans run Both) · 97: Bus Route rebuild — drivers as staff (one outsource), Saturday Both run at Sriracha · 96: (95 again — finished demo) · 95: Sriracha — 2 vans, zones North / South · 94: transport demo — each rider on their own paid bus invoice · 93: Transport — a van, a dozen children riding at Thonglor, busTrips · 92: demo child rides the bus on Math days only (English days open to ask for a ride) · 91: demo child with classes for LINE-linked families (parent app) · 90: Liclass bus — branch pin, fee distance bands, bus runs · 89: Note Calendar (ถาวร / ชั่วคราว) replaces the free-text session notes · 88: demo exit notices all "sent" · 87: 3 open exit notices · 86: course history capped at 8 sessions (storage size) · 85: course-history check per course · 84: + running rounds · 83: finished courses with a Course Summary get their session history · 82: per-subject levels in Bundle sessions · 80–81: Bundle demo students sit in the combo class for 3 months (charts) · 79: 1–5 understanding on session summaries + Bundle notes per subject · 78: Dev statuses กำลังทำ / เสร็จแล้ว / ไม่ทำ / เก็บไว้ก่อน · 77: images on Nock + Dev tickets · 76: คำถามถึง Dev examples · 75: Developer role + เรื่องถึง Dev · 74: Nock answers per person + thumbs per answer · 73: Nock locations + knowledge = answered questions + votes · 72: Nock question bank + knowledge · 71: Summer Memo + Summer course + paid Summer invoice · 68–70: session summaries in every stage this week + sample Course Summaries (Single + Bundle) · 65–67: names without titles, parent relationship, phones without dashes, subject colours · 61: real branches (owner 2026-10-07) · 62: CB = ตึกน้ำ · 63: sample schools · 64: schools from the Ministry list
+      migrate: (old, from) => withInvoiceMonthDemo(withInvoiceFollowDemo(withFamilyNames(withPeriodSent(withSessionCredits(withSystemLogs(Bank.withBankSnapshots(withDemoSlips(withBankAccounts(withExamDemo(withBirthdayDemo((from >= 115 && old ? withLinkedCourseSummary(withSamplePromptPay(from === 115 ? Bill.renumberDocuments(old as unknown as Store) : (old as unknown as Store))) : ({ ...withLinkedCourseSummary(withTransportDemo(withLinkedFamilyDemo(keepLineLinks(old as Partial<Store> | undefined, buildSeed())))), userId: "u_nock", branchId: "br_thl", clockOffset: 0 }) as unknown as Store)))))))))))),
       // persist data + UI state only, never the action functions
       partialize: (s) => Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== "function")) as Partial<Store>,
     },
@@ -4913,12 +4913,85 @@ function withInvoiceFollowDemo(s: Store): Store {
     const t = paid.find((i) => i.studentId === kid.id) ?? paid.find((i) => i.branchId === kid.branchId) ?? paid[0]
     if (!t) return []
     return [{
-      ...t, id: `inv_follow_${n}`, studentId: kid.id, branchId: kid.branchId, number: `INV-DEMO-${n + 1}`, status: "sent" as const, payments: [], rejectedPayments: undefined, receiptNumber: undefined, receiptDelivery: undefined, receiptMerges: undefined,
+      ...t, id: `inv_follow_${n}`, studentId: kid.id, branchId: kid.branchId, number: "#", status: "sent" as const, payments: [], rejectedPayments: undefined, receiptNumber: undefined, receiptDelivery: undefined, receiptMerges: undefined,
       bundleId: undefined, withEnroll: undefined, agreement: undefined, creditsUsed: undefined, busExtras: undefined, duplicatedFrom: undefined, forced: undefined,
       noteToParent: "ค่าเรียนเดือนนี้ — โอนภายในกำหนดนะคะ", createdAt: `${day(-3)}T09:00:00.000Z`, sentAt: `${day(-2)}T10:00:00.000Z`, delivery: "delivered" as const, deliveryError: undefined, dueDate: day(sp.due),
     } as Invoice]
   })
-  return made.length ? { ...s, invoices: [...keep, ...made] } : s
+  return made.length ? { ...s, invoices: [...keep, ...numberInOrder(s, keep, made)] } : s
+}
+
+/**
+ * owner 2026-12-01: demo invoices of THIS month, one of every kind — single · set · draft / pending (no number) · approved / sent (numbered) · due soon / overdue / no due date ·
+ * paid · void (with and without a number) · every icon (Special Period · bus · exam · discount · concession). Modelled on a paid invoice of the branch, dated relative to today.
+ */
+function withInvoiceMonthDemo(s: Store): Store {
+  const now = new Date(Date.now() + (s.clockOffset ?? 0))
+  const today = toDateStr(now)
+  const day = (n: number) => addDays(today, n)
+  const monthStart = `${today.slice(0, 8)}01`
+  const created = (k: number) => { const d = day(-k); return d < monthStart ? monthStart : d }
+  const keep = (s.invoices ?? []).filter((i) => !i.id.startsWith("inv_month_"))
+  const paid = keep.filter((i) => i.status === "paid" && !i.bundleId && i.lines.length > 0)
+  const branchId = s.branchId ?? "br_thl"
+  const t = paid.find((i) => i.branchId === branchId) ?? paid[0]
+  if (!t) return s
+  const leadSet = leadSets({ students: s.students, leads: s.leads, invoices: keep, entitlements: s.entitlements })
+  const fams = [...s.families].filter((f) => !f.archived && !leadSet.familyIds.has(f.id)).sort((a, b) => People.familyShortName(a.name).localeCompare(People.familyShortName(b.name), "th"))
+  const kidsOf = (fid: ID) => s.students.filter((k) => k.familyId === fid && !k.archived && k.branchId === branchId)
+  const singles = fams.filter((f) => kidsOf(f.id).length > 0).filter((_, i) => i % 2 === 1).map((f) => kidsOf(f.id)[0])
+  const siblings = fams.filter((f) => kidsOf(f.id).length >= 2).map((f) => kidsOf(f.id))
+  const summer = (s.branches.find((b) => b.id === branchId)?.specialPeriods ?? []).find((p) => p.id === "sp_summer")
+  const periodLine = summer ? [{ ...t.lines[0], id: "ln_month_period", courseId: "co_summer_eng", classIds: ["cl_summer_eng"], creditId: undefined, startDate: summer.from, periods: 1 }] : t.lines
+  const bus = [{ date: day(2), pickup: true, dropoff: true }, { date: day(4), pickup: true, dropoff: true }]
+  const exam = [{ feeId: "fee_mock", name: "Mock test", amount: 800 }]
+  const at = (d: DateStr, h: string) => `${d}T${h}:00.000Z`
+  type Over = Partial<Invoice>
+  const base = (n: number, kid: { id: ID; branchId: ID }, k: number, over: Over): Invoice => ({
+    ...t, id: `inv_month_${n}`, studentId: kid.id, branchId: kid.branchId, number: null, status: "draft", payments: [], rejectedPayments: undefined, receiptNumber: undefined,
+    receiptDelivery: undefined, receiptMerges: undefined, bundleId: undefined, withEnroll: undefined, agreement: undefined, creditsUsed: undefined, busExtras: undefined,
+    duplicatedFrom: undefined, forced: undefined, approvedBy: undefined, approvedAt: undefined, sentAt: undefined, delivery: undefined, deliveryError: undefined,
+    voidReason: undefined, voidNotifiedAt: undefined, bankSnapshot: undefined, bus: [], advance: [], promotionId: null, familyPromoPct: undefined, concession: null, pdf: "none",
+    noteToParent: "ค่าเรียนเดือนนี้ — โอนภายในกำหนดนะคะ", createdAt: at(created(k), "09:00"), dueDate: day(14), ...over,
+  } as Invoice)
+  const numbered = (n: number, k: number): Over => ({ number: "#", // numbered at the end, in the real running order
+     approvedBy: t.approvedBy ?? t.createdBy, approvedAt: at(created(k), "11:00") })
+  const sentOver = (n: number, k: number): Over => ({ ...numbered(n, k), status: "sent", sentAt: at(created(k), "12:00"), delivery: "delivered", pdf: "ready" })
+  const one = (i: number) => singles[i % Math.max(1, singles.length)]
+  const made: Invoice[] = []
+  const add = (inv: Invoice | undefined) => { if (inv) made.push(inv) }
+  const single = (n: number, i: number, k: number, over: Over) => { const kid = one(i); if (kid) add(base(n, kid, k, over)) }
+  single(0, 0, 0, { status: "draft", bus })                                                        // draft · no number · bus icon
+  single(1, 1, 0, { status: "pending_approval", advance: exam })                                     // waiting for approval · no number · exam icon
+  single(2, 2, 1, { ...numbered(2, 1), status: "approved", lines: periodLine, dueDate: day(10) })    // approved, not sent · Special Period icon
+  single(3, 3, 1, { ...sentOver(3, 1), familyPromoPct: 10, dueDate: day(12) })                       // sent · due far (grey) · discount
+  single(4, 4, 2, { ...sentOver(4, 2), concession: { amount: 500, remark: "ส่วนลดพิเศษผู้บริหาร" }, dueDate: day(5) }) // due in 5 days (yellow) · concession
+  single(5, 5, 2, { ...sentOver(5, 2), bus, advance: exam, dueDate: day(1) })                        // due tomorrow (red) · bus + exam
+  single(6, 6, 3, { ...sentOver(6, 3), dueDate: day(-4) })                                           // OVERDUE
+  single(7, 7, 3, { ...sentOver(7, 3), lines: periodLine, bus, advance: exam, familyPromoPct: 10, dueDate: day(20) }) // every icon
+  single(8, 8, 4, { ...sentOver(8, 4), dueDate: undefined })                                         // an old invoice — no due date
+  const paidKid = one(9)
+  if (paidKid) add(base(9, paidKid, 4, { ...sentOver(9, 4), status: "paid", payments: t.payments.map((p) => ({ ...p, recordedAt: at(day(-1), "14:00"), paidOn: day(-1) })) as Invoice["payments"], receiptNumber: "#", receiptDelivery: "delivered" }))
+  single(10, 10, 5, { ...numbered(10, 5), status: "void", voidReason: "ออกผิดคอร์ส — ออกใบใหม่แทน" })   // void WITH a number
+  single(11, 11, 5, { status: "void", voidReason: "ผู้ปกครองยกเลิกก่อนอนุมัติ" })                        // void WITHOUT a number
+  const [setA, setB] = siblings
+  if (setA) setA.slice(0, 2).forEach((kid, j) => add(base(12 + j, kid, 2, { ...sentOver(12 + j, 2), bundleId: "bun_month_1", dueDate: day(6), ...(j === 0 ? { bus } : { advance: exam }) })))   // a SET, sent
+  if (setB) setB.slice(0, 2).forEach((kid, j) => add(base(14 + j, kid, 1, { status: "draft", bundleId: "bun_month_2", familyPromoPct: 10 })))                                              // a SET, still a draft
+  return made.length ? { ...s, invoices: [...keep, ...numberInOrder(s, keep, made)] } : s
+}
+
+/** the real running number (rule `nextInvoiceNumber`: per business + branch + day, 3 digits), oldest first — a "#" number is filled in; a receipt takes its invoice's number as RC-… */
+function numberInOrder(s: Store, existing: Invoice[], made: Invoice[]): Invoice[] {
+  const taken = existing.map((i) => i.number)
+  const out = [...made].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id, "en", { numeric: true })).map((inv) => {
+    if (inv.number !== "#") return inv
+    const branch = s.branches.find((b) => b.id === inv.branchId)
+    if (!branch) return inv
+    const number = Bill.nextInvoiceNumber("INV", branch, inv.createdAt.slice(0, 10), taken)
+    taken.push(number)
+    return { ...inv, number, receiptNumber: inv.receiptNumber === "#" ? number.replace(/^INV/, "RC") : inv.receiptNumber }
+  })
+  return made.map((m) => out.find((o) => o.id === m.id) ?? m)
 }
 
 function withPeriodSent(s: Store): Store {

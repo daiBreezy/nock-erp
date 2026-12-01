@@ -379,4 +379,7 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "ใบแจ้งหนี้ของ": { en: "Invoice of", ja: "請求書：" },
   "· อยู่ในชุดของ {0}": { en: "· in the set of {0}", ja: "・{0}のセットに含まれます" },
   "ลบใบแจ้งหนี้ทั้งชุดแล้ว": { en: "The whole invoice set was deleted", ja: "請求書セットを全体削除しました" },
+  "ส่วนลดพิเศษผู้บริหาร": { en: "Special executive discount", ja: "役員特別割引" },
+  "ออกผิดคอร์ส — ออกใบใหม่แทน": { en: "Issued for the wrong course — reissued", ja: "コースの誤りのため再発行" },
+  "ผู้ปกครองยกเลิกก่อนอนุมัติ": { en: "Parent cancelled before approval", ja: "承認前に保護者が取り消し" },
 }

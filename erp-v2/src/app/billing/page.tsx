@@ -176,10 +176,10 @@ function BillingPage() {
         <ChevronDownIcon className={cn("size-5 transition-transform", openGroups.includes(inv.bundleId!) && "rotate-180")} />
       </Button>
     ) : inv.status === "draft" && inv.pdf !== "ready" ? <AddPdfTile inv={inv} /> : <InvThumb id={inv.id} />) },
-    { id: "number", label: "เลขที่", width: "130px", sort: "number", required: true, className: "font-medium tabular-nums", cell: ({ inv, group, member }) => (
+    { id: "number", label: "เลขที่", width: "112px", sort: "number", required: true, className: "text-xs tabular-nums text-foreground/70", cell: ({ inv, group, member }) => (
       <span className="flex items-center gap-1">
         <span className="min-w-0 flex-1">{inv.number ? <MidText text={inv.number} head={3} tail={10} /> : <span className="text-muted-foreground">—</span>}</span>
-        {group ? <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-semibold text-primary">{group.length} ใบ</span>
+        {group ? <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-semibold text-primary">{group.length}</span>
           : !member && inv.bundleId && bundles.get(inv.bundleId) && <BundleChip inv={inv} members={bundles.get(inv.bundleId)!} students={students} />}
       </span>
     ) },
@@ -189,11 +189,11 @@ function BillingPage() {
     { id: "branch", label: "สาขา", width: "72px", cell: ({ inv }) => <BranchCode code={scope.code(inv.branchId)} /> },
     { id: "grade", label: "ชั้น", width: "76px", sort: "grade", cell: ({ student, group }) => !group && student && <GradeCell grade={student.grade} tone={gradeTone(student.grade)} /> },
     // owner 2026-11-30: two lines — the title on top, small icons below (bus · book · exam · special period); hover = detail, click = filter
-    { id: "lines", label: "รายการ", width: "280px", className: "text-muted-foreground", cell: (r) => <ItemCell title={r.group ? r.group.map(titleOf).join(" · ") : titleOf(r)} facts={r.group ? combineFacts(r.group.map((g) => g.facts)) : r.facts} picked={picked} onPick={togglePick} /> },
+    { id: "lines", label: "รายการ", width: "340px", className: "text-muted-foreground", cell: (r) => <ItemCell title={r.group ? r.group.map(titleOf).join(" · ") : titleOf(r)} facts={r.group ? combineFacts(r.group.map((g) => g.facts)) : r.facts} picked={picked} onPick={togglePick} /> },
     // owner 2026-11-30: what the parent pays on top; when something lowered it the full price is struck through below, with the icons of what lowered it (discount · concession · credit)
-    { id: "total", label: "ยอด", width: "120px", sort: "total", align: "right", className: "font-medium tabular-nums", cell: (r) => <AmountCell facts={r.group ? combineFacts(r.group.map((g) => g.facts)) : r.facts} /> },
+    { id: "total", label: "ยอด", width: "92px", sort: "total", align: "right", className: "font-medium tabular-nums", cell: (r) => <AmountCell facts={r.group ? combineFacts(r.group.map((g) => g.facts)) : r.facts} /> },
     // owner 2026-10-07: the old "การส่ง / เงิน" column folded in — a small icon after the status, hover = what's wrong
-    { id: "status", label: "สถานะ", width: "150px", sort: "status", align: "right", cell: ({ inv: own, toConfirm, group }) => {
+    { id: "status", label: "สถานะ", width: "112px", sort: "status", align: "right", cell: ({ inv: own, toConfirm, group }) => {
       // a set shows its least-advanced member's status (+ how many are at it)
       const inv = group ? group.map((g) => g.inv).sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status))[0] : own
       const same = group ? group.filter((g) => g.inv.status === inv.status).length : 0
