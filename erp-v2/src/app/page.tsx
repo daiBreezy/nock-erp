@@ -333,6 +333,23 @@ export default function DashboardPage() {
     const stuDelta = stuNow - stuFirst
     const stuLy = stuPts[stuPts.length - 1]?.prev ?? 0
     const stuChange = stuLy > 0 ? ((stuNow - stuLy) / stuLy) * 100 : null
+    // new leads in the window (+ how many of them enrolled) and students coming in / going out (events: new + returning = in, lost = out)
+    const leadDates = leads.map((l) => l.createdAt.slice(0, 10))
+    const cumCount = (dates: string[], from: string, sign = 1) => cumulativeByDay(dates.map((date) => ({ date, total: sign })), from, mvDays, mvDays)
+    const leadCum = cumCount(leadDates, mvFrom), leadCumLy = cumCount(leadDates, yearAgo(mvFrom))
+    const leadPts: TrendPoint[] = leadCum.map((value, i) => ({ date: addDays(mvFrom, i), value, prev: leadCumLy[i] }))
+    const leadWin = leadCum[leadCum.length - 1] ?? 0, leadLy = leadCumLy[leadCumLy.length - 1] ?? 0
+    const leadChange = leadLy > 0 ? ((leadWin - leadLy) / leadLy) * 100 : null
+    const leadsInWin = leads.filter((l) => l.createdAt.slice(0, 10) >= mvFrom)
+    const leadWon = leadsInWin.filter((l) => l.stage === "enrolled").length
+    const leadToday = leadDates.filter((d) => d === today).length
+    const inDates = events.filter((e) => e.kind === "new" || e.kind === "returning").map((e) => e.date), outDates = events.filter((e) => e.kind === "lost").map((e) => e.date)
+    const flowAt = (from: string) => { const a = cumCount(inDates, from), b = cumCount(outDates, from); return a.map((v, i) => v - b[i]) }
+    const flowNet = flowAt(mvFrom), flowNetLy = flowAt(yearAgo(mvFrom))
+    const flowPts: TrendPoint[] = flowNet.map((value, i) => ({ date: addDays(mvFrom, i), value, prev: flowNetLy[i] }))
+    const flowIn = cumCount(inDates, mvFrom).at(-1) ?? 0, flowOut = cumCount(outDates, mvFrom).at(-1) ?? 0
+    const flowSum = flowIn - flowOut
+    const signed = (n: number) => `${n > 0 ? "+" : ""}${n}`
     const goal = revenueGoal(revRows, today)
     const yrStart = `${today.slice(0, 4)}-01-01`
     const yearDays = new Date(Number(today.slice(0, 4)), 1, 29).getDate() === 29 ? 366 : 365
@@ -425,6 +442,10 @@ export default function DashboardPage() {
               sub={<>{revToday > 0 ? <span className="font-medium text-success-ink">+{baht(revToday)}</span> : <span>{baht(0)}</span>} {tx("วันนี้")} · {tx("{0} วันที่ผ่านมา", [mvDays])}</>} />
             <TrendCard title="นักเรียนกำลังเรียน" value={String(stuNow)} up={stuChange === null ? stuDelta >= 0 : stuChange >= 0} change={stuChange} points={stuPts} fmt={(n) => `${n} ${tx("คน")}`}
               sub={<><span className={cn("font-medium", stuDelta >= 0 ? "text-success-ink" : "text-danger-ink")}>{stuDelta > 0 ? "+" : ""}{stuDelta}</span> {tx("จาก {0} วันก่อน", [mvDays])}</>} />
+            <TrendCard title="Lead ใหม่" value={String(leadWin)} up={leadChange === null || leadChange >= 0} change={leadChange} points={leadPts} fmt={(n) => String(n)}
+              sub={<>{leadToday > 0 && <span className="font-medium text-success-ink">+{leadToday} {tx("วันนี้")} · </span>}{tx("ปิดได้ {0} ({1}%)", [leadWon, leadWin ? Math.round((leadWon / leadWin) * 100) : 0])}</>} />
+            <TrendCard title="นักเรียนเข้า–ออก" value={signed(flowSum)} up={flowSum >= 0} change={null} points={flowPts} fmt={signed}
+              sub={tx("เข้า {0} · ออก {1}", [flowIn, flowOut])} />
           </div>
         </section>
 

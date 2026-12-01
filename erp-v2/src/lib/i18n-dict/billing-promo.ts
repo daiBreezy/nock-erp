@@ -490,4 +490,8 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "เดือนไหนได้เกินหรือขาด ส่วนของเดือนถัดไปจะปรับตามอัตโนมัติ": { en: "A month that comes in over or under adjusts the next months' share automatically", ja: "超過・不足は次月以降の目安に自動で反映されます" },
   "ปีนี้": { en: "This year", ja: "今年" },
   "ปีที่แล้ว": { en: "Last year", ja: "昨年" },
+  "Lead ใหม่": { en: "New leads", ja: "新規リード" },
+  "นักเรียนเข้า–ออก": { en: "Students in / out", ja: "生徒の入・退" },
+  "ปิดได้ {0} ({1}%)": { en: "Won {0} ({1}%)", ja: "成約 {0}（{1}%）" },
+  "เข้า {0} · ออก {1}": { en: "In {0} · out {1}", ja: "入 {0} · 退 {1}" },
 }
