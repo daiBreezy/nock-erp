@@ -376,7 +376,7 @@ export default function DashboardPage() {
         </KpiRow>
 
         {/* tier 2 · the work — the HERO: big numbers, strong shadow, an accent edge; every row opens the place where it is done */}
-        <section className="flex flex-1 flex-col gap-5">
+        <section className="@container flex flex-1 flex-col gap-5">
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-xl font-semibold">{tx("ต้องทำ")}</h2>
             <span className="rounded-full bg-foreground px-2.5 py-0.5 text-sm font-semibold tabular-nums text-background">{openWork}</span>
@@ -407,12 +407,12 @@ export default function DashboardPage() {
               "ผลกระทบ" is not a cell — it sits to the right of today's classes below (owner 2026-12-01) */}
           {/* owner 2026-12-01: no card, no shadow, no line under a header — spacing carries the structure; only the hairlines BETWEEN the sections stay (gap-px on a border-coloured ground, cells on the page colour) */}
           <div className="flex flex-1 flex-col sm:-mx-5">
-            <div className={cn("grid flex-1 items-stretch gap-px bg-border sm:grid-cols-2", deskPiles.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
+            <div className={cn("grid flex-1 items-stretch gap-px bg-border @3xl:grid-cols-2", deskPiles.length === 4 ? "@6xl:grid-cols-4" : "@6xl:grid-cols-3")}>
               {deskPiles.map((p, i) => {
                 const last = i === deskPiles.length - 1
                 const cols = deskPiles.length === 4 ? 4 : 3
                 const rest = deskPiles.length % cols
-                const span = last ? cn(deskPiles.length % 2 === 1 && "sm:col-span-2", rest === 0 ? "lg:col-span-1" : rest === 1 ? (cols === 4 ? "lg:col-span-1" : "lg:col-span-3") : rest === 2 ? "lg:col-span-2" : "lg:col-span-1") : undefined
+                const span = last ? cn(deskPiles.length % 2 === 1 && "@3xl:col-span-2", rest === 0 ? "@6xl:col-span-1" : rest === 1 ? (cols === 4 ? "@6xl:col-span-1" : "@6xl:col-span-3") : rest === 2 ? "@6xl:col-span-2" : "@6xl:col-span-1") : undefined
                 return (
                   <PileCard key={p.key} pile={p} hero cell className={span}
                     leading={p.key === "classroom" && classesRow.total > 0 ? (
