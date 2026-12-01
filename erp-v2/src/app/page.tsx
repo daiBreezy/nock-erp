@@ -2,7 +2,7 @@
 import { RolloverDialog, useRolloverNotice } from "@/components/students/rollover-banner"
 import Link from "next/link"
 import { useState } from "react"
-import { BanknoteIcon, CalendarDaysIcon, ChevronRightIcon, GraduationCapIcon, RefreshCwIcon, UserSearchIcon, WalletIcon } from "lucide-react"
+import { BanknoteIcon, CalendarDaysIcon, ChevronRightIcon, GraduationCapIcon, RefreshCwIcon, UserSearchIcon } from "lucide-react"
 import { KpiRow, Page, PageHeader, RangeStepper, Segmented } from "@/components/app/page-layout"
 import { useBranchScope } from "@/components/app/branch-scope"
 import { SessionSheet } from "@/components/app/session-sheet"
@@ -14,6 +14,7 @@ import { DaySessions } from "@/components/dashboard/day-sessions"
 import { Pulse, type PulseData } from "@/components/dashboard/pulse"
 import { ActivityButton } from "@/components/dashboard/activity-box"
 import { ImpactButton } from "@/components/dashboard/impact-button"
+import { FinanceKpi } from "@/components/dashboard/finance-kpi"
 import { MyPerformance } from "@/components/dashboard/my-performance"
 import { LeadStages, type StageCount } from "@/components/dashboard/lead-stages"
 import { GoalLine } from "@/components/dashboard/goal-line"
@@ -21,7 +22,7 @@ import { TrendCard, type TrendPoint } from "@/components/dashboard/trend-card"
 import { Delta, fmtShort } from "@/components/reports/charts"
 import { Button } from "@/components/ui/button"
 import { buildActivity } from "@/domain/rules/activity"
-import { kpiMoney } from "@/components/app/kpi"
+import { KpiGroup, kpiMoney } from "@/components/app/kpi"
 import { KpiV } from "@/components/app/kpi-v"
 import { PaceLines, PlanBar, ShareBar, StageBar, TipRows } from "@/components/app/kpi-visuals"
 import { cumulativeByDay, monthBounds, revenueGoal } from "@/domain/rules/kpi-series"
@@ -365,15 +366,14 @@ export default function DashboardPage() {
         <div className="flex min-h-[calc(100svh-11rem)] flex-col gap-10 pt-2">
         {rolloverOpen && <RolloverDialog branchId={branch.id} onClose={() => setRolloverOpen(false)} />}
 
-        {/* tier 1 · a glance: money in · money still owed · people being chased · who must renew */}
-        <KpiRow>
-          <KpiV icon={BanknoteIcon} label={tx("รายรับเดือนนี้")} value={kpiMoney(monthRev)}
-            sub={monthChange !== null && isFinite(monthChange) ? <Delta value={Math.round(monthChange)} /> : null} />
-          <KpiV icon={WalletIcon} label={tx("เงินรอชำระ")} value={kpiMoney(owedWaiting + owedSoon + owedLate)}
-            sub={owedLate > 0 ? <span className="text-danger-ink">{tx("เลยกำหนด {0}", [fmtMoney(owedLate)])}</span> : tx("ยังไม่มีใบเลยกำหนด")} />
-          <KpiV icon={UserSearchIcon} label={tx("ลีดที่กำลังตาม")} value={activeLeads.length} sub={tx("เข้ามาเดือนนี้ {0}", [monthLeads])} />
-          <KpiV icon={RefreshCwIcon} label={tx("รอต่อคอร์ส")} value={renewalNow} sub={renewalUrgent > 0 ? <span className="text-warning-ink">{tx("ด่วน {0}", [renewalUrgent])}</span> : tx("ไม่มีรายด่วน")} />
-        </KpiRow>
+        {/* tier 1 · a glance (owner 2026-12-01): ONE big finance card (2 columns × 2 rows: money in + money owed + how close the owed money is to its due date); beside it two small cards, stacked */}
+        <div className="@container">
+          <KpiGroup className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
+            <FinanceKpi className="col-span-2 @3xl:row-span-2" received={monthRev} change={monthChange !== null && isFinite(monthChange) ? monthChange : null} waiting={owedWaiting} soon={owedSoon} late={owedLate} />
+            <div className="@3xl:col-span-2"><KpiV icon={UserSearchIcon} label={tx("ลีดที่กำลังตาม")} value={activeLeads.length} sub={tx("เข้ามาเดือนนี้ {0}", [monthLeads])} /></div>
+            <div className="@3xl:col-span-2"><KpiV icon={RefreshCwIcon} label={tx("รอต่อคอร์ส")} value={renewalNow} sub={renewalUrgent > 0 ? <span className="text-warning-ink">{tx("ด่วน {0}", [renewalUrgent])}</span> : tx("ไม่มีรายด่วน")} /></div>
+          </KpiGroup>
+        </div>
 
         {/* tier 2 · the work — the HERO: big numbers, strong shadow, an accent edge; every row opens the place where it is done */}
         <section className="@container flex flex-1 flex-col gap-5">

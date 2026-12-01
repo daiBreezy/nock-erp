@@ -505,4 +505,6 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "นักเรียนทั้งหมด": { en: "All students", ja: "全生徒" },
   "ออก ÷ นักเรียนทั้งหมด": { en: "Left ÷ all students", ja: "退会 ÷ 全生徒" },
   "เร่งด่วน {0}": { en: "Urgent {0}", ja: "緊急 {0}" },
+  "รับแล้วเดือนนี้": { en: "Received this month", ja: "今月の入金" },
+  "เทียบเดือนก่อน วันเดียวกัน": { en: "vs same day last month", ja: "前月同日比" },
 }
