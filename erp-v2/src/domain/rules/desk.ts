@@ -12,7 +12,7 @@ export interface PileDef { key: PileKey; title: string; /** topic keys in story 
 
 export const PILES: PileDef[] = [
   { key: "classroom", title: "ห้องเรียน", stages: ["no_teacher", "conflict", "teacher_leave", "leave7", "summary_approve"], hints: ["hint_lesson", "hint_student"] },
-  { key: "finance", title: "การเงิน", stages: ["invoice_approve", "invoice_sent_waiting", "invoice_due_soon", "invoice_overdue", "unconfirmed", "creditnote_approve", "credit_open"] },
+  { key: "finance", title: "การเงิน", stages: ["invoice_approve", "invoice_sent_waiting", "invoice_due_soon", "invoice_overdue", "unconfirmed", "creditnote_approve", "cc_decide", "cc_writeoff", "cc_noinvoice", "credit_open"] },
   { key: "customer", title: "Customer", stages: ["ending7", "renewal", "parent_requests", "form_waiting", "exiting", "survey_call", "longleave7"] },
   { key: "lead", title: "Lead", stages: ["lead_new", "lead_follow_again", "lead_quiet", "trial_idle"] },
   // Special Periods + the yearly grade change — rendered by the page (they have their own rows), listed here so the overview strip counts them
@@ -20,7 +20,7 @@ export const PILES: PileDef[] = [
 ]
 
 /** work that is red on its own (the clock is running or someone is waiting on it) */
-export const RED_KEYS = new Set(["no_teacher", "conflict", "parent_requests", "invoice_overdue"])
+export const RED_KEYS = new Set(["no_teacher", "conflict", "parent_requests", "invoice_overdue", "cc_decide"])
 
 export interface PileStage { key: string; title: string; detail: string; count: number; urgent: number; red: boolean; href: string }
 export interface Pile { key: PileKey; title: string; stages: PileStage[]; /** rows with nothing left in them — shown faded at the bottom (owner 2026-11-27), never dropped */ done: PileStage[]; /** suggestions with something to suggest — not part of `total` */ hints: PileStage[]; total: number; urgent: number; /** anything red inside */ red: boolean }

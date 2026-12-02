@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Entitlement, Invoice } from "../types"
-import { creditAgeDays, creditCourseOn, creditOwedTotal, creditState, creditsAvailable, creditsOverdue, creditsOwed, validateCreditCourse } from "./credit"
+import { creditAgeDays, creditCourseOn, creditDue, creditOwedTotal, creditState, creditsAvailable, creditsOverdue, creditsOwed, validateCreditCourse } from "./credit"
 
 const ent = (id: string, over: Partial<Entitlement> = {}): Entitlement => ({
   id, studentId: "s1", courseId: "c1", subjects: ["คณิต"], classIds: ["k1"], invoiceId: null, kind: "subscription", from: "2026-11-01", to: "2026-11-30", sessionsTotal: 4,
@@ -62,5 +62,21 @@ describe("invoice next step (student panel)", () => {
     expect(step({ status: "paid" })?.todo).toBe("ออกใบเสร็จ")
     expect(step({ status: "paid", receiptNumber: "RC-1" })).toBeNull()
     expect(step({ status: "void" })).toBeNull()
+  })
+})
+
+describe("Credit Course follow-up by the invoice Due date (owner 2026-12-02)", () => {
+  const withDue = (status: Invoice["status"], dueDate?: string) => ({ ...inv("i1", status, "e1"), dueDate }) as unknown as Invoice
+  it("no invoice / draft / no pay-by date: only counts days since studying started", () => {
+    expect(creditDue(ent("e1"), [], "2026-11-05")).toMatchObject({ ageDays: 4, due: null, days: null, tone: "gray", text: "ติดมา 4 วัน · ยังไม่มีกำหนดชำระ" })
+    expect(creditDue(ent("e1"), [withDue("draft", "2026-11-20")], "2026-11-05").due).toBeNull()
+    expect(creditDue(ent("e1"), [withDue("pending_approval")], "2026-11-05").due).toBeNull()
+  })
+  it("with a Due date: days left / overdue, tone follows dueTone", () => {
+    const at = (today: string) => creditDue(ent("e1"), [withDue("sent", "2026-11-15")], today)
+    expect(at("2026-11-05")).toMatchObject({ days: 10, tone: "gray", text: "ติดมา 4 วัน · เหลือ 10 วัน" })
+    expect(at("2026-11-13")).toMatchObject({ days: 2, tone: "red" })
+    expect(at("2026-11-15").text).toBe("ติดมา 14 วัน · ครบกำหนดวันนี้")
+    expect(at("2026-11-18")).toMatchObject({ days: -3, tone: "red", text: "ติดมา 17 วัน · เลยกำหนด 3 วัน" })
   })
 })

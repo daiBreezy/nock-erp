@@ -60,7 +60,8 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Empty } from "@/components/app/empty"
 import { CreditTag } from "./credit-tag"
 import { CreditCourseDialog } from "@/components/billing/credit-course-dialog"
-import { creditCourseOn, creditAgeDays, creditOwedTotal, creditsOwed, creditState, CREDIT_REMIND_DAYS, invoiceOfCredit } from "@/domain/rules/credit"
+import { canApproveWriteOff, CC_DECIDE_DAYS, CC_STATE_LABEL, creditCourseOn, creditDue, creditOwedTotal, creditsOwed, creditState, invoiceOfCredit, writeOffRequester } from "@/domain/rules/credit"
+import { CreditDecisionDialog } from "@/components/billing/credit-decision-dialog"
 import { SpanTip } from "@/components/app/span-tip"
 
 export { STATUS_PILL } from "./student-status"
@@ -143,6 +144,8 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
   if (!stu) return null
   // Credit Course (owner 2026-11-19): studying now, the invoice is still to come
   const owed = creditsOwed(stu.id, ents, invoices)
+  // paused for non-payment but the invoice has since been paid → the "คืนสิทธิ์เข้าเรียน" button must still be reachable
+  const paidPaused = ents.filter((e) => e.studentId === stu.id && e.credit?.state === "paused" && e.invoiceId)
 
   const state = Att.studentState(stu, ents, leaves, today, renewalDays)
 
@@ -173,7 +176,7 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         {stu.exit && <div className="mb-4"><ExitPanel stu={stu} /></div>}
         {seg === "overview" && <StudentFormSnapshot stu={stu} />}
-        {seg === "overview" && owed.length > 0 && <CreditPanel stu={stu} owed={owed} today={today} onInvoice={(id) => setInvoice(id ?? "new")} />}
+        {seg === "overview" && (owed.length > 0 || paidPaused.length > 0) && <CreditPanel stu={stu} owed={owed} paidPaused={paidPaused} today={today} onInvoice={(id) => setInvoice(id ?? "new")} />}
         {seg === "overview" && <Overview stu={stu} ents={ents} today={today} status={state.status} onNotRenewing={() => setArchiving(true)} onHistory={() => { setClassSub("history"); setSeg("class") }} onEditLeave={(leave) => setLeaveDialog({ leave })} onOpenInvoice={(id) => setInvoice(id)} onFamily={() => (back ? back.onBack() : setFamilyOpen(true))} onOpenStudent={onOpenStudent} />}
         {seg === "class" && <ClassSeg kids={[stu]} ents={ents} sub={classSub} setSub={setClassSub} />}
         {seg === "billing" && <BillingSeg stu={stu} />}
@@ -263,7 +266,10 @@ function PendingInvoices({ stu, onOpen }: { stu: Student; onOpen: (id: ID) => vo
 }
 
 /** Credit Course card (owner 2026-11-19): what the student studies on credit — amount, how long, where the invoice is */
-function CreditPanel({ stu, owed, today, onInvoice }: { stu: Student; owed: Entitlement[]; today: string; onInvoice: (invoiceId?: ID) => void }) {
+function CreditPanel({ stu, owed, paidPaused, today, onInvoice }: { stu: Student; owed: Entitlement[]; paidPaused: Entitlement[]; today: string; onInvoice: (invoiceId?: ID) => void }) {
+  const [deciding, setDeciding] = useState<Entitlement | null>(null)
+  const resume = useStore((s) => s.resumeCreditStudy)
+  const decideWO = useStore((s) => s.decideCreditWriteOff)
   const me = useStore((s) => s.me())
   const courses = useStore((s) => s.courses)
   const invoices = useStore((s) => s.invoices)
@@ -279,7 +285,7 @@ function CreditPanel({ stu, owed, today, onInvoice }: { stu: Student; owed: Enti
       <ul className="divide-y divide-border">
         {owed.map((e) => {
           const on = invoiceOfCredit(e, invoices)
-          const age = creditAgeDays(e, today)
+          const due = creditDue(e, invoices, today)
           const by = staff.find((x) => x.id === e.credit!.by)
           return (
             <li key={e.id} className="space-y-0.5 py-2 text-sm">
@@ -288,18 +294,39 @@ function CreditPanel({ stu, owed, today, onInvoice }: { stu: Student; owed: Enti
                 <span className="tabular-nums font-semibold">{fmtMoney(e.credit!.amount)}</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                เรียน {fmtDate(e.from)} – {fmtDate(e.to, { year: true })} · เพิ่มเมื่อ {fmtDate(e.credit!.at.slice(0, 10))}{by ? ` โดย ${by.nickname ?? by.name}` : ""} · ค้างมา {age} วัน
+                เรียน {fmtDate(e.from)} – {fmtDate(e.to, { year: true })} · เพิ่มเมื่อ {fmtDate(e.credit!.at.slice(0, 10))}{by ? ` โดย ${by.nickname ?? by.name}` : ""} 
               </p>
-              <p className="text-xs text-muted-foreground">เหตุผล: {e.credit!.reason}</p>
+              <p className="text-xs text-muted-foreground">โน้ตนัดจ่าย: {e.credit!.reason}</p>
               <p className="flex flex-wrap items-center gap-1.5 text-xs">
                 {on ? (on.status === "draft" ? <Pill tone="gray">มีใบร่าง {on.number ?? ""}</Pill> : <Pill tone="amber">อยู่ในใบ {on.number ?? ""} · รอชำระ</Pill>) : <Pill tone="gray">ยังไม่ได้ออกใบแจ้งหนี้</Pill>}
-                {age >= CREDIT_REMIND_DAYS && <Pill tone="red">ค้างเกิน {CREDIT_REMIND_DAYS} วัน</Pill>}
+                <Pill tone={due.tone}>{due.text}</Pill>
+                {e.credit!.state && <Pill tone={e.credit!.state === "written_off" ? "gray" : "red"}>{CC_STATE_LABEL[e.credit!.state]}</Pill>}
+                {can(me, "billing.manage") && !e.credit!.state && <Button size="xs" variant={due.days !== null && due.days <= -CC_DECIDE_DAYS ? "default" : "outline"} onClick={() => setDeciding(e)}>ตัดสิน</Button>}
+                {can(me, "billing.manage") && e.credit!.state === "paused" && <Button size="xs" variant="outline" onClick={() => report(resume(e.id), (v) => `คืนสิทธิ์แล้ว — กลับเข้า ${v.restored} คาบ`)}>คืนสิทธิ์เข้าเรียน</Button>}
+                {e.credit!.state === "writeoff_pending" && canApproveWriteOff(me, writeOffRequester(e)) && (
+                  <>
+                    <Button size="xs" onClick={() => report(decideWO([e.id], true, "อนุมัติ"), "อนุมัติตัดหนี้เสียแล้ว — นักเรียนพักเรียน")}>อนุมัติหนี้เสีย</Button>
+                    <Button size="xs" variant="outline" onClick={() => { const n = window.prompt("เหตุผลที่ไม่อนุมัติ"); if (n) report(decideWO([e.id], false, n), "ไม่อนุมัติ — กลับเป็นค้างชำระตามเดิม") }}>ไม่อนุมัติ</Button>
+                  </>
+                )}
                 {on && can(me, "billing.view") && <Button size="xs" variant="outline" className="ml-auto" onClick={() => onInvoice(on.id)}><ReceiptIcon /> เปิดใบ</Button>}
               </p>
             </li>
           )
         })}
       </ul>
+      {paidPaused.length > 0 && (
+        <ul className="divide-y divide-border">
+          {paidPaused.map((e) => (
+            <li key={e.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
+              <span className="min-w-0 flex-1 truncate">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"} <span className="text-xs text-muted-foreground">· จ่ายแล้ว แต่ยังพักเรียนอยู่</span></span>
+              <Pill tone="red">{CC_STATE_LABEL.paused}</Pill>
+              {can(me, "billing.manage") && <Button size="xs" onClick={() => report(resume(e.id), (v) => `คืนสิทธิ์แล้ว — กลับเข้า ${v.restored} คาบ`)}>คืนสิทธิ์เข้าเรียน</Button>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {deciding && <CreditDecisionDialog ent={deciding} onClose={() => setDeciding(null)} />}
     </section>
   )
 }

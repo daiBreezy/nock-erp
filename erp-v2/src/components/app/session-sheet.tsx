@@ -40,7 +40,10 @@ import { can } from "@/domain/rules/permissions"
 import { canChangeTeachers, canMoveToClass, canUndoClassMove, canRescheduleStudent, findConflicts, hasEnded, mondayOf, movesOf, MOVE_UNDO_ACTION, RESCHEDULE_WEEKS, sessionState, subjectsOf, classCapacity, workState, WORK_LABEL, branchUsesSummary, branchLocksRescheduleWeek } from "@/domain/rules/scheduling"
 import * as Sum from "@/domain/rules/summaries"
 import { SUMMARY_STATUS_LABEL } from "@/domain/rules/summaries"
-import type { ID, LessonSummary, Seat, Session } from "@/domain/types"
+import type { ID, LessonSummary, Seat, Session, Student } from "@/domain/types"
+import { creditCourseOn, creditDue } from "@/domain/rules/credit"
+import { CreditTag } from "@/components/app/credit-tag"
+import { CreditCourseDialog } from "@/components/billing/credit-course-dialog"
 import { report } from "@/lib/feedback"
 import { useBranch, useEntitlements, useLookup, useNow } from "@/lib/hooks"
 import { useSidePanel } from "@/hooks/use-mobile"
@@ -439,6 +442,12 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
   const thisLeave = ledger.find((l) => l.sessionId === s.id)
   const usedQuota = ledger.filter((l) => l.quota).length
 
+  // owner 2026-12-02: a student studying before paying (CC) carries the badge + days to / past the invoice Due date, so the teacher and Admin see who to chase
+  const ccEnts = useStore((st) => st.entitlements).filter((e) => e.studentId === sid && e.credit && !e.invoiceId)
+  const ccInvoices = useStore((st) => st.invoices)
+  const ccToday = toDateStr(useNow(60_000))
+  const csCount = useStore((st) => st.sessionCredits ?? []).filter((c) => c.studentId === sid && c.status === "open").length
+  const ccWorst = ccEnts.length ? ccEnts.map((e) => creditDue(e, ccInvoices, ccToday)).sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999))[0] : null
   // the part of the class this student attends (1 of 2 hours) — this session, or every time
   const klass = classes.find((k) => k.id === s.classId)
   const seat = Seats.seatOf(s, sid, klass)
@@ -463,6 +472,8 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
             <Button variant="link" size="inline" type="button" onClick={() => onOpenStudent(sid)} className="truncate text-left text-base font-semibold text-foreground hover:text-foreground hover:underline">{stu?.nickname}</Button>
             {/* grade sits next to the name so the right side carries only the ⋮ (owner 2026-11-02) */}
             {stu?.grade && <span className={cn("shrink-0 rounded-full bg-muted px-1.5 py-px text-2xs font-semibold text-muted-foreground")}>{stu.grade}</span>}
+            {csCount > 0 && <span className="inline-flex shrink-0 items-center gap-1"><CreditTag kind="cs" /><span className="text-xs tabular-nums text-muted-foreground">×{csCount}</span></span>}
+            {ccWorst && <CreditTag className="shrink-0" hint={ccWorst.text} />}
             {isNew && <Pill className="shrink-0" title="เด็กใหม่ — คาบนี้เป็นคาบแรกที่มาเรียนกับเรา (ยังไม่เคยมีการเช็คชื่อมาก่อน) · ครูควรทำความรู้จัก/ประเมินระดับ"><FlameIcon className="size-3" /> ใหม่</Pill>}
             {onLongLeave && <Pill className="shrink-0" title={`${fmtDate(onLongLeave.from)} – ${fmtDate(onLongLeave.to, { year: true })} · ${onLongLeave.reason}`}>ลาพักยาว</Pill>}
             {/* tap to change which hours this student attends — works before attendance (parent called ahead) */}
@@ -1715,7 +1726,30 @@ function AddStudentDialog({ id, onClose }: { id: ID; onClose: () => void }) {
   const add = useStore((st) => st.addStudentToSession)
   const branch = useBranch()
   const [scope, setScope] = useState<MoveScope>(s.classId ? "following" : "one")
+  const ccOn = useStore((st) => creditCourseOn(st.system.settings))
+  const [ask, setAsk] = useState<Student | null>(null)
+  const [cc, setCc] = useState<Student | null>(null)
   const cap = classCapacity(klass)
+  if (ask && klass?.courseId) {
+    return (
+      <>
+        <Dialog open onOpenChange={(o) => !o && setAsk(null)}>
+          <DialogContent className="lg:max-w-md">
+            <DialogHeader>
+              <DialogTitle>{ask.nickname} ยังไม่ได้จ่ายค่าเรียนคลาสนี้</DialogTitle>
+              <DialogDescription>เพิ่มเข้าคลาสให้เรียนก่อนแล้วเก็บเงินทีหลังได้ — นักเรียนจะติดป้าย CC (Credit Course) ตามเก็บจาก Due date ของใบ</DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="gap-2 sm:flex-col sm:items-stretch">
+              <Button onClick={() => { setCc(ask); setAsk(null) }}>เรียนก่อนจ่าย (CC) — ใส่โน้ตนัดจ่าย</Button>
+              <Button variant="outline" onClick={() => { if (report(add(id, ask.id, scope), (v) => `เพิ่ม ${ask.nickname} แล้ว ${v.changed} คาบ`)) onClose() }}>เพิ่มเข้าคลาสเฉยๆ (ไม่ติด CC)</Button>
+              <Button variant="ghost" onClick={() => setAsk(null)}>ยกเลิก</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </>
+    )
+  }
+  if (cc && klass?.courseId) return <CreditCourseDialog studentId={cc.id} preset={{ classId: klass.id, startDate: s.date, courseId: klass.courseId }} onClose={onClose} />
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-lg">
@@ -1729,7 +1763,12 @@ function AddStudentDialog({ id, onClose }: { id: ID; onClose: () => void }) {
           students={students.filter((x) => x.branchId === branch.id)}
           exclude={s.studentIds}
           preferGrades={klass?.grades}
-          onPick={(x) => { if (s.studentIds.length < cap && report(add(id, x.id, scope), (v) => `เพิ่ม ${x.nickname} แล้ว ${v.changed} คาบ`)) onClose() }}
+          onPick={(x) => {
+            if (s.studentIds.length >= cap) return
+            // owner 2026-12-02: a permanent join of a student who has not paid for this class = study first, pay later (CC) — ask, then the CC dialog opens ready-filled
+            if (ccOn && scope === "following" && !s.trial && klass?.courseId && !Att.coveringEntitlement(x.id, s, entitlements)) { setAsk(x); return }
+            if (report(add(id, x.id, scope), (v) => `เพิ่ม ${x.nickname} แล้ว ${v.changed} คาบ`)) onClose()
+          }}
           renderMeta={(x) => (
             <span className="shrink-0 text-2xs text-warning">
               {!s.trial && !Att.coveringEntitlement(x.id, s, entitlements) ? "ยังไม่จ่ายค่าเรียน" : ""}

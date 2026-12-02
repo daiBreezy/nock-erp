@@ -19,7 +19,7 @@ import { NativeSelect } from "./native-select"
 export const SETTLE_LABEL: Record<CreditSettle, string> = { refund: "Refund (คืนเงิน)", makeup: "ชดเชยคาบ", discount: "ลดค่าเรียนครั้งถัดไป" }
 
 /**
- * owner 2026-11-25: Credit คาบ (weekly / monthly sessions the school stopped) in the Student / Family Billing tab. Made by itself while a Special Period is
+ * owner 2026-11-25: Credit Session (weekly / monthly sessions the school stopped) in the Student / Family Billing tab. Made by itself while a Special Period is
  * Active. The ADMIN records what the parent chose (Refund · make-up · discount on the next payment) or cancels a credit by hand (e.g. the unpaid invoice was
  * reduced instead). v1 records the choice — the money / make-up booking itself is still done in Billing / the calendar.
  */
@@ -48,7 +48,7 @@ export function SessionCreditsCard({ kids }: { kids: Student[] }) {
     <section className="space-y-2 rounded-xl bg-muted/40 p-2.5">
       <div className="flex items-center gap-2">
         <CoinsIcon className="size-4 shrink-0 text-muted-foreground" />
-        <p className="min-w-0 flex-1 text-sm font-semibold">{tx("Credit คาบ")}</p>
+        <p className="min-w-0 flex-1 text-sm font-semibold">{tx("Credit Session")}</p>
         {open.length > 0 && <Pill tone="amber">{tx("รอเลือกวิธีใช้")} {total.sessions} {tx("คาบ")} · {fmtMoney(total.money)}</Pill>}
       </div>
       <ul className="divide-y rounded-lg bg-background text-sm">

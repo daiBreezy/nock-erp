@@ -889,7 +889,18 @@ export interface CreditInfo {
   periods: number
   leftover?: Leftover
   seats?: Record<ID, Seat>
+  /** owner 2026-12-02: what the team decided once the invoice was 3 days past its Due date — none = still normal follow-up */
+  state?: CreditCaseState
+  /** the sessions the student was taken out of when paused (so "คืนสิทธิ์เข้าเรียน" can put them back) */
+  pausedSessionIds?: ID[]
+  /** everything done to this CC after it was added — shown in the card and the Log */
+  events?: CreditEvent[]
+  /** the "3 days past due — decide" Noti was already sent (once) */
+  decideNotifiedAt?: string
 }
+/** paused = out of the future sessions, still owes · writeoff_pending = Admin asked, MGR / RMGR must approve · written_off = bad debt (invoice stays, student paused) */
+export type CreditCaseState = "paused" | "writeoff_pending" | "written_off"
+export interface CreditEvent { at: string; by: ID; action: "extend" | "pause" | "resume" | "writeoff_request" | "writeoff_approve" | "writeoff_reject"; note: string; detail?: string }
 
 export type EntitlementKind = "subscription" | "sessions"
 

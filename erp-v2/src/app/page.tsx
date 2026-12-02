@@ -1,4 +1,6 @@
 "use client"
+import { useEffect } from "react"
+import { canApproveWriteOff, creditsNoInvoice, creditsToDecide, creditsWriteOffPending, CC_DECIDE_DAYS, writeOffRequester } from "@/domain/rules/credit"
 import { RolloverDialog, useRolloverNotice } from "@/components/students/rollover-banner"
 import Link from "next/link"
 import { useState } from "react"
@@ -65,6 +67,9 @@ export default function DashboardPage() {
   const scope = useBranchScope()
   const inScope = (branchId: string) => scope.ids.includes(branchId)
   const me = useStore((s) => s.me())
+  // owner 2026-12-02: 3 days past a CC's Due date → one Noti to Admin / MGR / RMGR (the store sends it once per CC)
+  const notifyCreditOverdue = useStore((s) => s.notifyCreditOverdue)
+  useEffect(() => { notifyCreditOverdue() }, [notifyCreditOverdue])
   const countdown = usePeriodCountdown({ includeRunning: true })
   const rollover = useRolloverNotice(branch.id)
   const [rolloverOpen, setRolloverOpen] = useState(false)
@@ -115,6 +120,8 @@ export default function DashboardPage() {
   // classes (and those students' invoices), and the leads assigned to them; everyone else's holds the whole branch.
   const myStudentIds = new Set(branchSessions.filter((s) => s.teacherId === me.id).flatMap((s) => s.studentIds))
   const students = mineOnly ? studentsAll.filter((x) => myStudentIds.has(x.id)) : studentsAll
+  // owner 2026-12-02: Credit Course (study first, pay later) — CC with no invoice yet · CC past its Due date by 3 days (Admin + MGR + RMGR must decide)
+  const ccOwed = entitlements.filter((e) => e.credit && !e.invoiceId && students.some((x) => x.id === e.studentId))
   const invoices = mineOnly ? invoicesAll.filter((x) => myStudentIds.has(x.studentId)) : invoicesAll
   const creditNotes = mineOnly ? creditNotesAll.filter((x) => myStudentIds.has(x.studentId)) : creditNotesAll
   const leads = mineOnly ? leadsAll.filter((x) => x.assigneeId === me.id) : leadsAll
@@ -220,8 +227,13 @@ export default function DashboardPage() {
       { key: "hint_student", group: "today" as const, title: tx("ยังไม่เขียนถึงผู้ปกครอง"), detail: tx("เรียนแล้วแต่ยังไม่มีข้อความรายงาน — ข้ามได้"), count: hintStudent, href: "/summaries?bucket=to_write" },
     ] : []),
     ...(can(me, "billing.approve") ? [{ key: "creditnote_approve", group: "money" as const, title: tx("ใบลดหนี้รออนุมัติ"), detail: tx("อนุมัติแล้วจึงคืนเงิน/เครดิตได้"), count: creditNotes.filter((c) => c.status === "pending_approval").length, href: "/billing" }] : []),
+    ...(ccOwed.length ? [
+      { key: "cc_decide", group: "money" as const, title: tx("CC รอตัดสิน"), detail: tx("เลยกำหนด {0} วัน — Admin / MGR / RMGR คุยกันว่าจะเรียนต่อ พักเรียน หรือหนี้เสีย", [CC_DECIDE_DAYS]), count: creditsToDecide(ccOwed, invoicesAll, today).length, urgent: creditsToDecide(ccOwed, invoicesAll, today).length, href: "/students" },
+      ...(creditsWriteOffPending(ccOwed).filter((e) => canApproveWriteOff(me, writeOffRequester(e))).length ? [{ key: "cc_writeoff", group: "money" as const, title: tx("รออนุมัติหนี้เสีย"), detail: tx("Admin ขอตัด CC เป็นหนี้เสีย — MGR / RMGR อนุมัติ"), count: creditsWriteOffPending(ccOwed).filter((e) => canApproveWriteOff(me, writeOffRequester(e))).length, href: "/students" }] : []),
+      { key: "cc_noinvoice", group: "money" as const, title: tx("CC ยังไม่มีใบ"), detail: tx("เรียนก่อนจ่ายแล้ว แต่ยังไม่ได้ออกใบแจ้งหนี้"), count: creditsNoInvoice(ccOwed, invoicesAll).length, href: "/students" },
+    ] : []),
     ...[
-      { key: "credit_open", group: "students" as const, title: tx("Credit คาบรอเลือก"), detail: tx("ช่วงพิเศษ — ชดเชย / ต่อวัน / ลดหนี้"), count: sessionCredits.filter((c) => c.status === "open" && inScope(c.branchId) && (!mineOnly || myStudentIds.has(c.studentId))).length, href: "/students" },
+      { key: "credit_open", group: "students" as const, title: tx("Credit Session รอเลือก"), detail: tx("ช่วงพิเศษ — ชดเชย / ต่อวัน / ลดหนี้"), count: sessionCredits.filter((c) => c.status === "open" && inScope(c.branchId) && (!mineOnly || myStudentIds.has(c.studentId))).length, href: "/students" },
       { key: "form_waiting", group: "customers" as const, title: tx("ฟอร์มรอผู้ปกครองตอบ"), detail: tx("ส่งไปแล้วและยังไม่มีคำตอบ"), count: formWaiting, href: "/forms" },
     ],
     ...[

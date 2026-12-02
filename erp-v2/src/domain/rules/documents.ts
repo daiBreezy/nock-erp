@@ -284,3 +284,41 @@ export function salesTaxTotals(rows: SalesTaxRow[]) {
   rows.forEach((r) => by.set(r.business, (by.get(r.business) ?? 0) + r.amount))
   return { total: rows.reduce((a, r) => a + r.amount, 0), byBusiness: [...by.entries()].map(([business, amount]) => ({ business, amount })) }
 }
+
+
+// ---------- Sales Tax sheet (owner 2026-12-02): bank-statement order, one tab "All" + one per branch ----------
+
+export interface TaxSheetRow {
+  /** the invoice id — what "sent to Accounting" is keyed on */
+  key: string
+  date: DateStr
+  /** HH:MM the money was recorded */
+  time: string
+  receiptNo: string
+  customer: string
+  amount: number
+  bankRef: string
+  branchId: string
+}
+
+/** Every receipted invoice whose money arrived in [from, to], in the order of the real bank statement (day, then time). */
+export function taxSheetRows(range: { from: DateStr; to: DateStr }, ctx: {
+  invoices: Invoice[]; students: Pick<Student, "id" | "name" | "familyId">[]; families: Pick<Family, "id" | "taxInfo" | "address" | "postcode">[]; totalOf: (inv: Invoice) => number
+}): TaxSheetRow[] {
+  const out: (TaxSheetRow & { at: string })[] = []
+  for (const i of ctx.invoices) {
+    if (i.status !== "paid" || !i.receiptNumber) continue
+    const pays = i.payments.filter((p) => p.confirmedBy)
+    const last = pays[pays.length - 1] ?? i.payments[i.payments.length - 1]
+    // owner 2026-12-02: counted by the day the customer REALLY paid (the transfer date), not the day it was keyed in
+    const date = pays.length ? pays.map((p) => p.paidOn ?? p.recordedAt.slice(0, 10)).sort().pop()! : null
+    if (!date || date < range.from || date > range.to) continue
+    const stu = ctx.students.find((s) => s.id === i.studentId)
+    out.push({
+      key: i.id, date, at: last?.recordedAt ?? "", time: last?.recordedAt ? new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Bangkok" }).format(new Date(last.recordedAt)) : "",
+      receiptNo: i.receiptNumber, customer: stu ? customerOf(stu, ctx.families.find((f) => f.id === stu.familyId)).name : "—",
+      amount: ctx.totalOf(i), bankRef: pays.map((p) => p.reference).filter(Boolean).join(", "), branchId: i.branchId,
+    })
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time) || a.receiptNo.localeCompare(b.receiptNo)).map(({ at: _at, ...r }) => r)
+}

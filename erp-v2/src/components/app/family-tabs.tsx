@@ -26,6 +26,9 @@ import { useEntitlements, useNow } from "@/lib/hooks"
 import { tx } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
+import { CreditTag } from "@/components/app/credit-tag"
+import { CreditCourseDialog } from "@/components/billing/credit-course-dialog"
+import { creditCourseOn, creditDue, creditsOwed } from "@/domain/rules/credit"
 import { SpanTip } from "@/components/app/span-tip"
 
 /** owner 2026-11-20: a DROPDOWN (not a segmented control) — "everyone" + one entry per child; only when the family has more than one child */
@@ -220,6 +223,9 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, formActions 
   const referrer = family.referredByFamilyId ? families.find((f) => f.id === family.referredByFamilyId) : undefined
   const referred = families.filter((f) => f.referredByFamilyId === family.id && !f.archived)
   const [openSession, setOpenSession] = useState<ID | null>(null)
+  const [ccFor, setCcFor] = useState<ID | null>(null)
+  const sessionCredits = useStore((s) => s.sessionCredits)
+  const ccOn = creditCourseOn(useStore((s) => s.system.settings))
   const snapOf = (k: Student) => familySnapshot({ kids: [k], ents, invoices: allInvoices, leaves, sessions, attendance, classes, today, now, renewalDays })
   const creditCount = familySnapshot({ kids, ents, invoices: allInvoices, leaves, sessions, attendance, classes, today, now, renewalDays }).creditCount
   if (!kids.length) return <p className="py-4 text-center text-xs text-muted-foreground">{tx("ยังไม่มีลูกในครอบครัวนี้")}</p>
@@ -248,10 +254,20 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, formActions 
                   <span className="flex items-center gap-1.5"><span className="font-medium">{k.nickname}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
                   <span className="block truncate text-xs text-muted-foreground">{k.name}</span>
                 </span>
+                {(() => {
+                  const owedCc = creditsOwed(k.id, ents, allInvoices)
+                  const csN = sessionCredits.filter((c) => c.studentId === k.id && c.status === "open").length
+                  const worst = owedCc.map((e) => creditDue(e, allInvoices, today)).sort((a, b) => (a.days ?? 9e9) - (b.days ?? 9e9))[0]
+                  return <>
+                    {owedCc.length > 0 && <CreditTag kind="cc" hint={worst?.text} />}
+                    {csN > 0 && <span className="inline-flex items-center gap-0.5 text-2xs text-muted-foreground"><CreditTag kind="cs" />×{csN}</span>}
+                  </>
+                })()}
                 {snap.exiting.length > 0 && <Pill tone="amber">{tx("แจ้งออก")}</Pill>}
                 <StudentStatusPill studentId={k.id} status={state.status} />
                 <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
               </Button>
+              {ccOn && <div className="mt-1 flex justify-end"><Button variant="ghost" size="sm" type="button" onClick={() => setCcFor(k.id)}><CreditTag kind="cc" /> {tx("เพิ่ม CC")}</Button></div>}
               {/* the child's own numbers sit right under the name, full width (owner 2026-11-20) */}
               <div className="mt-2 space-y-1">
                 <StudentKpis student={k} />
@@ -265,6 +281,7 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, formActions 
       </div>
       <LeadHistory family={family} />
       <SessionSheet sessionId={openSession} onClose={() => setOpenSession(null)} />
+      {ccFor && <CreditCourseDialog studentId={ccFor} onClose={() => setCcFor(null)} />}
     </div>
   )
 }

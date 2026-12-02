@@ -4,13 +4,15 @@ import { useState } from "react"
 import { PlusIcon } from "lucide-react"
 import { FormShell } from "@/components/app/form-shell"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { InfoTip } from "@/components/app/info-tip"
+import { NativeSelect } from "@/components/app/native-select"
 import { Pill } from "@/components/app/badges"
 import { tagChip } from "@/components/app/tags"
 import { uid } from "@/data/seed"
-import { addDays, fmtMoney, toDateStr } from "@/domain/dates"
+import { addDays, fmtDate, fmtMoney, toDateStr } from "@/domain/dates"
 import { classChoices, isBackdated, quoteLine } from "@/domain/rules/billing"
 import { validateCreditCourse } from "@/domain/rules/credit"
 import { lastAssessmentDate } from "@/domain/rules/forms"
@@ -28,7 +30,7 @@ import { LineCard, type LineDraft } from "./invoice-editor"
  * Add a course straight to a student, before any invoice (owner 2026-11-19): the student studies now, the invoice is made
  * later from the same course (Invoice › Credit Course) and chased. The student carries a "Credit Course" tag until paid.
  */
-export function CreditCourseDialog({ studentId, onClose }: { studentId: ID; onClose: () => void }) {
+export function CreditCourseDialog({ studentId, onClose, preset }: { studentId: ID; onClose: () => void; /** from the Calendar (owner 2026-12-02): the class the student was just pulled into + its first session date + the class\'s course */ preset?: { classId: ID; startDate: string; courseId: ID } }) {
   const today = toDateStr(useNow(60_000))
   const stu = useStore((s) => s.students.find((x) => x.id === studentId))
   const branch = useStore((s) => s.branches.find((b) => b.id === stu?.branchId))
@@ -38,11 +40,16 @@ export function CreditCourseDialog({ studentId, onClose }: { studentId: ID; onCl
   const holidays = useStore((s) => s.holidays)
   const assessments = useStore((s) => s.assessments)
   const add = useStore((s) => s.addCreditCourse)
-  const [lines, setLines] = useState<LineDraft[]>([])
+  const invoices = useStore((s) => s.invoices)
+  const [mergeId, setMergeId] = useState("")
+  const [lines, setLines] = useState<LineDraft[]>(() => (preset ? [{ id: uid("ln"), courseId: preset.courseId, periodsText: "1", overlapRemark: "", classIds: [preset.classId], startDate: preset.startDate }] : []))
+  const [draftNow, setDraftNow] = useState(true)
   const [reason, setReason] = useState("")
   const [picking, setPicking] = useState(false)
   const [touched, setTouched] = useState(false)
   if (!stu || !branch) return null
+  // owner 2026-12-02: invoices with no official number yet can take more Credit Courses (pay everything together) — nothing to void
+  const mergeable = invoices.filter((i) => i.studentId === studentId && !i.number && (i.status === "draft" || i.status === "pending_approval" || i.status === "approved"))
 
   const courses = allCourses.filter((c) => c.branchId === branch.id)
   const last = lastAssessmentDate(stu.id, assessments)
@@ -61,13 +68,13 @@ export function CreditCourseDialog({ studentId, onClose }: { studentId: ID; onCl
     const tag = lines.length > 1 ? `คอร์สที่ ${i + 1}: ` : ""
     return [...(!v.ok ? [`${tag}${v.error}`] : []), ...(q && q.leftoverMinutes > 0 && !l.leftover ? [`${tag}ชั่วโมงเหลือเศษ ${q.leftoverMinutes} นาที — เลือกว่าจะเก็บไว้ / เพิ่ม 1 คาบ / ตัดทิ้ง`] : []), ...(q && last && q.from <= last ? [`${tag}วันเริ่มเรียนต้องหลังวันสอบ/ทดลองเรียน`] : [])]
   })
-  const errors = [...(!lines.length ? ["เลือกคอร์สอย่างน้อย 1 คอร์ส"] : []), ...lineErrors, ...(!reason.trim() ? ["ใส่เหตุผลที่ให้เรียนก่อนจ่าย"] : [])]
+  const errors = [...(!lines.length ? ["เลือกคอร์สอย่างน้อย 1 คอร์ส"] : []), ...lineErrors, ...(!reason.trim() ? ["ใส่โน้ตนัดจ่าย"] : [])]
 
   const submit = () => {
     setTouched(true)
     if (errors.length) return
     const picked = lines.map((l) => { const { id: _id, ...line } = toLine(l); void _id; return line })
-    if (!report(add({ studentId, lines: picked, reason }), (v) => `เพิ่ม Credit Course แล้ว — นักเรียนเข้าเรียนได้เลย · สร้างใบร่าง ${v.invoice.number} ให้แล้ว`)) return
+    if (!report(add({ studentId, lines: picked, reason, mergeInvoiceId: mergeId || undefined, makeDraft: mergeId ? true : draftNow }), () => mergeId ? "เพิ่ม Credit Course แล้ว — นักเรียนเข้าเรียนได้เลย · รวมเข้าใบเดิมให้แล้ว" : draftNow ? "เพิ่ม Credit Course แล้ว — นักเรียนเข้าเรียนได้เลย · สร้างใบร่างให้แล้ว" : "เพิ่ม Credit Course แล้ว — นักเรียนเข้าเรียนได้เลย · ยังไม่ออกใบ (มีเตือนที่ Dashboard)")) return
     onClose()
   }
 
@@ -101,9 +108,23 @@ export function CreditCourseDialog({ studentId, onClose }: { studentId: ID; onCl
         )}
       </div>
       <div className="space-y-1.5">
-        <Label className="flex items-center gap-1 text-xs">เหตุผลที่ให้เรียนก่อนจ่าย * <InfoTip text="บันทึกไว้ในประวัติและแจ้ง Admin/Manager สาขา" /></Label>
-        <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="เช่น ผู้ปกครองขอโอนวันศุกร์ / รอเงินเดือนออก" />
+        <Label className="flex items-center gap-1 text-xs">โน้ตนัดจ่าย * <InfoTip text="ไว้เตือนทีมเราว่าต้องตามเก็บเมื่อไหร่ และควรตั้งกำหนดชำระกี่วัน — บันทึกไว้ในประวัติและแจ้ง Admin/Manager สาขา" /></Label>
+        <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="เช่น ผู้ปกครองสะดวกจ่ายกลางเดือน / ต้นเดือนหน้า / จ่ายพร้อมใบใหม่" />
       </div>
+      {mergeable.length > 0 && (
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1 text-xs">ใส่ในใบแจ้งหนี้ <InfoTip text="ใบที่ยังไม่ออกเลข Official รวมคอร์สเพิ่มได้ จ่ายพร้อมกันทีเดียว ไม่ต้อง Void — ใบที่อนุมัติแล้วจะกลับไปรออนุมัติใหม่" /></Label>
+          <NativeSelect value={mergeId} onChange={(e) => setMergeId(e.target.value)} aria-label="ใส่ในใบแจ้งหนี้"
+            options={[{ value: "", label: "สร้างใบร่างใหม่" }, ...mergeable.map((i) => ({ value: i.id, label: `รวมเข้าใบเดิม · ${i.status === "draft" ? "ร่าง" : i.status === "approved" ? "อนุมัติแล้ว" : "รออนุมัติ"} · ${i.lines.length} รายการ · ${fmtDate(i.createdAt.slice(0, 10))}` }))]} />
+        </div>
+      )}
+      {!mergeId && (
+        <label className="flex items-center gap-2 text-sm">
+          <Checkbox checked={draftNow} onCheckedChange={(v) => setDraftNow(v === true)} aria-label="สร้าง Draft INV เลย" />
+          สร้าง Draft INV เลย
+          <InfoTip text="ระบบวางใบร่างไว้ที่หน้า Billing ให้ไปจัดการต่อเมื่อว่าง · ถ้าไม่ติ๊ก นักเรียนจะติดป้าย CC “ยังไม่มีใบ” และเตือนที่ Dashboard จนกว่าจะออกใบ" />
+        </label>
+      )}
       {owed > 0 && <p className="text-sm text-muted-foreground">ยอดที่จะค้างเป็น Credit <Pill tone="special">{fmtMoney(owed)}</Pill></p>}
       {touched && errors.length > 0 && <ul className="list-inside list-disc text-xs text-danger-ink">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
     </FormShell>

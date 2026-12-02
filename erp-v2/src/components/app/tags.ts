@@ -46,6 +46,8 @@ export const TAG_HUE = {
   entity: { lead: "indigo", family: "teal", student: "slate" },
   /** a student who studies on credit — the course is added, the invoice is still to come (owner 2026-11-19) */
   studentCredit: { credit: "rose" },
+  /** Credit Session (CS, owner 2026-12-02): sessions the school owes the student — CC rose, CS violet (the colour alone tells them apart; both are shown as the icon only) */
+  sessionCredit: { credit: "violet" },
   /** the course a parent tapped "interested" on in the catalog (owner 2026-11-20) — indigo, the Lead's colour */
   interest: { catalog: "indigo" },
   /** a chat flagged "Follow-up" (owner 2026-11-20) — orange, none of the system colours; drawn as the soft chip (FOLLOW_UP_SOFT) with a filled flag */

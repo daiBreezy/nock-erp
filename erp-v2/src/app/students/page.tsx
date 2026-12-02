@@ -17,7 +17,7 @@ import { GradeCell, gradeCompare, Pager, usePage, useSort } from "@/components/a
 import { CreditTag } from "@/components/app/credit-tag"
 import { InvoiceFollowCell, InvoiceFollowInfo, useFollowedByStudent } from "@/components/billing/invoice-follow"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { creditCourseOn, creditOwedTotal, creditsOwed } from "@/domain/rules/credit"
+import { creditCourseOn, creditDue, creditOwedTotal, creditsNoInvoice, creditsOwed, creditsToDecide } from "@/domain/rules/credit"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { PhotoCell } from "@/components/app/photo-cell"
 import { useFocusFirst } from "@/components/app/focus-banner"
@@ -65,6 +65,10 @@ export default function StudentsPage() {
   const invoices = useStore((s) => s.invoices)
   // owner 2026-11-19: the Credit column exists only while the system switch is on (and can be hidden from the columns menu)
   const creditOn = useStore((s) => creditCourseOn(s.system.settings))
+  // CS (Credit Session): open session credits per student — shown as the violet icon + count in the same column
+  const sessionCredits = useStore((s) => s.sessionCredits ?? [])
+  const csOpen = new Map<string, number>()
+  for (const c of sessionCredits) if (c.status === "open") csOpen.set(c.studentId, (csOpen.get(c.studentId) ?? 0) + 1)
   const allBranches = useStore((s) => s.branches)
   const branchOf = (id: string) => allBranches.find((b) => b.id === id)
   const busOn = scope.ids.some((id) => branchHasBus(branchOf(id)))
@@ -97,7 +101,7 @@ export default function StudentsPage() {
     // package that ends first (the one renewals are about) — or, for students with none now, the last one they had
     const main = [...ents].sort((a, b) => a.to.localeCompare(b.to))[0]
       ?? entitlements.filter((e) => e.studentId === s.id && e.from <= today).sort((a, b) => b.to.localeCompare(a.to))[0]
-    return { s, st, ex: Att.exitPending(s, today), credit: creditsOwed(s.id, entitlements, invoices), packs, main, mainCourse: main && courses.find((c) => c.id === main.courseId), fam: families.find((f) => f.id === s.familyId) }
+    return { s, st, ex: Att.exitPending(s, today), credit: creditsOwed(s.id, entitlements, invoices), cs: csOpen.get(s.id) ?? 0, packs, main, mainCourse: main && courses.find((c) => c.id === main.courseId), fam: families.find((f) => f.id === s.familyId) }
   })
   /** 0 = แจ้งออก (open) · 1 = ใกล้หมดอายุ (waiting to renew, or the package ends within 7 days) · 2 = the rest */
   const urgency = (r: (typeof rows)[number]) => (r.ex ? 0 : r.st === "renewal" || (!!r.main && r.main.to >= today && r.main.to <= addDays(today, 7)) ? 1 : 2)
@@ -127,7 +131,7 @@ export default function StudentsPage() {
                   : left(a) - left(b)
       return sort.desc ? -v : v
     })
-  const focusKeys = (r: (typeof rows)[number]) => [r.ex && "exiting", r.st === "renewal" && Att.renewalFollowUpDue(r.s, today) && "renewal", !r.s.familyId && "no_family"].filter(Boolean).join(" ") || undefined
+  const focusKeys = (r: (typeof rows)[number]) => [r.ex && "exiting", r.st === "renewal" && Att.renewalFollowUpDue(r.s, today) && "renewal", !r.s.familyId && "no_family", creditsToDecide(r.credit, invoices, today).length > 0 && "cc_decide", creditsNoInvoice(r.credit, invoices).length > 0 && "cc_noinvoice"].filter(Boolean).join(" ") || undefined
   const pg = usePage(useFocusFirst(shown, focusKeys))
 
   // G3: export only for roles with student.export — and it is logged in the toast
@@ -183,19 +187,34 @@ export default function StudentsPage() {
     ) },
     // owner 2026-11-19: the Bus column shows the 4 types and exists only when a branch in view runs a bus
     ...(busOn ? [{ id: "bus", label: "รถรับส่ง", width: "150px", cell: ({ s }: Row) => (branchHasBus(branchOf(s.branchId)) ? <BusUseChip use={busUseOf(s)} /> : <span className="text-muted-foreground">—</span>) }] : []),
-    ...(creditOn ? [{ id: "credit", label: "Credit", width: "96px", info: "นักเรียนที่เรียนก่อนจ่าย (Credit Course) — ยอดที่ยังค้างอยู่",
-      // owner 2026-11-19: just the tag's icon + the total owed; hover lists each Credit Course with its amount
-      cell: ({ credit }: Row) => (credit.length ? (
-        <HoverCard>
-          <HoverCardTrigger render={<span className="inline-flex cursor-default" />}><CreditTag label={fmtMoney(creditOwedTotal(credit))} /></HoverCardTrigger>
-          <HoverCardContent align="start" className="w-auto max-w-72 space-y-1 text-xs">
-            <p className="font-semibold">Credit Course</p>
-            <ul className="space-y-0.5">
-              {credit.map((e) => <li key={e.id} className="flex gap-3"><span className="min-w-0 flex-1">• {courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</span><span className="tabular-nums">{fmtMoney(e.credit!.amount).replace("฿", "")}</span></li>)}
-            </ul>
-          </HoverCardContent>
-        </HoverCard>
-      ) : <span className="text-muted-foreground">—</span>) } satisfies Column<Row>] : []),
+    ...(creditOn || csOpen.size > 0 ? [{ id: "credit", label: "Credit", width: "210px", info: "ไอคอนสีชมพู = CC (Credit Course) เรียนก่อนจ่าย: ติดมากี่วัน · เหลือ/เลยกำหนดกี่วัน (นับจาก Due date ของใบ) · ไอคอนสีม่วง = CS (Credit Session) คาบที่โรงเรียนติดผู้ปกครอง",
+      // owner 2026-12-02: the CC badge + how long it has been owed + days to / past the invoice Due date; hover lists each CC with its amount and payment note
+      cell: ({ credit, cs }: Row) => {
+        const csChip = cs > 0 ? <span className="inline-flex items-center gap-1"><CreditTag kind="cs" /><span className="text-xs tabular-nums text-muted-foreground">×{cs}</span></span> : null
+        if (!credit.length) return csChip ?? <span className="text-muted-foreground">—</span>
+        const dues = credit.map((e) => creditDue(e, invoices, today))
+        const worst = [...dues].sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999))[0]
+        return (
+          <HoverCard>
+            <HoverCardTrigger render={<span className="inline-flex cursor-default items-center gap-1" />}>
+              <CreditTag tone={worst.tone} days={worst.days === null ? `ติดมา ${worst.ageDays} วัน` : worst.days < 0 ? `เลย ${-worst.days} วัน` : worst.days === 0 ? "วันนี้" : `เหลือ ${worst.days} วัน`} />
+              {csChip}
+            </HoverCardTrigger>
+            <HoverCardContent align="start" className="w-auto max-w-80 space-y-1.5 text-xs">
+              <p className="font-semibold">Credit Course · ค้าง {fmtMoney(creditOwedTotal(credit))}</p>
+              <ul className="space-y-1.5">
+                {credit.map((e, i) => (
+                  <li key={e.id}>
+                    <p className="flex gap-3"><span className="min-w-0 flex-1">• {courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</span><span className="tabular-nums">{fmtMoney(e.credit!.amount).replace("฿", "")}</span></p>
+                    <p className="pl-3 text-muted-foreground">{dues[i].text}</p>
+                    <p className="pl-3 text-muted-foreground">นัดจ่าย: {e.credit!.reason}</p>
+                  </li>
+                ))}
+              </ul>
+            </HoverCardContent>
+          </HoverCard>
+        )
+      } } satisfies Column<Row>] : []),
     // owner 2026-11-23 (Shibasan): the schools the family hopes to enter — hidden until switched on in the columns menu
     { id: "target", label: "โรงเรียนเป้าหมาย", width: "210px", defaultHidden: true, className: "text-muted-foreground",
       cell: ({ s }) => (s.targetSchools?.length ? <span className="block truncate" title={s.targetSchools.map((t, i) => `${i + 1}. ${t.school}`).join("\n")}>{s.targetSchools.map((t, i) => `${i + 1}. ${t.school}`).join(" · ")}</span> : "—") },

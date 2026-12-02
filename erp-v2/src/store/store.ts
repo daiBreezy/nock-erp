@@ -284,7 +284,9 @@ type Store = DB & UIState & {
   /** the parent agreed to the summary (staff record it) — only for the summary as it was sent */
   confirmAgreement: (ids: ID[]) => Result
   /** Credit Course (owner 2026-11-19): add a course straight to a student — they study now, the invoice comes later */
-  addCreditCourse: (input: { studentId: ID; lines: Omit<CourseLine, "id" | "creditId">[]; reason: string }) => Result<{ entitlements: Entitlement[]; invoice: Invoice }>
+  /** owner 2026-12-02 path 2: at Approve (before the official number) let the student study before paying — course lines turn into Credit Courses on this same invoice */
+  startStudyBeforePay: (invoiceId: ID, note: string) => Result<{ count: number }>
+  addCreditCourse: (input: { studentId: ID; lines: Omit<CourseLine, "id" | "creditId">[]; reason: string; mergeInvoiceId?: ID; /** false = no Draft invoice now (CC stays "ยังไม่มีใบ") */ makeDraft?: boolean }) => Result<{ entitlements: Entitlement[]; invoice: Invoice | null }>
   /** owner 2026-11-24: Draft → Create Invoice (pending approval, still no number) */
   createInvoice: (id: ID) => Result
   /** owner 2026-11-24: Admin turns an approved invoice into the Official Invoice — running number + PDF at once */
@@ -361,11 +363,21 @@ type Store = DB & UIState & {
   /** owner 2026-11-25: Admin records what the parent chose for open session credits (Refund / make-up / discount next payment) */
   settleSessionCredits: (ids: ID[], mode: CreditSettle, note?: string, otherCourse?: boolean) => Result
   /** owner 2026-11-25: Admin sends the Special Period message to ONE family (LINE) — one text per family, never automatic */
+  /** owner 2026-12-02: Super Admin marks Sales Tax sheet rows as sent to Accounting (or takes the mark back) */
+  markTaxSent: (invoiceIds: ID[], sent: boolean) => Result
   sendPeriodMessage: (periodId: ID, familyId: ID, text: string) => Result
   /** owner 2026-11-25: edit the period's parent-message set from the Impact Center (the period card edits the same field through its draft) */
   setPeriodMessages: (branchId: ID, periodId: ID, msg: PeriodParentMsg) => Result
   /** owner 2026-11-25: spend session credits on make-up sessions — 1 credit = 1 session; the student joins each picked session (the package pays for it) */
   bookMakeupSessions: (creditIds: ID[], sessionIds: ID[], otherCourse?: boolean) => Result<{ booked: number }>
+  /** CC decisions (owner 2026-12-02): extend the Due date · pause studying · ask / approve a write-off — by Admin / MGR / RMGR, each with a note */
+  extendCreditDue: (entId: ID, newDue: DateStr, note: string) => Result
+  pauseCreditStudy: (entIds: ID[], scope: "course" | "all", note: string) => Result<{ removed: number }>
+  resumeCreditStudy: (entId: ID, note?: string) => Result<{ restored: number }>
+  requestCreditWriteOff: (entIds: ID[], note: string) => Result
+  decideCreditWriteOff: (entIds: ID[], approve: boolean, note: string) => Result
+  /** sends the "3 days past due — decide" Noti once per CC (called from the Dashboard) */
+  notifyCreditOverdue: () => void
   /** owner 2026-11-25: pay back the PAID bus legs a Special Period stopped (Credit Note off the paid invoice: refund, or credit for the next invoice) */
   settleBusLegs: (periodId: ID, studentId: ID, mode: CreditMode, note?: string) => Result<{ notes: number; amount: number }>
   /** cancel open session credits by hand (e.g. the unpaid invoice was reduced instead) */
@@ -1560,7 +1572,7 @@ export const useStore = create<Store>()(
           ledger = r.credits; creditMade += r.created; creditFlagged.push(...r.flagged)
         }
         if (ledger !== (s.sessionCredits ?? [])) set({ sessionCredits: ledger })
-        if (creditMade) toast.info(`สร้าง Credit คาบให้นักเรียนรายสัปดาห์/เดือน ${creditMade} คาบ`)
+        if (creditMade) toast.info(`สร้าง Credit Sessionให้นักเรียนรายสัปดาห์/เดือน ${creditMade} คาบ`)
         if (creditFlagged.length) set({ notifications: [Notif.notify({ id: uid("no"), at: s.now(), kind: "holiday_impact", title: "Credit ที่ใช้ไปแล้ว แต่คาบกลับมาเรียน", body: `${b.name} · ${creditFlagged.length} Credit ถูกเลือกวิธีใช้ไปแล้ว (Refund/ชดเชย/ส่วนลด) แต่คาบกลับมาเรียนตามปกติ — ตรวจและตัดสินใจเอง`, fromId: s.userId, audience: { roles: OFFICE_ROLES, branchId: b.id } }), ...get().notifications] })
         // owner 2026-11-25: whoever handles a period is Admin and up (anyone of them) — they hear about it, with how much notice there was (≥ 45 days so the next monthly
         // invoice round can adapt). Short notice is only a warning, never a block: "check the Impact Center and handle it quickly".
@@ -2843,7 +2855,43 @@ export const useStore = create<Store>()(
         return { ok: true, value: next }
       },
 
-      addCreditCourse: ({ studentId, lines, reason }) => {
+      startStudyBeforePay: (invoiceId, note) => {
+        const s = get()
+        const perm = requirePerm(s.me(), "billing.manage")
+        if (!perm.ok) return perm
+        if (!Credit.creditCourseOn(s.system.settings)) return fail("ระบบยังไม่เปิดใช้ Credit Course — เปิดที่ ตั้งค่า › System › การเงิน")
+        if (!note.trim()) return fail("ใส่โน้ตนัดจ่าย")
+        const inv = s.invoices.find((x) => x.id === invoiceId)
+        if (!inv) return fail("ไม่พบใบแจ้งหนี้")
+        if (inv.number || inv.status !== "approved") return fail("ทำได้เฉพาะใบที่อนุมัติแล้วและยังไม่ออกเลข Official")
+        const stu = s.students.find((x) => x.id === inv.studentId)
+        if (!stu) return fail("ไม่พบนักเรียน")
+        const ctx = ctxOf(s, inv.branchId)
+        const at = s.now().toISOString()
+        let { entitlements, classes, sessions } = s
+        const made: Entitlement[] = []
+        const lines = inv.lines.map((line) => {
+          if (line.creditId) return line
+          const priced = Bill.quoteLine(line, ctx)
+          if (!priced.quote || !priced.quote.sessions.length) return line
+          const en = entitlementOf(inv.studentId, null, priced, ctx.branch)
+          if (!en) return line
+          const owed = Math.max(0, priced.amount + priced.courseFee - priced.promotion)
+          const credited: Entitlement = { ...en, credit: { amount: owed, reason: note.trim(), by: s.userId, at, startDate: line.startDate, periods: line.periods, leftover: line.leftover, seats: line.seats } }
+          entitlements = [...entitlements, credited]
+          ;({ classes, sessions } = joinLine(inv.studentId, priced, classes, sessions))
+          made.push(credited)
+          return { ...line, creditId: credited.id }
+        })
+        if (!made.length) return fail("ใบนี้ไม่มีคอร์สที่เริ่มเรียนก่อนชำระได้")
+        set({ entitlements, classes, sessions, invoices: s.invoices.map((x) => (x.id === inv.id ? { ...x, lines } : x)) })
+        const names = made.map((e) => s.courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส").join(", ")
+        log("billing", [inv.studentId], "ให้เข้าเรียนก่อนชำระ (CC)", `${names} · โน้ตนัดจ่าย: ${note.trim()}`)
+        notifyCc(set, get, made[0], "CC: ให้เข้าเรียนก่อนชำระ", `${stu.nickname} · ${names} · ${note.trim()}`)
+        return { ok: true, value: { count: made.length } }
+      },
+
+      addCreditCourse: ({ studentId, lines, reason, mergeInvoiceId, makeDraft }) => {
         const s = get()
         const perm = requirePerm(s.me(), "billing.manage")
         if (!perm.ok) return perm
@@ -2851,6 +2899,9 @@ export const useStore = create<Store>()(
         const stu = s.students.find((x) => x.id === studentId)
         if (!stu) return fail("ไม่พบนักเรียน")
         if (!lines.length) return fail("เลือกคอร์สอย่างน้อย 1 คอร์ส")
+        // owner 2026-12-02: several Credit Courses can share ONE invoice while it has no official number yet (nothing to void)
+        const target = mergeInvoiceId ? s.invoices.find((x) => x.id === mergeInvoiceId) : undefined
+        if (mergeInvoiceId && (!target || target.studentId !== studentId || target.number || !["draft", "pending_approval", "approved"].includes(target.status))) return fail("ใบที่เลือกรวมไม่ได้แล้ว (ออกเลขหรือยกเลิกไปแล้ว) — เลือกใหม่")
         const ctx = ctxOf(s, stu.branchId)
         const today = toDateStr(s.now())
         const at = s.now().toISOString()
@@ -2876,16 +2927,140 @@ export const useStore = create<Store>()(
         }
         set({ entitlements, classes, sessions })
         // owner 2026-11-19: adding a Credit Course drops a Draft invoice for it right away (one draft for everything added together)
-        const draft: Invoice = {
-          id: uid("inv"), branchId: stu.branchId, studentId, number: null, lines: invLines, bus: [], busFeeId: null, busExtras: [], bookFee: 0, advance: [], concession: null,
-          noteToParent: Bill.lastNoteFor(studentId, s.invoices), status: "draft", pdf: "none", createdBy: s.userId, createdAt: at, payments: [],
+        // owner 2026-12-02: the Admin may say "not now" — the CC then stays "ยังไม่มีใบ" and the Dashboard / lists remind
+        let invoice: Invoice | null = null
+        if (makeDraft !== false) {
+          const draft: Invoice = target ? { ...target, lines: [...target.lines, ...invLines] } : {
+            id: uid("inv"), branchId: stu.branchId, studentId, number: null, lines: invLines, bus: [], busFeeId: null, busExtras: [], bookFee: 0, advance: [], concession: null,
+            noteToParent: Bill.lastNoteFor(studentId, s.invoices), status: "draft", pdf: "none", createdBy: s.userId, createdAt: at, payments: [],
+          }
+          const saved = get().saveInvoice(draft)
+          if (!saved.ok) { set({ entitlements: s.entitlements, classes: s.classes, sessions: s.sessions }); return saved }
+          invoice = saved.value
         }
-        const saved = get().saveInvoice(draft)
-        if (!saved.ok) { set({ entitlements: s.entitlements, classes: s.classes, sessions: s.sessions }); return saved }
         const names = made.map((e) => s.courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส").join(", ")
-        log("billing", [studentId], "เพิ่ม Credit Course", `${names} · ${fmtMoney(owedTotal)} · เรียนก่อนจ่าย · เหตุผล: ${reason.trim()} · สร้างใบร่าง ${saved.value.number}`)
-        set((st) => ({ notifications: [Notif.notify({ id: uid("no"), at: st.now(), kind: "info", title: "เพิ่ม Credit Course", body: `${stu.nickname} · ${names} · ${fmtMoney(owedTotal)} — เรียนก่อนจ่าย · ใบร่าง ${saved.value.number} รอตรวจและส่ง`, fromId: st.userId, audience: { roles: ["admin", "manager", "area_manager"], branchId: stu.branchId } }), ...st.notifications] }))
-        return { ok: true, value: { entitlements: made, invoice: saved.value } }
+        log("billing", [studentId], "เพิ่ม Credit Course", `${names} · ${fmtMoney(owedTotal)} · เรียนก่อนจ่าย · โน้ตนัดจ่าย: ${reason.trim()} · ${invoice ? (target ? "รวมเข้าใบเดิม" : "สร้างใบร่าง") : "ยังไม่ออกใบ"}`)
+        set((st) => ({ notifications: [Notif.notify({ id: uid("no"), at: st.now(), kind: "info", title: "เพิ่ม Credit Course", body: `${stu.nickname} · ${names} · ${fmtMoney(owedTotal)} — เรียนก่อนจ่าย · ${invoice ? "ใบร่างรอตรวจและส่ง" : "ยังไม่ได้ออกใบแจ้งหนี้"} · นัดจ่าย: ${reason.trim()}`, fromId: st.userId, audience: { roles: ["admin", "manager", "area_manager"], branchId: stu.branchId } }), ...st.notifications] }))
+        // owner 2026-12-02: the family's CC total reaching ฿20,000 → MGR / RMGR / Director are told once (the add that crosses the line)
+        const kidIds = new Set(s.students.filter((k) => stu.familyId ? k.familyId === stu.familyId : k.id === stu.id).map((k) => k.id))
+        const familyOwed = Credit.creditOwedTotal(get().entitlements.filter((e) => kidIds.has(e.studentId) && e.credit && !e.invoiceId))
+        if (familyOwed >= Credit.CC_ALERT_TOTAL && familyOwed - owedTotal < Credit.CC_ALERT_TOTAL) {
+          const fam = s.families.find((f) => f.id === stu.familyId)
+          set((st) => ({ notifications: [Notif.notify({ id: uid("no"), at: st.now(), kind: "info", title: "Credit Course ค้างเกิน " + fmtMoney(Credit.CC_ALERT_TOTAL), body: `${fam?.name ?? stu.nickname} · ค้างรวม ${fmtMoney(familyOwed)} (เรียนก่อนจ่าย)`, fromId: st.userId, audience: { roles: ["manager", "area_manager", "director"], branchId: stu.branchId } }), ...st.notifications] }))
+        }
+        return { ok: true, value: { entitlements: made, invoice } }
+      },
+
+      // ---- CC decisions (owner 2026-12-02) ----
+      extendCreditDue: (entId, newDue, note) => {
+        const s = get()
+        const perm = requirePerm(s.me(), "billing.manage")
+        if (!perm.ok) return perm
+        if (!note.trim()) return fail("ใส่โน้ต — เหตุผลที่ขยายกำหนดชำระ")
+        const en = s.entitlements.find((e) => e.id === entId)
+        if (!en?.credit || en.invoiceId) return fail("ไม่พบ Credit Course ที่ค้าง")
+        const on = Credit.invoiceOfCredit(en, s.invoices)
+        if (!on) return fail("ยังไม่มีใบแจ้งหนี้ของ CC นี้ — ออกใบก่อน แล้วค่อยขยายกำหนดชำระ")
+        if (newDue <= toDateStr(s.now())) return fail("กำหนดชำระใหม่ต้องเป็นวันหลังจากวันนี้")
+        const at = s.now().toISOString()
+        const onSame = new Set(s.entitlements.filter((e) => e.credit && !e.invoiceId && Credit.invoiceOfCredit(e, s.invoices)?.id === on.id).map((e) => e.id))
+        set({
+          invoices: s.invoices.map((i) => (i.id === on.id ? { ...i, dueDate: newDue } : i)),
+          entitlements: s.entitlements.map((e) => (onSame.has(e.id) && e.credit ? { ...e, credit: { ...e.credit, decideNotifiedAt: undefined, events: [...(e.credit.events ?? []), { at, by: s.userId, action: "extend" as const, note: note.trim(), detail: `${on.dueDate ?? "—"} → ${newDue}` }] } } : e)),
+        })
+        log("billing", [en.studentId], "CC: ขยายกำหนดชำระ", `${on.number ?? "ใบ"} · ${on.dueDate ?? "—"} → ${newDue} · ${note.trim()}`)
+        notifyCc(set, get, en, "CC: เรียนต่อ + ขยายกำหนดชำระ", `ขยายเป็น ${fmtDate(newDue)} · ${note.trim()}`)
+        return { ok: true, value: undefined }
+      },
+      pauseCreditStudy: (entIds, scope, note) => {
+        const s = get()
+        const perm = requirePerm(s.me(), "billing.manage")
+        if (!perm.ok) return perm
+        if (!note.trim()) return fail("ใส่โน้ต — เหตุผลที่พักเรียน")
+        const ents = s.entitlements.filter((e) => entIds.includes(e.id) && e.credit && !e.invoiceId)
+        if (!ents.length || new Set(ents.map((e) => e.studentId)).size !== 1) return fail("เลือก CC ของนักเรียนคนเดียวกัน")
+        const r = removeFromUpcoming(s, ents[0].studentId, scope === "all" ? null : new Set(ents.flatMap((e) => e.classIds)))
+        const at = s.now().toISOString()
+        set({
+          sessions: r.sessions,
+          entitlements: s.entitlements.map((e) => (entIds.includes(e.id) && e.credit ? { ...e, credit: { ...e.credit, state: "paused" as const, pausedSessionIds: e.id === ents[0].id ? r.removed : [], events: [...(e.credit.events ?? []), { at, by: s.userId, action: "pause" as const, note: note.trim(), detail: scope === "all" ? "ทุกคอร์ส" : "เฉพาะคอร์สนี้" }] } } : e)),
+        })
+        log("billing", [ents[0].studentId], "CC: พักเรียน", `${scope === "all" ? "ทุกคอร์ส" : "เฉพาะคอร์สที่ค้าง"} · ออกจาก ${r.removed.length} คาบ · ${note.trim()}`)
+        notifyCc(set, get, ents[0], "CC: พักเรียน", `${scope === "all" ? "พักทุกคอร์ส" : "พักเฉพาะคอร์สที่ค้าง"} · ออกจาก ${r.removed.length} คาบ · ${note.trim()}`)
+        return { ok: true, value: { removed: r.removed.length } }
+      },
+      resumeCreditStudy: (entId, note) => {
+        const s = get()
+        const perm = requirePerm(s.me(), "billing.manage")
+        if (!perm.ok) return perm
+        const en = s.entitlements.find((e) => e.id === entId)
+        if (en?.credit?.state !== "paused") return fail("CC นี้ไม่ได้พักเรียนอยู่")
+        const ids = new Set(en.credit.pausedSessionIds ?? [])
+        const now = s.now()
+        let restored = 0
+        const sessions = s.sessions.map((x) => {
+          if (!ids.has(x.id) || x.cancelled || Sch.sessionState(x, now) !== "upcoming" || x.studentIds.includes(en.studentId)) return x
+          restored++
+          return { ...x, studentIds: [...x.studentIds, en.studentId] }
+        })
+        const at = now.toISOString()
+        set({ sessions, entitlements: s.entitlements.map((e) => (e.credit?.state === "paused" && e.studentId === en.studentId ? { ...e, credit: { ...e.credit!, state: undefined, pausedSessionIds: undefined, events: [...(e.credit!.events ?? []), { at, by: s.userId, action: "resume" as const, note: note?.trim() || "คืนสิทธิ์เข้าเรียน" }] } } : e)) })
+        log("billing", [en.studentId], "CC: คืนสิทธิ์เข้าเรียน", `กลับเข้า ${restored} คาบ${note?.trim() ? ` · ${note.trim()}` : ""}`)
+        notifyCc(set, get, en, "CC: คืนสิทธิ์เข้าเรียน", `กลับเข้า ${restored} คาบ`)
+        return { ok: true, value: { restored } }
+      },
+      requestCreditWriteOff: (entIds, note) => {
+        const s = get()
+        const perm = requirePerm(s.me(), "billing.manage")
+        if (!perm.ok) return perm
+        if (!note.trim()) return fail("ใส่โน้ต — เหตุผลที่ขอตัดหนี้เสีย")
+        const ents = s.entitlements.filter((e) => entIds.includes(e.id) && e.credit && !e.invoiceId && e.credit.state !== "written_off" && e.credit.state !== "writeoff_pending")
+        if (!ents.length) return fail("ไม่มี CC ที่ขอตัดหนี้เสียได้")
+        const at = s.now().toISOString()
+        set({ entitlements: s.entitlements.map((e) => (ents.some((x) => x.id === e.id) && e.credit ? { ...e, credit: { ...e.credit, state: "writeoff_pending" as const, events: [...(e.credit.events ?? []), { at, by: s.userId, action: "writeoff_request" as const, note: note.trim() }] } } : e)) })
+        const total = ents.reduce((a, e) => a + (e.credit?.amount ?? 0), 0)
+        log("billing", [ents[0].studentId], "CC: ขอตัดหนี้เสีย", `${fmtMoney(total)} · รออนุมัติ MGR / RMGR · ${note.trim()}`)
+        notifyCc(set, get, ents[0], "CC: ขอตัดหนี้เสีย — รออนุมัติ", `${fmtMoney(total)} · ${note.trim()}`)
+        return { ok: true, value: undefined }
+      },
+      decideCreditWriteOff: (entIds, approve, note) => {
+        const s = get()
+        const me = s.me()
+        const perm = requirePerm(me, "billing.manage")
+        if (!perm.ok) return perm
+        const ents = s.entitlements.filter((e) => entIds.includes(e.id) && e.credit?.state === "writeoff_pending" && !e.invoiceId)
+        if (!ents.length) return fail("ไม่มีรายการที่รออนุมัติหนี้เสีย")
+        if (ents.some((e) => !Credit.canApproveWriteOff(me, Credit.writeOffRequester(e)))) return fail("อนุมัติหนี้เสียได้เฉพาะ MGR / RMGR (หรือสูงกว่า) และต้องไม่ใช่คนที่ขอ")
+        if (!approve && !note.trim()) return fail("ใส่โน้ต — เหตุผลที่ไม่อนุมัติ")
+        const at = s.now().toISOString()
+        let sessions = s.sessions
+        if (approve) {
+          // bad debt = the student stops studying the course (owner 2026-12-02)
+          const r = removeFromUpcoming({ ...s, sessions }, ents[0].studentId, new Set(ents.flatMap((e) => e.classIds)))
+          sessions = r.sessions
+        }
+        set({
+          sessions,
+          entitlements: s.entitlements.map((e) => (ents.some((x) => x.id === e.id) && e.credit ? { ...e, credit: { ...e.credit, state: approve ? ("written_off" as const) : undefined, events: [...(e.credit.events ?? []), { at, by: s.userId, action: approve ? ("writeoff_approve" as const) : ("writeoff_reject" as const), note: note.trim() || "อนุมัติ" }] } } : e)),
+        })
+        const total = ents.reduce((a, e) => a + (e.credit?.amount ?? 0), 0)
+        log("billing", [ents[0].studentId], approve ? "CC: อนุมัติตัดหนี้เสีย" : "CC: ไม่อนุมัติตัดหนี้เสีย", `${fmtMoney(total)}${note.trim() ? ` · ${note.trim()}` : ""}`)
+        notifyCc(set, get, ents[0], approve ? "CC: อนุมัติตัดหนี้เสีย" : "CC: ไม่อนุมัติตัดหนี้เสีย", `${fmtMoney(total)}${note.trim() ? ` · ${note.trim()}` : ""}`)
+        return { ok: true, value: undefined }
+      },
+      notifyCreditOverdue: () => {
+        const s = get()
+        const today = toDateStr(s.now())
+        const due = Credit.creditsToDecide(s.entitlements.filter((e) => e.credit && !e.invoiceId), s.invoices, today).filter((e) => !e.credit?.decideNotifiedAt)
+        if (!due.length) return
+        const at = s.now().toISOString()
+        set({
+          entitlements: s.entitlements.map((e) => (due.some((x) => x.id === e.id) && e.credit ? { ...e, credit: { ...e.credit, decideNotifiedAt: at } } : e)),
+          notifications: [...due.map((e) => {
+            const stu = s.students.find((x) => x.id === e.studentId)
+            return Notif.notify({ id: uid("no"), at: s.now(), kind: "info", title: `CC เลยกำหนด ${Credit.CC_DECIDE_DAYS} วัน — ต้องตัดสิน`, body: `${stu?.nickname ?? "นักเรียน"} · ${s.courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"} · ${fmtMoney(e.credit!.amount)} — Admin / MGR / RMGR คุยกันว่าจะเรียนต่อ พักเรียน หรือหนี้เสีย`, fromId: undefined, audience: { roles: ["admin", "manager", "area_manager"], branchId: stu?.branchId } })
+          }), ...s.notifications],
+        })
       },
 
       createInvoice: (id) => {
@@ -3300,17 +3475,28 @@ export const useStore = create<Store>()(
             const inv = s.invoices.find((x) => x.id === p.invoiceId)!
             const ctx = ctxOf(s, inv.branchId)
             const items = [{ key: `line:${p.lineId}`, label: p.label, courseId: p.courseId, amount: p.amount }]
-            const err = Refund.validateCreditNote({ invoiceId: inv.id, mode: mode === "refund" ? "refund" : "credit", items, reasons: ["โรงเรียนหยุดคาบ (ช่วงเวลาพิเศษ) — Credit คาบ"], remark: noteTxt ?? "" }, inv, Refund.refundableItems(inv, Bill.invoiceTotals(inv, ctx), s.creditNotes), s.creditNotes)
+            const err = Refund.validateCreditNote({ invoiceId: inv.id, mode: mode === "refund" ? "refund" : "credit", items, reasons: ["โรงเรียนหยุดคาบ (ช่วงเวลาพิเศษ) — Credit Session"], remark: noteTxt ?? "" }, inv, Refund.refundableItems(inv, Bill.invoiceTotals(inv, ctx), s.creditNotes), s.creditNotes)
             if (err) return fail(`${p.label}: ${err}`)
           }
           for (const p of plan.plans) {
-            const r = get().createCreditNote({ invoiceId: p.invoiceId, mode: mode === "refund" ? "refund" : "credit", items: [{ key: `line:${p.lineId}`, label: p.label, courseId: p.courseId, amount: p.amount }], reasons: ["โรงเรียนหยุดคาบ (ช่วงเวลาพิเศษ) — Credit คาบ"], remark: noteTxt ?? "" })
+            const r = get().createCreditNote({ invoiceId: p.invoiceId, mode: mode === "refund" ? "refund" : "credit", items: [{ key: `line:${p.lineId}`, label: p.label, courseId: p.courseId, amount: p.amount }], reasons: ["โรงเรียนหยุดคาบ (ช่วงเวลาพิเศษ) — Credit Session"], remark: noteTxt ?? "" })
             if (!r.ok) return r
             p.creditIds.forEach((cid) => noteOf.set(cid, r.value.id))
           }
         }
         set({ sessionCredits: get().sessionCredits.map((c) => (hit.some((h) => h.id === c.id) ? { ...c, status: "settled", settle: { mode, at, by: s.userId, note: noteTxt, creditNoteId: noteOf.get(c.id), otherCourse: mode === "makeup" && otherCourse ? true : undefined } } : c)) })
         return OK
+      },
+      markTaxSent: (invoiceIds, sent) => {
+        const s = get()
+        const me = s.me()
+        if (!me?.roles.includes("super_admin")) return fail("เฉพาะ Super Admin เท่านั้นที่ทำเครื่องหมายส่งบัญชีได้")
+        const next = { ...(s.taxSent ?? {}) }
+        const at = s.now().toISOString()
+        for (const id of invoiceIds) { if (sent) next[id] = { at, by: s.userId }; else delete next[id] }
+        set({ taxSent: next })
+        log("billing", [], sent ? "Sales Tax: ส่งบัญชีแล้ว" : "Sales Tax: ยกเลิกเครื่องหมายส่งบัญชี", `${invoiceIds.length} รายการ`)
+        return { ok: true, value: undefined }
       },
       sendPeriodMessage: (periodId, familyId, text) => {
         const s = get()
@@ -4828,7 +5014,7 @@ export const useStore = create<Store>()(
       skipHydration: true,
       onRehydrateStorage: () => () => idb.enableWrites(),
       // bump when the data model changes; older saved data is replaced by fresh sample data
-      version: 142, // 142: demo — one month invoice was sent by hand (no LINE) · // 141: demo invoice numbers use the real running rule (nextInvoiceNumber, oldest first — no more INV-DEMO-n) · // 140: demo invoices of the current month, one of every kind (withInvoiceMonthDemo) · // 139: (138 again — demo invoices in the branch being viewed) · // 138: (137 again — demo invoices on customer families only) · // 137: (136 again — demo invoices on every second customer family) · // 136: (135 again — the demo invoices go to families the list really shows) · // 135: the demo invoices follow the first families of the list · // 134: demo — a few sent-and-unpaid invoices with pay-by dates (Invoice column on Student / Family) · // 133: families are stored as "[name] Family" (withFamilyNames, saved data renamed in place) · // 132: Special Period parent messages (periodSent) · 131: session credits (sessionCredits) · // 130: system audit log (systemLogs) · 129: invoices keep the bank account they had when sent / paid (bankSnapshot) · 128: demo pay slips on every transfer (kept data, `slip` added) · 127: the Nockacademy main account carries its saved QR image · 126: central Bank Accounts in Settings › System › การเงิน (saved data kept) · 125: Nock Academy exam subjects (8, basic / additional) in the exam demo ·  124: exam demo with school-style full marks (30 / 40 / 60) ·  123: school exam results demo (kept data, results added) ·  122: a few Thonglor families have a birthday today (the cake beside the name) ·  // 121: demo Course Summary + session-note texts follow the course's subject (refreshed in place) · 120: the demo Course Summary texts are longer, under headings (refreshed in place) · 119: a LINE-linked family gets a sent, long Course Summary (saved data kept) · 118: every branch gets the sample PromptPay ID (payment QR on every branch's invoice) · 117: Thonglor gets a sample PromptPay ID for the invoice payment QR (kept data, one field added) · 116: document numbers in the new format — saved data is KEPT and renumbered (renumberDocuments), not reseeded · 115: 115: form builder round 2 — system forms in steps / groups / tied data, the camp form in 3 steps · 114: (113 again — system forms show their real choices) · 113: form builder — system forms + 2 company forms with answers · 112: every survey child has a teacher (demo teacher scores) · 111: some survey answers pick "อื่นๆ" (with text) · 110: parent survey answers in the shape of the school's real form · 109: Test / Trial appointment records for the history leads (funnel by way) · 106–108: (105 again — more second courses, repeated course breaks, their check-ins summarised) · 105: second courses (kept / dropped / bought again) + course check-ins with a long break — Reports' course trend · 104: (103 again — finished) · 103: sample leads spread over each branch's admins / managers / teachers (Members Conversion rate) · 102: fresh browsers start with the transport demo too (were missing vans / drivers / riders) · 101: Thonglor bus homes in two bunches + 1 family without a home pin (location analysis) · 100: (99 again — Both run named รับ-ส่ง) · 99: Thonglor — 2 vans + 2 zones + Saturday Both trip (owner) · 98: (97 again — both Saturday vans run Both) · 97: Bus Route rebuild — drivers as staff (one outsource), Saturday Both run at Sriracha · 96: (95 again — finished demo) · 95: Sriracha — 2 vans, zones North / South · 94: transport demo — each rider on their own paid bus invoice · 93: Transport — a van, a dozen children riding at Thonglor, busTrips · 92: demo child rides the bus on Math days only (English days open to ask for a ride) · 91: demo child with classes for LINE-linked families (parent app) · 90: Liclass bus — branch pin, fee distance bands, bus runs · 89: Note Calendar (ถาวร / ชั่วคราว) replaces the free-text session notes · 88: demo exit notices all "sent" · 87: 3 open exit notices · 86: course history capped at 8 sessions (storage size) · 85: course-history check per course · 84: + running rounds · 83: finished courses with a Course Summary get their session history · 82: per-subject levels in Bundle sessions · 80–81: Bundle demo students sit in the combo class for 3 months (charts) · 79: 1–5 understanding on session summaries + Bundle notes per subject · 78: Dev statuses กำลังทำ / เสร็จแล้ว / ไม่ทำ / เก็บไว้ก่อน · 77: images on Nock + Dev tickets · 76: คำถามถึง Dev examples · 75: Developer role + เรื่องถึง Dev · 74: Nock answers per person + thumbs per answer · 73: Nock locations + knowledge = answered questions + votes · 72: Nock question bank + knowledge · 71: Summer Memo + Summer course + paid Summer invoice · 68–70: session summaries in every stage this week + sample Course Summaries (Single + Bundle) · 65–67: names without titles, parent relationship, phones without dashes, subject colours · 61: real branches (owner 2026-10-07) · 62: CB = ตึกน้ำ · 63: sample schools · 64: schools from the Ministry list
+      version: 145, // 145: demo CS (Credit Session) credits · taxSent (Sales Tax sheet) · 144: demo CC decisions (paused · write-off pending · bad debt) · // 143: demo Credit Courses (withCreditDemo — every CC state, switch on) · // 142: demo — one month invoice was sent by hand (no LINE) · // 141: demo invoice numbers use the real running rule (nextInvoiceNumber, oldest first — no more INV-DEMO-n) · // 140: demo invoices of the current month, one of every kind (withInvoiceMonthDemo) · // 139: (138 again — demo invoices in the branch being viewed) · // 138: (137 again — demo invoices on customer families only) · // 137: (136 again — demo invoices on every second customer family) · // 136: (135 again — the demo invoices go to families the list really shows) · // 135: the demo invoices follow the first families of the list · // 134: demo — a few sent-and-unpaid invoices with pay-by dates (Invoice column on Student / Family) · // 133: families are stored as "[name] Family" (withFamilyNames, saved data renamed in place) · // 132: Special Period parent messages (periodSent) · 131: session credits (sessionCredits) · // 130: system audit log (systemLogs) · 129: invoices keep the bank account they had when sent / paid (bankSnapshot) · 128: demo pay slips on every transfer (kept data, `slip` added) · 127: the Nockacademy main account carries its saved QR image · 126: central Bank Accounts in Settings › System › การเงิน (saved data kept) · 125: Nock Academy exam subjects (8, basic / additional) in the exam demo ·  124: exam demo with school-style full marks (30 / 40 / 60) ·  123: school exam results demo (kept data, results added) ·  122: a few Thonglor families have a birthday today (the cake beside the name) ·  // 121: demo Course Summary + session-note texts follow the course's subject (refreshed in place) · 120: the demo Course Summary texts are longer, under headings (refreshed in place) · 119: a LINE-linked family gets a sent, long Course Summary (saved data kept) · 118: every branch gets the sample PromptPay ID (payment QR on every branch's invoice) · 117: Thonglor gets a sample PromptPay ID for the invoice payment QR (kept data, one field added) · 116: document numbers in the new format — saved data is KEPT and renumbered (renumberDocuments), not reseeded · 115: 115: form builder round 2 — system forms in steps / groups / tied data, the camp form in 3 steps · 114: (113 again — system forms show their real choices) · 113: form builder — system forms + 2 company forms with answers · 112: every survey child has a teacher (demo teacher scores) · 111: some survey answers pick "อื่นๆ" (with text) · 110: parent survey answers in the shape of the school's real form · 109: Test / Trial appointment records for the history leads (funnel by way) · 106–108: (105 again — more second courses, repeated course breaks, their check-ins summarised) · 105: second courses (kept / dropped / bought again) + course check-ins with a long break — Reports' course trend · 104: (103 again — finished) · 103: sample leads spread over each branch's admins / managers / teachers (Members Conversion rate) · 102: fresh browsers start with the transport demo too (were missing vans / drivers / riders) · 101: Thonglor bus homes in two bunches + 1 family without a home pin (location analysis) · 100: (99 again — Both run named รับ-ส่ง) · 99: Thonglor — 2 vans + 2 zones + Saturday Both trip (owner) · 98: (97 again — both Saturday vans run Both) · 97: Bus Route rebuild — drivers as staff (one outsource), Saturday Both run at Sriracha · 96: (95 again — finished demo) · 95: Sriracha — 2 vans, zones North / South · 94: transport demo — each rider on their own paid bus invoice · 93: Transport — a van, a dozen children riding at Thonglor, busTrips · 92: demo child rides the bus on Math days only (English days open to ask for a ride) · 91: demo child with classes for LINE-linked families (parent app) · 90: Liclass bus — branch pin, fee distance bands, bus runs · 89: Note Calendar (ถาวร / ชั่วคราว) replaces the free-text session notes · 88: demo exit notices all "sent" · 87: 3 open exit notices · 86: course history capped at 8 sessions (storage size) · 85: course-history check per course · 84: + running rounds · 83: finished courses with a Course Summary get their session history · 82: per-subject levels in Bundle sessions · 80–81: Bundle demo students sit in the combo class for 3 months (charts) · 79: 1–5 understanding on session summaries + Bundle notes per subject · 78: Dev statuses กำลังทำ / เสร็จแล้ว / ไม่ทำ / เก็บไว้ก่อน · 77: images on Nock + Dev tickets · 76: คำถามถึง Dev examples · 75: Developer role + เรื่องถึง Dev · 74: Nock answers per person + thumbs per answer · 73: Nock locations + knowledge = answered questions + votes · 72: Nock question bank + knowledge · 71: Summer Memo + Summer course + paid Summer invoice · 68–70: session summaries in every stage this week + sample Course Summaries (Single + Bundle) · 65–67: names without titles, parent relationship, phones without dashes, subject colours · 61: real branches (owner 2026-10-07) · 62: CB = ตึกน้ำ · 63: sample schools · 64: schools from the Ministry list
       migrate: (old, from) => withInvoiceMonthDemo(withInvoiceFollowDemo(withFamilyNames(withPeriodSent(withSessionCredits(withSystemLogs(Bank.withBankSnapshots(withDemoSlips(withBankAccounts(withExamDemo(withBirthdayDemo((from >= 115 && old ? withLinkedCourseSummary(withSamplePromptPay(from === 115 ? Bill.renumberDocuments(old as unknown as Store) : (old as unknown as Store))) : ({ ...withLinkedCourseSummary(withTransportDemo(withLinkedFamilyDemo(keepLineLinks(old as Partial<Store> | undefined, buildSeed())))), userId: "u_nock", branchId: "br_thl", clockOffset: 0 }) as unknown as Store)))))))))))),
       // persist data + UI state only, never the action functions
       partialize: (s) => Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== "function")) as Partial<Store>,
@@ -4893,6 +5079,25 @@ function withExamDemo(s: Store): Store {
  * show the three colours (overdue / 2 days = red · 5 days = yellow · 12–25 days = grey; one family has two). Cloned from a paid invoice of the same child;
  * saved data is kept, nothing existing changes. Skipped once any `inv_follow_` invoice exists.
  */
+/** takes the student out of their UPCOMING sessions (of these classes, or all) — what "พักเรียน" / bad debt does; past sessions stay */
+function removeFromUpcoming(s: Pick<Store, "sessions" | "now">, studentId: ID, classIds: Set<ID> | null) {
+  const now = s.now()
+  const removed: ID[] = []
+  const sessions = s.sessions.map((x) => {
+    if (!x.studentIds.includes(studentId) || x.cancelled || Sch.sessionState(x, now) !== "upcoming") return x
+    if (classIds && !(x.classId && classIds.has(x.classId))) return x
+    removed.push(x.id)
+    return { ...x, studentIds: x.studentIds.filter((i) => i !== studentId) }
+  })
+  return { sessions, removed }
+}
+
+/** Noti for a CC decision — the people who decide (Admin · MGR · RMGR) and the ones above who must know about every money matter (Director · Super Admin) */
+function notifyCc(set: (p: Partial<Store> | ((st: Store) => Partial<Store>)) => void, get: () => Store, en: Entitlement, title: string, body: string) {
+  const st = get().students.find((x) => x.id === en.studentId)
+  set((s) => ({ notifications: [Notif.notify({ id: uid("no"), at: s.now(), kind: "info", title, body: `${st?.nickname ?? "นักเรียน"} · ${s.courses.find((c) => c.id === en.courseId)?.name ?? "คอร์ส"} — ${body}`, fromId: s.userId, audience: { roles: ["admin", "manager", "area_manager", "director", "super_admin"], branchId: st?.branchId } }), ...s.notifications] }))
+}
+
 function withInvoiceFollowDemo(s: Store): Store {
   const now = new Date(Date.now() + (s.clockOffset ?? 0))
   const day = (n: number) => addDays(toDateStr(now), n)
@@ -4925,7 +5130,65 @@ function withInvoiceFollowDemo(s: Store): Store {
  * owner 2026-12-01: demo invoices of THIS month, one of every kind — single · set · draft / pending (no number) · approved / sent (numbered) · due soon / overdue / no due date ·
  * paid · void (with and without a number) · every icon (Special Period · bus · exam · discount · concession). Modelled on a paid invoice of the branch, dated relative to today.
  */
-function withInvoiceMonthDemo(s: Store): Store {
+function withInvoiceMonthDemo(s: Store): Store { return withCreditDemo(withInvoiceMonthDemoBase(s)) }
+/**
+ * owner 2026-12-02: demo Credit Courses (CC) in every state, so every screen has something to show — due soon (yellow) · past due 1 day (red) ·
+ * past due 4 days (red, the three of them must decide) · no invoice yet · draft invoice (no pay-by date) · two CC on ONE invoice (merged).
+ * Turns the system switch on. Modelled on a paid invoice of the branch; dated relative to today; safe to re-run.
+ */
+function withCreditDemo(s: Store): Store {
+  const now = new Date(Date.now() + (s.clockOffset ?? 0))
+  const day = (n: number) => addDays(toDateStr(now), n)
+  const branchId = s.branchId ?? "br_thl"
+  const entsKeep = (s.entitlements ?? []).filter((e) => !e.id.startsWith("ent_cc_"))
+  const invKeep = (s.invoices ?? []).filter((i) => !i.id.startsWith("inv_cc_"))
+  const t = invKeep.find((i) => i.status === "paid" && !i.bundleId && i.lines.length > 0 && i.branchId === branchId)
+  const kids = s.students.filter((k) => !k.archived && k.branchId === branchId && entsKeep.some((e) => e.studentId === k.id && !e.credit)).sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }))
+  if (!t || kids.length < 9) return s
+  const mk = (n: number, kidIdx: number, studyDays: number, amount: number, reason: string): Entitlement | null => {
+    const kid = kids[kidIdx]
+    const m = entsKeep.find((e) => e.studentId === kid.id && !e.credit)
+    if (!m) return null
+    return { ...m, id: `ent_cc_${n}`, invoiceId: null, from: day(-studyDays), to: day(25 - studyDays), credit: { amount, reason, by: "u_nock", at: `${day(-studyDays)}T09:00:00.000Z`, startDate: day(-studyDays), periods: 1 } }
+  }
+  const e = [
+    mk(0, 0, 9, 4000, "ผู้ปกครองสะดวกจ่ายกลางเดือน"), mk(1, 1, 12, 5200, "รอเงินเดือนออก — บอกว่าจะโอนต้นเดือนหน้า"), mk(2, 2, 6, 3600, "ขอจ่ายพร้อมใบใหม่"),
+    mk(7, 6, 20, 4800, "บอกว่าจะจ่ายแต่ยังไม่ได้โอน — พักเรียนแล้ว"), mk(8, 7, 16, 3200, "ติดต่อไม่ได้ 3 ครั้ง"), mk(9, 8, 40, 5500, "ผู้ปกครองย้ายที่ทำงาน ติดต่อไม่ได้"),
+    mk(3, 3, 3, 4500, "ผู้ปกครองจะโอนสิ้นสัปดาห์นี้"), mk(4, 4, 8, 3000, "จ่ายพร้อมวิชาที่สอง กลางเดือน"), mk(5, 4, 5, 3800, "จ่ายพร้อมวิชาที่สอง กลางเดือน"), mk(6, 5, 4, 4200, "โอนวันศุกร์"),
+  ]
+  if (e.some((x) => !x)) return s
+  const ents0 = e as Entitlement[]
+  const byId = (n: number) => ents0.find((x) => x.id === `ent_cc_${n}`)!
+  // owner 2026-12-02: a few already-decided cases — paused · write-off asked (by another Admin, so the viewer can approve) · bad debt
+  const asker = s.staff.find((x) => x.roles.includes("admin") && x.id !== "u_nock")?.id ?? "u_nock"
+  const withState = (n: number, state: "paused" | "writeoff_pending" | "written_off", action: "pause" | "writeoff_request" | "writeoff_approve", note: string): Entitlement => {
+    const x = byId(n)
+    return { ...x, credit: { ...x.credit!, state, decideNotifiedAt: `${day(-1)}T09:00:00.000Z`, events: [{ at: `${day(-1)}T10:00:00.000Z`, by: asker, action, note }] } }
+  }
+  const ents = ents0.map((x) => (x.id === "ent_cc_7" ? withState(7, "paused", "pause", "เลยกำหนด 10 วัน ยังไม่ติดต่อกลับ") : x.id === "ent_cc_8" ? withState(8, "writeoff_pending", "writeoff_request", "ติดต่อไม่ได้ 3 ครั้ง ขอตัดหนี้เสีย") : x.id === "ent_cc_9" ? withState(9, "written_off", "writeoff_approve", "อนุมัติแล้ว") : x))
+  const E = (n: number) => ents.find((x) => x.id === `ent_cc_${n}`)!
+  const inv = (n: number, kidIdx: number, ec: Entitlement[], status: "sent" | "draft", due?: number): Invoice => ({
+    ...t, id: `inv_cc_${n}`, studentId: kids[kidIdx].id, branchId, number: status === "sent" ? "#" : null, status, payments: [], rejectedPayments: undefined, receiptNumber: undefined, receiptDelivery: undefined, receiptMerges: undefined,
+    bundleId: undefined, withEnroll: undefined, agreement: undefined, creditsUsed: undefined, busExtras: undefined, duplicatedFrom: undefined, forced: undefined, deliveryError: undefined,
+    lines: ec.map((x, k) => ({ ...t.lines[0], id: `ln_cc_${n}_${k}`, courseId: x.courseId, classIds: x.classIds, startDate: x.credit!.startDate, periods: 1, creditId: x.id, backdateRemark: "Credit Course — เรียนก่อนจ่าย" })),
+    noteToParent: "ค่าเรียน — เรียนก่อนจ่ายตามที่ตกลงไว้ค่ะ", createdAt: `${day(-3)}T09:00:00.000Z`,
+    sentAt: status === "sent" ? `${day(-2)}T10:00:00.000Z` : undefined, delivery: status === "sent" ? ("delivered" as const) : undefined, dueDate: due === undefined ? undefined : day(due),
+  }) as Invoice
+  const made = [inv(0, 0, [E(0)], "sent", 5), inv(1, 1, [E(1)], "sent", -4), inv(3, 3, [E(3)], "draft"), inv(4, 4, [E(4), E(5)], "sent", 9), inv(6, 5, [E(6)], "sent", -1), inv(7, 6, [E(7)], "sent", -10), inv(8, 7, [E(8)], "sent", -6), inv(9, 8, [E(9)], "sent", -20)]
+  // demo CS (Credit Session, violet icon): a few open session credits from a pretend Special Period — different kids, 1–3 sessions each
+  const csKeep = (s.sessionCredits ?? []).filter((c) => !c.id.startsWith("cr_demo_"))
+  const csMade: SessionCredit[] = []
+  ;[[0, 1], [3, 2], [5, 3]].forEach(([kidIdx, n]) => {
+    const kid = kids[kidIdx]
+    const en = entsKeep.find((e) => e.studentId === kid.id && !e.credit && e.classIds.length > 0)
+    const se = en ? s.sessions.find((x) => x.classId && en.classIds.includes(x.classId)) : undefined
+    if (!en || !se) return
+    for (let i = 0; i < n; i++) csMade.push({ id: `cr_demo_${kidIdx}_${i}`, branchId, studentId: kid.id, entitlementId: en.id, courseId: en.courseId, sessionId: se.id, periodId: "per_demo", date: day(-3 - i * 7), value: 500, status: "open", createdAt: now.toISOString() })
+  })
+  return { ...s, sessionCredits: [...csKeep, ...csMade], entitlements: [...entsKeep, ...ents], invoices: [...invKeep, ...numberInOrder(s, invKeep, made)], system: { ...s.system, settings: { ...s.system.settings, creditCourse: true } } }
+}
+
+function withInvoiceMonthDemoBase(s: Store): Store {
   const now = new Date(Date.now() + (s.clockOffset ?? 0))
   const today = toDateStr(now)
   const day = (n: number) => addDays(today, n)

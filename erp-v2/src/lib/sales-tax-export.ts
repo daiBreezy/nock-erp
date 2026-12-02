@@ -64,3 +64,49 @@ export async function shareSalesTaxReport(months: { month: string; rows: SalesTa
   await navigator.share({ files: [file], title: fileName })
   return true
 }
+
+
+/** owner 2026-12-02: the accountant's sheet — tab "All" first, then one tab per branch; No. follows the bank statement inside each tab.
+ *  .xlsx opens as a Google Sheet (Drive › Open with Google Sheets). */
+type TaxTab = { name: string; rows: import("@/domain/rules/documents").TaxSheetRow[] }
+async function buildTaxSheet(tabs: TaxTab[]) {
+  const ExcelJS = (await import("exceljs")).default
+  const wb = new ExcelJS.Workbook()
+  wb.creator = "NockERP"
+  for (const tab of tabs) {
+    const ws = wb.addWorksheet(tab.name.replace(/[\\/?*[\]:]/g, " ").slice(0, 31))
+    ws.columns = [{ width: 6 }, { width: 13 }, { width: 8 }, { width: 24 }, { width: 36 }, { width: 14 }, { width: 26 }]
+    const head = ws.addRow(["No.", "Date", "Time", "Receipt No.", "Cust name", "Amount", "Bank Ref"])
+    head.font = { bold: true }
+    head.eachCell((c) => { c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEFEFEF" } } })
+    tab.rows.forEach((r, i) => {
+      const row = ws.addRow([i + 1, new Date(`${r.date}T00:00:00`), r.time, r.receiptNo, r.customer, r.amount, r.bankRef])
+      row.getCell(2).numFmt = "dd/mm/yyyy"
+      row.getCell(6).numFmt = "#,##0.00"
+    })
+    const total = ws.addRow(["", "", "", "", "รวม", tab.rows.reduce((a, r) => a + r.amount, 0)])
+    total.font = { bold: true }
+    total.getCell(6).numFmt = "#,##0.00"
+    ws.views = [{ state: "frozen", ySplit: 1 }]
+  }
+  const buf = await wb.xlsx.writeBuffer()
+  return new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })
+}
+
+export async function downloadTaxSheet(tabs: TaxTab[], fileName: string) {
+  const url = URL.createObjectURL(await buildTaxSheet(tabs))
+  const a = document.createElement("a")
+  a.href = url
+  a.download = fileName
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 5000)
+}
+
+/** share the file itself where the device can; false = can't (caller downloads instead) */
+export async function shareTaxSheet(tabs: TaxTab[], fileName: string) {
+  const blob = await buildTaxSheet(tabs)
+  const file = new File([blob], fileName, { type: blob.type })
+  if (!navigator.canShare?.({ files: [file] })) return false
+  await navigator.share({ files: [file], title: fileName })
+  return true
+}

@@ -33,6 +33,8 @@ import { useShallow } from "zustand/react/shallow"
 import { useStore } from "@/store/store"
 import { invoiceTone } from "./status"
 import { CreditNotes } from "./credit-notes"
+import { StudyFirstDialog } from "./study-first-dialog"
+import { creditCourseOn } from "@/domain/rules/credit"
 import { type DocItem } from "./doc-thumbs"
 import { StepList, type InvoiceStep } from "./step-list"
 import { PaySlipDialog } from "./pay-slip-dialog"
@@ -150,6 +152,8 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
   const [reason, setReason] = useState("")
   const [payOpen, setPayOpen] = useState(!!slipMediaId)
   const [receiptOpen, setReceiptOpen] = useState(false)
+  const [studyFirst, setStudyFirst] = useState(false)
+  const ccSettings = useStore((s) => s.system.settings)
   const [deleting, setDeleting] = useState<false | "one" | "set">(false)
   const [merging, setMerging] = useState(false)
   const [sendChoice, setSendChoice] = useState(false) // owner 2026-11-26: newcomer → alone or WITH the Enroll Form
@@ -540,6 +544,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
           </section>
         )}
       </PanelBody>
+      {studyFirst && <StudyFirstDialog invoiceId={inv.id} onClose={() => setStudyFirst(false)} />}
       {receiptOpen && <IssueReceiptDialog invoices={group.filter((x) => x.status === "paid" && !x.receiptNumber)} more={invoices.filter((x) => x.status === "paid" && !x.receiptNumber && x.branchId === inv.branchId && !group.some((g) => g.id === x.id) && students.find((st) => st.id === x.studentId)?.familyId === students.find((st) => st.id === inv.studentId)?.familyId)} onClose={() => setReceiptOpen(false)} />}
       {addOpen && inv.receiptNumber && <AddToReceiptDialog receiptNumber={inv.receiptNumber} candidates={invoices.filter((x) => x.status === "paid" && !x.receiptNumber && x.branchId === inv.branchId && students.find((st) => st.id === x.studentId)?.familyId === students.find((st) => st.id === inv.studentId)?.familyId)} onClose={() => setAddOpen(false)} />}
       {linesOpen && inv.receiptNumber && <ReceiptLinesDialog receiptNumber={inv.receiptNumber} onClose={() => setLinesOpen(false)} />}
@@ -570,6 +575,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
           ]} />
           {manage && (inv.status === "draft" || inv.status === "pending_approval" || (inv.status === "approved" && !inv.number)) && <Button className="ml-auto" variant="outline" onClick={onEdit}><PencilIcon /> {inv.status === "draft" ? "แก้ไข" : inv.status === "approved" ? "แก้ (ต้องอนุมัติใหม่)" : "แก้"}</Button>}
           {inv.status === "pending_approval" && approveCheck.ok && <Button className={manage ? undefined : "ml-auto"} onClick={() => report(act.approve(inv.id), "อนุมัติแล้ว — Admin ออกเลข Official ได้")}><CheckIcon /> อนุมัติ</Button>}
+          {inv.status === "approved" && !inv.number && manage && creditCourseOn(ccSettings) && inv.lines.some((l) => !l.creditId) && <Button variant="outline" onClick={() => setStudyFirst(true)}><CheckIcon /> ให้เข้าเรียนก่อนชำระ</Button>}
           {inv.status === "approved" && !inv.number && manage && <Button disabled={!!noBank} title={noBank ?? undefined} onClick={issue}><FileTextIcon /> ออกเลข Official</Button>}
           {canSendNote && (
             <Button className="ml-auto" variant={sentToParent ? "outline" : "default"} disabled={!note.trim() || !!noBank} title={noBank ?? undefined} onClick={() => (enrollConv && newcomer && inv.status !== "sent" ? setSendChoice(true) : sendAlone())}>
