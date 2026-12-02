@@ -19,6 +19,9 @@ export interface Topic {
   href: string
   /** how many of `count` are urgent (e.g. package ends within 2 days) */
   urgent?: number
+  /** which Dashboard pile (desk.ts) this work belongs to — a NEW feature sets this on its topic and shows up with no edit to desk.ts.
+   *  Topics already listed in a pile's `stages` keep their story order; the rest follow in the order they were declared. */
+  pile?: "classroom" | "finance" | "customer" | "lead" | "impact"
 }
 
 export const TOPIC_GROUP_LABEL: Record<TopicGroup, string> = {
@@ -57,7 +60,6 @@ type When = "now" | "today" | "soon"
 const PRIORITY: Record<string, { rank: number; when: When; why: string }> = {
   no_teacher: { rank: 10, when: "now", why: "หาครูแทนก่อนถึงเวลาเรียน" },
   conflict: { rank: 11, when: "now", why: "แก้ก่อนถึงเวลาเรียน ไม่งั้นห้อง/ครูชนกันจริง" },
-  unmarked: { rank: 12, when: "now", why: "เช็คชื่อตัดโควตาแพ็กเกจและใช้ออกใบแจ้งหนี้ ยิ่งช้ายิ่งจำผิด" },
   renewal_urgent: { rank: 20, when: "today", why: "แพ็กหมดภายใน 2 วัน ถ้าไม่ต่อนักเรียนจะหลุด" },
   lead_new: { rank: 22, when: "today", why: "ติดต่อลีดภายใน 24 ชม. ปิดการขายได้มากกว่า" },
   survey_call: { rank: 24, when: "today", why: "ผู้ปกครองไม่พอใจ ควรโทรภายใน 3 วัน" },

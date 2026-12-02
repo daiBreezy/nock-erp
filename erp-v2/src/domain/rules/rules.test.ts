@@ -2366,23 +2366,23 @@ describe("dashboard brief (owner 2026-10-07)", () => {
 
   it("orders work by what costs most to wait, urgent renewals split out", () => {
     const b = dailyBrief({
-      topics: [topic("no_family", 4), topic("summary_approve", 2), topic("renewal", 5, { urgent: 2, href: "/students?status=renewal" }), topic("unmarked", 3), topic("lead_new", 1)],
+      topics: [topic("no_family", 4), topic("summary_approve", 2), topic("renewal", 5, { urgent: 2, href: "/students?status=renewal" }), topic("no_teacher", 3), topic("lead_new", 1)],
       trend: [], sessions: [], nowTime: "10:00",
     })
-    expect(b.steps.map((s) => s.key)).toEqual(["unmarked", "renewal_urgent", "lead_new", "summary_approve", "renewal"])
+    expect(b.steps.map((s) => s.key)).toEqual(["no_teacher", "renewal_urgent", "lead_new", "summary_approve", "renewal"])
     expect(b.steps[1]).toMatchObject({ count: 2, href: "/students?status=renewal&focus=renewal", when: "today" })
     expect(b.more).toBe(1) // no_family left for the board
     expect(b.headline).toContain("งานวันนี้ 8 เรื่อง (ด่วน 5)") // renewal 3 (not urgent) + no_family 4 are not today
   })
 
   it("topics with nothing to do are not steps", () => {
-    const b = dailyBrief({ topics: [topic("unmarked", 0)], trend: [], sessions: [], nowTime: "10:00" })
+    const b = dailyBrief({ topics: [topic("no_teacher", 0)], trend: [], sessions: [], nowTime: "10:00" })
     expect(b.steps).toEqual([])
     expect(b.headline).toContain("ไม่มีงานค้าง")
   })
 
   it("notes the free time before the next session, or that one is running", () => {
-    const free = dailyBrief({ topics: [topic("unmarked", 1)], trend: [], sessions: [{ start: "16:30", minutes: 90, state: "upcoming" }], nowTime: "14:00" })
+    const free = dailyBrief({ topics: [topic("no_teacher", 1)], trend: [], sessions: [{ start: "16:30", minutes: 90, state: "upcoming" }], nowTime: "14:00" })
     expect(free.notes[0].text).toContain("ว่างอีก 2 ชม. 30 นาที ก่อนคาบ 16:30")
     const live = dailyBrief({ topics: [], trend: [], sessions: [{ start: "14:00", minutes: 90, state: "live" }], nowTime: "14:30" })
     expect(live.notes[0].text).toContain("กำลังเรียน")

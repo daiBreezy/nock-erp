@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildPiles } from "./desk"
+import { buildPiles, unplacedTopics } from "./desk"
 import type { Topic } from "./today"
 
 const t = (key: string, count: number, urgent?: number): Topic => ({ key, group: "money", title: key, detail: "", count, urgent, href: "/x" })
@@ -27,5 +27,12 @@ describe("desk piles", () => {
   })
   it("rows the page draws itself still count toward their pile", () => {
     expect(buildPiles([], { impact: 2 }).find((p) => p.key === "impact")!.total).toBe(2)
+  })
+  it("registry: a new feature's topic that declares its pile shows up without touching desk.ts; one that declares nothing is reported", () => {
+    const newTopic: Topic = { ...t("brand_new_work", 3), pile: "customer" }
+    const customer = buildPiles([t("renewal", 1), newTopic]).find((p) => p.key === "customer")!
+    expect(customer.stages.map((s) => s.key)).toEqual(["renewal", "brand_new_work"]) // listed story first, then the declared one
+    expect(customer.total).toBe(4)
+    expect(unplacedTopics([t("renewal", 1), newTopic, t("orphan", 2)]).map((x) => x.key)).toEqual(["orphan"])
   })
 })

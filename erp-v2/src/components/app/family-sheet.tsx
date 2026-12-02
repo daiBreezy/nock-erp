@@ -5,6 +5,7 @@ import { ContactJump } from "@/components/app/contact-jump"
 import { ArchiveIcon, ArchiveRestoreIcon, CakeIcon, ChevronDownIcon, ReceiptIcon, SmartphoneIcon, Trash2Icon, UsersIcon, UsersRoundIcon, PencilIcon, UserPlusIcon } from "lucide-react"
 import { ParentPreview } from "@/components/parent/parent-preview"
 import { tx } from "@/lib/i18n"
+import { ActivityTab } from "@/components/dashboard/activity-box"
 import { Pill } from "@/components/app/badges"
 import { tagInk } from "@/components/app/tags"
 import { avatarTone, initial } from "@/components/app/subject-color"
@@ -38,7 +39,7 @@ import { report } from "@/lib/feedback"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 
-export type FamilyTab = "overview" | "info" | "billing" | "courses" | "exams" | "notes" | "forms"
+export type FamilyTab = "overview" | "info" | "billing" | "courses" | "exams" | "notes" | "activity" | "forms"
 
 /**
  * Family detail panel: overview snapshot · family info (family / guardians / students) · billing · class · notes · forms.
@@ -130,6 +131,7 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
                   { value: "courses", label: tx("คลาส") },
                   { value: "exams", label: tx("ผลสอบ") },
                   { value: "notes", label: tx("โน้ต") },
+                  { value: "activity", label: tx("ความเคลื่อนไหว") },
                   { value: "forms", label: tx("ฟอร์มทั้งหมด") },
                 ]} />
               </SheetHeader>
@@ -140,6 +142,7 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
                 {tab === "courses" && <FamilyClassTab kids={kids} />}
                 {tab === "exams" && <StudentExams students={kids} />}
                 {tab === "notes" && <FamilyNotesTab kids={kids} />}
+                {tab === "activity" && <ActivityTab scope={{ familyId: f.id }} />}
                 {tab === "forms" && <FamilyForms family={f} actions={formActions} />}
               </PanelBody>
               {/* Bottom = actions (owner 2026-10-09) · NEGATIVE-ACTIONS.md §2–3: archive / restore / delete */}

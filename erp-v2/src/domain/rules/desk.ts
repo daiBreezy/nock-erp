@@ -28,9 +28,10 @@ export interface Pile { key: PileKey; title: string; stages: PileStage[]; /** ro
 /** every pile this person has rows for — active rows first, finished rows (count 0) kept apart in `done`; `extra` = rows the page draws itself (periods / notices) so the pile still counts */
 export function buildPiles(topics: Topic[], extra: Partial<Record<PileKey, number>> = {}): Pile[] {
   return PILES.map((def) => {
-    const all: PileStage[] = def.stages
-      .map((k) => topics.find((t) => t.key === k))
-      .filter((t): t is Topic => !!t)
+    // listed stages first (their story order), then any topic that declared `pile` itself and isn't listed anywhere — the registry
+    const listed = new Set(PILES.flatMap((p) => [...p.stages, ...(p.hints ?? [])]))
+    const declared = topics.filter((t) => t.pile === def.key && !listed.has(t.key))
+    const all: PileStage[] = [...def.stages.map((k) => topics.find((t) => t.key === k)).filter((t): t is Topic => !!t), ...declared]
       .map((t) => ({ key: t.key, title: t.title, detail: t.detail, count: t.count, urgent: t.urgent ?? 0, red: t.count > 0 && (RED_KEYS.has(t.key) || !!t.urgent), href: t.href }))
     const stages = all.filter((x) => x.count > 0)
     const hints: PileStage[] = (def.hints ?? []).map((k) => topics.find((t) => t.key === k)).filter((t): t is Topic => !!t && t.count > 0).map((t) => ({ key: t.key, title: t.title, detail: t.detail, count: t.count, urgent: 0, red: false, href: t.href }))
@@ -43,4 +44,10 @@ export function buildPiles(topics: Topic[], extra: Partial<Record<PileKey, numbe
  * Where each pile sits (owner 2026-11-27): ONE fixed order for everybody — row 1 การเงิน · Lead · Customer, row 2 ห้องเรียน · ผลกระทบ.
  * Same place for every role and every day, so the eye (and the hand) always finds a pile where it was.
  */
+/** topics that no pile will show (not listed, no `pile`) — they would silently never reach the Dashboard; the test fails on these */
+export function unplacedTopics(topics: Topic[]): Topic[] {
+  const listed = new Set(PILES.flatMap((p) => [...p.stages, ...(p.hints ?? [])]))
+  return topics.filter((t) => !listed.has(t.key) && !t.pile)
+}
+
 export const PILE_ORDER: PileKey[] = ["finance", "lead", "customer", "classroom", "impact"]
