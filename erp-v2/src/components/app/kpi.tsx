@@ -76,7 +76,7 @@ export const kpiMoney = (n: number) => <KpiNumber n={n} prefix="฿" />
  *   [small icon] label            ← 12px, one line, full text on hover
  *   24px number
  *   sub                           ← its own line under the number; the whole ROW keeps it if any card has one (KpiGroup)
- * Calm card: rounded-xl, soft ring, 12–14px padding. Width = its column (KpiRow sets the columns; 4 cards share the row equally).
+ * Calm card: 18px radius (owner 2026-12-02: the same as every dashboard card; the small in-panel `tonal` chip stays rounded-xl), soft ring, 12–14px padding. Width = its column (KpiRow sets the columns; 4 cards share the row equally).
  * Numbers ≥100K abbreviate on phones (K / M). No visual / chart here — a card WITH a visual is `KpiV` (components/app/kpi-v.tsx), used ONLY by the Dashboard and Reports (owner 2026-11-27).
  * No className / valueClassName / compact — those were what made pages differ.
  */
@@ -111,8 +111,8 @@ export function Kpi({
   const reserveSub = useContext(KpiLinesContext)
   return (
     <Tag type={onClick ? "button" : undefined} onClick={onClick} aria-pressed={onClick ? !!active : undefined}
-      className={cn("relative flex h-full w-full min-w-0 flex-col gap-1 rounded-xl px-3.5 text-left", size === "sm" ? "py-2" : "py-3", go && onClick && "pr-8",
-        variant === "tonal" ? "justify-start bg-muted/50" : "justify-start bg-card shadow-sm ring-1 ring-foreground/5 sm:min-w-40",
+      className={cn("relative flex h-full w-full min-w-0 flex-col gap-1 px-3.5 text-left", size === "sm" ? "py-2" : "py-3", go && onClick && "pr-8",
+        variant === "tonal" ? "justify-start rounded-xl bg-muted/50" : "justify-start rounded-[1.125rem] bg-card shadow-sm ring-1 ring-foreground/5 sm:min-w-40",
         onClick && (variant === "tonal" ? "transition hover:bg-muted" : "transition hover:ring-foreground/20"), active && (variant === "tonal" ? "bg-foreground/10 hover:bg-foreground/10" : "ring-2 ring-primary hover:ring-primary"))}>
       <p title={typeof label === "string" ? label : undefined} className={cn("flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground", emphasis && KPI_INK[tone])}>
         {Icon && <Icon className="size-3.5 shrink-0" />}<span className="truncate text-muted-foreground">{label}</span>

@@ -370,7 +370,7 @@ export default function DashboardPage() {
 
         {/* tier 1 · a glance (owner 2026-12-01): ONE big finance card (2 columns × 2 rows: money in + money owed + how close the owed money is to its due date); beside it two small cards, stacked */}
         <div className="@container">
-          <KpiGroup className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
+          <KpiGroup className="grid grid-cols-2 gap-4 @3xl:grid-cols-4">
             <FinanceKpi className="col-span-2" received={monthRev} receivedN={new Set(revRows.filter((r) => !r.credit && r.date >= mb.from && r.date <= today).map((r) => r.invoiceId)).size}
               waiting={owedWaiting} soon={owedSoon} late={owedLate} waitingN={owedN((d) => d >= 3)} soonN={owedN((d) => d >= 0 && d < 3)} lateN={owedN((d) => d < 0)} />
             <StatKpi icon={UserSearchIcon} title={tx("ลีดที่กำลังตาม")} value={activeLeads.length} note={tx("เข้ามาเดือนนี้ {0}", [monthLeads])} footer={<LeadStageColumns stages={leadFooter} />} />

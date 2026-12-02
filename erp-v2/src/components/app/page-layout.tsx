@@ -56,7 +56,7 @@ export function KpiRow({ children }: { children: React.ReactNode }) {
     : n === 4 ? "grid-cols-2 @3xl:grid-cols-4"
     : n === 6 ? "grid-cols-[repeat(2,minmax(0,18rem))] sm:grid-cols-[repeat(3,minmax(0,18rem))]"
     : "grid-cols-[repeat(2,minmax(0,18rem))] sm:grid-cols-[repeat(3,minmax(0,18rem))] lg:grid-cols-[repeat(5,minmax(0,18rem))]"
-  return <div className="@container"><KpiGroup className={cn("grid gap-3", cols)}>{children}</KpiGroup></div>
+  return <div className="@container"><KpiGroup className={cn("grid gap-4", cols)}>{children}</KpiGroup></div>
 }
 
 /** filters on the left (branch chip first), `end` on the right */
