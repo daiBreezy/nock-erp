@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useState } from "react"
-import { ArrowRightIcon, CalendarClockIcon, CheckCheckIcon, CreditCardIcon, FileTextIcon, GraduationCapIcon, NotebookPenIcon, ReceiptIcon, StickyNoteIcon, TrendingUpIcon, UserCheckIcon } from "lucide-react"
+import { ArrowRightIcon, CalendarClockIcon, CreditCardIcon, FileTextIcon, GraduationCapIcon, NotebookPenIcon, ReceiptIcon, StickyNoteIcon, TrendingUpIcon, UserCheckIcon } from "lucide-react"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { SessionCard } from "@/components/dashboard/day-sessions"
@@ -51,6 +51,7 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
   const owedSum = owed.reduce((m, e) => m + (e.credit?.amount ?? 0), 0)
   const csOpen = useStore((s) => s.sessionCredits ?? []).filter((c) => c.studentId === stu.id && c.status === "open")
   const csSum = creditTotal(csOpen)
+  const hasCredit = owed.length > 0 || csOpen.length > 0 // owner 2026-12-03: no Credit = no card (an empty "ไม่มีค้าง" card is just clutter)
   const creditTone: Tone = !worst ? "gray" : (worst.days ?? 1) < 0 ? "red" : (worst.days ?? 9) <= 3 ? "amber" : "sky"
 
   // light visual 1 — attendance rate as the child went: cumulative present ÷ (present + leave), session by session
@@ -65,16 +66,16 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
 
   return (
     <div className="@container space-y-6">
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className={cn("grid gap-2.5", hasCredit ? "grid-cols-3" : "grid-cols-2")}>
         <SoftStat icon={UserCheckIcon} label={tx("เข้าเรียน")} tone="green" value={a.rate === null ? "-" : `${Math.round(a.rate * 100)}%`} sub={a.rate === null ? null : `${tx("ลา")} ${a.leave} ${tx("คาบ")}`}>
           {rateLine.length > 1 && <Spark values={rateLine} />}
         </SoftStat>
         <SoftStat icon={GraduationCapIcon} label={tx("คาบที่เหลือ")} tone="sky" value={`${snap.sessionsLeft} ${tx("คาบ")}`} sub={`${hours} ${tx("ชม.")}`}>
           {covered.length > 0 && <ShareBar share={doneShare} />}
         </SoftStat>
-        <SoftStat icon={CreditCardIcon} label="Credit" tone={creditTone} strong={creditTone === "red"}
+        {hasCredit && <SoftStat icon={CreditCardIcon} label="Credit" tone={creditTone} strong={creditTone === "red"}
           value={owed.length ? fmtMoney(owedSum) : csOpen.length ? `${csSum.sessions} ${tx("คาบ")}` : tx("ไม่มีค้าง")} muted={!owed.length && !csOpen.length}
-          sub={owed.length ? worst?.text : csOpen.length ? "Credit Session" : null} onClick={owed.length || csOpen.length ? () => onGoto("billing") : undefined} />
+          sub={owed.length ? worst?.text : csOpen.length ? "Credit Session" : null} onClick={() => onGoto("billing")} />}
       </div>
 
       <NextClassBox stu={stu} today={today} onOpen={setOpenSession} onAll={() => onGoto("class")} />
@@ -197,7 +198,8 @@ function FinanceBox({ stu, owed, paused, csOpenCount, csSum, onAll }: { stu: Stu
   const ds = owed.map((e) => creditDue(e, invoices, today))
   const worst = ds.sort((x, y) => (x.days ?? 999) - (y.days ?? 999))[0]
   const late = worst?.days != null && worst.days < 0
-  const clean = owed.length === 0 && csOpenCount === 0 && pending === 0 && !paused
+  // owner 2026-12-03: nothing owed = nothing to show — the box is hidden instead of saying "all clear"
+  if (owed.length === 0 && csOpenCount === 0 && pending === 0 && !paused) return null
   const Row = ({ icon, label, note, value, bad }: { icon: React.ReactNode; label: string; note?: string; value: string; bad?: boolean }) => (
     <li className="flex items-center gap-2.5">
       {icon}
@@ -207,7 +209,6 @@ function FinanceBox({ stu, owed, paused, csOpenCount, csSum, onAll }: { stu: Stu
   )
   return (
     <Box icon={ReceiptIcon} title="การเงิน" onAll={onAll}>
-      {clean && <p className="flex items-center gap-1.5 py-1 text-sm text-muted-foreground"><CheckCheckIcon className="size-4 text-success-ink" />{tx("ไม่มีเรื่องค้างด้านการเงิน")}</p>}
       <ul className="space-y-2 text-sm">
         {owed.length > 0 && <Row icon={<CreditTag className="shrink-0" />} label={tx("เรียนก่อนจ่าย")} bad={late} value={fmtMoney(owed.reduce((m, e) => m + (e.credit?.amount ?? 0), 0))}
           note={worst?.days == null ? tx("ยังไม่มีกำหนด") : late ? tx("เลย {0} วัน", [-worst.days]) : tx("อีก {0} วัน", [worst.days])} />}
