@@ -264,15 +264,14 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
             const owedCc = creditsOwed(k.id, ents, allInvoices)
             const worst = owedCc.map((e) => creditDue(e, allInvoices, today)).sort((x, y) => (x.days ?? 9e9) - (y.days ?? 9e9))[0]
             return (
-              <Box key={k.id} icon={GraduationCapIcon} title={k.nickname} onAll={() => onOpen(k.id)}>
-                <div className="flex items-center gap-2">
+              <Box key={k.id} icon={GraduationCapIcon} title={k.nickname} onAll={() => onOpen(k.id)}
+                // owner 2026-12-03: the child's header and the box title are ONE bar — avatar · name · grade · status · arrow (the whole bar opens the child)
+                head={<>
                   <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(k.id))}>{initial(k.nickname)}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5"><span className="truncate font-medium">{k.name}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
-                  </span>
+                  <span className="flex min-w-0 flex-1 items-center gap-1.5"><span className="truncate font-medium">{k.name}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
                   {/* the CC / exit signs are not repeated here — "เรียนก่อนจ่าย" and the exit form are listed below */}
-                  <StudentStatusPill studentId={k.id} status={state.status} />
-                </div>
+                  <StudentStatusPill adaptive studentId={k.id} status={state.status} />
+                </>}>
                 {/* three numbers: the number on top, its label under it, left → right, divided by thin lines (profile facts live in the Info tab) */}
                 <dl className={cn("grid divide-x", endIn !== null ? "grid-cols-3" : "grid-cols-2")}>
                   {[

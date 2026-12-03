@@ -93,16 +93,18 @@ export function SoftStat({ icon: Icon, label, value, sub, tone, strong, muted, o
 }
 
 /** one snapshot section (owner 2026-12-03: no card): a title, ONE big number, then the list under it. `quiet` = a secondary section (exam · note) */
-export function Box({ icon: Icon, title, big, unit, onAll, children, quiet, className, tone }: { className?: string; /** colours the icon + the big number: the section is something to ACT on (money), not just to read */ tone?: "danger" | "warning"; icon: React.ComponentType<{ className?: string }>; title: string; /** the headline number */ big?: React.ReactNode; /** small text after the number */ unit?: React.ReactNode; onAll?: () => void; children?: React.ReactNode; quiet?: boolean }) {
+export function Box({ icon: Icon, title, head, big, unit, onAll, children, quiet, className, tone }: { className?: string; /** colours the icon + the big number: the section is something to ACT on (money), not just to read */ tone?: "danger" | "warning"; icon: React.ComponentType<{ className?: string }>; title: string; /** replaces the icon + title in the header bar (the bar is still the one click target, with its arrow) */ head?: React.ReactNode; /** the headline number */ big?: React.ReactNode; /** small text after the number */ unit?: React.ReactNode; onAll?: () => void; children?: React.ReactNode; quiet?: boolean }) {
   const Head = onAll ? "button" : "div"
   return (
-    <section className={cn("flex min-w-0 flex-col gap-3 border-t pt-6 pb-6", className)}>
+    <section className={cn("@container/box flex min-w-0 flex-col gap-3 border-t pt-6 pb-6", className)}>
       {/* owner 2026-12-03: the WHOLE header bar is the click target (not just the arrow) */}
       <Head {...(onAll ? { type: "button" as const, onClick: onAll, title: tx("ดูทั้งหมด"), "aria-label": `${tx(title)} · ${tx("ดูทั้งหมด")}` } : {})}
         className={cn("flex items-center gap-2 text-left", onAll && "-mx-2 -my-1.5 w-[calc(100%+1rem)] cursor-pointer rounded-lg px-2 py-1.5 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40")}>
-        <Icon className={cn("size-4 shrink-0", tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning-ink" : "text-muted-foreground")} />
-        <h3 className={cn("min-w-0 truncate text-sm", quiet ? "font-medium text-muted-foreground" : "font-semibold", tone === "danger" && "text-danger-ink", tone === "warning" && "text-warning-ink")}>{tx(title)}</h3>
-        <span className="flex-1" />
+        {head ?? <>
+          <Icon className={cn("size-4 shrink-0", tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning-ink" : "text-muted-foreground")} />
+          <h3 className={cn("min-w-0 truncate text-sm", quiet ? "font-medium text-muted-foreground" : "font-semibold", tone === "danger" && "text-danger-ink", tone === "warning" && "text-warning-ink")}>{tx(title)}</h3>
+          <span className="flex-1" />
+        </>}
         {onAll && <ArrowRightIcon className="size-3.5 shrink-0 text-muted-foreground" />}
       </Head>
       {big != null && <p className="flex items-baseline gap-2"><span className={cn("leading-none font-light tabular-nums", "text-5xl", quiet && "text-foreground/50", tone === "danger" && "text-danger-ink", tone === "warning" && "text-warning-ink")}>{big}</span>{unit != null && <span className="flex min-w-0 flex-1 items-baseline gap-2 truncate text-sm text-muted-foreground">{unit}</span>}</p>}

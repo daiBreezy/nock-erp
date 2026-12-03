@@ -2691,3 +2691,4 @@ commit 2857eb6 · tests 529 ผ่าน ยกเว้น `i18n-coverage` (9 �
 - 2026-12-03 · erp-v2: SoftStat (KPI การ์ดห้องนักเรียน/Family) ไม่มี visual/glow เลย — ตัด Spark/ShareBar เหลือตัวเลข+คำอธิบาย สีเฉพาะ tone
 - 2026-12-03 · erp-v2: กล่องผลสอบ/โน้ต (quiet) เบาสี — ตัวเลขเล็กลง text-3xl สีจาง, ลูกศรเทรนด์ไม่ใช้สีเขียว/แดง
 - 2026-12-03 · erp-v2: กล่องผลสอบ quiet — คืนขนาดเลข 5xl เบาเฉพาะสี
+- 2026-12-03 · erp-v2: Family กล่องต่อเด็ก — รวมหัวกล่อง+แถวชื่อเด็กเป็นแถวเดียว (Box prop head) · Status เป็นไอคอนเมื่อกล่องแคบ (<20rem, StudentStatusPill adaptive)
