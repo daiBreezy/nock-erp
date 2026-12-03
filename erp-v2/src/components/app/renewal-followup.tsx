@@ -4,6 +4,8 @@ import { useState } from "react"
 import { CheckIcon, MessageCircleIcon, MoreHorizontalIcon, PhoneCallIcon, PhoneIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { NativeSelect } from "@/components/app/native-select"
+import { Segmented } from "@/components/app/page-layout"
 import { addDays, daysBetween, fmtDate, toDateStr } from "@/domain/dates"
 import * as Loss from "@/domain/rules/loss"
 import type { ContactChannel, ContactResult, Student } from "@/domain/types"
@@ -15,6 +17,7 @@ import { tx } from "@/lib/i18n"
 import { PeriodNote } from "@/components/app/period-note"
 import { Box, CapList } from "@/components/app/student-room"
 
+const DAY_CHOICES = [1, 2, 3, 4, 5, 6, 7, 10, 14, 30]
 const CHANNEL_ICON = { call: PhoneIcon, line: MessageCircleIcon, other: MoreHorizontalIcon } as const
 const RESULTS_FOR: Record<ContactChannel, ContactResult[]> = {
   call: ["talked", "no_answer", "call_back", "wrong_number"],
@@ -43,11 +46,15 @@ export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canMa
   const [channel, setChannel] = useState<ContactChannel | null>(null)
   const [result, setResult] = useState<ContactResult | null>(null)
   const [note, setNote] = useState("")
-  const [nextTryOn, setNextTryOn] = useState("")
+  // how the call-back day is set: in N days (dropdown) or a day picked by hand (date picker); the time of day is optional for both
+  const [mode, setMode] = useState<"days" | "date">("days")
+  const [days, setDays] = useState("")
+  const [pickedDate, setPickedDate] = useState("")
   const [nextTryAt, setNextTryAt] = useState("")
-  const reset = () => { setChannel(null); setResult(null); setNote(""); setNextTryOn(""); setNextTryAt("") }
+  const reset = () => { setChannel(null); setResult(null); setNote(""); setMode("days"); setDays(""); setPickedDate(""); setNextTryAt("") }
   const all = stu.renewalFollowUps ?? []
   const list = [...all].reverse()
+  const nextTryOn = mode === "days" ? (days ? addDays(today, Number(days)) : "") : pickedDate
   const save = () => {
     if (!channel || !result) return
     if (report(add(stu.id, { channel, result, note, nextTryOn: nextTryOn || undefined, nextTryAt: nextTryAt || undefined }), tx("บันทึกการติดตามแล้ว"))) reset()
@@ -56,7 +63,6 @@ export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canMa
     const n = daysBetween(today, d)
     return n < 0 ? { text: tx("เลย {0} วัน", [-n]), cls: "text-danger-ink" } : n === 0 ? { text: tx("วันนี้"), cls: "text-warning-ink" } : { text: tx("อีก {0} วัน", [n]), cls: n <= 1 ? "text-warning-ink" : "text-muted-foreground" }
   }
-  const quick = [{ label: tx("พรุ่งนี้"), d: addDays(today, 1) }, { label: tx("อีก {0} วัน", [3]), d: addDays(today, 3) }, { label: tx("อีก {0} วัน", [7]), d: addDays(today, 7) }]
   return (
     <Box icon={PhoneCallIcon} title="ติดตามการต่อคอร์ส">
       {canManage && (
@@ -87,9 +93,11 @@ export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canMa
               <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={tx("ได้คุยอะไร (ไม่บังคับ)")} className="h-8" />
               <span className="pt-1.5 text-xs text-muted-foreground">{tx("นัดติดต่อกลับ")}</span>
               <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {quick.map((q) => <Chip key={q.d} on={nextTryOn === q.d} onClick={() => setNextTryOn(q.d)}>{q.label}</Chip>)}
-                  <Input type="date" min={today} value={nextTryOn} onChange={(e) => setNextTryOn(e.target.value)} className="h-8 w-40" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <Segmented value={mode} onChange={(v) => setMode(v as "days" | "date")} options={[{ value: "days", label: tx("อีกกี่วัน") }, { value: "date", label: tx("เลือกวันเอง") }]} />
+                  {mode === "days"
+                    ? <NativeSelect className="h-8 w-40" value={days} onChange={(e) => setDays(e.target.value)} options={[{ value: "", label: tx("เลือกจำนวนวัน") }, ...DAY_CHOICES.map((n) => ({ value: String(n), label: tx("อีก {0} วัน", [n]) }))]} />
+                    : <Input type="date" min={today} value={pickedDate} onChange={(e) => setPickedDate(e.target.value)} className="h-8 w-40" />}
                   <Input type="time" step={300} value={nextTryAt} disabled={!nextTryOn} aria-label={tx("เวลา")} onChange={(e) => setNextTryAt(e.target.value)} className="h-8 w-28" />
                 </div>
                 {nextTryOn && <p className={cn("text-xs font-medium", countdown(nextTryOn).cls)}>{fmtDate(nextTryOn, { weekday: true })}{nextTryAt && ` · ${nextTryAt}`} · {countdown(nextTryOn).text}</p>}
