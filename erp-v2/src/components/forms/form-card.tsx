@@ -66,7 +66,8 @@ export function FormCard({ item, family, sub, actions, defaultOpen, plain }: { /
           {goStudent && !hasDetail && <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />}
           {hasDetail && <ChevronDownIcon className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />}
         </span>
-        <span className="block pl-6 text-xs text-muted-foreground">{tx(item.summary)}</span>
+        {/* in a child's box the stage pill already says it — no second line */}
+        {!plain && <span className="block pl-6 text-xs text-muted-foreground">{tx(item.summary)}</span>}
       </Button>
       {open && hasDetail && (
         <div className="space-y-2 border-t bg-muted/20 px-3 py-3">
