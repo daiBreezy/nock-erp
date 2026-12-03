@@ -2,7 +2,10 @@
 
 import { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Pill } from "@/components/app/badges"
+import { BookOpenIcon, CircleCheckIcon, ClipboardListIcon, CogIcon, GraduationCapIcon, InboxIcon, NotebookPenIcon, ReceiptIcon, UserSearchIcon } from "lucide-react"
+import { PersonAvatar } from "@/components/app/photo-cell"
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
+import { cn } from "@/lib/utils"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { DataTable, ColumnsMenu, type Column } from "@/components/app/data-grid"
 import { Pager, usePage } from "@/components/app/data-table"
@@ -22,9 +25,11 @@ import { useStore } from "@/store/store"
  * (the student audit log, the system log, and the activity feed) and lays them side by side; the plan to make them ONE log at the source is still ahead.
  */
 type Area = "student" | "class" | "attendance" | "billing" | "note" | "lead" | "request" | "form" | "system"
-const AREA: Record<Area, { label: string; tone: "gray" | "blue" | "green" | "amber" | "red" | "special" }> = {
-  student: { label: "ข้อมูลนักเรียน", tone: "gray" }, class: { label: "คลาส", tone: "blue" }, attendance: { label: "เช็คชื่อ", tone: "green" }, billing: { label: "การเงิน", tone: "amber" },
-  note: { label: "โน้ต", tone: "gray" }, lead: { label: "ลีด", tone: "special" }, request: { label: "คำขอผู้ปกครอง", tone: "blue" }, form: { label: "ฟอร์ม", tone: "special" }, system: { label: "ระบบ", tone: "red" },
+const AREA: Record<Area, { label: string; icon: typeof BookOpenIcon; cls: string }> = {
+  student: { label: "ข้อมูลนักเรียน", icon: GraduationCapIcon, cls: "bg-muted text-muted-foreground" }, class: { label: "คลาส", icon: BookOpenIcon, cls: "bg-info-soft text-info-ink" },
+  attendance: { label: "เช็คชื่อ", icon: CircleCheckIcon, cls: "bg-success-soft text-success-ink" }, billing: { label: "การเงิน", icon: ReceiptIcon, cls: "bg-warning-soft text-warning-ink" },
+  note: { label: "โน้ต", icon: NotebookPenIcon, cls: "bg-muted text-muted-foreground" }, lead: { label: "ลีด", icon: UserSearchIcon, cls: "bg-special-soft text-special-ink" },
+  request: { label: "คำขอผู้ปกครอง", icon: InboxIcon, cls: "bg-info-soft text-info-ink" }, form: { label: "ฟอร์ม", icon: ClipboardListIcon, cls: "bg-special-soft text-special-ink" }, system: { label: "ระบบ", icon: CogIcon, cls: "bg-danger-soft text-danger-ink" },
 }
 const OF_LOG: Record<LogCategory, Area> = { profile: "student", class: "class", attendance: "attendance", billing: "billing", note: "note" }
 const OF_KIND = { payment: "billing", invoice: "billing", credit_note: "billing", attendance: "attendance", lead: "lead", request: "request", form: "form" } as const
@@ -70,14 +75,21 @@ export default function LogsPage() {
   const pg = usePage(rows, 25)
   const people = [...new Set(all.map((r) => r.by).filter(Boolean))]
 
+  // owner 2026-12-03: no sideways scroll — everything is one short line; the long detail is cut with … and the full text opens on hover. The category is an icon, the person a small picture.
+  const tip = (trigger: React.ReactNode, text: React.ReactNode) => (
+    <HoverCard><HoverCardTrigger render={<span className="inline-flex max-w-full" />}>{trigger}</HoverCardTrigger><HoverCardContent className="w-72 text-xs">{text}</HoverCardContent></HoverCard>
+  )
   const columns: Column<Row>[] = [
     { id: "date", label: "วันที่", required: true, width: "1%", cell: (r) => <span className="whitespace-nowrap">{fmtDate(toDateStr(new Date(r.at)), { year: true })}</span> },
     { id: "time", label: "เวลา", width: "1%", cell: (r) => <span className="tabular-nums text-muted-foreground">{timeOf(r.at)}</span> },
-    ...(scope.multi ? [{ id: "branch", label: "สาขา", width: "1%", cell: (r: Row) => (r.branchId ? <BranchCode code={scope.code(r.branchId)} /> : null) } as Column<Row>] : []),
-    { id: "area", label: "หมวด", width: "1%", cell: (r) => <Pill tone={AREA[r.area].tone}>{tx(AREA[r.area].label)}</Pill> },
-    { id: "by", label: "ผู้ทำ", width: "1%", cell: (r) => <span className="whitespace-nowrap font-medium">{r.by ? nick(r.by) : <span className="font-normal text-muted-foreground">{tx("ระบบ")}</span>}</span> },
+    { id: "branch", label: "สาขา", width: "1%", cell: (r) => (r.branchId ? <BranchCode code={scope.code(r.branchId)} /> : <span className="text-muted-foreground">—</span>) },
+    { id: "area", label: "หมวด", width: "1%", align: "center", cell: (r) => { const A = AREA[r.area]; return tip(<span className={cn("grid size-6 place-items-center rounded-md", A.cls)}><A.icon className="size-3.5" /></span>, tx(A.label)) } },
+    { id: "by", label: "ผู้ทำ", width: "1%", align: "center", cell: (r) => {
+      const p = staff.find((x) => x.id === r.by)
+      return tip(p ? <PersonAvatar person={p} className="size-6 text-2xs" /> : <span className="grid size-6 place-items-center rounded-full bg-muted text-muted-foreground"><CogIcon className="size-3.5" /></span>, p?.nickname ?? tx("ระบบ"))
+    } },
     { id: "action", label: "การกระทำ", width: "1%", cell: (r) => <span className="whitespace-nowrap">{r.action}</span> },
-    { id: "detail", label: "รายละเอียด", cell: (r) => <span>{r.detail}</span> },
+    { id: "detail", label: "รายละเอียด", cell: (r) => tip(<span className="block min-w-0 truncate text-muted-foreground [contain:inline-size]">{r.detail}</span>, r.detail) },
   ]
 
   return (
