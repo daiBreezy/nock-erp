@@ -77,7 +77,7 @@ export default function LogsPage() {
 
   // owner 2026-12-03: no sideways scroll — everything is one short line; the long detail is cut with … and the full text opens on hover. The category is an icon, the person a small picture.
   const tip = (trigger: React.ReactNode, text: React.ReactNode, wide?: boolean) => (
-    <HoverCard><HoverCardTrigger render={<span className={wide ? "block truncate" : "inline-flex max-w-full"} />}>{trigger}</HoverCardTrigger><HoverCardContent className="w-72 text-xs">{text}</HoverCardContent></HoverCard>
+    <HoverCard><HoverCardTrigger render={<span className={wide ? "block truncate" : "inline-flex max-w-full"} />}>{trigger}</HoverCardTrigger><HoverCardContent className={cn("text-xs", wide ? "w-72" : "w-auto")}>{text}</HoverCardContent></HoverCard>
   )
   const columns: Column<Row>[] = [
     { id: "date", label: "วันที่", required: true, width: "1%", cell: (r) => <span className="whitespace-nowrap">{fmtDate(toDateStr(new Date(r.at)), { year: true })}</span> },
