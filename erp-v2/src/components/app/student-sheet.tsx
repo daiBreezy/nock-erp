@@ -46,7 +46,7 @@ import { busDaysOf } from "@/domain/rules/parent-view"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import * as Seats from "@/domain/rules/seats"
 import { RescheduleDialog, SessionSheet, StudentSessionMenu } from "./session-sheet"
-import { CalendarClockIcon, RefreshCwIcon } from "lucide-react"
+import { CalendarClockIcon, EllipsisIcon, RefreshCwIcon } from "lucide-react"
 import { AssessmentNote } from "./assessment-note"
 import { LeaveDialog } from "./leave-dialog"
 import { RenewalFollowUpSection } from "./renewal-followup"
@@ -424,10 +424,17 @@ function ClassTransferList({ e, stu, today }: { e: Entitlement; stu: Student; to
           {/* owner 2026-11-20: day · time · teacher, with a calendar icon that stands out */}
           <span className="flex min-w-0 flex-1 items-center gap-2 text-sm">
             <CalendarDaysIcon className="size-4 shrink-0 text-muted-foreground" />
-            <span className="min-w-0 truncate"><span className="font-medium">{TH_DAYS_FULL[k.weekday]}</span> <span className="tabular-nums">{k.start}–{endTime(k.start, k.minutes)}</span>
+            <span className="min-w-0 truncate"><span className="font-medium">{weekdayShort(k.weekday)}</span> <span className="tabular-nums">{k.start}–{endTime(k.start, k.minutes)}</span>
               <span className="text-muted-foreground"> · {tx("ครู")} </span>{teacherNames(k) || <span className="text-warning-ink">{tx("ยังไม่มีครู")}</span>}</span>
           </span>
-          {canMove && <Button variant="ghost" size="inline" type="button" onClick={() => setMoveFrom(next)} aria-label={tx("ย้ายวัน/คาบ")} title={tx("ย้ายวัน/คาบ")} className="inline-flex shrink-0 items-center rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><CalendarClockIcon className="size-4" /></Button>}
+          {canMove && (
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" type="button" aria-label={tx("เพิ่มเติม")} className="shrink-0 text-muted-foreground hover:text-foreground" />}><EllipsisIcon /></DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setMoveFrom(next)}><CalendarClockIcon /> {tx("ย้ายวัน/คาบ")}</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </li>
       ))}
       {moveFrom && <RescheduleDialog from={moveFrom} studentId={stu.id} initialMode="always" onClose={() => setMoveFrom(null)} />}
@@ -649,8 +656,6 @@ function SessionList({ kids, ents }: { kids: Student[]; ents: Entitlement[] }) {
             {packages.filter((e) => e.to >= today).map((e) => {
               const held = heldOf(e)
               const marks = attOf(e, held)
-              const n = (st: string) => marks.filter((a) => a.status === st).length
-              const unmarked = held.length - marks.length
               const course = courses.find((x) => x.id === e.courseId)
               // owner 2026-11-04: the big number = คาบที่เช็คแล้ว / คาบทั้งหมดของคอร์ส (Done / Total), not Present/held.
               // "ขาด" (absent) dropped — the check-in only offers มา / ลา, so an Absent count is always 0 and just confuses.
@@ -664,9 +669,13 @@ function SessionList({ kids, ents }: { kids: Student[]; ents: Entitlement[] }) {
                   </div>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     <span className="mr-auto text-xs text-muted-foreground">{`${fmtDate(e.from)} → ${fmtDate(e.to, { year: true })}`}</span>
-                    <Pill tone="green">{`มา ${n("present")}`}</Pill>
-                    <Pill tone="amber">{Att.leaveUnlimited(e, classes) ? `ลา ${Att.leavesUsed(e, sessions, attendance, leaves)}` : `ลา ${Att.leavesUsed(e, sessions, attendance, leaves)}/${Att.leaveQuota(e)}`}</Pill>
-                    {unmarked > 0 && <Pill tone="gray">{`รอเช็ค ${unmarked}`}</Pill>}
+                    {/* owner 2026-12-03: everyone is Present automatically, so only the LEAVE quota is shown — used · left */}
+                    {(() => {
+                      const used = Att.leavesUsed(e, sessions, attendance, leaves)
+                      const unlimited = Att.leaveUnlimited(e, classes)
+                      const quota = Att.leaveQuota(e)
+                      return <Pill tone="amber">{unlimited ? `ลา ${used}` : `ลา ${used}/${quota} · เหลือ ${Math.max(0, quota - used)}`}</Pill>
+                    })()}
                   </div>
                   {kids.length === 1 && owner && <ClassTransferList e={e} stu={owner} today={today} />}
                 </li>

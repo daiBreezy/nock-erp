@@ -66,7 +66,7 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
   return (
     <div className="@container space-y-6">
       <div className="grid grid-cols-3 gap-2.5">
-        <SoftStat icon={UserCheckIcon} label={tx("เข้าเรียน")} tone="green" value={a.rate === null ? "-" : `${Math.round(a.rate * 100)}%`} sub={a.rate === null ? null : `${tx("มา")} ${a.present} · ${tx("ลา")} ${a.leave}`}>
+        <SoftStat icon={UserCheckIcon} label={tx("เข้าเรียน")} tone="green" value={a.rate === null ? "-" : `${Math.round(a.rate * 100)}%`} sub={a.rate === null ? null : `${tx("ลา")} ${a.leave} ${tx("คาบ")}`}>
           {rateLine.length > 1 && <Spark values={rateLine} />}
         </SoftStat>
         <SoftStat icon={GraduationCapIcon} label={tx("คาบที่เหลือ")} tone="sky" value={`${snap.sessionsLeft} ${tx("คาบ")}`} sub={`${hours} ${tx("ชม.")}`}>
@@ -266,6 +266,7 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
                   { label: tx("เหลืออีก"), value: tx("{0} วัน", [daysLeft]) },
                   { label: tx("คาบที่เหลือ"), value: `${left} ${tx("คาบ")}` },
                   { label: tx("ลาไปแล้ว"), value: Att.leaveUnlimited(e, klasses) ? `${leaveUsed}` : `${leaveUsed}/${Att.leaveQuota(e)}` },
+                  ...(Att.leaveUnlimited(e, klasses) ? [] : [{ label: tx("ลาได้อีก"), value: `${Math.max(0, Att.leaveQuota(e) - leaveUsed)}` }]),
                 ]} />
             </HoverCardContent>
             </HoverCard>
