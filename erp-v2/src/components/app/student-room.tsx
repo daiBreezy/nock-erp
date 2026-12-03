@@ -98,10 +98,11 @@ export function SoftStat({ icon: Icon, label, value, sub, tone, strong, muted, o
   const Tag = onClick ? "button" : "div"
   return (
     <Tag type={onClick ? "button" : undefined} onClick={onClick} className={cn("relative flex min-h-24 min-w-0 flex-col gap-0.5 overflow-hidden rounded-[1.125rem] bg-card p-3 text-left ring-1 ring-foreground/10", onClick && "transition hover:ring-foreground/20", TONE_INK[tone])}>
-      <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, currentColor 14%, transparent), transparent 65%)" }} />
+      {/* the soft glow only frames a light visual (a trend line / a progress bar) — a card with no visual stays plain white; urgency is told by the number's own colour */}
+      {children && <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, currentColor 14%, transparent), transparent 65%)" }} />}
       {children}
       <p className="relative flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground"><Icon className="size-3.5 shrink-0" /><span className="truncate">{label}</span></p>
-      <p className={cn("relative truncate text-2xl leading-tight tabular-nums", muted ? "text-lg font-normal text-muted-foreground" : strong ? "font-light text-danger-ink" : "font-light text-foreground")}>{value}</p>
+      <p className={cn("relative truncate text-2xl leading-tight tabular-nums", muted ? "text-lg font-normal text-muted-foreground" : strong ? "font-light text-danger-ink" : !children && tone === "amber" ? "font-light text-warning-ink" : !children && tone === "red" ? "font-light text-danger-ink" : "font-light text-foreground")}>{value}</p>
       {sub != null && <p className="relative truncate text-xs leading-4 text-muted-foreground">{sub}</p>}
     </Tag>
   )
