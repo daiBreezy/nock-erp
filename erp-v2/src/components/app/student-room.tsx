@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useState } from "react"
-import { ArrowRightIcon, CalendarClockIcon, CreditCardIcon, FileTextIcon, GraduationCapIcon, NotebookPenIcon, ReceiptIcon, StickyNoteIcon, TrendingUpIcon, UserCheckIcon } from "lucide-react"
+import { ArrowRightIcon, CalendarClockIcon, ChevronDownIcon, ChevronUpIcon, CreditCardIcon, FileTextIcon, GraduationCapIcon, NotebookPenIcon, ReceiptIcon, StickyNoteIcon, TrendingUpIcon, UserCheckIcon } from "lucide-react"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
@@ -149,6 +149,28 @@ function Box({ icon: Icon, title, big, unit, onAll, children, quiet }: { icon: R
   )
 }
 
+/**
+ * owner 2026-12-03: a list in the room shows at most 3 rows; "ดูเพิ่มเติม" opens the rest, "ย่อ" folds it back to 3. `start` = the row the 3-row window begins at
+ * (the next class, not last Monday's) — kept inside the list so the window is always full.
+ */
+function CapList({ items, start = 0, limit = 3 }: { items: React.ReactNode[]; start?: number; limit?: number }) {
+  const [open, setOpen] = useState(false)
+  const over = items.length > limit
+  const from = Math.max(0, Math.min(start, items.length - limit))
+  return (
+    <>
+      <ul className="divide-y text-sm">{open || !over ? items : items.slice(from, from + limit)}</ul>
+      {over && (
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
+          className="-mt-1 flex items-center gap-1 self-start rounded-md px-1 py-0.5 text-xs text-muted-foreground outline-none hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40">
+          {open ? <ChevronUpIcon className="size-3.5" /> : <ChevronDownIcon className="size-3.5" />}
+          {open ? tx("ย่อ") : `${tx("ดูเพิ่มเติม")} (${items.length - limit})`}
+        </button>
+      )}
+    </>
+  )
+}
+
 const Empty = ({ children }: { children: React.ReactNode }) => <p className="py-1 text-sm text-muted-foreground">{tx(String(children))}</p>
 
 // ---------------------------------------------------------------- Next class (Class tab)
@@ -172,8 +194,7 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
   return (
     <Box icon={CalendarClockIcon} title="คาบถัดไป" onAll={onAll} big={week.length ? `${held}/${week.length}` : undefined} unit={week.length ? <><span>{tx("คาบ")}</span><span className="truncate">· {tx("สัปดาห์นี้")}</span></> : undefined}>
       {week.length === 0 ? <Empty>ไม่มีคาบในสัปดาห์นี้</Empty> : (
-        <ul className="divide-y text-sm">
-          {week.map((s) => {
+        <CapList start={Math.max(0, week.findIndex((x) => x.id === nextId))} items={week.map((s) => {
             const notes = isPast(s) ? [] : notesOf(s)
             return (
               <li key={s.id} className={cn("flex min-h-10 flex-col justify-center py-1", isPast(s) && "opacity-55")}>
@@ -188,8 +209,7 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
                 {notes.map((n, i) => <p key={i} className="mt-1 ml-5 rounded-lg bg-warning-soft/60 px-2 py-1 text-xs text-warning-ink">{n}</p>)}
               </li>
             )
-          })}
-        </ul>
+          })} />
       )}
     </Box>
   )
@@ -240,8 +260,7 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
   return (
     <Box icon={GraduationCapIcon} title="คอร์สที่เรียน" onAll={onAll} big={current.length} unit={tx("คอร์ส")}>
       {current.length === 0 && <Empty>ไม่มีคอร์สที่ใช้อยู่</Empty>}
-      <ul className="divide-y text-sm">
-        {current.map((e) => {
+      <CapList items={current.map((e) => {
           const covered = sessions.filter((x) => Att.packageCovers(e, x) && x.studentIds.includes(stu.id) && !x.cancelled)
           const left = Math.max(0, covered.length - attendance.filter((m) => m.studentId === stu.id && covered.some((x) => x.id === m.sessionId)).length)
           const used = covered.length - left
@@ -274,8 +293,7 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
               </HoverCardContent>
             </HoverCard>
           )
-        })}
-      </ul>
+        })} />
       {renewing && <InvoiceSheet id="new" defaultStudentId={stu.id} renewEntitlementId={renewing} onClose={() => setRenewing(null)} />}
     </Box>
   )

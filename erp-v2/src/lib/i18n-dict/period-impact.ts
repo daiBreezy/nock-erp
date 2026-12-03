@@ -47,6 +47,8 @@ export const PERIOD_IMPACT: Record<string, Entry> = {
   "ลาได้อีก": { en: "Leaves left", ja: "残り欠席可能数" },
   "สัปดาห์นี้": { en: "This week", ja: "今週" },
   "ไม่มีคาบในสัปดาห์นี้": { en: "No classes this week", ja: "今週の授業はありません" },
+  "ดูเพิ่มเติม": { en: "Show more", ja: "もっと見る" },
+  "ย่อ": { en: "Show less", ja: "閉じる" },
   "คาบ": { en: "sessions", ja: "コマ" },
   "เลือก Credit นี้": { en: "Select this Credit", ja: "この Credit を選択" },
   "เลือกแล้ว {0} คาบ · {1}": { en: "{0} sessions selected · {1}", ja: "{0} コマ選択 · {1}" },
