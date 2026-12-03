@@ -79,7 +79,7 @@ export function ActivityList({ events, today, onNavigate }: { events: ActivityEv
 }
 
 /** the same feed (domain/rules/activity.ts) cut down to ONE student or family — for their panels (owner 2026-11-27) */
-export function useActivityFor(scope: ActivityScope): ActivityEvent[] {
+export function useActivityFor(scope: ActivityScope, limit = 60): ActivityEvent[] {
   const students = useStore((s) => s.students)
   const invoices = useStore((s) => s.invoices)
   const attendance = useStore((s) => s.attendance)
@@ -88,10 +88,10 @@ export function useActivityFor(scope: ActivityScope): ActivityEvent[] {
   const parentRequests = useStore((s) => s.parentRequests ?? [])
   const creditNotes = useStore((s) => s.creditNotes)
   const formSends = useStore((s) => s.formSends ?? [])
-  return buildActivity({ students, invoices, attendance, sessions, leads, parentRequests, creditNotes, formSends, tr: tx }, scope)
+  return buildActivity({ students, invoices, attendance, sessions, leads, parentRequests, creditNotes, formSends, tr: tx }, scope, limit)
 }
 
-const KIND_LABEL: Record<ActivityKind, string> = { payment: "ชำระเงิน", attendance: "เข้าเรียน", invoice: "ใบแจ้งหนี้", lead: "ลีด", request: "คำขอ", credit_note: "ใบลดหนี้", form: "ฟอร์ม" }
+export const KIND_LABEL: Record<ActivityKind, string> = { payment: "ชำระเงิน", attendance: "เข้าเรียน", invoice: "ใบแจ้งหนี้", lead: "ลีด", request: "คำขอ", credit_note: "ใบลดหนี้", form: "ฟอร์ม" }
 type ActRow = { e: ActivityEvent; day: string; who: string; detail: string }
 
 /**
