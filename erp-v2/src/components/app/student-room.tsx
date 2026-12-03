@@ -330,7 +330,16 @@ function ExamBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
 
 // ---------------------------------------------------------------- Notes (Note tab) — a quiet box
 function NotesBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
-  const count = useStore((s) => s.notes).filter((n) => n.studentId === stu.id).length + (stu.note ? 1 : 0)
-  // owner 2026-12-03: just the number — the notes themselves live in the Note tab
-  return <Box icon={NotebookPenIcon} title="โน้ต" onAll={onAll} quiet className="@lg:col-span-2 @lg:border-l-0! @lg:pr-0! @lg:pl-0!" big={count || undefined} unit={count ? tx("โน้ต") : undefined}>{count === 0 && <Empty>ยังไม่มีโน้ต</Empty>}</Box>
+  const all = useStore((s) => s.notes).filter((n) => n.studentId === stu.id).sort((p, q) => q.at.localeCompare(p.at))
+  const staff = useStore((s) => s.staff)
+  // owner 2026-12-03: the notes themselves, no big number — max 3 rows, "ดูเพิ่มเติม" for the rest
+  const rows = [
+    ...(stu.note ? [<li key="pin" className="flex min-h-10 flex-col justify-center py-1"><p className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1.5 text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{stu.note}</p></li>] : []),
+    ...all.map((n) => <li key={n.id} className="flex min-h-10 flex-col justify-center py-1"><p className="truncate">{n.text}</p><p className="text-xs text-muted-foreground">{staff.find((p) => p.id === n.by)?.nickname ?? "—"} · {fmtDate(n.at.slice(0, 10))}</p></li>),
+  ]
+  return (
+    <Box icon={NotebookPenIcon} title="โน้ต" onAll={onAll} quiet className="@lg:col-span-2 @lg:border-l-0! @lg:pr-0! @lg:pl-0!">
+      {rows.length === 0 ? <Empty>ยังไม่มีโน้ต</Empty> : <CapList items={rows} />}
+    </Box>
+  )
 }
