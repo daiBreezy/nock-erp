@@ -3,6 +3,7 @@
 // Staff side panel (owner 2026-10-09): click a person → their information with tabs (Info · Classes · Sessions ·
 // Summaries · Note · Log). "แก้ไข" switches the same panel to the edit form; "เพิ่มบุคลากร" opens it empty and turns
 // into the information view once saved. Roles / subjects / working days are set per branch.
+import { PersonAvatar } from "@/components/app/photo-cell"
 import { LogPanel } from "@/components/logs/log-view"
 import { useMemo, useState } from "react"
 import { ArrowLeftRightIcon, PencilIcon, PlusIcon, TrashIcon, UserXIcon } from "lucide-react"
@@ -14,7 +15,6 @@ import { Pill } from "@/components/app/badges"
 import { NativeSelect } from "@/components/app/native-select"
 import { EnNameField, nativeLabel } from "@/components/app/name-fields"
 import { Field } from "@/components/app/student-form"
-import { avatarTone, initial } from "@/components/app/subject-color"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -87,7 +87,7 @@ function StaffView({ s, onEdit }: { s: Staff; onEdit: () => void }) {
     <>
       <SheetHeader className="shrink-0 border-b pb-3">
         <div className="flex items-center gap-3">
-          <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-lg font-semibold", avatarTone(s.id))}>{initial(s.nickname)}</span>
+          <PersonAvatar person={s} className="size-11 text-lg" />
           <div className="min-w-0">
             <SheetTitle className="text-lg">{s.nickname}{!s.active && <span className="ml-2 text-sm font-normal text-muted-foreground">(ปิดบัญชีแล้ว)</span>}</SheetTitle>
             <SheetDescription className="truncate">{s.name}{s.nameEn ? ` · ${s.nameEn}` : ""}</SheetDescription>

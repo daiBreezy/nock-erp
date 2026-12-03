@@ -1,5 +1,6 @@
 "use client"
 
+import { PersonAvatar } from "@/components/app/photo-cell"
 import { StudentExams } from "@/components/exams/student-exams"
 import { SessionCreditsCard } from "./student-credits"
 import { FrontTrunc } from "@/components/app/data-table"
@@ -160,7 +161,7 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
         <div className="flex items-center gap-3 pr-10">
           {/* owner 2026-11-20: Back sits in front of the thumb — no extra row of its own; the name of where it goes is its tooltip */}
           {back && <Button variant="ghost" size="icon" className="-ml-2 shrink-0 text-muted-foreground" aria-label={`ย้อนกลับ · ${back.label}`} title={`ย้อนกลับ · ${back.label}`} onClick={back.onBack}><ChevronLeftIcon /></Button>}
-          <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(stu.id))}>{initial(stu.nickname)}</span>
+          <PersonAvatar person={stu} className="size-11" />
           <div className="min-w-0">
             <SheetTitle className="truncate text-lg">{stu.nickname} <span className="font-normal text-muted-foreground">{stu.name}</span></SheetTitle>
             <SheetDescription className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
@@ -831,7 +832,7 @@ export function StudentNotes({ kids, filter }: { kids: Student[]; /** the family
               <li key={k.id} role="option" aria-selected={i === pick % choices.length}>
                 <Button variant="row" size="inline" type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => choose(k)}
                   className={cn("flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-sm", i === pick % choices.length && "bg-accent")}>
-                  <span className={cn("grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold", avatarTone(k.id))}>{initial(k.nickname)}</span>
+                  <PersonAvatar person={k} className="size-6 text-xs" />
                   <span className="font-medium">{k.nickname}</span><span className="text-xs text-muted-foreground">{k.grade}</span>
                 </Button>
               </li>

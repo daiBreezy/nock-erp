@@ -3,12 +3,13 @@
 // Course Summary panel (owner 2026-10-14: "แสดงเป็น Side Panel … มี Info, Edit เหมือน Panel อื่นๆ"): one course round
 // per panel — Header (student · course · status) · Body (facts, the summary, progress charts, the session notes) ·
 // Bottom (แก้ไข / Approve / ส่งผู้ปกครอง; Recall + Force Approve in ⋯). แก้ไข swaps the same panel to the form.
+import { PersonAvatar } from "@/components/app/photo-cell"
 import { familyDisplay } from "@/domain/rules/people"
 import Link from "next/link"
 import { useState } from "react"
 import { CheckIcon, LayersIcon, PencilIcon, SaveIcon, SendIcon, ShieldAlertIcon, SparklesIcon, Undo2Icon } from "lucide-react"
 import { Pill } from "./badges"
-import { avatarTone, gradeTone, initial, subjectColor } from "./subject-color"
+import { gradeTone, subjectColor } from "./subject-color"
 import { EntityPanel, PanelBody, PanelFooter, PanelMore } from "./form-shell"
 import { MetaGrid } from "./images"
 import { Segmented } from "./page-layout"
@@ -135,7 +136,7 @@ function Body({ round }: { round: Sum.EntitlementRound }) {
     <>
       <SheetHeader className="shrink-0 border-b pb-3">
         <div className="flex items-center gap-3 pr-8">
-          <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(student.id))}>{initial(student.nickname)}</span>
+          <PersonAvatar person={student} className="size-11" />
           <div className="min-w-0 flex-1">
             <SheetTitle className="flex items-center gap-1.5 text-lg">
               <span className="truncate">{student.nickname}</span>

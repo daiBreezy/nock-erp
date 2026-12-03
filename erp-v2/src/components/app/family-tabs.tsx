@@ -1,12 +1,13 @@
 "use client"
 
+import { PersonAvatar } from "@/components/app/photo-cell"
 import { useState } from "react"
 import { CalendarClockIcon, GraduationCapIcon, PhoneCallIcon, PlaneIcon, StickyNoteIcon, UserCheckIcon, UserRoundPlusIcon, TimerIcon, ChevronRightIcon, CopyIcon, MapPinIcon, MegaphoneIcon, ReceiptIcon, ShieldCheckIcon, StarIcon, StoreIcon, UsersIcon, WalletIcon } from "lucide-react"
 import { Pill } from "@/components/app/badges"
 import { StudentFacts } from "@/components/app/student-facts"
 import { StudentStatusPill } from "@/components/app/student-status-pill"
 import { NativeSelect } from "@/components/app/native-select"
-import { avatarTone, gradeTone, initial } from "@/components/app/subject-color"
+import { gradeTone } from "@/components/app/subject-color"
 import { useInvoicesOf, useOwed } from "@/components/billing/invoice-rows"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { LeadHistory } from "@/components/app/lead-history"
@@ -145,7 +146,7 @@ export function FamilyKidsList({ kids, onOpen, plain }: { kids: Student[]; onOpe
         return (
           <section key={k.id} className="py-3">
             <Button variant="row" size="inline" type="button" onClick={() => onOpen(k.id)} className="flex w-full items-center gap-3 rounded-xl px-1 py-1 text-left text-sm hover:bg-muted/50">
-              <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(k.id))}>{initial(k.nickname)}</span>
+              <PersonAvatar person={k} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5"><span className="font-medium">{k.nickname}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
                 <span className="block truncate text-xs text-muted-foreground">{k.name}</span>
@@ -267,7 +268,7 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
               <Box key={k.id} icon={GraduationCapIcon} title={k.nickname} onAll={() => onOpen(k.id)}
                 // owner 2026-12-03: the child's header and the box title are ONE bar — avatar · name · grade · status · arrow (the whole bar opens the child)
                 head={<>
-                  <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(k.id))}>{initial(k.nickname)}</span>
+                  <PersonAvatar person={k} />
                   <span className="flex min-w-0 flex-1 items-center gap-1.5"><span className="truncate font-medium">{k.name}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
                   {/* the CC / exit signs are not repeated here — "เรียนก่อนจ่าย" and the exit form are listed below */}
                   <StudentStatusPill adaptive studentId={k.id} status={state.status} />

@@ -30,14 +30,14 @@ export function PhotoCell({ person, disabled, onSave }: { person: Person; disabl
   const file = useRef<HTMLInputElement>(null)
   if (disabled) return <PersonAvatar person={person} />
   const setPhoto = (photo: string | undefined, msg: string) => { if (onSave(photo, msg)) setOpen(false) }
-  const item = "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted"
+  const item = "flex w-full items-center justify-start gap-2 rounded-lg px-2 py-1 text-left text-sm hover:bg-muted"
   return (
     <div onClick={(e) => e.stopPropagation()}>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger render={<Button variant="ghost" size="inline" type="button" aria-label={`รูปของ ${person.nickname}`} title="คลิกเพื่อเปลี่ยนรูป" className="rounded-full focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none hover:ring-2 hover:ring-primary/30" />}>
           <PersonAvatar person={person} />
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-48 gap-0 p-1.5">
+        <PopoverContent align="start" className="w-44 gap-0 p-1">
           <p className="px-2 pb-1 text-xs text-muted-foreground">รูปของ {person.nickname}</p>
           <Button variant="ghost" size="inline" type="button" className={item} onClick={() => file.current?.click()}>
             {person.photo ? <><RefreshCwIcon className="size-4" />เปลี่ยนรูป</> : <><ImagePlusIcon className="size-4" />อัปโหลดรูป</>}
