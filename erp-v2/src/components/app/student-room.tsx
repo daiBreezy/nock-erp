@@ -61,7 +61,7 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
   const doneShare = covered.length ? covered.filter(({ x }) => attendance.some((m) => m.studentId === stu.id && m.sessionId === x.id)).length / covered.length : 0
 
   return (
-    <div className="@container space-y-3">
+    <div className="@container space-y-4">
       <div className="grid grid-cols-3 gap-2.5">
         <SoftStat icon={UserCheckIcon} label={tx("เข้าเรียน")} tone="green" value={a.rate === null ? "-" : `${Math.round(a.rate * 100)}%`} sub={a.rate === null ? null : `${tx("มา")} ${a.present} · ${tx("ลา")} ${a.leave}`}>
           {rateLine.length > 1 && <Spark values={rateLine} />}
@@ -74,12 +74,12 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
           sub={owed.length ? worst?.text : csOpen.length ? "Credit Session" : null} onClick={owed.length || csOpen.length ? () => onGoto("billing") : undefined} />
       </div>
 
-      <div className="grid gap-3 @lg:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-4 @lg:grid-cols-2">
         <NextClassBox stu={stu} today={today} onOpen={setOpenSession} onAll={() => onGoto("class")} />
         <FinanceBox stu={stu} owed={owed} paused={paused} csOpenCount={csOpen.length} csSum={csSum} onAll={() => onGoto("billing")} />
       </div>
       <CoursesBox stu={stu} ents={ents} today={today} onAll={() => onGoto("class")} />
-      <div className="grid gap-3 @lg:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-4 @lg:grid-cols-2">
         <ExamBox stu={stu} onAll={() => onGoto("exam")} />
         <NotesBox stu={stu} onAll={() => onGoto("note")} />
       </div>
@@ -128,10 +128,10 @@ function ShareBar({ share }: { share: number }) {
   )
 }
 
-/** one snapshot box: a title and the way to the tab that holds all of it. `quiet` = a secondary box (exam · note) */
+/** one snapshot section (owner 2026-12-03: no card — a divider line above each section): a title and the way to the tab that holds all of it. `quiet` = a secondary section (exam · note) */
 function Box({ icon: Icon, title, onAll, children, quiet }: { icon: React.ComponentType<{ className?: string }>; title: string; onAll?: () => void; children: React.ReactNode; quiet?: boolean }) {
   return (
-    <section className={cn("flex min-w-0 flex-col gap-2 rounded-[1.125rem] p-3.5", quiet ? "bg-muted/40" : "bg-card ring-1 ring-foreground/10")}>
+    <section className="flex min-w-0 flex-col gap-2 border-t pt-4">
       <div className="flex items-center gap-2">
         <Icon className="size-4 shrink-0 text-muted-foreground" />
         <h3 className={cn("min-w-0 flex-1 truncate text-sm", quiet ? "font-medium text-muted-foreground" : "font-semibold")}>{tx(title)}</h3>
