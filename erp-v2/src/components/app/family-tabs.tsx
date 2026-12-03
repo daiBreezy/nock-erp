@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CalendarClockIcon, GraduationCapIcon, PlaneIcon, StickyNoteIcon, UserCheckIcon, UserRoundPlusIcon, TimerIcon, ChevronRightIcon, CopyIcon, MapPinIcon, MegaphoneIcon, ReceiptIcon, ShieldCheckIcon, StarIcon, StoreIcon, UsersIcon, WalletIcon } from "lucide-react"
+import { CalendarClockIcon, GraduationCapIcon, PhoneCallIcon, PlaneIcon, StickyNoteIcon, UserCheckIcon, UserRoundPlusIcon, TimerIcon, ChevronRightIcon, CopyIcon, MapPinIcon, MegaphoneIcon, ReceiptIcon, ShieldCheckIcon, StarIcon, StoreIcon, UsersIcon, WalletIcon } from "lucide-react"
 import { Pill } from "@/components/app/badges"
 import { StudentFacts } from "@/components/app/student-facts"
 import { StudentStatusPill } from "@/components/app/student-status-pill"
@@ -302,6 +302,22 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
                       note={worst?.days == null ? tx("ยังไม่มีกำหนด") : late ? tx("เลย {0} วัน", [-worst.days]) : tx("อีก {0} วัน", [worst.days])} />,
                     canBill && csOpen.length > 0 && <Row key="cs" icon={<CreditTag kind="cs" className="shrink-0" />} label="Credit Session" note={`${csSum.sessions} ${tx("คาบ")}`} value={fmtMoney(csSum.money)} warn />,
                     pending > 0 && <Row key="inv" icon={dot(ReceiptIcon)} label={tx("ใบแจ้งหนี้รอดำเนินการ")} value={tx("{0} ใบ", [pending])} warn />,
+                    state.status === "renewal" && (() => {
+                      const ups = k.renewalFollowUps ?? []
+                      const last = ups[ups.length - 1]
+                      const n = last?.nextTryOn ? daysBetween(today, last.nextTryOn) : null
+                      const cd = n === null ? null : n < 0 ? { t: tx("เลย {0} วัน", [-n]), c: "text-danger-ink" } : n === 0 ? { t: tx("วันนี้"), c: "text-warning-ink" } : { t: tx("อีก {0} วัน", [n]), c: n <= 1 ? "text-warning-ink" : "text-muted-foreground" }
+                      return (
+                        <li key="renew">
+                          <Button variant="row" size="inline" type="button" onClick={() => onOpen(k.id)} className="flex min-h-10 w-full items-center gap-2.5 rounded-lg py-1 text-left text-sm hover:bg-muted/50">
+                            {dot(PhoneCallIcon)}
+                            <span className="min-w-0 flex-1 truncate">{tx("ติดตามต่ออายุ")}<span className="ml-1.5 text-xs text-muted-foreground">{ups.length ? tx("ครั้งที่ {0}", [ups.length]) : tx("ยังไม่ได้ติดตาม")}</span></span>
+                            {cd && <span className={cn("shrink-0 text-xs font-medium", cd.c)}>{tx("นัด")} · {cd.t}</span>}
+                            <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+                          </Button>
+                        </li>
+                      )
+                    })(),
                     leave && <Row key="leave" icon={dot(PlaneIcon)} label={tx("ลาพักยาว")} note={`${fmtDate(leave.from)} – ${fmtDate(leave.to)}`} />,
                     k.note && <li key="note" className="flex min-h-10 items-center gap-2.5 py-1"><span className="grid size-5 shrink-0 place-items-center rounded-full bg-warning-soft text-warning-ink"><StickyNoteIcon className="size-3" /></span><span className="min-w-0 flex-1 truncate">{k.note}</span></li>,
                   ].filter(Boolean)

@@ -72,6 +72,8 @@ export const PERIOD_IMPACT: Record<string, Entry> = {
   "อีกกี่วัน": { en: "In N days", ja: "何日後" },
   "เลือกวันเอง": { en: "Pick a date", ja: "日付を選ぶ" },
   "เลือกจำนวนวัน": { en: "Choose days", ja: "日数を選ぶ" },
+  "ติดตามต่ออายุ": { en: "Renewal follow-up", ja: "更新のフォロー" },
+  "ยังไม่ได้ติดตาม": { en: "Not followed up yet", ja: "未フォロー" },
   "คาบ": { en: "sessions", ja: "コマ" },
   "เลือก Credit นี้": { en: "Select this Credit", ja: "この Credit を選択" },
   "เลือกแล้ว {0} คาบ · {1}": { en: "{0} sessions selected · {1}", ja: "{0} コマ選択 · {1}" },
