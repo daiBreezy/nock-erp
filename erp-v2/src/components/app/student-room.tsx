@@ -6,6 +6,7 @@ import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { SessionCard } from "@/components/dashboard/day-sessions"
 import { Button } from "@/components/ui/button"
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { daysBetween, endTime, fmtDate, fmtMoney, toDateStr } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
 import * as Bill from "@/domain/rules/billing"
@@ -21,6 +22,7 @@ import { tx } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { Pill } from "./badges"
+import { TipFacts } from "./info-tip"
 import { CreditTag } from "./credit-tag"
 import { daysLeftTone } from "./student-facts"
 
@@ -219,6 +221,8 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
   const courses = useStore((s) => s.courses)
   const sessions = useStore((s) => s.sessions)
   const attendance = useStore((s) => s.attendance)
+  const leaves = useStore((s) => s.leaves)
+  const klasses = useStore((s) => s.classes)
   const me = useStore((s) => s.me())
   const [renewing, setRenewing] = useState<ID | null>(null)
   const current = mergeSameCourse(ents.filter((e) => e.studentId === stu.id && e.to >= today)).sort((x, y) => x.to.localeCompare(y.to))
@@ -230,12 +234,15 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
           const covered = sessions.filter((x) => Att.packageCovers(e, x) && x.studentIds.includes(stu.id) && !x.cancelled)
           const left = Math.max(0, covered.length - attendance.filter((m) => m.studentId === stu.id && covered.some((x) => x.id === m.sessionId)).length)
           const used = covered.length - left
+          const courseName = courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"
+          const leaveUsed = Att.leavesUsed(e, sessions, attendance, leaves)
           const daysLeft = Math.max(0, daysBetween(today, e.to))
           const renewal = daysLeft <= 7 || left <= 1
           const canRenew = renewal && can(me, "billing.manage")
           return (
-            <article key={e.id} className="@container flex min-w-0 flex-col gap-2 rounded-2xl bg-card px-3 py-2.5 outline outline-1 -outline-offset-1 outline-foreground/10">
-              <h4 className="line-clamp-2 min-h-10 min-w-0 text-sm font-semibold">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</h4>
+            <HoverCard key={e.id}>
+            <HoverCardTrigger render={<article className="@container flex min-w-0 flex-col gap-2 rounded-2xl bg-card px-3 py-2.5 outline outline-1 -outline-offset-1 outline-foreground/10" />}>
+              <h4 className="line-clamp-2 min-h-10 min-w-0 text-sm font-semibold">{courseName}</h4>
               <div className="flex items-baseline gap-1.5">
                 <span className="text-2xl font-light leading-none tabular-nums">{used}/{covered.length}</span>
                 <span className="hidden text-xs text-muted-foreground @[11rem]:inline">{tx("คาบ")}</span>
@@ -248,7 +255,17 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
                   : <Pill tone="green" className="shrink-0">{tx("กำลังเรียน")}</Pill>}
                 {e.credit && !e.invoiceId && <CreditTag className="shrink-0" />}
               </div>
-            </article>
+            </HoverCardTrigger>
+            <HoverCardContent side="bottom" align="start" className="max-w-72 leading-relaxed">
+              <TipFacts title={courseName} value={<>{used}/{covered.length} <span className="text-sm font-normal text-muted-foreground">{tx("คาบ")}</span></>}
+                rows={[
+                  { label: tx("ช่วงเรียน"), value: `${fmtDate(e.from)} – ${fmtDate(e.to)}` },
+                  { label: tx("เหลืออีก"), value: tx("{0} วัน", [daysLeft]) },
+                  { label: tx("คาบที่เหลือ"), value: `${left} ${tx("คาบ")}` },
+                  { label: tx("ลาไปแล้ว"), value: Att.leaveUnlimited(e, klasses) ? `${leaveUsed}` : `${leaveUsed}/${Att.leaveQuota(e)}` },
+                ]} />
+            </HoverCardContent>
+            </HoverCard>
           )
         })}
       </div>
