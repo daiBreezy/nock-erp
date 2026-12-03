@@ -25,7 +25,7 @@ const RESULTS_FOR: Record<ContactChannel, ContactResult[]> = {
 function Chip({ on, onClick, children, tone }: { on: boolean; onClick: () => void; children: React.ReactNode; tone?: "red" | "green" }) {
   return (
     <Button variant="ghost" size="inline" type="button" aria-pressed={on} onClick={onClick}
-      className={cn("rounded-full border px-2.5 py-1 text-xs", on ? (tone === "red" ? "border-danger bg-danger-soft/40 font-medium text-danger" : tone === "green" ? "border-success bg-success-soft/40 font-medium text-success" : "border-primary bg-primary/10 font-medium text-primary") : "hover:bg-muted")}>
+      className={cn("rounded-full border px-3 py-1 text-xs", on ? (tone === "red" ? "border-danger bg-danger-soft/40 font-medium text-danger" : tone === "green" ? "border-success bg-success-soft/40 font-medium text-success" : "border-primary bg-primary/10 font-medium text-primary") : "border-border bg-background hover:bg-muted")}>
       {children}
     </Button>
   )
@@ -56,43 +56,45 @@ export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canMa
     const n = daysBetween(today, d)
     return n < 0 ? { text: tx("เลย {0} วัน", [-n]), cls: "text-danger-ink" } : n === 0 ? { text: tx("วันนี้"), cls: "text-warning-ink" } : { text: tx("อีก {0} วัน", [n]), cls: n <= 1 ? "text-warning-ink" : "text-muted-foreground" }
   }
-  const quick = [{ label: tx("พรุ่งนี้"), d: addDays(today, 1) }, { label: tx("{0} วัน", [3]), d: addDays(today, 3) }, { label: tx("{0} วัน", [7]), d: addDays(today, 7) }]
+  const quick = [{ label: tx("พรุ่งนี้"), d: addDays(today, 1) }, { label: tx("อีก {0} วัน", [3]), d: addDays(today, 3) }, { label: tx("อีก {0} วัน", [7]), d: addDays(today, 7) }]
   return (
     <Box icon={PhoneCallIcon} title="ติดตามการต่อคอร์ส">
       {canManage && (
         <div className="space-y-3 rounded-2xl bg-muted/40 p-3">
-          <div className="flex items-center gap-2">
-            <span className="w-14 shrink-0 text-sm font-semibold">{tx("ครั้งที่ {0}", [all.length + 1])}</span>
+          <p className="text-sm font-semibold">{tx("บันทึกการติดต่อ ครั้งที่ {0}", [all.length + 1])}</p>
+          {/* labelled steps — each one appears after the one above is chosen */}
+          <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-3">
+            <span className="pt-1.5 text-xs text-muted-foreground">{tx("ติดต่อทาง")}</span>
             <div className="flex flex-wrap items-center gap-1.5">
               {(["call", "line", "other"] as ContactChannel[]).map((c) => {
                 const Icon = CHANNEL_ICON[c]
                 return <Chip key={c} on={channel === c} onClick={() => { setChannel(c); setResult(null) }}><span className="flex items-center gap-1"><Icon className="size-3.5" />{tx(Loss.CHANNEL_LABEL[c])}</span></Chip>
               })}
             </div>
-          </div>
-          {channel && (
-            <div className="flex items-start gap-2">
-              <span className="w-14 shrink-0 pt-1 text-xs text-muted-foreground">{tx("ผลลัพธ์")}</span>
+            {channel && <>
+              <span className="pt-1.5 text-xs text-muted-foreground">{tx("ผลลัพธ์")}</span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {RESULTS_FOR[channel].map((r) => (
                   <Chip key={r} on={result === r} tone={Loss.REACHED.includes(r) ? "green" : "red"} onClick={() => setResult(r)}>{tx(Loss.RESULT_LABEL[r])}</Chip>
                 ))}
               </div>
-            </div>
-          )}
-          {result && (
-            <div className="space-y-2 pl-16">
+            </>}
+            {result && <>
+              <span className="pt-1.5 text-xs text-muted-foreground">{tx("โน้ต")}</span>
               <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={tx("ได้คุยอะไร (ไม่บังคับ)")} className="h-8" />
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs text-muted-foreground">{tx("ติดต่อกลับ")}</span>
-                {quick.map((q) => <Chip key={q.d} on={nextTryOn === q.d} onClick={() => setNextTryOn(q.d)}>{q.label}</Chip>)}
-                <Input type="date" min={today} value={nextTryOn} onChange={(e) => setNextTryOn(e.target.value)} className="h-8 w-40" />
-                {nextTryOn && <span className={cn("text-xs font-medium", countdown(nextTryOn).cls)}>{countdown(nextTryOn).text}</span>}
+              <span className="pt-1.5 text-xs text-muted-foreground">{tx("นัดติดต่อกลับ")}</span>
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {quick.map((q) => <Chip key={q.d} on={nextTryOn === q.d} onClick={() => setNextTryOn(q.d)}>{q.label}</Chip>)}
+                  <Input type="date" min={today} value={nextTryOn} onChange={(e) => setNextTryOn(e.target.value)} className="h-8 w-40" />
+                </div>
+                {nextTryOn && <p className={cn("text-xs font-medium", countdown(nextTryOn).cls)}>{fmtDate(nextTryOn, { weekday: true })} · {countdown(nextTryOn).text}</p>}
                 <PeriodNote date={nextTryOn} className="w-full" />
               </div>
-              <Button size="sm" onClick={save}><CheckIcon /> {tx("บันทึก")}</Button>
-            </div>
-          )}
+              <span />
+              <div><Button size="sm" onClick={save}><CheckIcon /> {tx("บันทึก")}</Button></div>
+            </>}
+          </div>
         </div>
       )}
       {list.length === 0 ? <p className="py-1 text-sm text-muted-foreground">{tx("ยังไม่มีบันทึกการติดตาม")}</p> : (
