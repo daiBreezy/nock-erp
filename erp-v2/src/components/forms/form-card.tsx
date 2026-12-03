@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ChevronDownIcon, ClipboardListIcon, DoorOpenIcon, MessageSquareHeartIcon, ReceiptIcon, UserPlusIcon, XCircleIcon } from "lucide-react"
+import { ChevronDownIcon, ChevronRightIcon, ClipboardListIcon, DoorOpenIcon, MessageSquareHeartIcon, ReceiptIcon, UserPlusIcon, XCircleIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Pill } from "@/components/app/badges"
@@ -42,6 +42,8 @@ export function FormCard({ item, family, sub, actions, defaultOpen, plain }: { /
   const setBound = useStore((s) => s.setInvoiceEnroll)
   const unpaid = (item.invoiceIds ?? []).filter((id) => invoices.find((i) => i.id === id)?.status !== "paid")
   const form = response ? forms.find((f) => f.id === response.formId) : undefined
+  // an exit notice has no detail here — its detail is the student's own panel, so the row jumps there
+  const goStudent = item.kind === "exit" && !!item.studentIds[0] && !!actions?.onOpenStudent
   const hasDetail = item.kind === "enroll" || (item.kind === "custom" && !!response && !!form)
   const cta: { label: string; run: () => void } | null =
     item.stage === "waiting_invoice" ? { label: tx("ไปที่การเงิน"), run: () => actions?.onGoBilling?.() }
@@ -55,12 +57,13 @@ export function FormCard({ item, family, sub, actions, defaultOpen, plain }: { /
   return (
     <section className={cn(!plain && "rounded-2xl border", !plain && (item.open ? "bg-background" : "bg-muted/30"))}>
       {/* Header + subtext in one block: name · date · status, the one-line summary right under the name */}
-      <Button variant="row" size="inline" type="button" disabled={!hasDetail} aria-expanded={hasDetail ? open : undefined} onClick={() => setOpen(!open)} className={cn("flex w-full flex-col items-stretch gap-0.5 py-2.5 text-left text-sm", plain ? "px-1" : "px-3")}>
+      <Button variant="row" size="inline" type="button" disabled={!hasDetail && !goStudent} aria-expanded={hasDetail ? open : undefined} onClick={() => (hasDetail ? setOpen(!open) : actions?.onOpenStudent?.(item.studentIds[0]))} className={cn("flex w-full flex-col items-stretch gap-0.5 py-2.5 text-left text-sm", plain ? "px-1" : "px-3")}>
         <span className="flex w-full items-center gap-2">
           <Icon className="size-4 shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate font-medium">{item.kind === "survey" && item.year ? tx("แบบสอบถามประจำปี {0}", [item.year + 543]) : tx(item.title)}</span>
           {date && <span className="shrink-0 text-xs text-muted-foreground">{fmtDate(date.slice(0, 10))}</span>}
           <Pill tone={FORM_STAGE_TONE[item.stage]}>{tx(FORM_STAGE_LABEL[item.stage])}</Pill>
+          {goStudent && !hasDetail && <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />}
           {hasDetail && <ChevronDownIcon className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />}
         </span>
         <span className="block pl-6 text-xs text-muted-foreground">{tx(item.summary)}</span>

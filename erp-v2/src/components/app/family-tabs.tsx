@@ -257,7 +257,6 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
             const kidEnd = mergeSameCourse(mine.filter((e) => e.to >= today)).sort((x, y) => x.to.localeCompare(y.to))[0]
             const endIn = kidEnd ? Math.max(0, daysBetween(today, kidEnd.to)) : null
             const owedCc = creditsOwed(k.id, ents, allInvoices)
-            const csN = sessionCredits.filter((c) => c.studentId === k.id && c.status === "open").length
             const worst = owedCc.map((e) => creditDue(e, allInvoices, today)).sort((x, y) => (x.days ?? 9e9) - (y.days ?? 9e9))[0]
             return (
               <Box key={k.id} icon={GraduationCapIcon} title={k.nickname} onAll={() => onOpen(k.id)}>
@@ -266,9 +265,7 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5"><span className="truncate font-medium">{k.name}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
                   </span>
-                  {owedCc.length > 0 && <CreditTag kind="cc" hint={worst?.text} />}
-                  {csN > 0 && <span className="inline-flex items-center gap-0.5 text-2xs text-muted-foreground"><CreditTag kind="cs" />×{csN}</span>}
-                  {snap.exiting.length > 0 && <Pill tone="amber">{tx("แจ้งออก")}</Pill>}
+                  {/* the CC / exit signs are not repeated here — "เรียนก่อนจ่าย" and the exit form are listed below */}
                   <StudentStatusPill studentId={k.id} status={state.status} />
                 </div>
                 {/* three numbers: the number on top, its label under it, left → right, divided by thin lines (profile facts live in the Info tab) */}
@@ -300,14 +297,12 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
                   const csSum = creditTotal(csOpen)
                   const late = worst?.days != null && worst.days < 0
                   const leave = activeLeave(k.id, today, leaves)
-                  const next = snap.next?.session
                   const rows = [
                     canBill && owedCc.length > 0 && <Row key="cc" icon={<CreditTag className="shrink-0" />} label={tx("เรียนก่อนจ่าย")} bad={late} warn={!late} value={fmtMoney(owedCc.reduce((m, e) => m + (e.credit?.amount ?? 0), 0))}
                       note={worst?.days == null ? tx("ยังไม่มีกำหนด") : late ? tx("เลย {0} วัน", [-worst.days]) : tx("อีก {0} วัน", [worst.days])} />,
                     canBill && csOpen.length > 0 && <Row key="cs" icon={<CreditTag kind="cs" className="shrink-0" />} label="Credit Session" note={`${csSum.sessions} ${tx("คาบ")}`} value={fmtMoney(csSum.money)} warn />,
                     pending > 0 && <Row key="inv" icon={dot(ReceiptIcon)} label={tx("ใบแจ้งหนี้รอดำเนินการ")} value={tx("{0} ใบ", [pending])} warn />,
                     leave && <Row key="leave" icon={dot(PlaneIcon)} label={tx("ลาพักยาว")} note={`${fmtDate(leave.from)} – ${fmtDate(leave.to)}`} />,
-                    next && <Row key="next" icon={dot(CalendarClockIcon)} label={tx("คาบถัดไป")} value={`${fmtDate(next.date)} · ${next.start}`} note={next.subject} />,
                     k.note && <li key="note" className="flex min-h-10 items-center gap-2.5 py-1"><span className="grid size-5 shrink-0 place-items-center rounded-full bg-warning-soft text-warning-ink"><StickyNoteIcon className="size-3" /></span><span className="min-w-0 flex-1 truncate">{k.note}</span></li>,
                   ].filter(Boolean)
                   return rows.length > 0 ? <ul className="divide-y text-sm">{rows}</ul> : null
