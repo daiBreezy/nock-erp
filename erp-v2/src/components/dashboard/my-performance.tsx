@@ -75,7 +75,7 @@ export function MyPerformance({ me, today, className }: { me: Staff; today: stri
         </div>
       </div>
       <div className="relative z-10 @container grid min-h-22 grid-flow-col auto-cols-fr content-center items-center gap-x-3 border-t border-current/15 px-5 py-3">
-        <Minor label="Lead → Test/Trial" short="Lead→T/T" value={fmtPct(lead)} tip={leadTip(m)} />
+        <Minor label="Lead → Test/Trial" short="L→T/T" value={fmtPct(lead)} tip={leadTip(m)} />
         <Minor label="Referral" short="Ref" value={refs ? (Number.isInteger(refs) ? String(refs) : refs.toFixed(2)) : "—"}
           tip={<TipFacts title="Referral Enrollments" value={refs || "—"} measure={tx("ผู้ปกครองใหม่กรอก Ref ID ของผู้แนะนำตอนสมัคร")} />} />
         {teaches && <>
