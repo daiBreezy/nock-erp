@@ -3,7 +3,8 @@
 // owner 2026-11-30: the small icons + the two-line cells of the Billing list. Text (or the amount) on top, icons below; hover = the detail; clicking an icon
 // filters the list by it. Everything comes from `invoiceFacts` (domain/rules/invoice-facts.ts).
 import type { LucideIcon } from "lucide-react"
-import { BusIcon, ClipboardCheckIcon, HandCoinsIcon, PercentIcon, StarIcon, Undo2Icon } from "lucide-react"
+import { BusIcon, ClipboardCheckIcon, CreditCardIcon, HandCoinsIcon, PercentIcon, StarIcon, Undo2Icon } from "lucide-react"
+import { CreditTag } from "@/components/app/credit-tag"
 import { Button } from "@/components/ui/button"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { fmtMoney } from "@/domain/dates"
@@ -11,11 +12,13 @@ import { FACET_LABEL, type Facet, type InvoiceFacts } from "@/domain/rules/invoi
 import { cn } from "@/lib/utils"
 
 export const FACET_ICON: Record<Facet, LucideIcon> = {
-  period: StarIcon, bus: BusIcon, exam: ClipboardCheckIcon, discount: PercentIcon, concession: HandCoinsIcon, credit: Undo2Icon,
+  period: StarIcon, bus: BusIcon, exam: ClipboardCheckIcon, cc: CreditCardIcon, cs: CreditCardIcon, discount: PercentIcon, concession: HandCoinsIcon, credit: Undo2Icon,
 }
 
 /** the facet's icon, outlined, light grey like every icon here (no frame, no colour) */
 export function FacetGlyph({ facet, className }: { facet: Facet; className?: string }) {
+  // CC / CS keep their own tag colours (rose / violet — tags.ts), the same chip as in Students / Calendar / panels
+  if (facet === "cc" || facet === "cs") return <CreditTag kind={facet} className={cn("size-4", className)} />
   const Icon = FACET_ICON[facet]
   return <Icon aria-hidden className={cn("size-3.5 shrink-0 text-muted-foreground/60", className)} />
 }
@@ -25,7 +28,7 @@ function FacetDot({ facet, picked, onPick }: { facet: Facet; picked: boolean; on
   return (
     <Button type="button" variant="row" size="inline" aria-label={FACET_LABEL[facet]} aria-pressed={picked}
       onClick={(e) => { e.stopPropagation(); onPick(facet) }}
-      className={cn("grid size-3.5 shrink-0 place-items-center rounded-full p-0 transition-colors", picked && "bg-primary/15")}>
+      className={cn("grid shrink-0 place-items-center rounded-full p-0 transition-colors", facet === "cc" || facet === "cs" ? "size-4" : "size-3.5", picked && "bg-primary/15")}>
       <FacetGlyph facet={facet} />
     </Button>
   )
@@ -41,7 +44,7 @@ const Row = ({ label, value, muted, facet }: { label: React.ReactNode; value?: R
 
 /** "รายการ" cell: the title (up to two lines) on the left; the icons of what else was bought (special period · bus · exam) flush right, side by side, taking room only when there are any */
 export function ItemCell({ title, facts, picked, onPick }: { title: string; facts: InvoiceFacts; picked: Facet[]; onPick: (f: Facet) => void }) {
-  const shown = facts.facets.filter((f) => f === "period" || f === "bus" || f === "exam")
+  const shown = facts.facets.filter((f) => f === "period" || f === "bus" || f === "exam" || f === "cc" || f === "cs")
   return (
     <span className="flex min-w-0 items-center gap-2">
       <span className="min-w-0 flex-1 line-clamp-2 whitespace-normal leading-snug" title={title}>{title}</span>

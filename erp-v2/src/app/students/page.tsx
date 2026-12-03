@@ -14,16 +14,14 @@ import { FilterMenu } from "@/components/app/filter-menu"
 import { StudentSheet } from "@/components/app/student-sheet"
 import { STATUS_PILL } from "@/components/app/student-status"
 import { GradeCell, gradeCompare, Pager, usePage, useSort } from "@/components/app/data-table"
-import { CreditTag } from "@/components/app/credit-tag"
 import { InvoiceFollowCell, InvoiceFollowInfo, useFollowedByStudent } from "@/components/billing/invoice-follow"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { creditCourseOn, creditDue, creditOwedTotal, creditsNoInvoice, creditsOwed, creditsToDecide } from "@/domain/rules/credit"
+import { creditDue, invoiceOfCredit, creditsNoInvoice, creditsOwed, creditsToDecide } from "@/domain/rules/credit"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { PhotoCell } from "@/components/app/photo-cell"
 import { useFocusFirst } from "@/components/app/focus-banner"
 import { gradeTone } from "@/components/app/subject-color"
 import { Button } from "@/components/ui/button"
-import { addDays, daysBetween, fmtDate, fmtMoney, toDateStr } from "@/domain/dates"
+import { addDays, daysBetween, fmtDate, toDateStr } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
 import { can } from "@/domain/rules/permissions"
 import * as Exam from "@/domain/rules/exams"
@@ -64,9 +62,18 @@ export default function StudentsPage() {
   const entitlements = useEntitlements()
   const invoices = useStore((s) => s.invoices)
   // owner 2026-11-19: the Credit column exists only while the system switch is on (and can be hidden from the columns menu)
-  const creditOn = useStore((s) => creditCourseOn(s.system.settings))
   // CS (Credit Session): open session credits per student — shown as the violet icon + count in the same column
   const sessionCredits = useStore((s) => s.sessionCredits ?? [])
+  // CS already spent on an invoice (the invoice uses a Credit Note that came from Credit Session) — per student, per invoice
+  const csOnInvoices = (studentId: string) => {
+    const out: Record<string, number> = {}
+    for (const i of invoices) {
+      if (i.studentId !== studentId || i.status === "void" || !i.creditsUsed?.length) continue
+      const n = sessionCredits.filter((c) => i.creditsUsed!.some((u) => u.creditNoteId === c.settle?.creditNoteId)).length
+      if (n > 0) out[i.id] = n
+    }
+    return out
+  }
   const csOpen = new Map<string, number>()
   for (const c of sessionCredits) if (c.status === "open") csOpen.set(c.studentId, (csOpen.get(c.studentId) ?? 0) + 1)
   const allBranches = useStore((s) => s.branches)
@@ -187,34 +194,6 @@ export default function StudentsPage() {
     ) },
     // owner 2026-11-19: the Bus column shows the 4 types and exists only when a branch in view runs a bus
     ...(busOn ? [{ id: "bus", label: "รถรับส่ง", width: "150px", cell: ({ s }: Row) => (branchHasBus(branchOf(s.branchId)) ? <BusUseChip use={busUseOf(s)} /> : <span className="text-muted-foreground">—</span>) }] : []),
-    ...(creditOn || csOpen.size > 0 ? [{ id: "credit", label: "Credit", width: "210px", info: "ไอคอนสีชมพู = CC (Credit Course) เรียนก่อนจ่าย: ติดมากี่วัน · เหลือ/เลยกำหนดกี่วัน (นับจาก Due date ของใบ) · ไอคอนสีม่วง = CS (Credit Session) คาบที่โรงเรียนติดผู้ปกครอง",
-      // owner 2026-12-02: the CC badge + how long it has been owed + days to / past the invoice Due date; hover lists each CC with its amount and payment note
-      cell: ({ credit, cs }: Row) => {
-        const csChip = cs > 0 ? <span className="inline-flex items-center gap-1"><CreditTag kind="cs" /><span className="text-xs tabular-nums text-muted-foreground">×{cs}</span></span> : null
-        if (!credit.length) return csChip ?? <span className="text-muted-foreground">—</span>
-        const dues = credit.map((e) => creditDue(e, invoices, today))
-        const worst = [...dues].sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999))[0]
-        return (
-          <HoverCard>
-            <HoverCardTrigger render={<span className="inline-flex cursor-default items-center gap-1" />}>
-              <CreditTag tone={worst.tone} days={worst.days === null ? `ติดมา ${worst.ageDays} วัน` : worst.days < 0 ? `เลย ${-worst.days} วัน` : worst.days === 0 ? "วันนี้" : `เหลือ ${worst.days} วัน`} />
-              {csChip}
-            </HoverCardTrigger>
-            <HoverCardContent align="start" className="w-auto max-w-80 space-y-1.5 text-xs">
-              <p className="font-semibold">Credit Course · ค้าง {fmtMoney(creditOwedTotal(credit))}</p>
-              <ul className="space-y-1.5">
-                {credit.map((e, i) => (
-                  <li key={e.id}>
-                    <p className="flex gap-3"><span className="min-w-0 flex-1">• {courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</span><span className="tabular-nums">{fmtMoney(e.credit!.amount).replace("฿", "")}</span></p>
-                    <p className="pl-3 text-muted-foreground">{dues[i].text}</p>
-                    <p className="pl-3 text-muted-foreground">นัดจ่าย: {e.credit!.reason}</p>
-                  </li>
-                ))}
-              </ul>
-            </HoverCardContent>
-          </HoverCard>
-        )
-      } } satisfies Column<Row>] : []),
     // owner 2026-11-23 (Shibasan): the schools the family hopes to enter — hidden until switched on in the columns menu
     { id: "target", label: "โรงเรียนเป้าหมาย", width: "210px", defaultHidden: true, className: "text-muted-foreground",
       cell: ({ s }) => (s.targetSchools?.length ? <span className="block truncate" title={s.targetSchools.map((t, i) => `${i + 1}. ${t.school}`).join("\n")}>{s.targetSchools.map((t, i) => `${i + 1}. ${t.school}`).join(" · ")}</span> : "—") },
@@ -243,7 +222,11 @@ export default function StudentsPage() {
       cell: (r) => { const n = left(r); return Number.isFinite(n) ? n : <span className="text-muted-foreground">—</span> } },
     // owner 2026-11-04: keep the status pill short — the date / details live in the tooltip, not the chip
     // owner 2026-11-26: sent-and-unpaid invoices — an icon coloured by the nearest pay-by date, hover for the list
-    { id: "invoice", label: "INV", width: "80px", align: "center", info: <InvoiceFollowInfo />, cell: ({ s: stu }) => <InvoiceFollowCell items={followOf([stu.id])} nameOf={() => stu.nickname} /> },
+    // owner 2026-12-02: ONE finance column — invoices waiting for money + CC + CS (icons; hover lists them)
+    { id: "invoice", label: "INV", width: "150px", info: <InvoiceFollowInfo />, cell: ({ s: stu, credit, cs }) => (
+      <InvoiceFollowCell items={followOf([stu.id])} nameOf={() => stu.nickname} sessions={cs} invoiceSessions={csOnInvoices(stu.id)}
+        credit={credit.map((e) => { const d = creditDue(e, invoices, today); const on = invoiceOfCredit(e, invoices); return { id: e.id, course: courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส", amount: e.credit!.amount, text: d.text, reason: e.credit!.reason, overdue: d.days !== null && d.days < 0, invoiceId: on?.id, invoiceNumber: on?.number } })} />
+    ) },
     { id: "status", label: "สถานะ", width: "112px", sort: "status", align: "right", cell: ({ st, ex }) => {
       if (!ex) return <Pill tone={STATUS_PILL[st].tone}>{STATUS_PILL[st].label}</Pill>
       // owner 2026-11-19: urgency is told by colour, never by extra words — a notice still running = soft red "แจ้งออก"; past the last day = solid red;

@@ -61,6 +61,7 @@ function BillingPage() {
   const classes = useStore((s) => s.classes)
   const holidays = useStore((s) => s.holidays)
   const creditNotes = useStore((s) => s.creditNotes)
+  const sessionCredits = useStore((s) => s.sessionCredits)
   // owner 2026-10-06: sync to the URL (?filter=) so a reload or shared link keeps it — the ?open=/?new=/?renew=/?slip= deep-links above are untouched
   const [filter, setFilter] = useQueryState<Filter>("filter", "all")
   // owner 2026-11-30: filter by what an invoice contains / what lowered it (bus · book · exam · special period · discount · concession · credit) — any of the picked; in the URL (?facets=bus,book)
@@ -99,7 +100,7 @@ function BillingPage() {
     .map((i) => {
       const total = Bill.invoiceTotals(i, { branch: allBranches.find((b) => b.id === i.branchId) ?? branch, courses, classes, holidays }).total
       const paid = i.payments.reduce((a, p) => a + p.amount, 0)
-      const facts = invoiceFacts(i, { branch: allBranches.find((b) => b.id === i.branchId) ?? branch, courses, classes, holidays, creditNotes })
+      const facts = invoiceFacts(i, { branch: allBranches.find((b) => b.id === i.branchId) ?? branch, courses, classes, holidays, creditNotes, sessionCredits })
       return { inv: i, total, paid, facts, toConfirm: i.payments.some((p) => !p.confirmedBy), student: students.find((s) => s.id === i.studentId) }
     })
 

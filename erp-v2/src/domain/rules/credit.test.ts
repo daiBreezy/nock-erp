@@ -67,10 +67,13 @@ describe("invoice next step (student panel)", () => {
 
 describe("Credit Course follow-up by the invoice Due date (owner 2026-12-02)", () => {
   const withDue = (status: Invoice["status"], dueDate?: string) => ({ ...inv("i1", status, "e1"), dueDate }) as unknown as Invoice
-  it("no invoice / draft / no pay-by date: only counts days since studying started", () => {
+  it("no invoice / no pay-by date: only counts days since studying started", () => {
     expect(creditDue(ent("e1"), [], "2026-11-05")).toMatchObject({ ageDays: 4, due: null, days: null, tone: "gray", text: "ติดมา 4 วัน · ยังไม่มีกำหนดชำระ" })
-    expect(creditDue(ent("e1"), [withDue("draft", "2026-11-20")], "2026-11-05").due).toBeNull()
+    expect(creditDue(ent("e1"), [withDue("draft")], "2026-11-05").due).toBeNull()
     expect(creditDue(ent("e1"), [withDue("pending_approval")], "2026-11-05").due).toBeNull()
+  })
+  it("a Draft that already has a Due date counts against it (owner 2026-12-02)", () => {
+    expect(creditDue(ent("e1"), [withDue("draft", "2026-11-20")], "2026-11-05")).toMatchObject({ due: "2026-11-20", days: 15 })
   })
   it("with a Due date: days left / overdue, tone follows dueTone", () => {
     const at = (today: string) => creditDue(ent("e1"), [withDue("sent", "2026-11-15")], today)

@@ -286,7 +286,7 @@ type Store = DB & UIState & {
   /** Credit Course (owner 2026-11-19): add a course straight to a student — they study now, the invoice comes later */
   /** owner 2026-12-02 path 2: at Approve (before the official number) let the student study before paying — course lines turn into Credit Courses on this same invoice */
   startStudyBeforePay: (invoiceId: ID, note: string) => Result<{ count: number }>
-  addCreditCourse: (input: { studentId: ID; lines: Omit<CourseLine, "id" | "creditId">[]; reason: string; mergeInvoiceId?: ID; /** false = no Draft invoice now (CC stays "ยังไม่มีใบ") */ makeDraft?: boolean }) => Result<{ entitlements: Entitlement[]; invoice: Invoice | null }>
+  addCreditCourse: (input: { studentId: ID; lines: Omit<CourseLine, "id" | "creditId">[]; reason: string; mergeInvoiceId?: ID; /** the Draft's pay-by date (owner 2026-12-02: the Admin always picks it) */ dueDate?: DateStr; /** false = no Draft invoice now (CC stays "ยังไม่มีใบ") — the UI no longer offers it; kept for seed/tests */ makeDraft?: boolean }) => Result<{ entitlements: Entitlement[]; invoice: Invoice | null }>
   /** owner 2026-11-24: Draft → Create Invoice (pending approval, still no number) */
   createInvoice: (id: ID) => Result
   /** owner 2026-11-24: Admin turns an approved invoice into the Official Invoice — running number + PDF at once */
@@ -2891,7 +2891,7 @@ export const useStore = create<Store>()(
         return { ok: true, value: { count: made.length } }
       },
 
-      addCreditCourse: ({ studentId, lines, reason, mergeInvoiceId, makeDraft }) => {
+      addCreditCourse: ({ studentId, lines, reason, mergeInvoiceId, dueDate, makeDraft }) => {
         const s = get()
         const perm = requirePerm(s.me(), "billing.manage")
         if (!perm.ok) return perm
@@ -2930,9 +2930,9 @@ export const useStore = create<Store>()(
         // owner 2026-12-02: the Admin may say "not now" — the CC then stays "ยังไม่มีใบ" and the Dashboard / lists remind
         let invoice: Invoice | null = null
         if (makeDraft !== false) {
-          const draft: Invoice = target ? { ...target, lines: [...target.lines, ...invLines] } : {
+          const draft: Invoice = target ? { ...target, lines: [...target.lines, ...invLines], dueDate: target.dueDate ?? dueDate } : {
             id: uid("inv"), branchId: stu.branchId, studentId, number: null, lines: invLines, bus: [], busFeeId: null, busExtras: [], bookFee: 0, advance: [], concession: null,
-            noteToParent: Bill.lastNoteFor(studentId, s.invoices), status: "draft", pdf: "none", createdBy: s.userId, createdAt: at, payments: [],
+            noteToParent: Bill.lastNoteFor(studentId, s.invoices), status: "draft", pdf: "none", createdBy: s.userId, createdAt: at, payments: [], dueDate,
           }
           const saved = get().saveInvoice(draft)
           if (!saved.ok) { set({ entitlements: s.entitlements, classes: s.classes, sessions: s.sessions }); return saved }

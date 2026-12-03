@@ -16,7 +16,9 @@ import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet
 import { EntityPanel, PanelBody, PanelFooter, PanelForm, PanelMore } from "@/components/app/form-shell"
 import { InvoiceEditor, useInvoicePanelShrink } from "./invoice-editor"
 import { Textarea } from "@/components/ui/textarea"
-import { fmtDate, fmtDateTime, fmtMoney, fmtMonth } from "@/domain/dates"
+import { fmtDate, fmtDateTime, fmtMoney, fmtMonth, toDateStr } from "@/domain/dates"
+import { CreditTag } from "@/components/app/credit-tag"
+import { useNow } from "@/lib/hooks"
 import { mainLineAccount, familyDisplay } from "@/domain/rules/people"
 import * as Bill from "@/domain/rules/billing"
 import * as Bank from "@/domain/rules/bank-accounts"
@@ -34,7 +36,7 @@ import { useStore } from "@/store/store"
 import { invoiceTone } from "./status"
 import { CreditNotes } from "./credit-notes"
 import { StudyFirstDialog } from "./study-first-dialog"
-import { creditCourseOn } from "@/domain/rules/credit"
+import { creditCourseOn, creditDue, creditState } from "@/domain/rules/credit"
 import { type DocItem } from "./doc-thumbs"
 import { StepList, type InvoiceStep } from "./step-list"
 import { PaySlipDialog } from "./pay-slip-dialog"
@@ -154,6 +156,9 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
   const [receiptOpen, setReceiptOpen] = useState(false)
   const [studyFirst, setStudyFirst] = useState(false)
   const ccSettings = useStore((s) => s.system.settings)
+  const allEnts = useStore((s) => s.entitlements)
+  const allInvoices = useStore((s) => s.invoices)
+  const todayStr = toDateStr(useNow(60_000))
   const [deleting, setDeleting] = useState<false | "one" | "set">(false)
   const [merging, setMerging] = useState(false)
   const [sendChoice, setSendChoice] = useState(false) // owner 2026-11-26: newcomer → alone or WITH the Enroll Form
@@ -185,6 +190,10 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
   const totals = Bill.invoiceTotals(inv, { branch, courses, classes, holidays })
   const memo = invoiceMemo(inv, { brandMemo: brandMemos[branch.brand], branch, courses, classes })
   const stu = students.find((s) => s.id === inv.studentId)
+  // owner 2026-12-02: an invoice that carries a Credit Course says so — the student is already in class and has not paid yet
+  const ccOfInvoice = allEnts.filter((e) => inv.lines.some((l) => l.creditId === e.id))
+  const ccOwing = ccOfInvoice.filter((e) => creditState(e, allInvoices) === "invoiced")
+  const ccDue = ccOwing.length ? ccOwing.map((e) => creditDue(e, allInvoices, todayStr)).sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999))[0] : null
   const fam = families.find((f) => f.id === stu?.familyId)
   // owner 2026-11-24: who the invoice went to + a chat button to that LINE conversation in Inbox (main LINE account first)
   const convs = useStore((st) => st.conversations)
@@ -391,6 +400,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
           {/* "no LINE" is an icon everywhere (owner 2026-10-12) — hover explains */}
           {inv.delivery === "no_line" && <UnlinkIcon role="img" aria-label="ไม่มี LINE" className="size-4 shrink-0 text-warning"><title>ไม่มีผู้ปกครองที่ผูก LINE — ส่งใบแจ้งหนี้/สรุปทาง LINE ไม่ได้</title></UnlinkIcon>}
           {inv.delivery === "failed" && <UnlinkIcon role="img" aria-label="ส่ง LINE ไม่สำเร็จ" className="size-4 shrink-0 text-danger"><title>ส่ง LINE ไม่สำเร็จ</title></UnlinkIcon>}
+          {ccOfInvoice.length > 0 && <CreditTag kind="cc" hint={ccDue?.text} />}
           <Pill tone={invoiceTone(inv)}>{Bill.invoiceStatusLabel(inv)}</Pill>
         </div>
         <SheetDescription>
@@ -402,6 +412,10 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
       <PanelBody>
         {noBank && ["draft", "pending_approval", "approved"].includes(inv.status) && (
           <p className="flex items-start gap-2 rounded-xl bg-danger-soft/50 p-2.5 text-xs text-danger-ink"><AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0" />{noBank} {inv.status === "draft" ? "· ใบร่างนี้จะใช้บัญชีใหม่โดยอัตโนมัติเมื่อบัญชีมาถึง" : "· ใบนี้ถูกหยุดไว้ — กลับมาทำต่อได้เมื่อบัญชีมาถึง"}</p>
+        )}
+        {ccOfInvoice.length > 0 && inv.status !== "void" && (
+          <p className="flex items-center gap-2 rounded-xl bg-muted/50 p-2.5 text-xs"><CreditTag kind="cc" />
+            <span><span className="font-medium">เรียนก่อนจ่าย (CC)</span> — {ccOwing.length > 0 ? `นักเรียนเข้าเรียนไปแล้ว ${ccOfInvoice.length} คอร์ส ยังไม่ได้ชำระ` : "นักเรียนเข้าเรียนก่อนจ่าย และชำระครบแล้ว"}{ccDue ? ` · ${ccDue.text}` : ""}</span></p>
         )}
         {inv.status === "void" && <p className="rounded-lg bg-danger-soft/60 p-3 text-sm text-danger-ink">ยกเลิกแล้ว: {inv.voidReason}</p>}
         {/* Billing info as an accordion (owner 2026-11-05): Student · Promotion · Course · Advance · Bus · Summary */}

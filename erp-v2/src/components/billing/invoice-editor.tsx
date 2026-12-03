@@ -636,7 +636,9 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
         </Section>
         )}
 
-        <Section n={busOn ? 6 : 5} open={openSec === 6} onToggle={() => setOpenSec(openSec === 6 ? 0 : 6)} summary={fmtMoney(totals.total)} title="Summary">
+        {/* owner 2026-12-02: Summary is the overview — always open, not a numbered step (the Due date lives here and must never be hidden) */}
+        <section className="space-y-3 pt-4" aria-label="Summary">
+        <h3 className="text-sm font-semibold">Summary</h3>
         <div className="space-y-1 rounded-lg bg-muted/50 p-3 text-sm tabular-nums">
           {[["ค่าเรียน", totals.course], ["Course fee", totals.courseFee], ["ค่ารถ", totals.bus], ["ค่ารถเพิ่ม (รอบก่อน)", totals.busExtra], ["ค่าหนังสือ", totals.book], ["Advance (ค่าแรกเข้า/สอบ)", totals.advance]].filter(([, v]) => (v as number) > 0).map(([l, v]) => (
             <div key={l as string} className="flex justify-between"><span>{l}</span><span>{fmtMoney(v as number)}</span></div>
@@ -659,7 +661,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
           </div>
           <p className="text-xs text-muted-foreground">{dueDate ? `ชำระภายใน ${fmtDate(dueDate)}` : "เลือกทุกครั้งที่สร้างใบแจ้งหนี้ — ใช้ติดตามใบที่ส่งไปแล้วยังไม่จ่าย"}</p>
         </div>
-        </Section>
+        </section>
         </div>
         {/* owner 2026-11-24: the paper preview sits next to the form while filling it (wide screens); phones keep the "ดูตัวอย่าง" button */}
         <aside className={`hidden min-h-0 @[48rem]:order-first ${paperHidden ? "" : "@[48rem]:flex @[48rem]:flex-col"} ${inPanel ? `@[48rem]:relative @[48rem]:-my-4 @[48rem]:-ml-4 ${PAPER_BACKDROP}` : ""}`} aria-label="ตัวอย่างใบแจ้งหนี้">

@@ -4,7 +4,7 @@ import { useState } from "react"
 import { PlusIcon } from "lucide-react"
 import { FormShell } from "@/components/app/form-shell"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import { StartDatePicker } from "@/components/app/start-date-picker"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { InfoTip } from "@/components/app/info-tip"
@@ -43,7 +43,9 @@ export function CreditCourseDialog({ studentId, onClose, preset }: { studentId: 
   const invoices = useStore((s) => s.invoices)
   const [mergeId, setMergeId] = useState("")
   const [lines, setLines] = useState<LineDraft[]>(() => (preset ? [{ id: uid("ln"), courseId: preset.courseId, periodsText: "1", overlapRemark: "", classIds: [preset.classId], startDate: preset.startDate }] : []))
-  const [draftNow, setDraftNow] = useState(true)
+  // owner 2026-12-02: a Credit Course ALWAYS gets a Draft invoice and the Admin always picks its Due date (14 / 30 days or a date)
+  const [dueMode, setDueMode] = useState<"14" | "30" | "custom" | null>(null)
+  const [dueCustom, setDueCustom] = useState("")
   const [reason, setReason] = useState("")
   const [picking, setPicking] = useState(false)
   const [touched, setTouched] = useState(false)
@@ -68,13 +70,15 @@ export function CreditCourseDialog({ studentId, onClose, preset }: { studentId: 
     const tag = lines.length > 1 ? `คอร์สที่ ${i + 1}: ` : ""
     return [...(!v.ok ? [`${tag}${v.error}`] : []), ...(q && q.leftoverMinutes > 0 && !l.leftover ? [`${tag}ชั่วโมงเหลือเศษ ${q.leftoverMinutes} นาที — เลือกว่าจะเก็บไว้ / เพิ่ม 1 คาบ / ตัดทิ้ง`] : []), ...(q && last && q.from <= last ? [`${tag}วันเริ่มเรียนต้องหลังวันสอบ/ทดลองเรียน`] : [])]
   })
-  const errors = [...(!lines.length ? ["เลือกคอร์สอย่างน้อย 1 คอร์ส"] : []), ...lineErrors, ...(!reason.trim() ? ["ใส่โน้ตนัดจ่าย"] : [])]
+  const dueDate = dueMode === "14" ? addDays(today, 14) : dueMode === "30" ? addDays(today, 30) : dueMode === "custom" && dueCustom ? dueCustom : undefined
+  const dueGap = (d: string) => Math.round((new Date(`${d}T00:00:00`).getTime() - new Date(`${today}T00:00:00`).getTime()) / 86_400_000)
+  const errors = [...(!lines.length ? ["เลือกคอร์สอย่างน้อย 1 คอร์ส"] : []), ...lineErrors, ...(!reason.trim() ? ["ใส่โน้ตนัดจ่าย"] : []), ...(!mergeId && !dueDate ? ["เลือกกำหนดชำระ (14 วัน / 30 วัน / เลือกวันที่)"] : dueDate && dueDate < today ? ["กำหนดชำระต้องไม่ก่อนวันนี้"] : [])]
 
   const submit = () => {
     setTouched(true)
     if (errors.length) return
     const picked = lines.map((l) => { const { id: _id, ...line } = toLine(l); void _id; return line })
-    if (!report(add({ studentId, lines: picked, reason, mergeInvoiceId: mergeId || undefined, makeDraft: mergeId ? true : draftNow }), () => mergeId ? "เพิ่ม Credit Course แล้ว — นักเรียนเข้าเรียนได้เลย · รวมเข้าใบเดิมให้แล้ว" : draftNow ? "เพิ่ม Credit Course แล้ว — นักเรียนเข้าเรียนได้เลย · สร้างใบร่างให้แล้ว" : "เพิ่ม Credit Course แล้ว — นักเรียนเข้าเรียนได้เลย · ยังไม่ออกใบ (มีเตือนที่ Dashboard)")) return
+    if (!report(add({ studentId, lines: picked, reason, mergeInvoiceId: mergeId || undefined, dueDate, makeDraft: true }), () => mergeId ? "เพิ่ม Credit Course แล้ว — นักเรียนเข้าเรียนได้เลย · รวมเข้าใบเดิมให้แล้ว" : "เพิ่ม Credit Course แล้ว — นักเรียนเข้าเรียนได้เลย · สร้างใบร่างให้แล้ว")) return
     onClose()
   }
 
@@ -119,11 +123,17 @@ export function CreditCourseDialog({ studentId, onClose, preset }: { studentId: 
         </div>
       )}
       {!mergeId && (
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={draftNow} onCheckedChange={(v) => setDraftNow(v === true)} aria-label="สร้าง Draft INV เลย" />
-          สร้าง Draft INV เลย
-          <InfoTip text="ระบบวางใบร่างไว้ที่หน้า Billing ให้ไปจัดการต่อเมื่อว่าง · ถ้าไม่ติ๊ก นักเรียนจะติดป้าย CC “ยังไม่มีใบ” และเตือนที่ Dashboard จนกว่าจะออกใบ" />
-        </label>
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1 text-xs">กำหนดชำระ * <InfoTip text="ระบบสร้างใบร่างให้ทันทีทุกครั้งที่เพิ่ม Credit Course — กำหนดชำระใช้ติดตามหนี้ (เลยกำหนด 3 วัน ทีมต้องมาตัดสินใจ) แก้ได้ในใบร่าง" /></Label>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {([["14", "14 วัน"], ["30", "30 วัน"]] as const).map(([k, label]) => (
+              <Button key={k} variant="chip" size="inline" type="button" aria-pressed={dueMode === k} onClick={() => setDueMode(k)} className="h-9 px-3 text-sm">{label}</Button>
+            ))}
+            <StartDatePicker value={dueDate ?? ""} today={today} closed={holidays.filter((h) => closesBranch(h, branch.id))} periods={branch.specialPeriods} className="w-52"
+              onChange={(d) => { setDueCustom(d); const g = dueGap(d); setDueMode(g === 14 ? "14" : g === 30 ? "30" : "custom") }} />
+          </div>
+          <p className="text-xs text-muted-foreground">{dueDate ? `ชำระภายใน ${fmtDate(dueDate)}` : "ใบร่างจะถูกสร้างให้เลยพร้อมกำหนดชำระนี้"}</p>
+        </div>
       )}
       {owed > 0 && <p className="text-sm text-muted-foreground">ยอดที่จะค้างเป็น Credit <Pill tone="special">{fmtMoney(owed)}</Pill></p>}
       {touched && errors.length > 0 && <ul className="list-inside list-disc text-xs text-danger-ink">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}

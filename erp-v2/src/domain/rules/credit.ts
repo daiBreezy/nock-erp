@@ -54,7 +54,8 @@ export function creditDue(e: Pick<Entitlement, "id" | "credit">, invoices: Pick<
   const ageDays = creditAgeDays(e, today)
   const on = invoiceOfCredit(e, invoices)
   if (e.credit?.state === "written_off") return { ageDays, due: on?.dueDate ?? null, days: null, tone: "gray", text: "หนี้เสีย" }
-  if (!on?.dueDate || on.status === "draft") return { ageDays, due: null, days: null, tone: "gray", text: `ติดมา ${ageDays} วัน · ยังไม่มีกำหนดชำระ` }
+  // owner 2026-12-02: a Draft already carries the Due date the Admin picked — count against it
+  if (!on?.dueDate) return { ageDays, due: null, days: null, tone: "gray", text: `ติดมา ${ageDays} วัน · ยังไม่มีกำหนดชำระ` }
   const days = daysToDue(on.dueDate, today)
   const left = days < 0 ? `เลยกำหนด ${-days} วัน` : days === 0 ? "ครบกำหนดวันนี้" : `เหลือ ${days} วัน`
   return { ageDays, due: on.dueDate, days, tone: dueTone(days), text: `ติดมา ${ageDays} วัน · ${left}` }

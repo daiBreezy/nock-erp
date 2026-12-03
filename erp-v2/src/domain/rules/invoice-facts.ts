@@ -1,19 +1,20 @@
 // owner 2026-11-30: what an invoice is ABOUT, at a glance — the Billing list shows it as small icons under the item name (what was bought) and under the
 // amount (what reduced it), and filters by them. Everything is read from the invoice itself (nothing new is stored).
-import type { Branch, Course, CreditNote, Holiday, Invoice, Klass } from "../types"
+import type { Branch, Course, CreditNote, Holiday, Invoice, Klass, SessionCredit } from "../types"
 import { invoiceTotals, quoteLine } from "./billing"
 
 /** things bought on the invoice besides the course itself */
 // (the book fee has no icon — it only names an invoice that bills nothing else; owner 2026-11-30: "too busy")
-export type ItemFacet = "period" | "bus" | "exam"
+// owner 2026-12-02: cc = a line studied before paying (Credit Course) · cs = the invoice spends a Credit Note that came from Credit Session (school owed the student)
+export type ItemFacet = "period" | "bus" | "exam" | "cc" | "cs"
 /** things that make the amount lower than the list price */
 export type MoneyFacet = "discount" | "concession" | "credit"
 export type Facet = ItemFacet | MoneyFacet
 
-export const ITEM_FACETS: ItemFacet[] = ["period", "bus", "exam"]
+export const ITEM_FACETS: ItemFacet[] = ["period", "bus", "exam", "cc", "cs"]
 export const MONEY_FACETS: MoneyFacet[] = ["discount", "concession", "credit"]
 export const FACET_LABEL: Record<Facet, string> = {
-  period: "Special Period", bus: "รถ", exam: "Exam / Advance", discount: "ส่วนลด", concession: "Concession", credit: "เครดิต",
+  period: "Special Period", bus: "รถ", exam: "Exam / Advance", cc: "Credit Course (CC) — เรียนก่อนจ่าย", cs: "Credit Session (CS) — คาบคืนจากช่วงพิเศษ", discount: "ส่วนลด", concession: "Concession", credit: "เครดิต",
 }
 
 export interface Reduction { kind: "promo" | "family" | "concession" | "credit"; label: string; amount: number }
@@ -33,7 +34,7 @@ export interface InvoiceFacts {
   reduced: boolean
 }
 
-export interface FactsCtx { branch: Branch; courses: Course[]; classes: Klass[]; holidays: Holiday[]; creditNotes?: CreditNote[] }
+export interface FactsCtx { branch: Branch; courses: Course[]; classes: Klass[]; holidays: Holiday[]; creditNotes?: CreditNote[]; sessionCredits?: SessionCredit[] }
 
 export function invoiceFacts(inv: Invoice, ctx: FactsCtx): InvoiceFacts {
   const t = invoiceTotals(inv, ctx)
@@ -68,6 +69,13 @@ export function invoiceFacts(inv: Invoice, ctx: FactsCtx): InvoiceFacts {
     items.push({ kind: "bus", label: [legs ? `${legs} เที่ยว` : "", inv.busExtras?.length ? `ค่ารถเพิ่ม ${inv.busExtras.length} วัน` : ""].filter(Boolean).join(" · "), amount: t.bus + t.busExtra })
   }
   if (inv.bookFee > 0) items.push({ kind: "book", label: "ค่าหนังสือ", amount: inv.bookFee })
+  const ccLines = inv.lines.filter((l) => l.creditId).length
+  if (ccLines > 0) items.push({ kind: "cc", label: `${ccLines} คอร์ส — เรียนก่อนจ่าย` })
+  const csNotes = (inv.creditsUsed ?? []).filter((c) => ctx.sessionCredits?.some((x) => x.settle?.creditNoteId === c.creditNoteId))
+  if (csNotes.length > 0) {
+    const sessions = ctx.sessionCredits!.filter((x) => csNotes.some((c) => c.creditNoteId === x.settle?.creditNoteId)).length
+    items.push({ kind: "cs", label: `${sessions} คาบ — คืนจากช่วงพิเศษ` })
+  }
   inv.advance.forEach((a) => items.push({ kind: "exam", label: a.name, amount: a.amount }))
 
   const facets: Facet[] = []
