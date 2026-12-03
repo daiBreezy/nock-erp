@@ -43,6 +43,7 @@ export const PERIOD_IMPACT: Record<string, Entry> = {
   "นักเรียนเข้าเรียนก่อนจ่าย และชำระครบแล้ว": { en: "The student studied before paying — now fully paid", ja: "先に受講し、お支払い済み" },
   "Credit Session (CS) — คาบคืนจากช่วงพิเศษ": { en: "Credit Session (CS) — sessions returned from a special period", ja: "Credit Session (CS) — 特別期間から戻るコマ" },
   "รอเลือกวิธีใช้": { en: "Waiting for how to use", ja: "使い方の選択待ち" },
+  "{0}ว": { en: "{0}d", ja: "{0}日" },
   "คาบ": { en: "sessions", ja: "コマ" },
   "เลือก Credit นี้": { en: "Select this Credit", ja: "この Credit を選択" },
   "เลือกแล้ว {0} คาบ · {1}": { en: "{0} sessions selected · {1}", ja: "{0} コマ選択 · {1}" },

@@ -234,12 +234,13 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
           const renewal = daysLeft <= 7 || left <= 1
           const canRenew = renewal && can(me, "billing.manage")
           return (
-            <article key={e.id} className="flex min-w-0 flex-col gap-2 rounded-2xl bg-card px-3 py-2.5 outline outline-1 -outline-offset-1 outline-foreground/10">
-              <h4 className="line-clamp-2 min-w-0 text-sm font-semibold">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</h4>
+            <article key={e.id} className="@container flex min-w-0 flex-col gap-2 rounded-2xl bg-card px-3 py-2.5 outline outline-1 -outline-offset-1 outline-foreground/10">
+              <h4 className="line-clamp-2 min-h-10 min-w-0 text-sm font-semibold">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</h4>
               <div className="flex items-baseline gap-1.5">
                 <span className="text-2xl font-light leading-none tabular-nums">{used}/{covered.length}</span>
-                <span className="text-xs text-muted-foreground">{tx("คาบ")}</span>
-                <span className={cn("ml-auto text-sm tabular-nums", daysLeftTone(daysLeft))}>{tx("อีก {0} วัน", [daysLeft])}</span>
+                <span className="hidden text-xs text-muted-foreground @[11rem]:inline">{tx("คาบ")}</span>
+                {/* squeezed card: drop "คาบ" and "อีก", and "วัน" becomes "ว" */}
+                <span className={cn("ml-auto whitespace-nowrap text-sm tabular-nums", daysLeftTone(daysLeft))}><span className="hidden @[11rem]:inline">{tx("อีก {0} วัน", [daysLeft])}</span><span className="@[11rem]:hidden">{tx("{0}ว", [daysLeft])}</span></span>
               </div>
               <div className="mt-auto flex flex-wrap items-center gap-1.5">
                 {renewal
