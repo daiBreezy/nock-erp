@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { ActivityIcon, BanknoteIcon, CheckCircle2Icon, FileTextIcon, InboxIcon, SendIcon, UserSearchIcon, XCircleIcon } from "lucide-react"
 import { toDateStr, fmtDate } from "@/domain/dates"
@@ -9,6 +10,9 @@ import { useStore } from "@/store/store"
 import { tx } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { DataTable, type Column } from "@/components/app/data-grid"
+import { FilterChipGroup } from "@/components/app/filter-chip-group"
+import { NativeSelect } from "@/components/app/native-select"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 
@@ -88,8 +92,40 @@ export function useActivityFor(scope: ActivityScope): ActivityEvent[] {
   return buildActivity({ students, invoices, attendance, sessions, leads, parentRequests, creditNotes, formSends, tr: tx }, scope)
 }
 
-/** panel tab body */
+const KIND_LABEL: Record<ActivityKind, string> = { payment: "ชำระเงิน", attendance: "เข้าเรียน", invoice: "ใบแจ้งหนี้", lead: "ลีด", request: "คำขอ", credit_note: "ใบลดหนี้", form: "ฟอร์ม" }
+type ActRow = { e: ActivityEvent; day: string; who: string; detail: string }
+
+/**
+ * panel tab body (owner 2026-12-03): a TABLE — date · time · type · student · detail — with filters for the type (chips with counts) and, in a family, the child.
+ * The detail drops the child's name when its own column already says it.
+ */
 export function ActivityTab({ scope }: { scope: ActivityScope }) {
   const events = useActivityFor(scope)
-  return <div className="space-y-2"><ActivityList events={events} today={toDateStr(new Date())} /></div>
+  const students = useStore((s) => s.students)
+  const router = useRouter()
+  const [kind, setKind] = useState<ActivityKind | "all">("all")
+  const [who, setWho] = useState("")
+  const nick = (id?: string) => students.find((x) => x.id === id)?.nickname ?? ""
+  const rows: ActRow[] = events.map((e) => { const w = nick(e.studentId); return { e, day: toDateStr(new Date(e.at)), who: w, detail: w ? e.text.split(" · ").filter((p) => p !== w).join(" · ") : e.text } })
+  const kinds = (Object.keys(KIND_LABEL) as ActivityKind[]).filter((k) => rows.some((r) => r.e.kind === k))
+  const kidIds = [...new Set(events.map((e) => e.studentId).filter((x): x is string => !!x))]
+  const shown = rows.filter((r) => (kind === "all" || r.e.kind === kind) && (!who || r.e.studentId === who))
+  const columns: Column<ActRow>[] = [
+    { id: "date", label: "วันที่", required: true, width: "1%", cell: ({ day }) => <span className="whitespace-nowrap">{fmtDate(day, { year: true })}</span> },
+    { id: "time", label: "เวลา", width: "1%", cell: ({ e }) => <span className="tabular-nums text-muted-foreground">{timeOf(e.at)}</span> },
+    { id: "kind", label: "ประเภท", width: "1%", cell: ({ e }) => { const Icon = e.tone === "red" ? XCircleIcon : ICON[e.kind]; return <span className="flex items-center gap-1.5 whitespace-nowrap"><span className={cn("grid size-6 shrink-0 place-items-center rounded-md", TONE[e.tone])}><Icon className="size-3.5" /></span>{tx(KIND_LABEL[e.kind])}</span> } },
+    ...(kidIds.length > 1 ? [{ id: "student", label: "นักเรียน", width: "1%", cell: ({ who: w }: ActRow) => <span className="font-medium">{w}</span> } as Column<ActRow>] : []),
+    { id: "detail", label: "รายละเอียด", cell: ({ detail }) => <span>{detail}</span> },
+  ]
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <FilterChipGroup value={kind} onChange={setKind} layout="scroll" className="min-w-0 flex-1"
+          options={[{ value: "all", label: tx("ทั้งหมด"), count: rows.length }, ...kinds.map((k) => ({ value: k, label: tx(KIND_LABEL[k]), count: rows.filter((r) => r.e.kind === k).length }))]} />
+        {kidIds.length > 1 && <NativeSelect className="w-32" value={who} onChange={(e) => setWho(e.target.value)} options={[{ value: "", label: tx("ทุกคน") }, ...kidIds.map((id) => ({ value: id, label: nick(id) }))]} />}
+      </div>
+      <DataTable id="activity" columns={columns} rows={shown} rowKey={(r) => r.e.id} minWidth={480} maxHeight="calc(100dvh - 18rem)" empty={tx("ยังไม่มีความเคลื่อนไหว")}
+        onRowClick={({ e }) => { if (e.href) router.push(e.href) }} rowClassName={({ e }) => e.href && "cursor-pointer"} />
+    </div>
+  )
 }
