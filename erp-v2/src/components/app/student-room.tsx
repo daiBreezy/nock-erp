@@ -98,7 +98,7 @@ function SoftStat({ icon: Icon, label, value, sub, tone, strong, muted, onClick,
       <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, currentColor 14%, transparent), transparent 65%)" }} />
       {children}
       <p className="relative flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground"><Icon className="size-3.5 shrink-0" /><span className="truncate">{label}</span></p>
-      <p className={cn("relative truncate text-2xl leading-tight tabular-nums", muted ? "text-lg font-normal text-muted-foreground" : strong ? "font-semibold text-danger-ink" : "font-semibold text-foreground")}>{value}</p>
+      <p className={cn("relative truncate text-2xl leading-tight tabular-nums", muted ? "text-lg font-normal text-muted-foreground" : strong ? "font-light text-danger-ink" : "font-light text-foreground")}>{value}</p>
       {sub != null && <p className="relative truncate text-xs leading-4 text-muted-foreground">{sub}</p>}
     </Tag>
   )
@@ -237,7 +237,7 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
             <article key={e.id} className="flex min-w-0 flex-col gap-2 rounded-2xl bg-card px-3 py-2.5 outline outline-1 -outline-offset-1 outline-foreground/10">
               <h4 className="line-clamp-2 min-w-0 text-sm font-semibold">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</h4>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-semibold leading-none tabular-nums">{used}/{covered.length}</span>
+                <span className="text-2xl font-light leading-none tabular-nums">{used}/{covered.length}</span>
                 <span className="text-xs text-muted-foreground">{tx("คาบ")}</span>
               </div>
               <span className={cn("text-sm tabular-nums", daysLeftTone(daysLeft))}>{tx("อีก {0} วัน", [daysLeft])}</span>
