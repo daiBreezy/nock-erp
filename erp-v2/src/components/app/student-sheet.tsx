@@ -423,11 +423,11 @@ function ClassTransferList({ e, stu, today }: { e: Entitlement; stu: Student; to
         <li key={k.id} className="flex items-center gap-2 text-xs">
           {/* owner 2026-11-20: day · time · teacher, with a calendar icon that stands out */}
           <span className="flex min-w-0 flex-1 items-center gap-2 text-sm">
-            <CalendarDaysIcon className="size-4 shrink-0 text-primary" />
+            <CalendarDaysIcon className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 truncate"><span className="font-medium">{TH_DAYS_FULL[k.weekday]}</span> <span className="tabular-nums">{k.start}–{endTime(k.start, k.minutes)}</span>
               <span className="text-muted-foreground"> · {tx("ครู")} </span>{teacherNames(k) || <span className="text-warning-ink">{tx("ยังไม่มีครู")}</span>}</span>
           </span>
-          {canMove && <Button variant="ghost" size="inline" type="button" onClick={() => setMoveFrom(next)} className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 font-medium text-primary hover:bg-primary/10"><CalendarClockIcon className="size-3.5" /> ย้ายวัน/คาบ</Button>}
+          {canMove && <Button variant="ghost" size="inline" type="button" onClick={() => setMoveFrom(next)} aria-label={tx("ย้ายวัน/คาบ")} title={tx("ย้ายวัน/คาบ")} className="inline-flex shrink-0 items-center rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><CalendarClockIcon className="size-4" /></Button>}
         </li>
       ))}
       {moveFrom && <RescheduleDialog from={moveFrom} studentId={stu.id} initialMode="always" onClose={() => setMoveFrom(null)} />}
@@ -523,26 +523,6 @@ export function StudentClassTab({ kids, filter }: { kids: Student[]; /** the fam
 }
 
 /** owner 2026-12-03: the weekly classes of each running course, each with ย้ายวัน/คาบ — moved here from the Overview */
-function ClassesNow({ stu, ents }: { stu: Student; ents: Entitlement[] }) {
-  const today = toDateStr(useNow())
-  const courses = useStore((s) => s.courses)
-  const current = mergeSameCourse(ents.filter((e) => e.studentId === stu.id && e.to >= today))
-  if (current.length === 0) return null
-  return (
-    <section className="rounded-2xl border bg-card p-3 shadow-sm">
-      <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">คลาสที่เรียนอยู่</p>
-      <ul className="divide-y">
-        {current.map((e) => (
-          <li key={e.id} className="py-2">
-            <p className="text-sm font-medium">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</p>
-            <ClassTransferList e={e} stu={stu} today={today} />
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
 function ClassSeg({ kids, ents, sub, setSub, filter }: { kids: Student[]; ents: Entitlement[]; sub: ClassSub; setSub: (s: ClassSub) => void; filter?: React.ReactNode }) {
   return (
     <div className="space-y-3">
@@ -551,7 +531,6 @@ function ClassSeg({ kids, ents, sub, setSub, filter }: { kids: Student[]; ents: 
         <Segmented value={sub} onChange={setSub} options={[{ value: "session", label: "คาบเรียน" }, { value: "history", label: "ประวัติคอร์ส" }]} />
         {filter}
       </div>
-      {sub === "session" && kids.length === 1 && <ClassesNow stu={kids[0]} ents={ents} />}
       {sub === "session" ? <SessionList kids={kids} ents={ents} /> : <CourseHistory kids={kids} ents={ents} />}
     </div>
   )
@@ -664,9 +643,9 @@ function SessionList({ kids, ents }: { kids: Student[]; ents: Entitlement[] }) {
       {/* owner 2026-10-29: the per-course cards always on top */}
       {packages.some((e) => e.to >= today) && (
         <section className="space-y-2">
-          <h3 className="text-sm font-semibold">การเข้าเรียนต่อคอร์ส</h3>
-          {/* owner 2026-10-29: one card per course instead of a table */}
-          <div className="grid gap-3 sm:grid-cols-2">
+          <h3 className="text-sm font-semibold">{tx("คอร์สที่เรียน")}</h3>
+          {/* owner 2026-12-03: ONE flat list (no cards): per course — name · big attendance number · dates · มา/ลา/รอเช็ค, and under it the weekly classes with the move button */}
+          <ul className="divide-y">
             {packages.filter((e) => e.to >= today).map((e) => {
               const held = heldOf(e)
               const marks = attOf(e, held)
@@ -676,18 +655,24 @@ function SessionList({ kids, ents }: { kids: Student[]; ents: Entitlement[] }) {
               // owner 2026-11-04: the big number = คาบที่เช็คแล้ว / คาบทั้งหมดของคอร์ส (Done / Total), not Present/held.
               // "ขาด" (absent) dropped — the check-in only offers มา / ลา, so an Absent count is always 0 and just confuses.
               const total = sessions.filter((s) => Att.packageCovers(e, s) && s.studentIds.includes(e.studentId) && !s.cancelled).length
+              const owner = kids.find((k) => k.id === e.studentId)
               return (
-                <Kpi key={e.id} icon={GraduationCapIcon} tone={e.to < today ? "special" : "sky"} label={`${many ? `${kids.find((k) => k.id === e.studentId)?.nickname} · ` : ""}${course?.name ?? "—"}`} value={`${marks.length}/${total}`}
-                  sub={`${fmtDate(e.from)} → ${fmtDate(e.to, { year: true })}`}>
-                  <div className="flex flex-wrap gap-1.5 text-xs">
+                <li key={e.id} className="space-y-1.5 py-3 first:pt-1">
+                  <div className="flex items-baseline gap-3">
+                    <p className="min-w-0 flex-1 text-sm font-semibold">{many && owner ? `${owner.nickname} · ` : ""}{course?.name ?? "—"}</p>
+                    <span className="shrink-0 text-2xl leading-none font-light tabular-nums">{marks.length}/{total}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <span className="mr-auto text-xs text-muted-foreground">{`${fmtDate(e.from)} → ${fmtDate(e.to, { year: true })}`}</span>
                     <Pill tone="green">{`มา ${n("present")}`}</Pill>
                     <Pill tone="amber">{Att.leaveUnlimited(e, classes) ? `ลา ${Att.leavesUsed(e, sessions, attendance, leaves)}` : `ลา ${Att.leavesUsed(e, sessions, attendance, leaves)}/${Att.leaveQuota(e)}`}</Pill>
                     {unmarked > 0 && <Pill tone="gray">{`รอเช็ค ${unmarked}`}</Pill>}
                   </div>
-                </Kpi>
+                  {kids.length === 1 && owner && <ClassTransferList e={e} stu={owner} today={today} />}
+                </li>
               )
             })}
-          </div>
+          </ul>
         </section>
       )}
       <div className="flex items-center gap-2">
