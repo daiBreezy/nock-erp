@@ -90,7 +90,7 @@ export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canMa
                 <div className="flex flex-wrap items-center gap-1.5">
                   {quick.map((q) => <Chip key={q.d} on={nextTryOn === q.d} onClick={() => setNextTryOn(q.d)}>{q.label}</Chip>)}
                   <Input type="date" min={today} value={nextTryOn} onChange={(e) => setNextTryOn(e.target.value)} className="h-8 w-40" />
-                  <Input type="time" value={nextTryAt} disabled={!nextTryOn} aria-label={tx("เวลา")} onChange={(e) => setNextTryAt(e.target.value)} className="h-8 w-28" />
+                  <Input type="time" step={300} value={nextTryAt} disabled={!nextTryOn} aria-label={tx("เวลา")} onChange={(e) => setNextTryAt(e.target.value)} className="h-8 w-28" />
                 </div>
                 {nextTryOn && <p className={cn("text-xs font-medium", countdown(nextTryOn).cls)}>{fmtDate(nextTryOn, { weekday: true })}{nextTryAt && ` · ${nextTryAt}`} · {countdown(nextTryOn).text}</p>}
                 <PeriodNote date={nextTryOn} className="w-full" />
