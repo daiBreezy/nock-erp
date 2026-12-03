@@ -382,7 +382,7 @@ function Overview({ stu, ents, today, status, onNotRenewing, onEditLeave, owed, 
     <div className="space-y-4">
       <StudentRoom stu={stu} owed={owed} paused={paused} onGoto={onGoto} />
 
-      {status === "renewal" && <RenewalFollowUpSection stu={stu} canManage={can(me, "student.manage")} onNotRenewing={onNotRenewing} />}
+      {status === "renewal" && <RenewalFollowUpSection stu={stu} canManage={can(me, "student.manage")} />}
 
       {/* owner 2026-10-12: only once a long leave exists — new ones are added from ⋯ › ลาพักยาว in the bottom bar */}
       {myLeaves.length > 0 && (

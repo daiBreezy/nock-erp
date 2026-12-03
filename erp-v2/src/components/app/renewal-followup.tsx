@@ -1,10 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import { CheckIcon, DoorOpenIcon, MessageCircleIcon, MoreHorizontalIcon, PhoneIcon } from "lucide-react"
+import { CheckIcon, MessageCircleIcon, MoreHorizontalIcon, PhoneCallIcon, PhoneIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { fmtDate, fmtDateTime, toDateStr } from "@/domain/dates"
+import { addDays, daysBetween, fmtDate, toDateStr } from "@/domain/dates"
 import * as Loss from "@/domain/rules/loss"
 import type { ContactChannel, ContactResult, Student } from "@/domain/types"
 import { report } from "@/lib/feedback"
@@ -13,11 +13,12 @@ import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { tx } from "@/lib/i18n"
 import { PeriodNote } from "@/components/app/period-note"
+import { Box, CapList } from "@/components/app/student-room"
 
 const CHANNEL_ICON = { call: PhoneIcon, line: MessageCircleIcon, other: MoreHorizontalIcon } as const
 const RESULTS_FOR: Record<ContactChannel, ContactResult[]> = {
   call: ["talked", "no_answer", "call_back", "wrong_number"],
-  line: ["replied", "no_reply", "wrong_number"],
+  line: ["replied", "no_reply", "call_back", "wrong_number"],
   other: ["talked", "replied", "no_answer", "no_reply", "call_back", "wrong_number"],
 }
 
@@ -31,77 +32,90 @@ function Chip({ on, onClick, children, tone }: { on: boolean; onClick: () => voi
 }
 
 /**
- * Renewal check-in log (owner 2026-10-06, same shape as the lead follow-up log in CRM) — shown on a student
- * whose package is running low. "ยืนยันไม่ต่อ" hands off to the existing "แจ้งออก" (exit) flow rather than
- * closing anything here; "ติดต่อไม่ได้" can set a next-try date that drops this student off today's renewal
- * list until then, so a quiet parent doesn't nag the admin every single day.
+ * Renewal check-in log (owner 2026-10-06, redesigned 2026-12-03) — shown on a student whose package is running low. A Box like the room's: the NEXT contact on top
+ * ("ครั้งที่ N": pick the channel → then the result → note + the day to call back, with a countdown), the contacts so far under it (who · how · what came of it).
+ * "ยืนยันไม่ต่อ" is no longer a button here — it is the แจ้งออก item in the panel's ⋯.
  */
-export function RenewalFollowUpSection({ stu, canManage, onNotRenewing }: { stu: Student; canManage: boolean; onNotRenewing: () => void }) {
+export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canManage: boolean }) {
   const add = useStore((s) => s.addRenewalFollowUp)
+  const staff = useStore((s) => s.staff)
   const today = toDateStr(useNow())
-  const [channel, setChannel] = useState<ContactChannel>("call")
+  const [channel, setChannel] = useState<ContactChannel | null>(null)
   const [result, setResult] = useState<ContactResult | null>(null)
   const [note, setNote] = useState("")
   const [nextTryOn, setNextTryOn] = useState("")
-  const list = [...(stu.renewalFollowUps ?? [])].reverse()
-  const lastUp = list[0]
+  const all = stu.renewalFollowUps ?? []
+  const list = [...all].reverse()
   const save = () => {
-    if (!result) return
+    if (!channel || !result) return
     if (report(add(stu.id, { channel, result, note, nextTryOn: nextTryOn || undefined }), tx("บันทึกการติดตามแล้ว"))) {
-      setResult(null); setNote(""); setNextTryOn("")
+      setChannel(null); setResult(null); setNote(""); setNextTryOn("")
     }
   }
+  const countdown = (d: string) => {
+    const n = daysBetween(today, d)
+    return n < 0 ? { text: tx("เลย {0} วัน", [-n]), cls: "text-danger-ink" } : n === 0 ? { text: tx("วันนี้"), cls: "text-warning-ink" } : { text: tx("อีก {0} วัน", [n]), cls: n <= 1 ? "text-warning-ink" : "text-muted-foreground" }
+  }
+  const quick = [{ label: tx("พรุ่งนี้"), d: addDays(today, 1) }, { label: tx("{0} วัน", [3]), d: addDays(today, 3) }, { label: tx("{0} วัน", [7]), d: addDays(today, 7) }]
   return (
-    <section className="space-y-2 rounded-3xl bg-card p-4 shadow-sm ring-1 ring-foreground/5">
-      <div className="flex items-center gap-2">
-        <p className="font-semibold">{tx("ติดตามการต่อคอร์ส")}</p>
-        {canManage && <Button size="xs" variant="outline" className="ml-auto" onClick={onNotRenewing}><DoorOpenIcon />  {tx("ยืนยันไม่ต่อ — แจ้งออก")}</Button>}
-      </div>
-      {lastUp ? (
-        <p className="text-xs text-muted-foreground">
-          
-          {tx("ติดต่อ")} {list.length}  {tx("ครั้ง · ล่าสุด")} <span className={cn("font-medium", Loss.REACHED.includes(lastUp.result) ? "text-success" : "text-danger")}>{tx(Loss.CHANNEL_LABEL[lastUp.channel])} · {tx(Loss.RESULT_LABEL[lastUp.result])}</span> {fmtDateTime(lastUp.at)}
-          {lastUp.nextTryOn && <>  {tx("· นัดติดต่ออีกครั้ง")} {fmtDate(lastUp.nextTryOn, { weekday: true })}</>}
-        </p>
-      ) : <p className="text-xs text-muted-foreground">{tx("ยังไม่มีบันทึกการติดตาม")}</p>}
+    <Box icon={PhoneCallIcon} title="ติดตามการต่อคอร์ส">
       {canManage && (
-        <div className="space-y-2 rounded-lg border p-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(["call", "line", "other"] as ContactChannel[]).map((c) => {
-              const Icon = CHANNEL_ICON[c]
-              return <Chip key={c} on={channel === c} onClick={() => { setChannel(c); setResult(null) }}><span className="flex items-center gap-1"><Icon className="size-3.5" />{tx(Loss.CHANNEL_LABEL[c])}</span></Chip>
-            })}
-            <span className="mx-1 h-4 w-px bg-border" />
-            {RESULTS_FOR[channel].map((r) => (
-              <Chip key={r} on={result === r} tone={Loss.REACHED.includes(r) ? "green" : "red"} onClick={() => setResult(r)}>{tx(Loss.RESULT_LABEL[r])}</Chip>
-            ))}
+        <div className="space-y-3 rounded-2xl bg-muted/40 p-3">
+          <div className="flex items-center gap-2">
+            <span className="w-14 shrink-0 text-sm font-semibold">{tx("ครั้งที่ {0}", [all.length + 1])}</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(["call", "line", "other"] as ContactChannel[]).map((c) => {
+                const Icon = CHANNEL_ICON[c]
+                return <Chip key={c} on={channel === c} onClick={() => { setChannel(c); setResult(null) }}><span className="flex items-center gap-1"><Icon className="size-3.5" />{tx(Loss.CHANNEL_LABEL[c])}</span></Chip>
+              })}
+            </div>
           </div>
+          {channel && (
+            <div className="flex items-start gap-2">
+              <span className="w-14 shrink-0 pt-1 text-xs text-muted-foreground">{tx("ผลลัพธ์")}</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {RESULTS_FOR[channel].map((r) => (
+                  <Chip key={r} on={result === r} tone={Loss.REACHED.includes(r) ? "green" : "red"} onClick={() => setResult(r)}>{tx(Loss.RESULT_LABEL[r])}</Chip>
+                ))}
+              </div>
+            </div>
+          )}
           {result && (
-            <div className="space-y-1.5">
+            <div className="space-y-2 pl-16">
               <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={tx("ได้คุยอะไร (ไม่บังคับ)")} className="h-8" />
-              {!Loss.REACHED.includes(result) && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <Input type="date" min={today} value={nextTryOn} onChange={(e) => setNextTryOn(e.target.value)} className="h-8 w-40" />
-                  <span className="text-xs text-muted-foreground">{tx("ติดต่ออีกครั้งวันที่ — ไม่เลือก = ขึ้นในรายการพรุ่งนี้ต่อ")}</span>
-                  <PeriodNote date={nextTryOn} className="w-full" />
-                </div>
-              )}
-              <Button size="sm" onClick={save}><CheckIcon />  {tx("บันทึก")}</Button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs text-muted-foreground">{tx("ติดต่อกลับ")}</span>
+                {quick.map((q) => <Chip key={q.d} on={nextTryOn === q.d} onClick={() => setNextTryOn(q.d)}>{q.label}</Chip>)}
+                <Input type="date" min={today} value={nextTryOn} onChange={(e) => setNextTryOn(e.target.value)} className="h-8 w-40" />
+                {nextTryOn && <span className={cn("text-xs font-medium", countdown(nextTryOn).cls)}>{countdown(nextTryOn).text}</span>}
+                <PeriodNote date={nextTryOn} className="w-full" />
+              </div>
+              <Button size="sm" onClick={save}><CheckIcon /> {tx("บันทึก")}</Button>
             </div>
           )}
         </div>
       )}
-      {list.length > 1 && (
-        <ol className="space-y-1 border-t pt-2">
-          {list.slice(1).map((f) => (
-            <li key={f.id} className="flex items-start gap-2 text-xs">
-              <span className={cn("shrink-0 font-medium", Loss.REACHED.includes(f.result) ? "text-success" : "text-danger")}>{tx(Loss.CHANNEL_LABEL[f.channel])} · {tx(Loss.RESULT_LABEL[f.result])}</span>
-              <span className="min-w-0 flex-1 text-muted-foreground">{f.note}</span>
-              <span className="shrink-0 text-muted-foreground">{fmtDate(f.at.slice(0, 10))}</span>
+      {list.length === 0 ? <p className="py-1 text-sm text-muted-foreground">{tx("ยังไม่มีบันทึกการติดตาม")}</p> : (
+        <CapList items={list.map((f, i) => {
+          const Icon = CHANNEL_ICON[f.channel]
+          const who = staff.find((p) => p.id === f.by)?.nickname ?? "—"
+          const cd = i === 0 && f.nextTryOn ? countdown(f.nextTryOn) : null
+          return (
+            <li key={f.id} className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-start gap-2 py-2">
+              <span className="pt-0.5 text-xs text-muted-foreground">{tx("ครั้งที่ {0}", [all.length - i])}</span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5"><Icon className="size-3.5 shrink-0 text-muted-foreground" /><span>{tx(Loss.CHANNEL_LABEL[f.channel])}</span>
+                  <span className={cn("font-medium", Loss.REACHED.includes(f.result) ? "text-success-ink" : "text-danger-ink")}>{tx(Loss.RESULT_LABEL[f.result])}</span></span>
+                <span className="block truncate text-xs text-muted-foreground">{tx("โดย {0}", [who])}{f.note && ` · ${f.note}`}</span>
+              </span>
+              <span className="text-right text-xs text-muted-foreground">
+                <span className="block">{fmtDate(f.at.slice(0, 10))}</span>
+                {cd && f.nextTryOn && <span className={cn("block font-medium", cd.cls)}>{tx("นัด {0}", [fmtDate(f.nextTryOn)])} · {cd.text}</span>}
+              </span>
             </li>
-          ))}
-        </ol>
+          )
+        })} />
       )}
-    </section>
+    </Box>
   )
 }
