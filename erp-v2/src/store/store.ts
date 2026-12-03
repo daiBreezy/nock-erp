@@ -422,7 +422,7 @@ type Store = DB & UIState & {
   /** a call / LINE follow-up and what came of it — the first one moves a new lead to "กำลังติดต่อ" */
   addLeadFollowUp: (id: ID, input: { channel: ContactChannel; result: ContactResult; note?: string }) => Result
   /** a renewal check-in call/message (owner 2026-10-06) — `nextTryOn` snoozes this student off today's renewal list */
-  addRenewalFollowUp: (studentId: ID, input: { channel: ContactChannel; result: ContactResult; note?: string; nextTryOn?: DateStr }) => Result
+  addRenewalFollowUp: (studentId: ID, input: { channel: ContactChannel; result: ContactResult; note?: string; nextTryOn?: DateStr; nextTryAt?: string }) => Result
   /** leaving (owner 2026-10-05): the parent told the admin → the exit form went out (token from the server) */
   requestExit: (studentIds: ID[], input: { lastDate: DateStr; token?: string }) => Result
   /** แจ้งลา / แจ้งลาออก from parents (server) — the latest list, and which ones already raised a notification here */
@@ -4259,7 +4259,7 @@ export const useStore = create<Store>()(
         if (!perm.ok) return perm
         const stu = s.students.find((x) => x.id === studentId)
         if (!stu) return fail("ไม่พบนักเรียนนี้")
-        const up = { id: uid("rfu"), at: s.now().toISOString(), by: s.userId, channel: input.channel, result: input.result, note: input.note?.trim() || undefined, nextTryOn: input.nextTryOn || undefined }
+        const up = { id: uid("rfu"), at: s.now().toISOString(), by: s.userId, channel: input.channel, result: input.result, note: input.note?.trim() || undefined, nextTryOn: input.nextTryOn || undefined, nextTryAt: input.nextTryOn && input.nextTryAt ? input.nextTryAt : undefined }
         set({ students: s.students.map((x) => (x.id === studentId ? { ...x, renewalFollowUps: [...(x.renewalFollowUps ?? []), up] } : x)) })
         return OK
       },

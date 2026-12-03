@@ -1349,6 +1349,8 @@ export interface RenewalFollowUp {
   result: ContactResult
   note?: string
   nextTryOn?: DateStr
+  /** the time of day to call back ("HH:mm") — optional, only meaningful with `nextTryOn` */
+  nextTryAt?: string
 }
 
 export interface LeadLost {

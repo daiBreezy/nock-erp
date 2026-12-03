@@ -44,13 +44,13 @@ export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canMa
   const [result, setResult] = useState<ContactResult | null>(null)
   const [note, setNote] = useState("")
   const [nextTryOn, setNextTryOn] = useState("")
+  const [nextTryAt, setNextTryAt] = useState("")
+  const reset = () => { setChannel(null); setResult(null); setNote(""); setNextTryOn(""); setNextTryAt("") }
   const all = stu.renewalFollowUps ?? []
   const list = [...all].reverse()
   const save = () => {
     if (!channel || !result) return
-    if (report(add(stu.id, { channel, result, note, nextTryOn: nextTryOn || undefined }), tx("บันทึกการติดตามแล้ว"))) {
-      setChannel(null); setResult(null); setNote(""); setNextTryOn("")
-    }
+    if (report(add(stu.id, { channel, result, note, nextTryOn: nextTryOn || undefined, nextTryAt: nextTryAt || undefined }), tx("บันทึกการติดตามแล้ว"))) reset()
   }
   const countdown = (d: string) => {
     const n = daysBetween(today, d)
@@ -61,7 +61,10 @@ export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canMa
     <Box icon={PhoneCallIcon} title="ติดตามการต่อคอร์ส">
       {canManage && (
         <div className="space-y-3 rounded-2xl bg-muted/40 p-3">
-          <p className="text-sm font-semibold">{tx("บันทึกการติดต่อ ครั้งที่ {0}", [all.length + 1])}</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold">{tx("บันทึกการติดต่อ ครั้งที่ {0}", [all.length + 1])}</p>
+            {channel && !result && <Button size="xs" variant="ghost" onClick={reset}>{tx("ยกเลิก")}</Button>}
+          </div>
           {/* labelled steps — each one appears after the one above is chosen */}
           <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-x-3 gap-y-3">
             <span className="pt-1.5 text-xs text-muted-foreground">{tx("ติดต่อทาง")}</span>
@@ -87,12 +90,13 @@ export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canMa
                 <div className="flex flex-wrap items-center gap-1.5">
                   {quick.map((q) => <Chip key={q.d} on={nextTryOn === q.d} onClick={() => setNextTryOn(q.d)}>{q.label}</Chip>)}
                   <Input type="date" min={today} value={nextTryOn} onChange={(e) => setNextTryOn(e.target.value)} className="h-8 w-40" />
+                  <Input type="time" value={nextTryAt} disabled={!nextTryOn} aria-label={tx("เวลา")} onChange={(e) => setNextTryAt(e.target.value)} className="h-8 w-28" />
                 </div>
-                {nextTryOn && <p className={cn("text-xs font-medium", countdown(nextTryOn).cls)}>{fmtDate(nextTryOn, { weekday: true })} · {countdown(nextTryOn).text}</p>}
+                {nextTryOn && <p className={cn("text-xs font-medium", countdown(nextTryOn).cls)}>{fmtDate(nextTryOn, { weekday: true })}{nextTryAt && ` · ${nextTryAt}`} · {countdown(nextTryOn).text}</p>}
                 <PeriodNote date={nextTryOn} className="w-full" />
               </div>
               <span />
-              <div><Button size="sm" onClick={save}><CheckIcon /> {tx("บันทึก")}</Button></div>
+              <div className="flex items-center gap-2"><Button size="sm" onClick={save}><CheckIcon /> {tx("บันทึก")}</Button><Button size="sm" variant="ghost" onClick={reset}>{tx("ยกเลิก")}</Button></div>
             </>}
           </div>
         </div>
@@ -112,7 +116,7 @@ export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canMa
               </span>
               <span className="text-right text-xs text-muted-foreground">
                 <span className="block">{fmtDate(f.at.slice(0, 10))}</span>
-                {cd && f.nextTryOn && <span className={cn("block font-medium", cd.cls)}>{tx("นัด {0}", [fmtDate(f.nextTryOn)])} · {cd.text}</span>}
+                {cd && f.nextTryOn && <span className={cn("block font-medium", cd.cls)}>{tx("นัด {0}", [fmtDate(f.nextTryOn)])}{f.nextTryAt && ` ${f.nextTryAt}`} · {cd.text}</span>}
               </span>
             </li>
           )
