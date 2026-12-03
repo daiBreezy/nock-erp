@@ -373,7 +373,7 @@ export default function DashboardPage() {
       <Page>
         <PageHeader title={`${tx("สวัสดี")} ${nm(me.nickname)}`} description={`${fmtDate(today, { weekday: true, year: true })} ${tx("· สาขา")}${nm(branch.name)}`}
           actions={<><Segmented label={tx("ช่วงเวลา")} value={range} onChange={(v) => setRange(v)} options={[{ value: "today", label: tx("วันนี้") }, { value: "week", label: tx("สัปดาห์") }]} />
-            <ActivityButton events={feed} today={today} />
+            <ActivityButton events={feed} today={today} branchIds={scope.ids} studentIds={branchView ? undefined : myStudentIds} />
             {scope.select}</>} />
         {/* owner 2026-12-01: air between the tiers (40px) — spacing, not lines or cards, tells the sections apart */}
         {/* owner 2026-12-01: the page fills the screen — the work (the most important part) takes the spare height, so the movement section sits at the bottom */}
@@ -487,7 +487,7 @@ export default function DashboardPage() {
             onPrev={() => setWeekStart(addDays(weekStart, -7))} onNext={() => setWeekStart(addDays(weekStart, 7))} onToday={() => setWeekStart(mondayOf(today))} />}
           <Segmented label={tx("ช่วงเวลา")} value={range} onChange={(v) => setRange(v)}
             options={[{ value: "today", label: tx("วันนี้") }, { value: "week", label: tx("สัปดาห์") }]} />
-          <ActivityButton events={feed} today={today} />
+          <ActivityButton events={feed} today={today} branchIds={scope.ids} studentIds={branchView ? undefined : myStudentIds} />
           {scope.select}
         </>} />
       {/* owner 2026-11-19: yearly grade change reminder — owner 2026-11-25: a row in ต้องรู้ไว้ (the banner was in the way) */}

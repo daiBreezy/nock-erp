@@ -23,7 +23,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { startFamilySet } from "@/lib/family-set"
 import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { EntityPanel, PanelFooter, PanelForm, PanelMore } from "./form-shell"
-import { Segmented, Tabs, SearchBox } from "./page-layout"
+import { Segmented, Tabs } from "./page-layout"
 import { daysBetween, endTime, fmtDate, fmtDateTime, fmtMoney, fmtMonth, TH_DAYS_FULL, toDateStr, weekdayShort } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
 import * as Bill from "@/domain/rules/billing"
@@ -31,16 +31,16 @@ import { invoiceStatusLabel, invoiceTotals } from "@/domain/rules/billing"
 import { invoiceTone } from "@/components/billing/status"
 import { can } from "@/domain/rules/permissions"
 import { removedWithClass, sessionState, subjectsOf } from "@/domain/rules/scheduling"
-import type { ActivityLog, Entitlement, ID, Invoice, LogCategory, Session, Student, StudentLeave, Assessment } from "@/domain/types"
+import type { Entitlement, ID, Invoice, Session, Student, StudentLeave, Assessment } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { tx } from "@/lib/i18n"
 import { useEntitlements, useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { Pill } from "./badges"
-import { Pager, usePage } from "./data-table"
 import { ColumnsMenu, DataTable, type Column } from "./data-grid"
 import { NativeSelect } from "./native-select"
+import { LogPanel } from "@/components/logs/log-view"
 import { CalendarNotes } from "@/components/calendar/calendar-notes-ui"
 import { Kpi } from "./kpi"
 import { busDaysOf } from "@/domain/rules/parent-view"
@@ -860,40 +860,8 @@ export function StudentNotes({ kids, filter }: { kids: Student[]; /** the family
 
 // ---------------------------------------------------------------- Timeline
 
-const CAT_LABEL: Record<LogCategory, string> = { profile: "ข้อมูลนักเรียน", class: "คลาส", attendance: "เช็คชื่อ/สรุป", billing: "การเงิน", note: "โน้ต" }
-
 function TimelineSeg({ stu }: { stu: Student }) {
-  const logs = useStore((s) => s.logs)
-  const staff = useStore((s) => s.staff)
-  const [cat, setCat] = useState<LogCategory | "">("")
-  const [q, setQ] = useState("")
-  const needle = q.trim().toLowerCase()
-  const rows = logs
-    .filter((l) => l.studentIds.includes(stu.id))
-    .filter((l) => !cat || l.category === cat)
-    .filter((l) => !needle || `${l.action} ${l.detail} ${staff.find((x) => x.id === l.by)?.nickname ?? "ระบบ"}`.toLowerCase().includes(needle))
-    .sort((a, b) => b.at.localeCompare(a.at))
-  const pg = usePage(rows, 20)
-  const logCols: Column<ActivityLog>[] = [
-    { id: "at", label: "วันที่", required: true, className: "tabular-nums", cell: (l) => fmtDateTime(l.at) },
-    { id: "type", label: "ประเภท", cell: (l) => CAT_LABEL[l.category] },
-    { id: "by", label: "ทำโดย", cell: (l) => staff.find((x) => x.id === l.by)?.nickname ?? <span className="text-muted-foreground">ระบบ</span> },
-    { id: "event", label: "เหตุการณ์", className: "min-w-64 whitespace-normal!", cell: (l) => <><span className="font-medium">{l.action}</span> <span className="text-muted-foreground">{l.detail}</span></> },
-  ]
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap gap-1">
-          {(["", "profile", "class", "attendance", "billing", "note"] as const).map((c) => (
-            <Button variant="chip" size="inline" key={c || "all"} aria-pressed={cat === c} onClick={() => setCat(c)} className="px-3 py-1 text-xs">{c ? CAT_LABEL[c] : "ทั้งหมด"}</Button>
-          ))}
-        </div>
-        <SearchBox value={q} onChange={setQ} placeholder="ค้นหาใน Log" />
-        <ColumnsMenu id="student-timeline" columns={logCols} />
-      </div>
-      <DataTable id="student-timeline" columns={logCols} rows={pg.rows} rowKey={(l) => l.id} minWidth={520} empty="ยังไม่มีประวัติ" />
-      <Pager {...pg} unit="รายการ" />
-    </div>
-  )
+  // owner 2026-12-03: the same Logs & Timeline view as the Logs page, narrowed to this child
+  return <LogPanel id="log-student" scope={{ studentIds: [stu.id], feedScope: { studentId: stu.id } }} openStudent={false} />
 }
 

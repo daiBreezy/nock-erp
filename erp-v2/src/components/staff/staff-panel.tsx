@@ -3,6 +3,7 @@
 // Staff side panel (owner 2026-10-09): click a person → their information with tabs (Info · Classes · Sessions ·
 // Summaries · Note · Log). "แก้ไข" switches the same panel to the edit form; "เพิ่มบุคลากร" opens it empty and turns
 // into the information view once saved. Roles / subjects / working days are set per branch.
+import { LogPanel } from "@/components/logs/log-view"
 import { useMemo, useState } from "react"
 import { ArrowLeftRightIcon, PencilIcon, PlusIcon, TrashIcon, UserXIcon } from "lucide-react"
 import { PanelMore } from "@/components/app/form-shell"
@@ -375,20 +376,8 @@ function NotesTab({ s, canAdd }: { s: Staff; canAdd: boolean }) {
 }
 
 function LogTab({ s }: { s: Staff }) {
-  const logs = useStore((st) => st.logs)
-  const students = useStore((st) => st.students)
-  const mine = logs.filter((l) => l.by === s.id).slice(0, 50)
-  if (!mine.length) return <Empty text="ยังไม่มีประวัติการทำงานในระบบ" />
-  return (
-    <ul className="divide-y rounded-2xl border">
-      {mine.map((l) => (
-        <li key={l.id} className="p-2.5 text-sm">
-          <p className="text-xs text-muted-foreground">{fmtDateTime(l.at)}{l.studentIds.length ? ` · ${l.studentIds.map((id) => students.find((x) => x.id === id)?.nickname).filter(Boolean).join(", ")}` : ""}</p>
-          <p><span className="font-medium">{l.action}</span> {l.detail}</p>
-        </li>
-      ))}
-    </ul>
-  )
+  // owner 2026-12-03: the same Logs & Timeline view, narrowed to what this person did
+  return <LogPanel id="log-staff" scope={{ staffId: s.id, noFeed: true }} />
 }
 
 

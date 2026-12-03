@@ -2704,3 +2704,4 @@ commit 2857eb6 · tests 529 ผ่าน ยกเว้น `i18n-coverage` (9 �
 - 2026-12-03 · erp-v2: /logs — คอลัมน์สาขาเสมอ · หมวดเป็นไอคอน · ผู้ทำเป็นรูปเล็ก (ระบบ=ฟันเฟือง) · รายละเอียดสีจาง ตัด … แล้ว Hover ดูเต็ม ไม่มี scroll แนวนอน
 - 2026-12-03 · erp-v2: /logs — แก้รายละเอียดที่หาย (กว้าง 0 จากเทคนิค contain) ใช้ w-full max-w-0 + truncate · หมวด/ผู้ทำระบบเป็นไอคอนล้วน ไม่มีพื้นสี
 - 2026-12-03 · erp-v2: /logs hover ของหมวด/ผู้ทำ กว้างพอดีข้อความ (w-auto) เฉพาะรายละเอียดกว้าง 18rem
+- 2026-12-03 · erp-v2: ความเคลื่อนไหว = Logs & Timeline ทุกที่ — view กลางเดียว components/logs/log-view.tsx (useLogRows/useLogView/LogPanel) ใช้ที่ /logs · ปุ่มความเคลื่อนไหวบน Dashboard (dialog กว้างขึ้น + ลิงก์ไป /logs) · Student Timeline · Family ความเคลื่อนไหว · Staff Log; แต่ละที่แค่กรองแถว (scope) · เอา ActivityList/ActivityTab/TimelineSeg/LogTab เดิมออก · เมนู Logs ไม่ใช่ soon แล้ว · useActivityFor ย้ายไป lib/use-activity.ts

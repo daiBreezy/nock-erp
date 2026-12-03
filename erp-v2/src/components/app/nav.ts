@@ -64,7 +64,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
       { href: "/settings", label: "ตั้งค่า", icon: SettingsIcon, perm: ["settings.manage", "holiday.manage"] },
       // owner 2026-10-13: Nock's question bank — everyone sees their own questions, Manager+ answer the rest
       { href: "/nock", label: "คลังคำถาม Nock", icon: SparklesIcon, perm: "calendar.view" },
-      { href: "/logs", label: "Logs & Timeline", icon: HistoryIcon, perm: "dashboard.view", soon: true },
+      { href: "/logs", label: "Logs & Timeline", icon: HistoryIcon, perm: "dashboard.view" },
       // owner 2026-11-24: what is done / still open / should be done next, in one list (src/data/checklist.ts) — the ERP map (/architecture) hangs off its header
       { href: "/checklist", label: "Checklist", icon: ListChecksIcon, perm: "calendar.view" },
     ],

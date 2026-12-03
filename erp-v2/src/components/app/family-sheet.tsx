@@ -5,7 +5,7 @@ import { ContactJump } from "@/components/app/contact-jump"
 import { ArchiveIcon, ArchiveRestoreIcon, CakeIcon, ChevronDownIcon, ReceiptIcon, SmartphoneIcon, Trash2Icon, UsersIcon, UsersRoundIcon, PencilIcon, UserPlusIcon, CreditCardIcon } from "lucide-react"
 import { ParentPreview } from "@/components/parent/parent-preview"
 import { tx } from "@/lib/i18n"
-import { ActivityTab } from "@/components/dashboard/activity-box"
+import { LogPanel } from "@/components/logs/log-view"
 import { Pill } from "@/components/app/badges"
 import { tagInk } from "@/components/app/tags"
 import { avatarTone, initial } from "@/components/app/subject-color"
@@ -148,7 +148,7 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
                 {tab === "courses" && <FamilyClassTab kids={kids} />}
                 {tab === "exams" && <StudentExams students={kids} />}
                 {tab === "notes" && <FamilyNotesTab kids={kids} />}
-                {tab === "activity" && <ActivityTab scope={{ familyId: f.id }} />}
+                {tab === "activity" && <LogPanel id="log-family" scope={{ studentIds: kids.map((k) => k.id), feedScope: { familyId: f.id } }} />}
                 {tab === "forms" && <FamilyForms family={f} actions={formActions} />}
               </PanelBody>
               {/* Bottom = actions (owner 2026-10-09) · NEGATIVE-ACTIONS.md §2–3: archive / restore / delete */}
