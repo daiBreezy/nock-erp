@@ -8,7 +8,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { convTip, leadTip, mockTeacher, tenureParts } from "@/components/reports/teacher-performance"
 import { pointsByTeacher } from "@/domain/rules/referral"
 import type { Staff } from "@/domain/types"
-import { nm, tx } from "@/lib/i18n"
+import { tx } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 
@@ -66,7 +66,7 @@ export function MyPerformance({ me, today, className }: { me: Staff; today: stri
       <div className="relative z-10 flex min-h-36 flex-1 flex-col gap-3 p-5">
         <div className="flex items-center justify-between gap-3">
           <h3 className="shrink-0 whitespace-nowrap text-base font-medium">My Performance</h3>
-          <span className="truncate text-sm opacity-70">{nm(me.nickname)} · {tenureParts(m.since, today).filter(Boolean).join(" ")}</span>
+          <span className="truncate text-sm opacity-70">{tenureParts(m.since, today).filter(Boolean).join(" ")}</span>
         </div>
         <div className="flex items-start gap-6">
           <Main label="Conversion" value={fmtPct(conv)} valueClass={tone(conv)} tip={convTip(m)} />
