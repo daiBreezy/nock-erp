@@ -162,24 +162,22 @@ export function NextClassBox({ kids, today, onOpen, onAll, className }: { kids: 
         <CapList start={Math.max(0, week.findIndex((x) => x.id === nextId))} items={week.map((s) => {
             const notes = isPast(s) ? [] : notesOf(s)
             return (
-              <li key={s.id} className={cn("flex min-h-10 flex-col justify-center py-1", isPast(s) && "opacity-55")}>
+              <li key={s.id} className={cn("flex min-h-12 flex-col justify-center py-1", isPast(s) && "opacity-55")}>
                 {/* owner 2026-12-03 rule: a list lines up in COLUMNS — fixed widths, so every row starts each column at the same x */}
-                <button type="button" onClick={() => onOpen(s.id)} className={cn("grid w-full items-center gap-2 rounded-md px-1 py-1 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40", multi ? "grid-cols-[0.5rem_1.5rem_7.25rem_minmax(0,1fr)_5rem]" : "grid-cols-[0.5rem_1.5rem_7.25rem_minmax(0,1fr)]")}>
+                <button type="button" onClick={() => onOpen(s.id)} className="grid w-full grid-cols-[0.5rem_6rem_minmax(0,1fr)_1.25rem] items-center gap-2 rounded-md px-1 py-1 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40">
                   <span className={cn("size-2 rounded-full", subjectColor(s.subject).bar)} />
-                  <span className="text-xs text-muted-foreground">{weekdayShort(weekdayOf(s.date))}</span>
-                  <span className="tabular-nums text-muted-foreground">{s.start}–{endTime(s.start, s.minutes)}</span>
-                  {/* owner 2026-12-03: day · time on the left, subject on the right with a note icon in front (fixed slot) — hover for the note */}
-                  <span className="flex min-w-0 items-center justify-end gap-1.5">
+                  {/* owner 2026-12-03: two lines like the course list — left: day over time · right: subject over who (the kids in the family panel, the teacher in a child's room) */}
+                  <span className="min-w-0"><span className="block text-xs text-muted-foreground">{weekdayShort(weekdayOf(s.date))}</span><span className="block tabular-nums text-muted-foreground">{s.start}–{endTime(s.start, s.minutes)}</span></span>
+                  <span className="min-w-0"><span className={cn("block truncate", s.id === nextId ? "font-semibold" : "font-medium")}>{s.subject}</span><span className="block truncate text-xs text-muted-foreground">{multi ? kids.filter((k) => s.studentIds.includes(k.id)).map((k) => k.nickname).join(", ") : [s.teacherId, ...s.coTeacherIds].map((id) => staff.find((x) => x.id === id)?.nickname).filter(Boolean).join(", ")}</span></span>
+                  {/* the note icon sits in a fixed last slot (hover for the note) */}
+                  <span className="grid place-items-center">
                     {notes.length > 0 && (
                       <HoverCard>
                         <HoverCardTrigger render={<span role="img" aria-label={tx("โน้ต")} className="grid size-5 shrink-0 place-items-center rounded-full bg-warning-soft text-warning-ink" />}><StickyNoteIcon className="size-3" /></HoverCardTrigger>
                         <HoverCardContent className="w-64 space-y-1 text-xs">{notes.map((n, i) => <p key={i}>{n}</p>)}</HoverCardContent>
                       </HoverCard>
                     )}
-                    <span className={cn("truncate", s.id === nextId ? "font-semibold" : "font-medium")}>{s.subject}</span>
                   </span>
-                  {/* family panel: whose class it is — a fixed last column so every row lines up */}
-                  {multi && <span className="truncate text-xs text-muted-foreground">{kids.filter((k) => s.studentIds.includes(k.id)).map((k) => k.nickname).join(", ")}</span>}
                 </button>
               </li>
             )

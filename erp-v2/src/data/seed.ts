@@ -1217,22 +1217,27 @@ function buildSurveys(db: { today: string; branches: Branch[]; families: Family[
   const pick = <T,>(xs: T[]) => xs[Math.floor(rnd() * xs.length)]
   const year = Number(db.today.slice(0, 4))
   const campaigns: SurveyCampaign[] = [], responses: SurveyResponse[] = []
-  for (const y of [year - 1, year]) {
+  // owner 2026-12-03 (demo): the "ใจสู้ Family" (fa_g0) has answered several rounds — 6 → 8 → 9 — and this year's round was sent but is still unanswered
+  const DEMO_FAM = "fa_g0", DEMO_NPS: Record<number, number> = { [year - 1]: 9, [year - 2]: 8, [year - 3]: 6 }
+  for (const y of [year - 1, year, year - 2, year - 3]) {
     const from = `${y}-09-15`, to = `${y}-10-15`
     if (from > db.today) continue
     const id = `sv_${y}`
     const active = (sid: string) => db.entitlements.some((e) => e.studentId === sid && e.from <= from && from <= e.to)
-    const fams = db.families.filter((f) => db.students.some((s) => s.familyId === f.id && active(s.id)))
+    const fams = db.families.filter((f) => f.id === DEMO_FAM || db.students.some((s) => s.familyId === f.id && active(s.id)))
     const recipients = fams.map((f) => ({ familyId: f.id, branchId: db.students.find((s) => s.familyId === f.id)!.branchId, token: `ps_seed_${y}_${f.id}`, viaLine: f.parents.some((p) => p.lineLinked) }))
     campaigns.push({ id, year: y, from, to, sentAt: `${from}T09:00:00.000Z`, sentBy: "u_nock", recipients, remindedAt: y < year ? `${y}-09-22T09:00:00.000Z` : undefined })
     const share = y < year ? 0.68 : 0.5
     for (const r of recipients) {
-      if (rnd() > share) continue
-      const kids = db.students.filter((s) => s.familyId === r.familyId && active(s.id))
+      const demo = r.familyId === DEMO_FAM
+      if (rnd() > share && !(demo && y < year)) continue
+      if (demo && y === year) continue // this round: sent, not answered yet
+      const kids = db.students.filter((s) => s.familyId === r.familyId && (active(s.id) || demo))
       const branchMood = (db.branches.findIndex((b) => b.id === r.branchId) % 4) * 0.15 // some branches score a bit lower
       const base = 4.3 - branchMood + (y === year ? 0.1 : 0)
       const sc = (bias = 0) => (rnd() < 0.08 ? null : Math.max(1, Math.min(5, Math.round(base + bias + (rnd() - 0.5) * 2))))
-      const nps = Math.max(0, Math.min(10, Math.round(8.3 - branchMood * 3 + (y === year ? 0.4 : 0) + (rnd() - 0.55) * 5)))
+      const npsRand = Math.max(0, Math.min(10, Math.round(8.3 - branchMood * 3 + (y === year ? 0.4 : 0) + (rnd() - 0.55) * 5)))
+      const nps = demo ? DEMO_NPS[y] : npsRand
       const teachers: Record<string, string[]> = {}, kidSubjects: Record<string, string[]> = {}
       kids.forEach((k) => {
         const cls = db.classes.filter((c) => c.studentIds.includes(k.id))

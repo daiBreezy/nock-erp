@@ -40,7 +40,7 @@ import type { ID } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
-import * as Survey from "@/domain/rules/survey"
+import { FamilyNps } from "@/components/app/family-nps"
 
 export type FamilyTab = "overview" | "info" | "billing" | "courses" | "exams" | "notes" | "activity" | "forms"
 
@@ -60,8 +60,6 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
   const id = target === "new" ? createdId : target
   const f = useStore((s) => s.families.find((x) => x.id === id))
   const kids = useStore((s) => s.students).filter((s) => s.familyId === id)
-  // owner 2026-12-03: the guardian's latest NPS answer sits in the header — how they see us right now
-  const npsAns = useStore((s) => s.surveyResponses).filter((r) => r.familyId === id && Survey.isCurrent(r) && r.answers.nps !== null).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))[0]
   const lineConvs = useStore((s) => s.conversations)
   // owner 2026-11-20: Inbox talks to ONE person — the chat button opens the main contact's chat (else any chat of the family)
   const mainAccount = f ? mainLineAccount(f) : undefined
@@ -128,10 +126,7 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
                     {/* h-5 = the same line height as the student's (its status pills / ⓘ are 20px) — the two panel headers are the same height (owner 2026-11-20) */}
                     <SheetDescription className="mt-0.5 flex h-5 flex-wrap items-center gap-x-1.5 overflow-hidden text-xs">
                       <span className="inline-flex items-center gap-1"><UsersIcon className="size-3" /> {f.archived ? `เก็บเข้าคลัง · ${f.archived.reason}` : tx("ลูก {0} คน", [kids.length])}</span>
-                      {npsAns && (() => {
-                        const n = npsAns.answers.nps as number, g = Survey.npsGroup(n)
-                        return <Pill tone={g === "promoter" ? "green" : g === "passive" ? "amber" : "red"} title={tx("คะแนนแนะนำ (NPS) จากผู้ปกครอง ปี {0} · {1}", [npsAns.year + 543, g === "promoter" ? tx("แนะนำ") : g === "passive" ? tx("เฉยๆ") : tx("ไม่แนะนำ")])}>NPS {n}</Pill>
-                      })()}
+                      <FamilyNps familyId={f.id} />
                     </SheetDescription>
                   </div>
                 </div>
