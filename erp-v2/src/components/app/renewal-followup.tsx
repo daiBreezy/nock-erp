@@ -96,9 +96,9 @@ export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canMa
                 <div className="flex flex-wrap items-center gap-2">
                   <Segmented value={mode} onChange={(v) => setMode(v as "days" | "date")} options={[{ value: "days", label: tx("อีกกี่วัน") }, { value: "date", label: tx("เลือกวันเอง") }]} />
                   {mode === "days"
-                    ? <NativeSelect className="h-8 w-40" value={days} onChange={(e) => setDays(e.target.value)} options={[{ value: "", label: tx("เลือกจำนวนวัน") }, ...DAY_CHOICES.map((n) => ({ value: String(n), label: tx("อีก {0} วัน", [n]) }))]} />
+                    ? <NativeSelect className="h-8 w-28" value={days} onChange={(e) => setDays(e.target.value)} options={[{ value: "", label: tx("เลือกจำนวนวัน") }, ...DAY_CHOICES.map((n) => ({ value: String(n), label: tx("อีก {0} วัน", [n]) }))]} />
                     : <Input type="date" min={today} value={pickedDate} onChange={(e) => setPickedDate(e.target.value)} className="h-8 w-40" />}
-                  <Input type="time" step={300} value={nextTryAt} disabled={!nextTryOn} aria-label={tx("เวลา")} onChange={(e) => setNextTryAt(e.target.value)} className="h-8 w-28" />
+                  <Input type="time" step={300} value={nextTryAt} disabled={!nextTryOn} aria-label={tx("เวลา")} onChange={(e) => setNextTryAt(e.target.value)} className="h-8 w-24" />
                 </div>
                 {nextTryOn && <p className={cn("text-xs font-medium", countdown(nextTryOn).cls)}>{fmtDate(nextTryOn, { weekday: true })}{nextTryAt && ` · ${nextTryAt}`} · {countdown(nextTryOn).text}</p>}
                 <PeriodNote date={nextTryOn} className="w-full" />
