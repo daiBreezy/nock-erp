@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useState } from "react"
-import { ArrowRightIcon, CalendarClockIcon, ChevronDownIcon, ChevronUpIcon, CircleCheckIcon, RefreshCwIcon, CreditCardIcon, FileTextIcon, GraduationCapIcon, NotebookPenIcon, ReceiptIcon, StickyNoteIcon, TrendingUpIcon, UserCheckIcon } from "lucide-react"
+import { ArrowRightIcon, CalendarClockIcon, ChevronDownIcon, ChevronUpIcon, CircleCheckIcon, RefreshCwIcon, FileTextIcon, GraduationCapIcon, NotebookPenIcon, ReceiptIcon, StickyNoteIcon, TrendingUpIcon, UserCheckIcon } from "lucide-react"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
@@ -46,12 +46,8 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
   const snap = familySnapshot({ kids: [stu], ents, invoices, leaves, sessions, attendance, classes, today, now, renewalDays })
   const hours = +(snap.minutesLeft / 60).toFixed(1)
   const a = snap.attendance
-  const worst = owed.map((e) => creditDue(e, invoices, today)).sort((x, y) => (x.days ?? 999) - (y.days ?? 999))[0]
-  const owedSum = owed.reduce((m, e) => m + (e.credit?.amount ?? 0), 0)
   const csOpen = useStore((s) => s.sessionCredits ?? []).filter((c) => c.studentId === stu.id && c.status === "open")
   const csSum = creditTotal(csOpen)
-  const hasCredit = owed.length > 0 || csOpen.length > 0 // owner 2026-12-03: no Credit = no card (an empty "ไม่มีค้าง" card is just clutter)
-  const creditTone: Tone = !worst ? "gray" : (worst.days ?? 1) < 0 ? "red" : (worst.days ?? 9) <= 3 ? "amber" : "sky"
 
   // light visual 1 — attendance rate as the child went: cumulative present ÷ (present + leave), session by session
   const marks = sessions.filter((x) => x.studentIds.includes(stu.id) && !x.cancelled && !x.trial && x.date <= today).sort((p, q) => (p.date + p.start).localeCompare(q.date + q.start))
@@ -65,16 +61,13 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
 
   return (
     <div className="@container space-y-6">
-      <div className={cn("grid gap-2.5", hasCredit ? "grid-cols-3" : "grid-cols-2")}>
+      <div className={cn("grid gap-2.5", "grid-cols-2")}>
         <SoftStat icon={UserCheckIcon} label={tx("เข้าเรียน")} tone="green" value={a.rate === null ? "-" : `${Math.round(a.rate * 100)}%`} sub={a.rate === null ? null : `${tx("ลา")} ${a.leave} ${tx("คาบ")}`}>
           {rateLine.length > 1 && <Spark values={rateLine} />}
         </SoftStat>
         <SoftStat icon={GraduationCapIcon} label={tx("คาบที่เหลือ")} tone="sky" value={`${snap.sessionsLeft} ${tx("คาบ")}`} sub={`${hours} ${tx("ชม.")}`}>
           {covered.length > 0 && <ShareBar share={doneShare} />}
         </SoftStat>
-        {hasCredit && <SoftStat icon={CreditCardIcon} label="Credit" tone={creditTone} strong={creditTone === "red"}
-          value={owed.length ? fmtMoney(owedSum) : csOpen.length ? `${csSum.sessions} ${tx("คาบ")}` : tx("ไม่มีค้าง")} muted={!owed.length && !csOpen.length}
-          sub={owed.length ? worst?.text : csOpen.length ? "Credit Session" : null} onClick={() => onGoto("billing")} />}
       </div>
 
       {/* owner 2026-12-03: every topic in a two-column grid — Next class | Courses, Finance | Exam, Notes; a hidden box simply lets the next one move up */}
@@ -186,25 +179,23 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
   const isPast = (x: Session) => sessionState(x, now) !== "upcoming"
   const held = week.filter(isPast).length
   const nextId = week.find((x) => !isPast(x))?.id
-  const names = (s: Session) => [s.teacherId, ...s.coTeacherIds].filter((x): x is ID => !!x).map((id) => staff.find((p) => p.id === id)?.nickname).filter(Boolean).join(", ")
   const notesOf = (s: Session) => [
     ...(s.notes?.[stu.id] ? [s.notes[stu.id]] : []),
     ...calendarNotes.filter((n) => n.studentId === stu.id && ((n.kind === "temporary" && n.sessionId === s.id) || (n.kind === "permanent" && !!s.classId && n.classId === s.classId))).map((n) => n.text),
   ]
   return (
-    <Box icon={CalendarClockIcon} title="คาบถัดไป" onAll={onAll} big={week.length ? `${held}/${week.length}` : undefined} unit={week.length ? <><span>{tx("คาบ")}</span><span className="truncate">· {tx("สัปดาห์นี้")}</span></> : undefined}>
+    <Box icon={CalendarClockIcon} title="คาบสัปดาห์นี้" onAll={onAll} big={week.length ? `${held}/${week.length}` : undefined} unit={week.length ? tx("คาบ") : undefined}>
       {week.length === 0 ? <Empty>ไม่มีคาบในสัปดาห์นี้</Empty> : (
         <CapList start={Math.max(0, week.findIndex((x) => x.id === nextId))} items={week.map((s) => {
             const notes = isPast(s) ? [] : notesOf(s)
             return (
               <li key={s.id} className={cn("flex min-h-10 flex-col justify-center py-1", isPast(s) && "opacity-55")}>
                 {/* owner 2026-12-03 rule: a list lines up in COLUMNS — fixed widths, so every row starts each column at the same x */}
-                <button type="button" onClick={() => onOpen(s.id)} className="grid w-full grid-cols-[0.5rem_1.5rem_5rem_7.25rem_minmax(0,1fr)] items-center gap-2 rounded-md px-1 py-1 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40">
+                <button type="button" onClick={() => onOpen(s.id)} className="grid w-full grid-cols-[0.5rem_1.5rem_5rem_minmax(0,1fr)] items-center gap-2 rounded-md px-1 py-1 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40">
                   <span className={cn("size-2 rounded-full", subjectColor(s.subject).bar)} />
                   <span className="text-xs text-muted-foreground">{weekdayShort(weekdayOf(s.date))}</span>
                   <span className={cn("truncate", s.id === nextId ? "font-semibold" : "font-medium")}>{s.subject}</span>
                   <span className="tabular-nums text-muted-foreground">{s.start}–{endTime(s.start, s.minutes)}</span>
-                  <span className="min-w-0 truncate text-right text-xs text-muted-foreground">{names(s)}</span>
                 </button>
                 {notes.map((n, i) => <p key={i} className="mt-1 ml-5 rounded-lg bg-warning-soft/60 px-2 py-1 text-xs text-warning-ink">{n}</p>)}
               </li>
@@ -324,16 +315,7 @@ function ExamBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
 
 // ---------------------------------------------------------------- Notes (Note tab) — a quiet box
 function NotesBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
-  const all = useStore((s) => s.notes).filter((n) => n.studentId === stu.id).sort((p, q) => q.at.localeCompare(p.at))
-  const staff = useStore((s) => s.staff)
-  const empty = all.length === 0 && !stu.note
-  return (
-    <Box icon={NotebookPenIcon} title="โน้ตล่าสุด" onAll={onAll} quiet className="@lg:col-span-2 @lg:border-l-0! @lg:pr-0! @lg:pl-0!" big={empty ? undefined : all.length + (stu.note ? 1 : 0)} unit={empty ? undefined : tx("โน้ต")}>
-      {empty && <Empty>ยังไม่มีโน้ต</Empty>}
-      <ul className="divide-y text-sm">
-        {stu.note && <li className="flex min-h-10 flex-col justify-center py-1"><p className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1.5 text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{stu.note}</p></li>}
-        {all.slice(0, 2).map((n) => <li key={n.id} className="flex min-h-10 flex-col justify-center py-1"><p className="truncate">{n.text}</p><p className="text-xs text-muted-foreground">{staff.find((p) => p.id === n.by)?.nickname ?? "—"} · {fmtDate(n.at.slice(0, 10))}</p></li>)}
-      </ul>
-    </Box>
-  )
+  const count = useStore((s) => s.notes).filter((n) => n.studentId === stu.id).length + (stu.note ? 1 : 0)
+  // owner 2026-12-03: just the number — the notes themselves live in the Note tab
+  return <Box icon={NotebookPenIcon} title="โน้ต" onAll={onAll} quiet className="@lg:col-span-2 @lg:border-l-0! @lg:pr-0! @lg:pl-0!" big={count || undefined} unit={count ? tx("โน้ต") : undefined}>{count === 0 && <Empty>ยังไม่มีโน้ต</Empty>}</Box>
 }
