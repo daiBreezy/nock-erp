@@ -158,7 +158,7 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "ผู้ปกครองขอเวลา — เลือกวันใหม่ ระบบเตือนนับใหม่จากวันนั้น": { en: "The parent asks for time — pick a new date, reminders count from it", ja: "保護者が猶予を希望 — 新しい日付を選択、通知はその日から再計算" },
   "เอานักเรียนออกจากคาบที่ยังไม่ถึง (คาบที่เรียนไปแล้วเก็บไว้ ยอดยังค้างอยู่) จ่ายแล้วกด “คืนสิทธิ์เข้าเรียน” ได้": { en: "Take the student out of upcoming sessions (past sessions are kept, the amount stays owed). After payment press “Restore access”.", ja: "今後のコマから外します(過去のコマは保持、未払額は残る)。支払い後に「受講権を戻す」を押せます。" },
   "ตัดเป็นหนี้เสีย": { en: "Write off as bad debt", ja: "貸倒として処理" },
-  "ขออนุมัติ — MGR หรือ RMGR (ไม่ใช่คนขอ) อนุมัติแล้วนักเรียนพักเรียนอัตโนมัติ ใบแจ้งหนี้ยังอยู่ตามเดิม": { en: "Ask for approval — an MGR or RMGR (not the requester) approves, then the student is paused automatically. The invoice stays as it is.", ja: "承認申請 — MGR または RMGR(申請者以外)が承認すると生徒は自動的に休止。請求書はそのまま残ります。" },
+  "ขออนุมัติ — MGR / RMGR (ไม่ใช่คนขอ) หรือ Director อนุมัติแล้วนักเรียนพักเรียนอัตโนมัติ ใบแจ้งหนี้ยังอยู่ตามเดิม": { en: "Ask for approval — an MGR / RMGR (not the requester) or the Director approves, then the student is paused automatically. The invoice stays as it is.", ja: "承認申請 — MGR または RMGR(申請者以外)が承認すると生徒は自動的に休止。請求書はそのまま残ります。" },
   "ใส่โน้ต — ตัดสินใจเพราะอะไร": { en: "Add a note — why this decision", ja: "メモを入力 — 判断の理由" },
   "ยังไม่มีใบแจ้งหนี้ — ออกใบก่อน แล้วค่อยขยายกำหนดชำระ": { en: "No invoice yet — issue it first, then extend the Due date", ja: "請求書が未発行です — 先に発行してから期限を延長してください" },
   "กำหนดชำระใหม่ต้องเป็นวันหลังจากวันนี้": { en: "The new Due date must be after today", ja: "新しい支払期限は今日より後にしてください" },

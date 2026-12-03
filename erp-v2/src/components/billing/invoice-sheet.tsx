@@ -37,7 +37,7 @@ import { useStore } from "@/store/store"
 import { invoiceTone } from "./status"
 import { CreditNotes } from "./credit-notes"
 import { StudyFirstDialog } from "./study-first-dialog"
-import { canApproveWriteOff, CC_STATE_LABEL, creditCourseOn, creditDue, creditState, writeOffRequester } from "@/domain/rules/credit"
+import { canApproveWriteOff, CC_DECIDE_DAYS, CC_STATE_LABEL, creditCourseOn, creditDue, creditState, writeOffRequester } from "@/domain/rules/credit"
 import { CreditDecisionDialog } from "./credit-decision-dialog"
 import { type DocItem } from "./doc-thumbs"
 import { StepList, type InvoiceStep } from "./step-list"
@@ -199,17 +199,18 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
   const ccOfInvoice = allEnts.filter((e) => inv.lines.some((l) => l.creditId === e.id))
   const ccOwing = ccOfInvoice.filter((e) => creditState(e, allInvoices) === "invoiced")
   const ccDue = ccOwing.length ? ccOwing.map((e) => creditDue(e, allInvoices, todayStr)).sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999))[0] : null
+  const sentOut = inv.status === "sent" || inv.status === "paid"
   const ccCase = ccOfInvoice.find((e) => e.credit?.state)
   // owner 2026-12-03: the Credit Course decisions live here (⋯), not on a card in the student's Billing tab
   const ccActions = !can(me, "billing.manage") ? [] : ccOfInvoice.flatMap((e) => {
     const st = e.credit?.state, tag = ccOfInvoice.length > 1 ? ` · ${courses.find((c) => c.id === e.courseId)?.name ?? ""}` : ""
     const approve = st === "writeoff_pending" && canApproveWriteOff(me, writeOffRequester(e))
     return [
-      creditState(e, allInvoices) === "invoiced" && !st && { label: `ตัดสิน Credit Course${tag}`, icon: CreditCardIcon, onClick: () => setDeciding(e) },
+      creditState(e, allInvoices) === "invoiced" && !st && { label: `ตัดสิน Credit Course${tag}`, icon: CreditCardIcon, primary: (creditDue(e, allInvoices, todayStr).days ?? 0) <= -CC_DECIDE_DAYS, onClick: () => setDeciding(e) },
       st === "paused" && { label: `คืนสิทธิ์เข้าเรียน${tag}`, icon: CreditCardIcon, onClick: () => report(resumeCredit(e.id), (v) => `คืนสิทธิ์แล้ว — กลับเข้า ${v.restored} คาบ${v.skipped ? ` · ข้าม ${v.skipped} คาบที่ยกเลิก/ผ่านไปแล้ว` : ""}`) },
       approve && { label: `อนุมัติหนี้เสีย${tag}`, icon: CheckIcon, onClick: () => report(decideWO([e.id], true, "อนุมัติ"), "อนุมัติตัดหนี้เสียแล้ว — นักเรียนพักเรียน") },
       approve && { label: `ไม่อนุมัติหนี้เสีย${tag}`, icon: XCircleIcon, onClick: () => { const n = window.prompt("เหตุผลที่ไม่อนุมัติ"); if (n) report(decideWO([e.id], false, n), "ไม่อนุมัติ — กลับเป็นค้างชำระตามเดิม") } },
-    ].filter(Boolean) as { label: string; icon: typeof CheckIcon; onClick: () => void }[]
+    ].filter(Boolean) as { label: string; icon: typeof CheckIcon; primary?: boolean; onClick: () => void }[]
   })
   const fam = families.find((f) => f.id === stu?.familyId)
   // owner 2026-11-24: who the invoice went to + a chat button to that LINE conversation in Inbox (main LINE account first)
@@ -334,8 +335,28 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
     slip: slips.map((src, i) => ({ key: `slip${i}`, kind: "slip" as const, label: `สลิป${slips.length > 1 ? ` ${i + 1}` : ""}`, src })),
     receipt: receipts.map((x) => ({ key: `rc${x.id}`, kind: "receipt" as const, label: `ใบเสร็จ ${x.receiptNumber}`, src: `/print/receipt/${x.id}` })),
   } satisfies Record<string, DocItem[]>
+  // owner 2026-12-03: the Credit Course ("เรียนก่อน เก็บเงินทีหลัง") is a step of its own — its state, its history and its decisions live here, not behind ⋯
+  const CC_EVENT: Record<string, string> = { extend: "ขยาย Due date", pause: "พักเรียน", resume: "คืนสิทธิ์เข้าเรียน", writeoff_request: "ขอตัดหนี้เสีย", writeoff_approve: "อนุมัติหนี้เสีย", writeoff_reject: "ไม่อนุมัติหนี้เสีย" }
+  const ccEvents = ccOfInvoice.flatMap((e) => (e.credit?.events ?? []).map((x) => ({ ...x, course: ccOfInvoice.length > 1 ? courses.find((c) => c.id === e.courseId)?.name : undefined }))).sort((a, b) => a.at.localeCompare(b.at))
+  const ccStep: InvoiceStep | null = ccOfInvoice.length === 0 || inv.status === "void" ? null : {
+    label: "เรียนก่อน เก็บเงินทีหลัง (Credit Course)",
+    state: ccCase ? "warn" : ccOwing.length > 0 ? "current" : "done",
+    meta: ccOfInvoice[0].credit?.startDate ? `เริ่มเรียน ${fmtDate(ccOfInvoice[0].credit.startDate)}${ccOfInvoice[0].credit.by ? ` · ${who(ccOfInvoice[0].credit.by)}` : ""}` : undefined,
+    detail: ccCase ? CC_STATE_LABEL[ccCase.credit!.state!] : ccDue ? ccDue.text : "จ่ายครบแล้ว",
+    extra: (ccEvents.length > 0 || ccActions.length > 0) ? (
+      <div className="mt-1.5 space-y-1.5">
+        {ccEvents.length > 0 && (
+          <ul className="space-y-0.5 text-xs text-muted-foreground">
+            {ccEvents.map((x, i) => <li key={i}>{fmtDateTime(x.at)} · {who(x.by)} · <span className="font-medium text-foreground">{tx(CC_EVENT[x.action] ?? x.action)}</span>{x.course ? ` (${x.course})` : ""}{x.note ? ` — ${x.note}` : ""}{x.detail ? ` · ${x.detail}` : ""}</li>)}
+          </ul>
+        )}
+        {ccActions.length > 0 && <div className="flex flex-wrap gap-1.5">{ccActions.map((a) => <Button key={a.label} size="xs" variant={a.primary ? "default" : "outline"} onClick={a.onClick}>{tx(a.label)}</Button>)}</div>}
+      </div>
+    ) : undefined,
+  }
   const steps: InvoiceStep[] = [
     { label: "สร้างใบ", state: inv.status === "draft" ? "current" : "done", meta: inv.status === "draft" ? undefined : `${fmtDateTime(inv.createdAt)} · ${who(inv.createdBy)}`, detail: inv.status === "draft" ? "ร่าง — ยังไม่ได้สร้างใบแจ้งหนี้" : "ข้อมูลจริงครบ · ยังไม่มีเลข", extra: agreementNode, onAdd: inv.status === "draft" && manage ? generate : undefined, addLabel: "สร้างใบแจ้งหนี้" },
+    ...(ccStep && !sentOut ? [ccStep] : []),
     {
       label: "อนุมัติ (คนอื่นที่ไม่ใช่คนสร้าง)",
       // Force Approve sits right under its own step (owner 2026-11-05)
@@ -370,6 +391,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
         </div>
       ) : undefined,
     },
+    ...(ccStep && sentOut ? [ccStep] : []),
     {
       label: "รับเงิน (บันทึก + ยืนยันโดยอีกคน)",
       // owner 2026-11-24: once the invoice reached the parent this step is the pending one (waiting for the slip)
@@ -590,7 +612,6 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
           <PanelMore items={[
             { label: "ทำซ้ำเป็น Draft ใหม่", icon: CopyIcon, onClick: () => { const r = act.duplicate(inv.id); if (report(r, (v) => `สร้าง Draft ใหม่จากใบนี้แล้ว · ${v.number}`)) onDuplicated(r.value.id) } },
             { label: "คืนเงิน / ลดหนี้", icon: Undo2Icon, onClick: () => setRefunding(true) },
-            ...ccActions,
           ]} />
         </PanelFooter>
       )}
@@ -599,7 +620,6 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
         <PanelFooter>
           {/* owner 2026-10-12: negative actions behind ⋯ */}
           <PanelMore items={[
-            ...ccActions,
             // no running number yet = not a real document: merge into a set / delete for good · a numbered one is voided with a reason, never deleted
             manage && Bill.hasNoRunNo(inv) && mergeCandidates.length > 0 && { label: "รวมเป็นชุดกับใบอื่น…", icon: LayersIcon, onClick: () => setMerging(true) },
             manage && Bill.hasNoRunNo(inv) && { label: `ลบใบแจ้งหนี้ของ${nickOf(inv)}`, icon: Trash2Icon, destructive: true, onClick: () => setDeleting("one") },
