@@ -27,6 +27,7 @@ import { packageLabel } from "@/domain/rules/course"
 import { can } from "@/domain/rules/permissions"
 import { branchHasBus } from "@/domain/rules/settings"
 import type { Entitlement, ID } from "@/domain/types"
+import { tx } from "@/lib/i18n"
 import { report } from "@/lib/feedback"
 import { slipDataUrl } from "@/lib/image"
 import { useBranch } from "@/lib/hooks"
@@ -36,7 +37,7 @@ import { useStore } from "@/store/store"
 import { invoiceTone } from "./status"
 import { CreditNotes } from "./credit-notes"
 import { StudyFirstDialog } from "./study-first-dialog"
-import { canApproveWriteOff, creditCourseOn, creditDue, creditState, writeOffRequester } from "@/domain/rules/credit"
+import { canApproveWriteOff, CC_STATE_LABEL, creditCourseOn, creditDue, creditState, writeOffRequester } from "@/domain/rules/credit"
 import { CreditDecisionDialog } from "./credit-decision-dialog"
 import { type DocItem } from "./doc-thumbs"
 import { StepList, type InvoiceStep } from "./step-list"
@@ -198,6 +199,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
   const ccOfInvoice = allEnts.filter((e) => inv.lines.some((l) => l.creditId === e.id))
   const ccOwing = ccOfInvoice.filter((e) => creditState(e, allInvoices) === "invoiced")
   const ccDue = ccOwing.length ? ccOwing.map((e) => creditDue(e, allInvoices, todayStr)).sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999))[0] : null
+  const ccCase = ccOfInvoice.find((e) => e.credit?.state)
   // owner 2026-12-03: the Credit Course decisions live here (⋯), not on a card in the student's Billing tab
   const ccActions = !can(me, "billing.manage") ? [] : ccOfInvoice.flatMap((e) => {
     const st = e.credit?.state, tag = ccOfInvoice.length > 1 ? ` · ${courses.find((c) => c.id === e.courseId)?.name ?? ""}` : ""
@@ -430,7 +432,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
         )}
         {ccOfInvoice.length > 0 && inv.status !== "void" && (
           <p className="flex items-center gap-2 rounded-xl bg-muted/50 p-2.5 text-xs"><CreditTag kind="cc" />
-            <span><span className="font-medium">เรียนก่อนจ่าย (CC)</span> — {ccOwing.length > 0 ? `นักเรียนเข้าเรียนไปแล้ว ${ccOfInvoice.length} คอร์ส ยังไม่ได้ชำระ` : "นักเรียนเข้าเรียนก่อนจ่าย และชำระครบแล้ว"}{ccDue ? ` · ${ccDue.text}` : ""}</span></p>
+            <span><span className="font-medium">เรียนก่อนจ่าย (CC)</span> — {ccOwing.length > 0 ? `นักเรียนเข้าเรียนไปแล้ว ${ccOfInvoice.length} คอร์ส ยังไม่ได้ชำระ` : "นักเรียนเข้าเรียนก่อนจ่าย และชำระครบแล้ว"}{ccDue ? ` · ${ccDue.text}` : ""}{ccCase && ` · ${CC_STATE_LABEL[ccCase.credit!.state!]}`}{ccCase?.credit?.state === "writeoff_pending" && !canApproveWriteOff(me, writeOffRequester(ccCase)) && ` ${tx("— ต้องให้ผู้จัดการอีกคน (ไม่ใช่ผู้ขอ) อนุมัติ")}`}</span></p>
         )}
         {inv.status === "void" && <p className="rounded-lg bg-danger-soft/60 p-3 text-sm text-danger-ink">ยกเลิกแล้ว: {inv.voidReason}</p>}
         {/* Billing info as an accordion (owner 2026-11-05): Student · Promotion · Course · Advance · Bus · Summary */}

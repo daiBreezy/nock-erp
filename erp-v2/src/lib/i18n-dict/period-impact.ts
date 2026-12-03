@@ -52,6 +52,7 @@ export const PERIOD_IMPACT: Record<string, Entry> = {
   "ตัดสิน Credit Course{0}": { en: "Decide Credit Course{0}", ja: "クレジットコースを判断{0}" },
   "อนุมัติหนี้เสีย{0}": { en: "Approve bad debt{0}", ja: "貸倒れを承認{0}" },
   "ไม่อนุมัติหนี้เสีย{0}": { en: "Reject bad debt{0}", ja: "貸倒れを却下{0}" },
+  "— ต้องให้ผู้จัดการอีกคน (ไม่ใช่ผู้ขอ) อนุมัติ": { en: "— needs another manager (not the requester) to approve", ja: "— 申請者以外のマネージャーの承認が必要" },
   "คาบ": { en: "sessions", ja: "コマ" },
   "เลือก Credit นี้": { en: "Select this Credit", ja: "この Credit を選択" },
   "เลือกแล้ว {0} คาบ · {1}": { en: "{0} sessions selected · {1}", ja: "{0} コマ選択 · {1}" },
