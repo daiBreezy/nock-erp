@@ -1,6 +1,7 @@
 "use client"
 
-import { Pill } from "@/components/app/badges"
+import { CalendarRangeIcon, SunIcon } from "lucide-react"
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { tx } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 import type { ID } from "@/domain/types"
@@ -14,11 +15,18 @@ export function usePeriods() {
   return branches.flatMap((b) => b.specialPeriods ?? []).filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i)
 }
 
+/** owner 2026-12-03: a plain icon (a sun for Summer, a calendar range for any other period) — the period's name opens on hover; no coloured pill beside the name */
 export function PeriodTag({ periodId }: { periodId?: ID }) {
   const periods = usePeriods()
   if (!periodId) return null
   const name = periods.find((p) => p.id === periodId)?.name
-  return <Pill tone="special" title={tx("ช่วงพิเศษ")}>{name ?? tx("ช่วงพิเศษ")}</Pill>
+  const Icon = /summer|ซัมเมอร์/i.test(name ?? "") ? SunIcon : CalendarRangeIcon
+  return (
+    <HoverCard>
+      <HoverCardTrigger render={<span role="img" aria-label={name ?? tx("ช่วงพิเศษ")} className="inline-grid size-5 shrink-0 place-items-center text-special-ink" />}><Icon className="size-4" /></HoverCardTrigger>
+      <HoverCardContent className="w-auto text-xs">{tx("ช่วงพิเศษ")} · {name ?? "—"}</HoverCardContent>
+    </HoverCard>
+  )
 }
 
 export const matchesPeriod = (filter: string, periodId?: ID) => !filter || (filter === "regular" ? !periodId : filter === "special" ? !!periodId : periodId === filter)
