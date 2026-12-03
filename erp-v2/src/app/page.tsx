@@ -249,7 +249,7 @@ export default function DashboardPage() {
 
   // owner 2026-11-27: the desk — every kind of work sits in ONE pile (domain/rules/desk.ts); the impact pile also counts what the page draws itself
   const impactRows = countdown.items.length + (rollover ? 1 : 0)
-  const piles = orderPiles(Desk.buildPiles(topics, { impact: impactRows }))
+  const piles = orderPiles(Desk.buildPiles(topics, { impact: impactRows }, tx))
 
   // Week mode: the whole week's sessions as a 7-day board
   const weekSessions = branchSessions.filter((s) => R.inRange(s.date, weekRange) && (!mineOnly || s.teacherId === me.id))

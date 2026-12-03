@@ -2707,3 +2707,4 @@ commit 2857eb6 · tests 529 ผ่าน ยกเว้น `i18n-coverage` (9 �
 - 2026-12-03 · erp-v2: ความเคลื่อนไหว = Logs & Timeline ทุกที่ — view กลางเดียว components/logs/log-view.tsx (useLogRows/useLogView/LogPanel) ใช้ที่ /logs · ปุ่มความเคลื่อนไหวบน Dashboard (dialog กว้างขึ้น + ลิงก์ไป /logs) · Student Timeline · Family ความเคลื่อนไหว · Staff Log; แต่ละที่แค่กรองแถว (scope) · เอา ActivityList/ActivityTab/TimelineSeg/LogTab เดิมออก · เมนู Logs ไม่ใช่ soon แล้ว · useActivityFor ย้ายไป lib/use-activity.ts
 - 2026-12-03 · erp-v2: Dashboard My Performance — ชื่อย่อ Lead→T/T เป็น L→T/T ตอนพื้นที่แคบ
 - 2026-12-03 · erp-v2: My Performance หัวการ์ด — เอาชื่อออก เหลือแค่อายุงาน
+- 2026-12-03 · erp-v2: Dashboard กองการเงิน 8 → 5 แถว — รวม 'ส่งใบแล้ว รอผู้ปกครอง'+'ใกล้ครบกำหนด' = รอผู้ปกครองจ่าย (sub: ใกล้ครบ N) · รวม CC รอตัดสิน/หนี้เสีย/ยังไม่มีใบ = CC ที่ต้องจัดการ (แดงถ้ามีส่วนใดแดง) · PileDef.merge ใน desk.ts, ทำกองอื่นได้ด้วยวิธีเดียวกัน

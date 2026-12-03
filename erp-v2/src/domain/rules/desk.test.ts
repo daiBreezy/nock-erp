@@ -35,4 +35,13 @@ describe("desk piles", () => {
     expect(customer.total).toBe(4)
     expect(unplacedTopics([t("renewal", 1), newTopic, t("orphan", 2)]).map((x) => x.key)).toEqual(["orphan"])
   })
+  it("rows of one story are ONE row: counts add, parts are told small, red if any part is, the link goes to the first part with work", () => {
+    const money = (k: string, n: number, href: string): Topic => ({ key: k, group: "money", title: k, detail: "", count: n, href })
+    const f = buildPiles([money("invoice_sent_waiting", 16, "/a"), money("invoice_due_soon", 3, "/a"), money("cc_decide", 1, "/c1"), money("cc_writeoff", 1, "/c2"), money("cc_noinvoice", 2, "/c3"), money("invoice_overdue", 7, "/o")]).find((p) => p.key === "finance")!
+    expect(f.stages.map((s) => [s.title, s.count])).toEqual([["รอผู้ปกครองจ่าย", 19], ["invoice_overdue", 7], ["CC ที่ต้องจัดการ", 4]])
+    expect(f.stages[0].sub).toBe("ใกล้ครบ 3")
+    expect(f.stages[2].red).toBe(true)
+    expect(f.stages[2].href).toBe("/c1")
+    expect(f.total).toBe(30)
+  })
 })
