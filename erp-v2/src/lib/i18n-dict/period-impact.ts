@@ -179,4 +179,6 @@ export const PERIOD_IMPACT: Record<string, Entry> = {
   "ยังไม่มีผลสอบ": { en: "No exam results yet", ja: "試験結果はまだありません" },
   "คะแนนเฉลี่ยแต่ละการสอบ": { en: "Average score per exam", ja: "試験ごとの平均点" },
   "โน้ตล่าสุด": { en: "Latest notes", ja: "最新のメモ" },
+  "ยังไม่มีกำหนด": { en: "no due date yet", ja: "期限未設定" },
+  "ใบแจ้งหนี้รอดำเนินการ": { en: "Invoices to handle", ja: "対応待ちの請求書" },
 }
