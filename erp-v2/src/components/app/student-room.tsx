@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useState } from "react"
 import { ArrowRightIcon, CalendarClockIcon, ChevronDownIcon, ChevronUpIcon, CircleCheckIcon, RefreshCwIcon, FileTextIcon, GraduationCapIcon, NotebookPenIcon, ReceiptIcon, StickyNoteIcon, TrendingUpIcon, UserCheckIcon } from "lucide-react"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { SessionSheet } from "@/components/app/session-sheet"
@@ -54,25 +54,11 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
   const csOpen = useStore((s) => s.sessionCredits ?? []).filter((c) => c.studentId === stu.id && c.status === "open")
   const csSum = creditTotal(csOpen)
 
-  // light visual 1 — attendance rate as the child went: cumulative present ÷ (present + leave), session by session
-  const marks = sessions.filter((x) => x.studentIds.includes(stu.id) && !x.cancelled && !x.trial && x.date <= today).sort((p, q) => (p.date + p.start).localeCompare(q.date + q.start))
-    .map((x) => attendance.find((m) => m.studentId === stu.id && m.sessionId === x.id)?.status).filter((s) => s === "present" || s === "leave")
-  let pres = 0
-  const rateLine = marks.map((s, i) => { if (s === "present") pres++; return pres / (i + 1) }).slice(-24)
-  // light visual 2 — how much of the running courses is already studied
-  const running = mergeSameCourse(ents.filter((e) => e.studentId === stu.id && e.to >= today))
-  const covered = running.flatMap((e) => sessions.filter((x) => Att.packageCovers(e, x) && x.studentIds.includes(stu.id) && !x.cancelled).map((x) => ({ e, x })))
-  const doneShare = covered.length ? covered.filter(({ x }) => attendance.some((m) => m.studentId === stu.id && m.sessionId === x.id)).length / covered.length : 0
-
   return (
     <div className="@container space-y-6">
       <div className={cn("grid gap-2.5", soonest ? "grid-cols-3" : "grid-cols-2")}>
-        <SoftStat icon={UserCheckIcon} label={tx("เข้าเรียน")} tone="green" value={a.rate === null ? "-" : `${Math.round(a.rate * 100)}%`} sub={a.rate === null ? null : `${tx("ลา")} ${a.leave} ${tx("คาบ")}`}>
-          {rateLine.length > 1 && <Spark values={rateLine} />}
-        </SoftStat>
-        <SoftStat icon={GraduationCapIcon} label={tx("คาบที่เหลือ")} tone="sky" value={`${snap.sessionsLeft} ${tx("คาบ")}`} sub={`${hours} ${tx("ชม.")}`}>
-          {covered.length > 0 && <ShareBar share={doneShare} />}
-        </SoftStat>
+        <SoftStat icon={UserCheckIcon} label={tx("เข้าเรียน")} tone="green" value={a.rate === null ? "-" : `${Math.round(a.rate * 100)}%`} sub={a.rate === null ? null : `${tx("ลา")} ${a.leave} ${tx("คาบ")}`} />
+        <SoftStat icon={GraduationCapIcon} label={tx("คาบที่เหลือ")} tone="sky" value={`${snap.sessionsLeft} ${tx("คาบ")}`} sub={`${hours} ${tx("ชม.")}`} />
         {soonest && <SoftStat icon={CalendarClockIcon} label={tx("คอร์สหมดใน")} tone={endTone} strong={endTone === "red"} value={endIn === 0 ? tx("วันนี้") : `${endIn} ${tx("วัน")}`}
           sub={courseList.find((c) => c.id === soonest.courseId)?.name ?? tx("คอร์ส")} onClick={() => onGoto("class")} />}
       </div>
@@ -94,40 +80,15 @@ export type Tone = "green" | "sky" | "red" | "amber" | "gray"
 const TONE_INK: Record<Tone, string> = { green: "text-success", sky: "text-info", red: "text-danger", amber: "text-warning", gray: "text-muted-foreground" }
 
 /** a headline number in the look of the Dashboard cards: white card, a soft glow from the bottom-right corner, a light visual behind the number */
-export function SoftStat({ icon: Icon, label, value, sub, tone, strong, muted, onClick, children }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string; sub?: React.ReactNode; tone: Tone; strong?: boolean; muted?: boolean; onClick?: () => void; children?: React.ReactNode }) {
+export function SoftStat({ icon: Icon, label, value, sub, tone, strong, muted, onClick }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string; sub?: React.ReactNode; tone: Tone; strong?: boolean; muted?: boolean; onClick?: () => void }) {
   const Tag = onClick ? "button" : "div"
   return (
     <Tag type={onClick ? "button" : undefined} onClick={onClick} className={cn("relative flex min-h-24 min-w-0 flex-col gap-0.5 overflow-hidden rounded-[1.125rem] bg-card p-3 text-left ring-1 ring-foreground/10", onClick && "transition hover:ring-foreground/20", TONE_INK[tone])}>
-      {/* the soft glow only frames a light visual (a trend line / a progress bar) — a card with no visual stays plain white; urgency is told by the number's own colour */}
-      {children && <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, currentColor 14%, transparent), transparent 65%)" }} />}
-      {children}
+      {/* owner 2026-12-03: no decoration — a plain card; urgency is told by the number's own colour */}
       <p className="relative flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground"><Icon className="size-3.5 shrink-0" /><span className="truncate">{label}</span></p>
-      <p className={cn("relative truncate text-2xl leading-tight tabular-nums", muted ? "text-lg font-normal text-muted-foreground" : strong ? "font-light text-danger-ink" : !children && tone === "amber" ? "font-light text-warning-ink" : !children && tone === "red" ? "font-light text-danger-ink" : "font-light text-foreground")}>{value}</p>
+      <p className={cn("relative truncate text-2xl leading-tight tabular-nums", muted ? "text-lg font-normal text-muted-foreground" : strong ? "font-light text-danger-ink" : tone === "amber" ? "font-light text-warning-ink" : tone === "red" ? "font-light text-danger-ink" : "font-light text-foreground")}>{value}</p>
       {sub != null && <p className="relative truncate text-xs leading-4 text-muted-foreground">{sub}</p>}
     </Tag>
-  )
-}
-
-/** the Dashboard's trend line in miniature: a faint area + line fading in from the left */
-function Spark({ values }: { values: number[] }) {
-  const id = useId()
-  const lo = Math.min(...values), hi = Math.max(...values, lo + 0.01)
-  const pts = values.map((v, i) => `${(i / (values.length - 1)) * 100},${28 - ((v - lo) / (hi - lo)) * 20}`)
-  return (
-    <svg aria-hidden viewBox="0 0 100 30" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 w-full [mask-image:linear-gradient(to_right,transparent_15%,black_65%)]">
-      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="currentColor" stopOpacity={0.25} /><stop offset="100%" stopColor="currentColor" stopOpacity={0} /></linearGradient></defs>
-      <polygon points={`0,30 ${pts.join(" ")} 100,30`} fill={`url(#${id})`} />
-      <polyline points={pts.join(" ")} fill="none" stroke="currentColor" strokeOpacity={0.5} strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
-    </svg>
-  )
-}
-
-/** a light bar along the bottom: how much of the running courses is already studied */
-function ShareBar({ share }: { share: number }) {
-  return (
-    <span aria-hidden className="pointer-events-none absolute inset-x-3 bottom-2.5 h-1 overflow-hidden rounded-full bg-current/10">
-      <span className="block h-full rounded-full bg-current/40" style={{ width: `${Math.round(share * 100)}%` }} />
-    </span>
   )
 }
 
