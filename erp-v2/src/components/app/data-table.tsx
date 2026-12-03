@@ -61,7 +61,7 @@ export function gradeCompare(grades: string[]) {
 
 /** the grade pill used in every table's own "ชั้น" column */
 export function GradeCell({ grade, tone }: { grade: string; tone: string }) {
-  return grade ? <span className={cn("rounded-md px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap", tone)}>{grade}</span> : <span className="text-muted-foreground/60">—</span>
+  return grade ? <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap", tone)}>{grade}</span> : <span className="text-muted-foreground/60">—</span>
 }
 
 /**

@@ -167,7 +167,7 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
               {/* owner 2026-11-20: like the Inbox chat header — the type is a quiet grey word in the line under the name, not a pill */}
               <span className="inline-flex items-center gap-1"><GraduationCapIcon className="size-3" /> Student</span>
               <span aria-hidden>·</span>
-              {stu.grade && <span className={cn("rounded-md px-1.5 py-0.5 text-xs font-semibold", gradeTone(stu.grade))}>{stu.grade}</span>}
+              {stu.grade && <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", gradeTone(stu.grade))}>{stu.grade}</span>}
               <StudentStatusPill studentId={stu.id} status={state.status} />
               {owed.length > 0 && <CreditTag />}
               {/* owner 2026-10-29: helper text on hover only */}

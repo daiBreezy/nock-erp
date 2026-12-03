@@ -29,6 +29,15 @@ export function PeriodTag({ periodId }: { periodId?: ID }) {
   )
 }
 
+/** the "ช่วงพิเศษ" column: the icon + the period's name, "—" for a regular course; sorts by the name (regular ones first) */
+export function PeriodCell({ periodId }: { periodId?: ID }) {
+  const periods = usePeriods()
+  if (!periodId) return <span className="text-muted-foreground">—</span>
+  const name = periods.find((p) => p.id === periodId)?.name
+  const Icon = /summer|ซัมเมอร์/i.test(name ?? "") ? SunIcon : CalendarRangeIcon
+  return <span className="inline-flex items-center gap-1.5 text-special-ink"><Icon className="size-4 shrink-0" /><span className="truncate text-xs">{name ?? "—"}</span></span>
+}
+
 export const matchesPeriod = (filter: string, periodId?: ID) => !filter || (filter === "regular" ? !periodId : filter === "special" ? !!periodId : periodId === filter)
 
 export function usePeriodFilterOptions(usedIds: (ID | undefined)[]) {

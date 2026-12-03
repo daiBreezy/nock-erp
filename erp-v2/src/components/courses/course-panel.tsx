@@ -100,7 +100,7 @@ function CourseView({ c, st, onEdit, onClose }: { c: Course; st?: CourseStats; o
           <div className="flex-1"><p className="text-2xs text-muted-foreground">รายได้ (ชำระแล้ว)</p><p className="text-lg font-semibold tabular-nums">{fmtMoney(st?.revenue ?? 0)}</p></div>
         </div>
         <section className="divide-y rounded-2xl border px-3">
-          <Row label="ระดับชั้น"><span className="flex flex-wrap gap-1">{gradeRanges(c.grades).map((g) => <span key={g} className={cn("rounded-md px-1.5 py-0.5 text-xs font-semibold", gradeTone(g))}>{g}</span>)}</span></Row>
+          <Row label="ระดับชั้น"><span className="flex flex-wrap gap-1">{gradeRanges(c.grades).map((g) => <span key={g} className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", gradeTone(g))}>{g}</span>)}</span></Row>
           <Row label="ราคา"><span className="font-medium">{fmtMoney(c.price)}</span> <span className="text-xs text-muted-foreground">{priceUnitSuffix(c)}</span>{c.courseFee > 0 && <span className="text-xs text-muted-foreground"> · + Course fee {fmtMoney(c.courseFee)}</span>}</Row>
           {c.priceReason && <Row label="เหตุผลราคา">{c.priceReason}</Row>}
           <Row label="เรียนแบบ">{c.format === "single" ? "เรียนเดี่ยว" : "กลุ่ม"}</Row>

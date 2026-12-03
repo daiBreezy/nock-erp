@@ -19,13 +19,13 @@ import { invoiceTotals } from "@/domain/rules/billing"
 import { PACKAGE_LEGEND, PackageBadge } from "@/components/app/package-badge"
 import { can } from "@/domain/rules/permissions"
 import { gradeRanges, PACKAGE_LABEL } from "@/domain/rules/settings"
-import { matchesPeriod, PeriodTag, usePeriodFilterOptions } from "@/components/app/period-tag"
+import { matchesPeriod, PeriodCell, PeriodTag, usePeriodFilterOptions, usePeriods } from "@/components/app/period-tag"
 import type { Course, ID, PriceUnit } from "@/domain/types"
 import { useBranch, useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 
-type SortKey = "subject" | "name" | "kind" | "package" | "price" | "students" | "classes" | "start"
+type SortKey = "subject" | "name" | "kind" | "package" | "price" | "students" | "classes" | "start" | "period"
 
 /** Course page (owner design 2026-09-28): KPIs · search + filters · table with each course's linked classes on expand. */
 export default function CoursesPage() {
@@ -54,6 +54,8 @@ export default function CoursesPage() {
 
   // NEGATIVE-ACTIONS.md §5: archived (the unified "เก็บเข้าคลัง" / old ปิดขาย) are hidden until the ShowChip is on
   const scopedAll = courses.filter((c) => scope.ids.includes(c.branchId))
+  const allPeriods = usePeriods()
+  const periodNameOf = (id?: string) => (id ? allPeriods.find((x) => x.id === id)?.name ?? "~" : "")
   const periodOptions = usePeriodFilterOptions(scopedAll.map((c) => c.periodId))
   const archivedCount = scopedAll.filter((c) => c.archived).length
   const scoped = showArchived ? scopedAll : scopedAll.filter((c) => !c.archived)
@@ -89,7 +91,8 @@ export default function CoursesPage() {
               : sort.key === "price" ? a.price - b.price
                 : sort.key === "students" ? stats.get(a.id)!.students - stats.get(b.id)!.students
                   : sort.key === "classes" ? stats.get(a.id)!.classes - stats.get(b.id)!.classes
-                    : (a.from ?? "9").localeCompare(b.from ?? "9")
+                    : sort.key === "period" ? periodNameOf(a.periodId).localeCompare(periodNameOf(b.periodId), "th")
+                      : (a.from ?? "9").localeCompare(b.from ?? "9")
       return sort.desc ? -v : v
     })
   const pg = usePage(list)
@@ -111,7 +114,8 @@ export default function CoursesPage() {
         {c.from && <span className="text-xs tabular-nums text-muted-foreground">{fmtDate(c.from, { year: true })}{c.to && ` – ${fmtDate(c.to, { year: true })}`}</span>}
       </span>
     ) },
-    { id: "grades", label: "ระดับชั้น", width: "110px", cell: (c) => <div className="flex gap-1" title={c.grades.join(", ")}>{gradeRanges(c.grades).map((g) => <span key={g} className={cn("rounded-md px-1.5 py-0.5 text-xs font-semibold", gradeTone(g))}>{g}</span>)}</div> },
+    { id: "grades", label: "ระดับชั้น", width: "110px", cell: (c) => <div className="flex gap-1" title={c.grades.join(", ")}>{gradeRanges(c.grades).map((g) => <span key={g} className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", gradeTone(g))}>{g}</span>)}</div> },
+    { id: "period", label: "ช่วงพิเศษ", width: "130px", sort: "period", cell: (c) => <PeriodCell periodId={c.periodId} /> },
     { id: "kind", label: "ประเภท", width: "100px", sort: "kind", cell: (c) => <Pill tone={c.kind === "bundle" ? "special" : "gray"}>{c.kind === "bundle" ? <><LayersIcon className="size-3" /> Bundle</> : "Single"}</Pill> },
     { id: "package", label: "Package", width: "96px", sort: "package", info: PACKAGE_LEGEND, cell: (c) => <PackageBadge course={c} /> },
     { id: "price", label: "ราคา", width: "110px", sort: "price", align: "right", className: "tabular-nums", cell: (c) => <span className="font-medium" title={c.courseFee > 0 ? `+ Course fee ${fmtMoney(c.courseFee)}` : undefined}>{fmtMoney(c.price)}</span> },

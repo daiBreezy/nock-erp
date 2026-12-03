@@ -72,7 +72,7 @@ export function BranchChip({ value, onChange, options, active, className }: { va
 
 /** small branch code chip for rows when several branches are listed */
 export function BranchCode({ code }: { code: string }) {
-  return <span className="rounded bg-muted px-1.5 py-0.5 text-2xs font-medium text-muted-foreground">{code}</span>
+  return <span className="rounded-full bg-muted px-2 py-0.5 text-2xs font-medium text-muted-foreground">{code}</span>
 }
 
 /** owner 2026-10-15: several branches in a cell — the first 2 codes, then "8+"; hover it for the rest (by name) */
