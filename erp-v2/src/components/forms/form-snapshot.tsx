@@ -27,7 +27,7 @@ export function FormSnapshot({ family, studentId, actions, className, boxed, onA
     </div>
   )
   if (boxed) return (
-    <Box className={className} icon={ClipboardListIcon} title="ฟอร์มที่ยังไม่จบงาน" big={open.length} onAll={onAll}>
+    <Box className={className} icon={ClipboardListIcon} title="ฟอร์มที่ยังไม่จบงาน" onAll={onAll}>
       <CapList items={open.map((it) => <li key={it.key}><FormCard plain item={it} family={family} sub={subs.find((x) => x.id === it.subId)} actions={actions} /></li>)} />
     </Box>
   )
