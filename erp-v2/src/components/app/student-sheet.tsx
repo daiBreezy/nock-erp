@@ -195,13 +195,13 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
         <PanelFooter>
           {/* owner 2026-10-12: the less-used actions sit behind ⋯ — แจ้งออก · ลาพักยาว */}
           <PanelMore items={[
-            can(me, "student.manage") && { label: "แก้ไข", icon: PencilIcon, onClick: onEdit },
+            can(me, "student.manage") && { label: "แก้ไขข้อมูลนักเรียน", icon: PencilIcon, onClick: onEdit },
             can(me, "student.manage") && stu.archived && { label: "กลับมาเรียน", icon: ArchiveRestoreIcon, onClick: () => report(restore(stu.id), "กลับมาเรียนแล้ว") },
+            can(me, "billing.manage") && creditOn && { label: "เพิ่มคอร์ส (Credit)", icon: CreditCardIcon, onClick: () => setCreditAdd(true) },
             canLeave && { label: "ลาพักยาว", icon: PlaneIcon, onClick: () => setLeaveDialog({}) },
             can(me, "student.manage") && !stu.archived && !stu.exit && { label: "แจ้งออก", icon: DoorOpenIcon, destructive: true, onClick: () => setArchiving(true) },
           ]} />
           <ContactJump kind="student" id={stu.id} conversationId={conv?.id} className="ml-auto rounded-full" />
-          {can(me, "billing.manage") && creditOn && <Button variant="outline" onClick={() => setCreditAdd(true)}><CreditCardIcon /> เพิ่มคอร์ส (Credit)</Button>}
           {/* owner 2026-11-20: same as the Family panel — outline, and with brothers / sisters a menu: this child or the whole family */}
           {can(me, "billing.manage") && (siblings.length > 0 ? (
             <DropdownMenu>
