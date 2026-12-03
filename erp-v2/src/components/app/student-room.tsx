@@ -5,7 +5,7 @@ import { ArrowRightIcon, CalendarClockIcon, CheckCheckIcon, CreditCardIcon, File
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { Button } from "@/components/ui/button"
-import { daysBetween, fmtDate, fmtMoney, toDateStr } from "@/domain/dates"
+import { daysBetween, endTime, fmtDate, fmtMoney, toDateStr } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
 import * as Bill from "@/domain/rules/billing"
 import { creditDue } from "@/domain/rules/credit"
@@ -151,24 +151,34 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
   const calendarNotes = useStore((s) => s.calendarNotes)
   const now = useNow(60_000)
   const up = sessions.filter((x) => x.studentIds.includes(stu.id) && !x.cancelled && x.date >= today && !x.trial && sessionState(x, now) === "upcoming").sort((p, q) => (p.date + p.start).localeCompare(q.date + q.start))
-  const next = up[0]
+  // owner 2026-12-03: a day can hold several classes — show EVERY class of the next day, not only the first
+  const day = up[0]?.date
+  const todays = day ? up.filter((x) => x.date === day) : []
   const names = (s: Session) => [s.teacherId, ...s.coTeacherIds].filter((x): x is ID => !!x).map((id) => staff.find((p) => p.id === id)?.nickname).filter(Boolean).join(", ")
-  const notes = next ? [
-    ...(next.notes?.[stu.id] ? [next.notes[stu.id]] : []),
-    ...calendarNotes.filter((n) => n.studentId === stu.id && ((n.kind === "temporary" && n.sessionId === next.id) || (n.kind === "permanent" && !!next.classId && n.classId === next.classId))).map((n) => n.text),
-  ] : []
-  const away = next ? daysBetween(today, next.date) : 0
+  const notesOf = (s: Session) => [
+    ...(s.notes?.[stu.id] ? [s.notes[stu.id]] : []),
+    ...calendarNotes.filter((n) => n.studentId === stu.id && ((n.kind === "temporary" && n.sessionId === s.id) || (n.kind === "permanent" && !!s.classId && n.classId === s.classId))).map((n) => n.text),
+  ]
+  const away = day ? daysBetween(today, day) : 0
   return (
     <Box icon={CalendarClockIcon} title="คาบถัดไป" onAll={onAll}>
-      {!next ? <Empty>ยังไม่มีคาบข้างหน้า</Empty> : (
+      {!day ? <Empty>ยังไม่มีคาบข้างหน้า</Empty> : (
         <>
-          <button type="button" onClick={() => onOpen(next.id)} className="rounded-xl text-left outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/40">
-            <p className="text-2xl font-light tabular-nums">{fmtDate(next.date, { weekday: true })} <span className="font-semibold">{next.start}</span></p>
-            <p className="text-sm text-muted-foreground">{next.subject}{names(next) && <> · {tx("ครู")} {names(next)}</>} · {away === 0 ? tx("วันนี้") : tx("อีก {0} วัน", [away])}</p>
-          </button>
-          {notes.length > 0 ? (
-            <ul className="space-y-1">{notes.map((n, i) => <li key={i} className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1.5 text-sm text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{n}</li>)}</ul>
-          ) : <p className="text-xs text-muted-foreground">{tx("คาบนี้ยังไม่มีโน้ตของนักเรียน")}</p>}
+          <p className="text-2xl font-light tabular-nums">{fmtDate(day, { weekday: true })} <span className="text-sm font-normal text-muted-foreground">· {away === 0 ? tx("วันนี้") : tx("อีก {0} วัน", [away])}{todays.length > 1 && <> · {tx("{0} คาบ", [todays.length])}</>}</span></p>
+          <ul className="space-y-1.5">
+            {todays.map((s) => {
+              const notes = notesOf(s)
+              return (
+                <li key={s.id}>
+                  <button type="button" onClick={() => onOpen(s.id)} className="block w-full rounded-xl px-2 py-1.5 text-left outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/40">
+                    <p className="flex items-baseline gap-2 text-sm"><span className="font-semibold tabular-nums">{s.start}–{endTime(s.start, s.minutes)}</span><span className="min-w-0 truncate">{s.subject}</span></p>
+                    {names(s) && <p className="truncate text-xs text-muted-foreground">{tx("ครู")} {names(s)}</p>}
+                    {notes.map((n, i) => <p key={i} className="mt-1 flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1 text-xs text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3 shrink-0" />{n}</p>)}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
         </>
       )}
     </Box>
