@@ -3,7 +3,7 @@
 import { applyBankAccounts, defaultBankAccounts, withBankSnapshots } from "@/domain/rules/bank-accounts"
 import { withDemoSlips } from "@/data/demo-slip"
 import { addDays, fromMinutes, nextWeekday, toDateStr, toMinutes, weekdayOf } from "@/domain/dates"
-import { withKidPhotos, withStaffPhotos } from "@/data/photos"
+import { withCourseThumbs, withKidPhotos, withStaffPhotos } from "@/data/photos"
 import { chartPrice } from "@/domain/rules/course"
 import { cleanParent, cleanStudent, formatPhone, splitParentTitle } from "@/domain/rules/people"
 import { documentNumber, invoiceTotals, receiptNumberOf } from "@/domain/rules/billing"
@@ -843,7 +843,7 @@ export function buildSeed(now = new Date()): DB {
   const bankAccounts = defaultBankAccounts(branches)
   system.bankAccounts = bankAccounts
   const withBank = applyBankAccounts(branches, bankAccounts).branches
-  return { branches: withBank, staff: withStaffPhotos(staff), holidays, courses, classes, sessions, attendance, summaries, courseSummaries, nockQuestions, devTickets, families, students: withKidPhotos(students), entitlements, leaves, examResults: buildExamDemo({ branches: withBank, students }, now), invoices: withBankSnapshots({ invoices: withDemoSlips({ invoices }).invoices, branches: withBank }).invoices, busAddOns, creditNotes: [] as CreditNote[], lessonBooks, lessonTopics, leads, conversations, messages, notifications: [], systemLogs: [] as SystemLogEntry[], sessionCredits: [] as SessionCredit[], periodSent: {} as Record<string, string>, taxSent: {} as Record<string, { at: string; by: string }>, system, notes, calendarNotes, busTrips: [] as BusTrip[], logs, assessments, surveyCampaigns, surveyResponses, formDefs, formResponses }
+  return { branches: withBank, staff: withStaffPhotos(staff), holidays, courses: withCourseThumbs(courses), classes, sessions, attendance, summaries, courseSummaries, nockQuestions, devTickets, families, students: withKidPhotos(students), entitlements, leaves, examResults: buildExamDemo({ branches: withBank, students }, now), invoices: withBankSnapshots({ invoices: withDemoSlips({ invoices }).invoices, branches: withBank }).invoices, busAddOns, creditNotes: [] as CreditNote[], lessonBooks, lessonTopics, leads, conversations, messages, notifications: [], systemLogs: [] as SystemLogEntry[], sessionCredits: [] as SessionCredit[], periodSent: {} as Record<string, string>, taxSent: {} as Record<string, { at: string; by: string }>, system, notes, calendarNotes, busTrips: [] as BusTrip[], logs, assessments, surveyCampaigns, surveyResponses, formDefs, formResponses }
 }
 
 /**

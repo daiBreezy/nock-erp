@@ -1,11 +1,12 @@
 import { subjectHex } from "@/components/app/subject-color"
+import thumbs from "@/data/thumbs.json"
 import type { Course, Staff, Student } from "@/domain/types"
 
 /**
  * owner 2026-12-03 — pictures that never go missing (they are files in /public, committed with the project — nothing lives in localStorage):
  *  · every STAFF has a front-facing portrait, men / women apart (randomuser.me portraits, `public/avatars/staff/<id>.jpg`)
  *  · ~60 % of the STUDENTS have a cartoon avatar (never a photo of a real child — `scripts/gen-kid-avatars.mjs`, `public/avatars/kids/<id>.svg`)
- *  · every COURSE has an abstract minimal thumbnail, made from its id + subject colours (`courseThumb`) — so the catalog always has a picture
+ *  · every COURSE has a thumbnail picture from the pool in public/thumbs (`withCourseThumbs`, never repeating inside a branch while the pool lasts); `courseThumb` falls back to a generated abstract one
  */
 /** the demo van drivers are staff too (id `stf_drv_<branch>_<nickname>`) — their files have plain ASCII names */
 const DRIVER_FILE: Record<string, string> = { "น้าสมชาย": "drv_somchai", "น้าชัย": "drv_chai", "น้าเอื้อง": "drv_aueang", "น้าเบ้ง": "drv_beng" }
@@ -33,6 +34,31 @@ const shade = (hex: string, t: number) => { // mix with white (t > 0) or black (
  * an abstract minimal picture for a course: a soft gradient of the subject's colour (a Bundle blends its first two) with three plain shapes.
  * Deterministic — the same course always gets the same picture; a `thumb` set on the course (an upload) wins.
  */
+/** the pool of real thumbnail pictures (Pixabay, free licence — `scripts/fetch-thumbs.py`; credits in thumbs.json) */
+export const THUMB_POOL = (thumbs as { file: string }[]).map((t) => `/thumbs/${t.file}`)
+
+/** the picture a NEW course of a branch should get: one of the pool that the fewest of that branch's courses use (so no repeats until the pool runs out) */
+export function assignThumb(courseId: string, usedInBranch: (string | undefined)[]): string | undefined {
+  if (!THUMB_POOL.length) return undefined
+  const count = new Map<string, number>(THUMB_POOL.map((t) => [t, 0]))
+  for (const u of usedInBranch) if (u && count.has(u)) count.set(u, count.get(u)! + 1)
+  const min = Math.min(...count.values())
+  const free = THUMB_POOL.filter((t) => count.get(t) === min)
+  return free[hash(courseId) % free.length]
+}
+/** give every course that has no picture one — in list order, per branch, never repeating while the pool lasts */
+export function withCourseThumbs<T extends Pick<Course, "id" | "branchId" | "thumb">>(courses: T[]): T[] {
+  const used = new Map<string, (string | undefined)[]>()
+  for (const c of courses) if (c.thumb) used.set(c.branchId, [...(used.get(c.branchId) ?? []), c.thumb])
+  return courses.map((c) => {
+    if (c.thumb) return c
+    const t = assignThumb(c.id, used.get(c.branchId) ?? [])
+    if (!t) return c
+    used.set(c.branchId, [...(used.get(c.branchId) ?? []), t])
+    return { ...c, thumb: t }
+  })
+}
+
 export function courseThumb(c: Pick<Course, "id" | "subjects" | "thumb">): string {
   if (c.thumb) return c.thumb
   const h = hash(c.id), a = subjectHex(c.subjects[0] ?? ""), b = c.subjects[1] ? subjectHex(c.subjects[1]) : shade(a, -0.25)
