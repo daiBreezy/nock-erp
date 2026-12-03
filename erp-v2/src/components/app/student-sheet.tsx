@@ -61,8 +61,6 @@ import { Empty } from "@/components/app/empty"
 import { CreditTag } from "./credit-tag"
 import { StudentRoom } from "./student-room"
 import { AmountCell, ItemCell } from "@/components/billing/invoice-facts-ui"
-import { InvoiceStepper } from "@/components/billing/invoice-stepper"
-import { invoiceSteps } from "@/domain/rules/invoice-steps"
 import { invoiceFacts, itemTitle } from "@/domain/rules/invoice-facts"
 import { CreditCourseDialog } from "@/components/billing/credit-course-dialog"
 import { canApproveWriteOff, CC_DECIDE_DAYS, CC_STATE_LABEL, creditCourseOn, creditDue, creditOwedTotal, creditsOwed, creditState, invoiceOfCredit, writeOffRequester } from "@/domain/rules/credit"
@@ -750,7 +748,6 @@ export function StudentBilling({ kids, toolbar }: { kids: Student[]; /** extra c
   const courseNames = (i: Invoice) => i.lines.map((l) => courses.find((c) => c.id === l.courseId)?.name).filter((n): n is string => !!n)
   const invoiceCols: Column<R>[] = [
     ...(many ? [{ id: "student", label: "นักเรียน", width: "1%", cell: ({ inv }: R) => kids.find((k) => k.id === inv.studentId)?.nickname ?? "—" } as Column<R>] : []),
-    { id: "number", label: "เลขที่", width: "1%", defaultHidden: true, className: "tabular-nums text-muted-foreground", cell: ({ inv }) => inv.number ?? "—" },
     { id: "items", label: "รายการ", required: true, cell: ({ inv, facts }) => <ItemCell title={itemTitle(inv, courseNames(inv), facts)} facts={facts} picked={[]} onPick={() => {}} /> },
     { id: "due", label: "Due", width: "1%", className: "tabular-nums", cell: ({ inv }) => {
       if (inv.status === "void" || inv.status === "paid") return <span className="text-muted-foreground">—</span>
@@ -759,7 +756,8 @@ export function StudentBilling({ kids, toolbar }: { kids: Student[]; /** extra c
       return <span className="block leading-tight"><span className="text-muted-foreground">{fmtDate(d)}</span>{cd && <span className={cn("block text-2xs", cd.tone === "red" ? "text-danger" : "text-warning-ink")}>{cd.text}</span>}</span>
     } },
     { id: "total", label: "ยอด", width: "1%", align: "right", className: "font-medium tabular-nums", cell: ({ facts }) => <AmountCell facts={facts} /> },
-    { id: "steps", label: "ขั้นตอน", width: "1%", cell: ({ inv }) => <InvoiceStepper steps={invoiceSteps(inv)} /> },
+    // owner 2026-12-03: the 4-step bar is gone (the status pill says it, the room is small) — the invoice number takes its place
+    { id: "number", label: "เลขที่", width: "1%", className: "tabular-nums text-muted-foreground", cell: ({ inv }) => inv.number ?? "—" },
     { id: "status", label: "สถานะ", width: "1%", align: "right", cell: ({ inv }) => <Pill tone={invoiceTone(inv)}>{invoiceStatusLabel(inv)}</Pill> },
   ]
   return (
