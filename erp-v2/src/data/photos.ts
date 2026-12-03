@@ -34,7 +34,7 @@ const shade = (hex: string, t: number) => { // mix with white (t > 0) or black (
  * an abstract minimal picture for a course: a soft gradient of the subject's colour (a Bundle blends its first two) with three plain shapes.
  * Deterministic — the same course always gets the same picture; a `thumb` set on the course (an upload) wins.
  */
-/** the pool of real thumbnail pictures (Pixabay, free licence — `scripts/fetch-thumbs.py`; credits in thumbs.json) */
+/** the pool of real thumbnail pictures (30 abstract pictures the owner picked — new-erp/Thumb — cropped square by hand-run script; list in thumbs.json) */
 export const THUMB_POOL = (thumbs as { file: string }[]).map((t) => `/thumbs/${t.file}`)
 
 /** the picture a NEW course of a branch should get: one of the pool that the fewest of that branch's courses use (so no repeats until the pool runs out) */
@@ -48,10 +48,12 @@ export function assignThumb(courseId: string, usedInBranch: (string | undefined)
 }
 /** give every course that has no picture one — in list order, per branch, never repeating while the pool lasts */
 export function withCourseThumbs<T extends Pick<Course, "id" | "branchId" | "thumb">>(courses: T[]): T[] {
+  // a picture of the pool (or an upload) is kept; a /thumbs/ file that left the pool is given a new one
+  const ok = (t?: string) => !!t && (!t.startsWith("/thumbs/") || THUMB_POOL.includes(t))
   const used = new Map<string, (string | undefined)[]>()
-  for (const c of courses) if (c.thumb) used.set(c.branchId, [...(used.get(c.branchId) ?? []), c.thumb])
+  for (const c of courses) if (ok(c.thumb)) used.set(c.branchId, [...(used.get(c.branchId) ?? []), c.thumb])
   return courses.map((c) => {
-    if (c.thumb) return c
+    if (ok(c.thumb)) return c
     const t = assignThumb(c.id, used.get(c.branchId) ?? [])
     if (!t) return c
     used.set(c.branchId, [...(used.get(c.branchId) ?? []), t])

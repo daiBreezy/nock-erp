@@ -2720,3 +2720,4 @@ commit 2857eb6 · tests 529 ผ่าน ยกเว้น `i18n-coverage` (9 �
 - 2026-12-03 · รูปคอร์ส: 47 รูป abstract จาก Pixabay (ฟรี) ใน public/thumbs + เครดิต src/data/thumbs.json · ทุกคอร์สมีรูปไม่ซ้ำในสาขา (withCourseThumbs/assignThumb, สร้างใหม่/ทำสำเนาได้รูปที่ยังไม่ถูกใช้) · แยกคอลัมน์ 'รูป' · สคริปต์ scripts/fetch-thumbs.py (คีย์ใน .env.local ไม่ขึ้น git) · store v150
 - 2026-12-03 · รูปคอร์ส: ลดมุมโค้ง rounded-xl → rounded-lg
 - 2026-12-03 · Catalog ผู้ปกครอง: การ์ดคอร์สใช้รูป thumb ของคอร์ส (buildCatalog ส่ง image) แทนบล็อกสีวิชา
+- 2026-12-03 · รูปคอร์ส: เปลี่ยนมาใช้ 30 รูปที่เจ้าของเลือก (new-erp/Thumb → erp-v2/public/thumbs, ครอปสี่เหลี่ยม 480px) แทนชุด Pixabay · รูปเดิมที่หลุดจากชุดถูกแจกใหม่อัตโนมัติ (store v151)
