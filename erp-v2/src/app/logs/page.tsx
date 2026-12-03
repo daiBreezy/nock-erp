@@ -26,10 +26,10 @@ import { useStore } from "@/store/store"
  */
 type Area = "student" | "class" | "attendance" | "billing" | "note" | "lead" | "request" | "form" | "system"
 const AREA: Record<Area, { label: string; icon: typeof BookOpenIcon; cls: string }> = {
-  student: { label: "ข้อมูลนักเรียน", icon: GraduationCapIcon, cls: "bg-muted text-muted-foreground" }, class: { label: "คลาส", icon: BookOpenIcon, cls: "bg-info-soft text-info-ink" },
-  attendance: { label: "เช็คชื่อ", icon: CircleCheckIcon, cls: "bg-success-soft text-success-ink" }, billing: { label: "การเงิน", icon: ReceiptIcon, cls: "bg-warning-soft text-warning-ink" },
-  note: { label: "โน้ต", icon: NotebookPenIcon, cls: "bg-muted text-muted-foreground" }, lead: { label: "ลีด", icon: UserSearchIcon, cls: "bg-special-soft text-special-ink" },
-  request: { label: "คำขอผู้ปกครอง", icon: InboxIcon, cls: "bg-info-soft text-info-ink" }, form: { label: "ฟอร์ม", icon: ClipboardListIcon, cls: "bg-special-soft text-special-ink" }, system: { label: "ระบบ", icon: CogIcon, cls: "bg-danger-soft text-danger-ink" },
+  student: { label: "ข้อมูลนักเรียน", icon: GraduationCapIcon, cls: "text-muted-foreground" }, class: { label: "คลาส", icon: BookOpenIcon, cls: "text-info-ink" },
+  attendance: { label: "เช็คชื่อ", icon: CircleCheckIcon, cls: "text-success-ink" }, billing: { label: "การเงิน", icon: ReceiptIcon, cls: "text-warning-ink" },
+  note: { label: "โน้ต", icon: NotebookPenIcon, cls: "text-muted-foreground" }, lead: { label: "ลีด", icon: UserSearchIcon, cls: "text-special-ink" },
+  request: { label: "คำขอผู้ปกครอง", icon: InboxIcon, cls: "text-info-ink" }, form: { label: "ฟอร์ม", icon: ClipboardListIcon, cls: "text-special-ink" }, system: { label: "ระบบ", icon: CogIcon, cls: "text-danger-ink" },
 }
 const OF_LOG: Record<LogCategory, Area> = { profile: "student", class: "class", attendance: "attendance", billing: "billing", note: "note" }
 const OF_KIND = { payment: "billing", invoice: "billing", credit_note: "billing", attendance: "attendance", lead: "lead", request: "request", form: "form" } as const
@@ -76,20 +76,20 @@ export default function LogsPage() {
   const people = [...new Set(all.map((r) => r.by).filter(Boolean))]
 
   // owner 2026-12-03: no sideways scroll — everything is one short line; the long detail is cut with … and the full text opens on hover. The category is an icon, the person a small picture.
-  const tip = (trigger: React.ReactNode, text: React.ReactNode) => (
-    <HoverCard><HoverCardTrigger render={<span className="inline-flex max-w-full" />}>{trigger}</HoverCardTrigger><HoverCardContent className="w-72 text-xs">{text}</HoverCardContent></HoverCard>
+  const tip = (trigger: React.ReactNode, text: React.ReactNode, wide?: boolean) => (
+    <HoverCard><HoverCardTrigger render={<span className={wide ? "block truncate" : "inline-flex max-w-full"} />}>{trigger}</HoverCardTrigger><HoverCardContent className="w-72 text-xs">{text}</HoverCardContent></HoverCard>
   )
   const columns: Column<Row>[] = [
     { id: "date", label: "วันที่", required: true, width: "1%", cell: (r) => <span className="whitespace-nowrap">{fmtDate(toDateStr(new Date(r.at)), { year: true })}</span> },
     { id: "time", label: "เวลา", width: "1%", cell: (r) => <span className="tabular-nums text-muted-foreground">{timeOf(r.at)}</span> },
     { id: "branch", label: "สาขา", width: "1%", cell: (r) => (r.branchId ? <BranchCode code={scope.code(r.branchId)} /> : <span className="text-muted-foreground">—</span>) },
-    { id: "area", label: "หมวด", width: "1%", align: "center", cell: (r) => { const A = AREA[r.area]; return tip(<span className={cn("grid size-6 place-items-center rounded-md", A.cls)}><A.icon className="size-3.5" /></span>, tx(A.label)) } },
+    { id: "area", label: "หมวด", width: "1%", align: "center", cell: (r) => { const A = AREA[r.area]; return tip(<span className={cn("grid size-6 place-items-center", A.cls)}><A.icon className="size-4" /></span>, tx(A.label)) } },
     { id: "by", label: "ผู้ทำ", width: "1%", align: "center", cell: (r) => {
       const p = staff.find((x) => x.id === r.by)
-      return tip(p ? <PersonAvatar person={p} className="size-6 text-2xs" /> : <span className="grid size-6 place-items-center rounded-full bg-muted text-muted-foreground"><CogIcon className="size-3.5" /></span>, p?.nickname ?? tx("ระบบ"))
+      return tip(p ? <PersonAvatar person={p} className="size-6 text-2xs" /> : <span className="grid size-6 place-items-center text-muted-foreground"><CogIcon className="size-4" /></span>, p?.nickname ?? tx("ระบบ"))
     } },
     { id: "action", label: "การกระทำ", width: "1%", cell: (r) => <span className="whitespace-nowrap">{r.action}</span> },
-    { id: "detail", label: "รายละเอียด", cell: (r) => tip(<span className="block min-w-0 truncate text-muted-foreground [contain:inline-size]">{r.detail}</span>, r.detail) },
+    { id: "detail", label: "รายละเอียด", className: "w-full max-w-0", cell: (r) => tip(<span className="text-muted-foreground">{r.detail}</span>, r.detail, true) },
   ]
 
   return (
