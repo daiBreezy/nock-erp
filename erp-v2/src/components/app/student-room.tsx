@@ -105,7 +105,7 @@ export function Box({ icon: Icon, title, big, unit, onAll, children, quiet, clas
         <span className="flex-1" />
         {onAll && <ArrowRightIcon className="size-3.5 shrink-0 text-muted-foreground" />}
       </Head>
-      {big != null && <p className="flex items-baseline gap-2"><span className={cn("text-5xl leading-none font-light tabular-nums", tone === "danger" && "text-danger-ink", tone === "warning" && "text-warning-ink")}>{big}</span>{unit != null && <span className="flex min-w-0 flex-1 items-baseline gap-2 truncate text-sm text-muted-foreground">{unit}</span>}</p>}
+      {big != null && <p className="flex items-baseline gap-2"><span className={cn("leading-none font-light tabular-nums", quiet ? "text-3xl text-foreground/60" : "text-5xl", tone === "danger" && "text-danger-ink", tone === "warning" && "text-warning-ink")}>{big}</span>{unit != null && <span className="flex min-w-0 flex-1 items-baseline gap-2 truncate text-sm text-muted-foreground">{unit}</span>}</p>}
       {children}
     </section>
   )
@@ -285,11 +285,11 @@ function ExamBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
   const termName = (x: { r: { year: number; term: string } }) => `${Exam.EXAM_TERMS.find((t) => t.id === x.r.term)?.short ?? ""} ${String((x.r.year + 543) % 100)}`
   return (
     <Box icon={FileTextIcon} title="ผลสอบ" onAll={onAll} quiet big={last ? +last.avg.toFixed(1) : undefined}
-      unit={last ? <><span>{tx("เฉลี่ย")} · {termName(last)}</span>{prev && <span className={cn("ml-auto flex shrink-0 items-center gap-0.5 text-xs tabular-nums", last.avg >= prev.avg ? "text-success-ink" : "text-danger-ink")}><TrendingUpIcon className={cn("size-3.5", last.avg < prev.avg && "-scale-y-100")} />{last.avg >= prev.avg ? "+" : ""}{+(last.avg - prev.avg).toFixed(1)}</span>}</> : undefined}>
+      unit={last ? <><span>{tx("เฉลี่ย")} · {termName(last)}</span>{prev && <span className={cn("ml-auto flex shrink-0 items-center gap-0.5 text-xs tabular-nums", "text-muted-foreground")}><TrendingUpIcon className={cn("size-3.5", last.avg < prev.avg && "-scale-y-100")} />{last.avg >= prev.avg ? "+" : ""}{+(last.avg - prev.avg).toFixed(1)}</span>}</> : undefined}>
       {!last && <Empty>ยังไม่มีผลสอบ</Empty>}
       {rows.length > 1 && (
         <ul className="divide-y text-sm">
-          {rows.slice(-4, -1).reverse().map((x) => <li key={x.r.id} className="flex min-h-10 items-center justify-between py-1"><span className="text-muted-foreground">{termName(x)}</span><span className="font-medium tabular-nums">{+x.avg.toFixed(1)}</span></li>)}
+          {rows.slice(-4, -1).reverse().map((x) => <li key={x.r.id} className="flex min-h-10 items-center justify-between py-1"><span className="text-muted-foreground">{termName(x)}</span><span className="tabular-nums text-foreground/60">{+x.avg.toFixed(1)}</span></li>)}
         </ul>
       )}
     </Box>
