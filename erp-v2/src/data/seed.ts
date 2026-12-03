@@ -16,7 +16,7 @@ import type { CustomFormResponse, ExamResult, FormDef, SystemLogEntry } from "@/
 import type {
   CalendarNote,
   Assessment, AppNotification, Attendance, DevTicket, NockQuestion, Branch, BusAddOn, DayBlocks, ChatMessage, CourseSummary, CreditNote, SessionCredit, LessonBook, LessonTopic, Conversation, Course, Entitlement, Family, Holiday, Invoice, Klass, Lead, LessonSummary,
-  ActivityLog, PriceRow, Session, StudentNote, Staff, Student, StudentLeave, SurveyCampaign, SurveyImprove, SurveyReason, SurveyResponse, SystemConfig, Weekday, BusTrip } from "@/domain/types"
+  ActivityLog, PriceRow, Session, StudentNote, Staff, Student, StudentLeave, SurveyCampaign, SurveyImprove, SurveyReason, SurveyResponse, SystemConfig, SpecialPeriod, Weekday, BusTrip } from "@/domain/types"
 
 export interface DB {
   branches: Branch[]
@@ -77,6 +77,17 @@ const blockWeek = (weekday: string[], weekend: string[]): DayBlocks => {
   return { 1: b(weekday), 2: b(weekday), 3: b(weekday), 4: b(weekday), 5: b(weekday), 6: b(weekend), 0: b(weekend) }
 }
 
+/** the extra demo Special Periods (Thonglor) — [id, name, icon, from-offset, to-offset in days from this Monday]; each also gets one course (see `demoPeriodCourses`) */
+export const DEMO_PERIODS: [string, string, string, number, number][] = [
+  ["sp_winter", "Winter", "snowflake", 14, 27],
+  ["sp_songkran", "Songkran Splash", "droplets", 135, 141],
+  ["sp_rainy", "Rainy", "cloud-rain", 190, 246],
+  ["sp_snowy", "Snowy", "cloud-snow", 280, 294],
+  ["sp_exam", "Exam Boot Camp", "target", 300, 320],
+  ["sp_autumn", "Autumn Leaves", "leaf", 340, 354],
+]
+export const demoPeriods = (monday: string): SpecialPeriod[] => DEMO_PERIODS.map(([id, name, icon, a, b]) => ({ id, name, icon, from: addDays(monday, a), to: addDays(monday, b), hours: wk("08:00", "22:00", []), active: false, priority: "medium" as const }))
+
 const wk = (open: string, close: string, closed: Weekday[] = [0]) =>
   Object.fromEntries(([0, 1, 2, 3, 4, 5, 6] as Weekday[]).map((d) => [d, closed.includes(d) ? null : { open, close }])) as Branch["hours"]
 
@@ -129,9 +140,11 @@ export function buildSeed(now = new Date()): DB {
       // standard 2-hour blocks (owner ref: 13–15 / 15–17 / 17–19)
       blockPlans: [{ from: "2020-01-01", byDay: blockWeek(["13:00", "15:00", "17:00"], ["09:00", "11:00", "13:00", "15:00"]) }],
       // Summer has its own blocks and its own classes (owner 2026-10-01); regular classes keep going (default)
-      specialPeriods: [{ id: "sp_summer", name: "Summer", from: addDays(monday, 42), to: addDays(monday, 69), hours: wk("08:00", "22:00", []), active: true, priority: "high",
+      specialPeriods: [{ id: "sp_summer", name: "Summer", icon: "sun", from: addDays(monday, 42), to: addDays(monday, 69), hours: wk("08:00", "22:00", []), active: true, priority: "high",
         blocks: blockWeek(["09:00", "13:00", "16:00", "18:00"], ["09:00", "13:00"]),
-        invoiceMemo: "Summer Camp 2026 · ค่าเรียนชำระครั้งเดียวก่อนวันเริ่ม ไม่คืนเงินหลังเริ่มเรียน (ย้ายรอบได้ 1 ครั้ง) · รวมค่าเอกสารแล้ว" }],
+        invoiceMemo: "Summer Camp 2026 · ค่าเรียนชำระครั้งเดียวก่อนวันเริ่ม ไม่คืนเงินหลังเริ่มเรียน (ย้ายรอบได้ 1 ครั้ง) · รวมค่าเอกสารแล้ว" },
+        // owner 2026-12-03: more demo periods (never overlapping, not switched on yet) so the lists show several icons — every one has a start and an end
+        ...demoPeriods(monday)],
       active: true, email: "thonglor@liclass.com", address: "123 ถ.สุขุมวิท 55 แขวงคลองตันเหนือ เขตวัฒนา กทม. 10110", phones: ["02-111-2222", "081-234-5678"], socials: ["https://facebook.com/nockacademy"],
       // owner 2026-10-16: the branch pin (distances for the bus) + bus runs per weekday with seats
       location: { lat: 13.7307, lng: 100.5838 },
@@ -241,6 +254,7 @@ export function buildSeed(now = new Date()): DB {
     course({ id: "co_math_w4", branchId: "br_thl", name: "คณิต ป.5 เข้มข้น 4 สัปดาห์", kind: "single", subjects: ["คณิต"], grades: ["ป.5"], unit: "week", duration: 4, from: addDays(monday, 7), to: addDays(monday, 63) }),
     // owner 2026-10-13: a course made for Summer — its invoices + receipts print Summer's Memo
     course({ id: "co_summer_eng", branchId: "br_thl", name: "Summer English Camp 4 สัปดาห์", kind: "single", subjects: ["อังกฤษ"], grades: ["ป.5", "ป.6"], unit: "week", duration: 4, periodId: "sp_summer", price: 8900, priceReason: "ราคาแคมป์ Summer" }),
+    ...DEMO_PERIODS.map(([id, name], i) => course({ id: `co_${id.slice(3)}`, branchId: "br_thl", name: `${name} English`, kind: "single", subjects: ["อังกฤษ"], grades: ["ป.5", "ป.6"], unit: "week", duration: 2, periodId: id, price: 7800 + i * 300, priceReason: `ราคาแคมป์ ${name}` })),
     course({ id: "co_bundle6", branchId: "br_thl", name: "คณิต + อังกฤษ ป.6", kind: "bundle", subjects: ["คณิต", "อังกฤษ"], grades: ["ป.6"], unit: "month", duration: 1, courseFee: 500 }),
     course({ id: "co_math5_pv", branchId: "br_thl", name: "คณิต ป.5 เรียนเดี่ยว 12 ชม.", kind: "single", format: "single", subjects: ["คณิต"], grades: ["ป.5"], unit: "hour", duration: 12, price: 7200, priceReason: "เรียนเดี่ยว (Private) ราคาต่อชั่วโมงสูงกว่ากลุ่ม" }),
     // 10 h on the 90-min Conversation class = 6 sessions + 60 min leftover (demo: the admin decides the leftover)

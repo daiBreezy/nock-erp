@@ -1,10 +1,10 @@
 "use client"
 
-import { CalendarRangeIcon, SunIcon } from "lucide-react"
+import { CalendarRangeIcon, CloudRainIcon, CloudSnowIcon, DropletsIcon, LeafIcon, SnowflakeIcon, SunIcon, TargetIcon, TentIcon, type LucideIcon } from "lucide-react"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { tx } from "@/lib/i18n"
 import { useStore } from "@/store/store"
-import type { ID } from "@/domain/types"
+import type { ID, SpecialPeriod } from "@/domain/types"
 
 /**
  * owner 2026-11-26 — a class / course made for a Special Period says so (its name beside the name) and the Classes / Courses lists filter by it.
@@ -15,12 +15,21 @@ export function usePeriods() {
   return branches.flatMap((b) => b.specialPeriods ?? []).filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i)
 }
 
+/** owner 2026-12-03: the icons a Special Period can wear (picked in Settings › the period); `periodIcon` falls back to a sun for "Summer", else a calendar range */
+export const PERIOD_ICONS: Record<string, { Icon: LucideIcon; label: string }> = {
+  sun: { Icon: SunIcon, label: "Summer" }, snowflake: { Icon: SnowflakeIcon, label: "Winter" }, "cloud-rain": { Icon: CloudRainIcon, label: "Rainy" },
+  "cloud-snow": { Icon: CloudSnowIcon, label: "Snowy" }, droplets: { Icon: DropletsIcon, label: "Songkran" }, leaf: { Icon: LeafIcon, label: "Autumn" },
+  target: { Icon: TargetIcon, label: "Exam" }, tent: { Icon: TentIcon, label: "Camp" }, "calendar-range": { Icon: CalendarRangeIcon, label: "—" },
+}
+export const periodIcon = (p?: Pick<SpecialPeriod, "icon" | "name">): LucideIcon =>
+  (p?.icon && PERIOD_ICONS[p.icon]?.Icon) || (/summer|ซัมเมอร์/i.test(p?.name ?? "") ? SunIcon : CalendarRangeIcon)
+
 /** owner 2026-12-03: a plain icon (a sun for Summer, a calendar range for any other period) — the period's name opens on hover; no coloured pill beside the name */
 export function PeriodTag({ periodId }: { periodId?: ID }) {
   const periods = usePeriods()
   if (!periodId) return null
-  const name = periods.find((p) => p.id === periodId)?.name
-  const Icon = /summer|ซัมเมอร์/i.test(name ?? "") ? SunIcon : CalendarRangeIcon
+  const per = periods.find((p) => p.id === periodId), name = per?.name
+  const Icon = periodIcon(per)
   return (
     <HoverCard>
       <HoverCardTrigger render={<span role="img" aria-label={name ?? tx("ช่วงพิเศษ")} className="inline-grid size-5 shrink-0 place-items-center text-special-ink" />}><Icon className="size-4" /></HoverCardTrigger>
@@ -33,8 +42,8 @@ export function PeriodTag({ periodId }: { periodId?: ID }) {
 export function PeriodCell({ periodId }: { periodId?: ID }) {
   const periods = usePeriods()
   if (!periodId) return <span className="text-muted-foreground">—</span>
-  const name = periods.find((p) => p.id === periodId)?.name
-  const Icon = /summer|ซัมเมอร์/i.test(name ?? "") ? SunIcon : CalendarRangeIcon
+  const per = periods.find((p) => p.id === periodId), name = per?.name
+  const Icon = periodIcon(per)
   return <span className="inline-flex items-center gap-1.5 text-special-ink"><Icon className="size-4 shrink-0" /><span className="truncate text-xs">{name ?? "—"}</span></span>
 }
 

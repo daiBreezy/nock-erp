@@ -24,6 +24,8 @@ export interface Room {
 export interface SpecialPeriod {
   id: ID
   name: string
+  /** owner 2026-12-03: the icon the period wears in the lists (key of PERIOD_ICONS in period-tag.tsx) — unset = a sun for "Summer", else a calendar range */
+  icon?: string
   from: DateStr
   to: DateStr
   hours: Record<Weekday, OpenHours | null>

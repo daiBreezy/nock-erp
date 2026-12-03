@@ -96,6 +96,7 @@ export const PERIOD_IMPACT: Record<string, Entry> = {
   "ทุกประเภท": { en: "All types", ja: "すべての種類" },
   "ชำระเงิน": { en: "Payment", ja: "支払い" },
   "คำขอ": { en: "Request", ja: "リクエスト" },
+  "ไอคอน": { en: "Icon", ja: "アイコン" },
   "คาบ": { en: "sessions", ja: "コマ" },
   "เลือก Credit นี้": { en: "Select this Credit", ja: "この Credit を選択" },
   "เลือกแล้ว {0} คาบ · {1}": { en: "{0} sessions selected · {1}", ja: "{0} コマ選択 · {1}" },

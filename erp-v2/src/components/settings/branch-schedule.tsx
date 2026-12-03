@@ -1,5 +1,6 @@
 "use client"
 
+import { PERIOD_ICONS } from "@/components/app/period-tag"
 import { Segmented } from "@/components/app/page-layout"
 import { useState } from "react"
 import { ChevronDownIcon, ChevronsDownIcon, ChevronsUpIcon, ChevronUpIcon, MessageSquareTextIcon, PlusIcon, SunIcon, TrashIcon } from "lucide-react"
@@ -224,6 +225,13 @@ function SpecialPeriodEditor({ p, branchId, saved, normal, today, startOpen, cla
       {open && (
         <div className="space-y-3 pb-3">
           <Field label={tx("ชื่อช่วง")}><Input value={p.name} onChange={(e) => onChange({ name: e.target.value })} placeholder={tx("เช่น Summer")} /></Field>
+          <Field label={tx("ไอคอน")}>
+            <div className="flex flex-wrap gap-1.5">
+              {Object.entries(PERIOD_ICONS).map(([k, { Icon, label }]) => (
+                <Button key={k} type="button" size="icon-sm" variant={(p.icon ?? "") === k ? "default" : "outline"} aria-label={label} title={label} aria-pressed={(p.icon ?? "") === k} onClick={() => onChange({ icon: k })}><Icon /></Button>
+              ))}
+            </div>
+          </Field>
           <Field label={tx("ช่วงวันที่")}><DateRangePicker plain from={p.from} to={p.to} onChange={(r) => onChange({ from: r.from, to: r.to })} /></Field>
           <div>
             <Button size="sm" variant="outline" onClick={() => setMsgOpen(true)}><MessageSquareTextIcon /> {tx("ข้อความถึงผู้ปกครอง")}</Button>
