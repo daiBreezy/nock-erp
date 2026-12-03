@@ -172,7 +172,7 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
               const notes = notesOf(s)
               return (
                 <SessionCard key={s.id} s={s} now={now} attendance={attendance} onOpen={() => onOpen(s.id)} className="w-full"
-                  footer={notes.length > 0 ? <ul className="space-y-1 border-t px-3 py-2">{notes.map((n, i) => <li key={i} className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1 text-xs text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3 shrink-0" />{n}</li>)}</ul> : undefined} />
+                  footer={notes.length > 0 ? <ul className="space-y-1 border-t px-3 py-2">{notes.map((n, i) => <li key={i} className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1 text-xs text-warning-ink">{n}</li>)}</ul> : undefined} />
               )
             })}
           </div>
@@ -233,16 +233,14 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
           const renewal = daysLeft <= 7 || left <= 1
           const canRenew = renewal && can(me, "billing.manage")
           return (
-            <article key={e.id} className="flex min-w-0 flex-col gap-2 rounded-2xl bg-card px-3 py-2.5 shadow-md outline outline-1 -outline-offset-1 outline-foreground/25">
-              <div className="flex items-start gap-2">
-                <h4 className="min-w-0 flex-1 text-sm font-semibold">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</h4>
-                {e.credit && !e.invoiceId && <CreditTag className="shrink-0" />}
-              </div>
-              <div className="flex items-center gap-2">
-                <span className={cn("min-w-0 flex-1 truncate text-sm tabular-nums", daysLeftTone(daysLeft))}>{tx("อีก {0} วัน", [daysLeft])}</span>
+            <article key={e.id} className="flex min-w-0 flex-col gap-2 rounded-2xl bg-card px-3 py-2.5 outline outline-1 -outline-offset-1 outline-foreground/25">
+              <h4 className="line-clamp-2 min-w-0 text-sm font-semibold">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</h4>
+              <span className={cn("text-sm tabular-nums", daysLeftTone(daysLeft))}>{tx("อีก {0} วัน", [daysLeft])}</span>
+              <div className="mt-auto flex flex-wrap items-center gap-1.5">
                 {renewal
                   ? <button type="button" disabled={!canRenew} onClick={() => setRenewing(e.id)} title={canRenew ? tx("ต่ออายุ") : undefined} className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><Pill tone="amber" className={canRenew ? "hover:brightness-95" : undefined}>Renewal</Pill></button>
                   : <Pill tone="green" className="shrink-0">{tx("กำลังเรียน")}</Pill>}
+                {e.credit && !e.invoiceId && <CreditTag className="shrink-0" />}
               </div>
             </article>
           )

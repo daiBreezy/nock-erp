@@ -419,7 +419,7 @@ export function RoomLine({ sessions, classes, clash, onResolve, inCell, noCoTeac
             )}
             {/* owner 2026-10-15: second line of the card = time on the left · room · students · class type (· co-teacher) on the right */}
             {inCell ? <span className="shrink-0 tabular-nums">{s.start}–{endTime(s.start, s.minutes)}</span> : <span className="truncate text-sm font-semibold text-foreground">{L.room(s.roomId)}</span>}
-            <span className="ml-auto flex min-w-0 items-center gap-2.5">
+            <span className={cn("ml-auto flex min-w-0 items-center gap-2.5", inCell && "hidden @[10.5rem]:flex")}>
               {inCell && <RoomMeta roomId={s.roomId} />}
               <StudentsMeta n={s.studentIds.length} />
               {K && !inCell && <span className="flex items-center gap-1" title={K.label}><K.icon className="size-3.5" /><span className="hidden @[15rem]:inline">{K.label}</span></span>}
