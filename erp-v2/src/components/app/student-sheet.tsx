@@ -2,6 +2,7 @@
 
 import { StudentExams } from "@/components/exams/student-exams"
 import { SessionCreditsCard } from "./student-credits"
+import { FrontTrunc } from "@/components/app/data-table"
 import { StudentStatusPill } from "@/components/app/student-status-pill"
 import { familyDisplay } from "@/domain/rules/people"
 import * as People from "@/domain/rules/people"
@@ -690,6 +691,18 @@ export function StudentBilling({ kids, toolbar, credit }: { kids: Student[]; /**
   // a Credit Course debt with no invoice yet: a row of its own (first — it is the thing still to do), so nothing owed hides from this list
   const bareRows: R[] = ccOwed.filter((e) => !invoiceOfCredit(e, invoices)).map((e) => ({ key: e.id, inv: null, facts: null, ent: e }))
   const rows = [...bareRows, ...invRows]
+  const ccItems = (ent: Entitlement | null) => {
+    if (!ent || !canBill) return []
+    const st = ent.credit?.state, owes = ccOwed.some((x) => x.id === ent.id)
+    const approve = st === "writeoff_pending" && canApproveWriteOff(me, writeOffRequester(ent))
+    return [
+      owes && !invoiceOfCredit(ent, invoices) && <DropdownMenuItem key="inv" onClick={() => setInvoice("new")}><ReceiptIcon /> ออกใบแจ้งหนี้จาก Credit</DropdownMenuItem>,
+      owes && !st && <DropdownMenuItem key="dec" onClick={() => setDeciding(ent)}>ตัดสิน</DropdownMenuItem>,
+      st === "paused" && <DropdownMenuItem key="res" onClick={() => report(resume(ent.id), (v) => `คืนสิทธิ์แล้ว — กลับเข้า ${v.restored} คาบ${v.skipped ? ` · ข้าม ${v.skipped} คาบที่ยกเลิก/ผ่านไปแล้ว (เลือกคาบอื่นแทนที่ Calendar)` : ""}`)}>คืนสิทธิ์เข้าเรียน</DropdownMenuItem>,
+      approve && <DropdownMenuItem key="ok" onClick={() => report(decideWO([ent.id], true, "อนุมัติ"), "อนุมัติตัดหนี้เสียแล้ว — นักเรียนพักเรียน")}>อนุมัติหนี้เสีย</DropdownMenuItem>,
+      approve && <DropdownMenuItem key="no" onClick={() => { const n = window.prompt("เหตุผลที่ไม่อนุมัติ"); if (n) report(decideWO([ent.id], false, n), "ไม่อนุมัติ — กลับเป็นค้างชำระตามเดิม") }}>ไม่อนุมัติ</DropdownMenuItem>,
+    ].filter(Boolean)
+  }
   const courseNames = (i: Invoice) => i.lines.map((l) => courses.find((c) => c.id === l.courseId)?.name).filter((n): n is string => !!n)
   const courseOf = (e: Entitlement) => courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"
   const today = credit?.today ?? toDateStr(nowD)
@@ -707,25 +720,15 @@ export function StudentBilling({ kids, toolbar, credit }: { kids: Student[]; /**
     } },
     { id: "total", label: "ยอด", width: "1%", align: "right", className: "font-medium tabular-nums", cell: ({ facts, ent }) => facts ? <AmountCell facts={facts} /> : fmtMoney(ent!.credit!.amount) },
     // owner 2026-12-03: the 4-step bar is gone (the status pill says it, the room is small) — the invoice number takes its place
-    { id: "number", label: "เลขที่", width: "1%", className: "tabular-nums text-muted-foreground", cell: ({ inv }) => inv?.number ?? "—" },
-    { id: "status", label: "สถานะ", width: "1%", align: "right", cell: ({ inv, ent }) => (
-      <span className="flex flex-col items-end gap-1">
-        {inv ? <Pill tone={invoiceTone(inv)}>{invoiceStatusLabel(inv)}</Pill> : <Pill tone="gray">ยังไม่ออกใบ</Pill>}
-        {ent?.credit?.state && <Pill tone={ent.credit.state === "written_off" ? "gray" : "red"}>{CC_STATE_LABEL[ent.credit.state]}</Pill>}
-      </span>
-    ) },
+    // same as the Billing page: the short number, and when the column is squeezed the front of it is trimmed first (FrontTrunc) — never "INV-LIS-…"
+    { id: "number", label: "เลขที่", width: "1%", fitCells: true, className: "tabular-nums text-foreground/70", cell: ({ inv }) => inv?.number ? <FrontTrunc variants={Bill.numberVariants(inv.number)} initial={2} /> : <span className="text-muted-foreground">—</span> },
+    // ONE status — the latest: a Credit Course case that was paused / written off outranks "รอชำระ"
+    { id: "status", label: "สถานะ", width: "1%", align: "right", cell: ({ inv, ent }) => ent?.credit?.state
+      ? <Pill tone={ent.credit.state === "written_off" ? "gray" : "red"}>{CC_STATE_LABEL[ent.credit.state]}</Pill>
+      : inv ? <Pill tone={invoiceTone(inv)}>{invoiceStatusLabel(inv)}</Pill> : <Pill tone="gray">ยังไม่ออกใบ</Pill> },
     // owner 2026-12-03: the Credit Course decisions (was a card above the list) — only a row that carries a debt has a menu
-    { id: "menu", label: "", width: "1%", required: true, cell: ({ ent }) => {
-      if (!ent || !canBill) return null
-      const st = ent.credit?.state, owes = ccOwed.some((x) => x.id === ent.id)
-      const approve = st === "writeoff_pending" && canApproveWriteOff(me, writeOffRequester(ent))
-      const items = [
-        owes && !invoiceOfCredit(ent, invoices) && <DropdownMenuItem key="inv" onClick={() => setInvoice("new")}><ReceiptIcon /> ออกใบแจ้งหนี้จาก Credit</DropdownMenuItem>,
-        owes && !st && <DropdownMenuItem key="dec" onClick={() => setDeciding(ent)}>ตัดสิน</DropdownMenuItem>,
-        st === "paused" && <DropdownMenuItem key="res" onClick={() => report(resume(ent.id), (v) => `คืนสิทธิ์แล้ว — กลับเข้า ${v.restored} คาบ${v.skipped ? ` · ข้าม ${v.skipped} คาบที่ยกเลิก/ผ่านไปแล้ว (เลือกคาบอื่นแทนที่ Calendar)` : ""}`)}>คืนสิทธิ์เข้าเรียน</DropdownMenuItem>,
-        approve && <DropdownMenuItem key="ok" onClick={() => report(decideWO([ent.id], true, "อนุมัติ"), "อนุมัติตัดหนี้เสียแล้ว — นักเรียนพักเรียน")}>อนุมัติหนี้เสีย</DropdownMenuItem>,
-        approve && <DropdownMenuItem key="no" onClick={() => { const n = window.prompt("เหตุผลที่ไม่อนุมัติ"); if (n) report(decideWO([ent.id], false, n), "ไม่อนุมัติ — กลับเป็นค้างชำระตามเดิม") }}>ไม่อนุมัติ</DropdownMenuItem>,
-      ].filter(Boolean)
+    ...(rows.some((r) => ccItems(r.ent).length > 0) ? [{ id: "menu", label: "", width: "1%", required: true, cell: ({ ent }: R) => {
+      const items = ccItems(ent)
       if (items.length === 0) return null
       return (
         <span onClick={(e) => e.stopPropagation()} className="block">
@@ -735,7 +738,7 @@ export function StudentBilling({ kids, toolbar, credit }: { kids: Student[]; /**
           </DropdownMenu>
         </span>
       )
-    } },
+    } } as Column<R>] : []),
   ]
   return (
     <div className="space-y-3">
