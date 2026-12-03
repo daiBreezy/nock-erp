@@ -1,5 +1,6 @@
 "use client"
 
+import { CourseThumb } from "@/components/app/course-thumb"
 import { SubjectChip } from "@/components/app/subject-chip"
 import { tx } from "@/lib/i18n"
 import { ListPage, ShowChip, SearchBox } from "@/components/app/page-layout"
@@ -109,8 +110,9 @@ export default function CoursesPage() {
 
   const columns: Column<Course>[] = [
     { id: "subject", label: "วิชา", width: "170px", sort: "subject", cell: (c) => <div className="flex gap-1">{c.subjects.map((x) => <SubjectChip key={x} subject={x} />)}</div> },
-    { id: "name", label: "ชื่อคอร์ส", width: "200px", sort: "name", required: true, cell: (c) => (
-      <span className="flex flex-col leading-tight">
+    { id: "name", label: "ชื่อคอร์ส", width: "270px", sort: "name", required: true, cell: (c) => (
+      <span className="flex items-center gap-3"><CourseThumb course={c} />
+      <span className="flex min-w-0 flex-col leading-tight">
         <span className="flex items-center gap-1.5"><span className="font-medium">{c.name}</span>{c.archived && <Pill tone="gray">เก็บเข้าคลัง</Pill>}</span>
         {(() => {
           // a Special Period course runs the period's own dates unless it has its own (owner 2026-12-03: every special period has a start and an end)
@@ -118,7 +120,7 @@ export default function CoursesPage() {
           const from = c.from ?? per?.from, to = c.to ?? per?.to
           return from && <span className="text-xs tabular-nums text-muted-foreground">{fmtDate(from, { year: true })}{to && ` – ${fmtDate(to, { year: true })}`}</span>
         })()}
-      </span>
+      </span></span>
     ) },
     { id: "grades", label: "ระดับชั้น", width: "110px", cell: (c) => <div className="flex gap-1" title={c.grades.join(", ")}>{gradeRanges(c.grades).map((g) => <span key={g} className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", gradeTone(g))}>{g}</span>)}</div> },
     { id: "period", label: "ช่วงพิเศษ", width: "130px", sort: "period", cell: (c) => <PeriodCell periodId={c.periodId} /> },

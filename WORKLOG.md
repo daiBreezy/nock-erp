@@ -2716,3 +2716,4 @@ commit 2857eb6 · tests 529 ผ่าน ยกเว้น `i18n-coverage` (9 �
 - 2026-12-03 · ช่วงพิเศษ: Special Period มี icon เป็นของตัวเอง (เลือกในตั้งค่าสาขา) · เดโมเพิ่ม 6 ช่วง (Winter/Songkran/Rainy/Snowy/Exam Boot Camp/Autumn) มีวันเริ่ม–จบ + คอร์สช่วงละ 1 (store v147)
 - 2026-12-03 · วิชาในตารางเป็นชื่อย่อทุกภาษา (Ma/En/Sc/Jp) ผ่าน SubjectChip กลาง — คอร์ส/คลาส/CRM/พนักงาน/สรุปคอร์ส · hover เห็นชื่อเต็ม
 - 2026-12-03 · คอร์ส: Bundle เดโมเพิ่ม 9 คอร์ส (2–5 วิชา · รวมแคมป์ Summer 5 วิชา + Exam Boot Camp 3 วิชา, store v148) · คอร์สของช่วงพิเศษแสดงวันเริ่ม–จบของช่วงใต้ชื่อ · คอลัมน์วิชากว้างพอ 5 ชิป
+- 2026-12-03 · รูปภาพ: คอร์สมี Thumbnail abstract สร้างอัตโนมัติทุกคอร์ส (courseThumb, ตาราง+แผงคอร์ส) · พนักงานครบทุกคนมีรูปหน้าตรงชาย/หญิง (randomuser.me → public/avatars/staff, รวมคนขับรถ) · นักเรียน ~60% มีการ์ตูน DiceBear (scripts/gen-kid-avatars.mjs → public/avatars/kids) · เป็นไฟล์ใน public ไม่ใช่ localStorage จึงไม่หายตอน refresh (store v149)

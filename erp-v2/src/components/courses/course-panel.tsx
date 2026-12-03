@@ -12,6 +12,7 @@ import { EntityPanel, PanelBody, PanelFooter, PanelForm, PanelMore } from "@/com
 import { PackageBadge } from "@/components/app/package-badge"
 import { gradeTone, subjectColor } from "@/components/app/subject-color"
 import { Button } from "@/components/ui/button"
+import { CourseThumb } from "@/components/app/course-thumb"
 import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { endTime, fmtDate, fmtMoney, TH_DAYS_FULL } from "@/domain/dates"
 import { canDeleteCourse, priceUnitSuffix } from "@/domain/rules/course"
@@ -76,12 +77,11 @@ function CourseView({ c, st, onEdit, onClose }: { c: Course; st?: CourseStats; o
   const br = branches.find((b) => b.id === c.branchId)
   const linked = classes.filter((k) => k.courseId === c.id)
   const delBlock = canDeleteCourse(c, { entitlements, invoices, classes })
-  const col = subjectColor(c.subjects[0] ?? "")
   return (
     <>
       <SheetHeader className="shrink-0 border-b pb-3">
         <div className="flex items-center gap-3">
-          <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl text-sm font-semibold", col.chip)}>{c.subjects[0]?.slice(0, 2)}</span>
+          <CourseThumb course={c} className="size-11" />
           <div className="min-w-0">
             <SheetTitle className="text-lg">{c.name}</SheetTitle>
             <SheetDescription className="truncate">{c.subjects.join(" + ")} · {br?.name}</SheetDescription>

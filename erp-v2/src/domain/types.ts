@@ -424,6 +424,8 @@ export type CourseKind = "single" | "bundle"
  *  optional course fee charged on every purchase · optional start→end window · Active.
  *  Teachers are NOT on the course — they are set per Class (owner 2026-09-28). */
 export interface Course {
+  /** owner 2026-12-03: an uploaded thumbnail — unset = the generated abstract picture (`courseThumb` in data/photos.ts), so a course always has one */
+  thumb?: string
   id: ID
   branchId: ID
   name: string

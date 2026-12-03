@@ -1,3 +1,4 @@
+import { withStaffPhotos } from "@/data/photos"
 import { addDays, toDateStr } from "../domain/dates"
 import { documentNumber, receiptNumberOf } from "../domain/rules/billing"
 import { autoZones, compassDeg } from "../domain/rules/transport"
@@ -80,10 +81,10 @@ function setupBranch<T extends Db>(db: T, branchId: string, o: Setup, now: Date)
   const today = toDateStr(now)
   const branch = db.branches.find((b) => b.id === branchId)!
   // drivers: one Staff each (role Driver, own app link) — the van's regular driver points at them
-  const drivers: Staff[] = o.drivers.filter(([, nick]) => !db.staff.some((x) => x.id === `stf_drv_${branchId}_${nick}`)).map(([, nickname, name, phone, vendor]) => ({
+  const drivers: Staff[] = withStaffPhotos(o.drivers.filter(([, nick]) => !db.staff.some((x) => x.id === `stf_drv_${branchId}_${nick}`)).map(([, nickname, name, phone, vendor]) => ({
     id: `stf_drv_${branchId}_${nickname}`, name, nickname, phone, vendor: vendor || undefined, roles: ["driver"], branchIds: [branchId], subjects: [], active: true, canLogin: false,
     driverToken: `drv_demo_${branchId}_${o.drivers.findIndex((d) => d[1] === nickname)}`,
-  }))
+  })))
   const have = branch.vehicles?.length ? branch.vehicles : o.vans
   const vans = [...have, ...o.vans.filter((v) => !have.some((h) => h.id === v.id))].map((v) => {
     const d = o.drivers.find(([vid]) => vid === v.id)
