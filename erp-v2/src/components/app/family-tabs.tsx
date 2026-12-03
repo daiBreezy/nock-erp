@@ -267,12 +267,20 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
                   {snap.exiting.length > 0 && <Pill tone="amber">{tx("แจ้งออก")}</Pill>}
                   <StudentStatusPill studentId={k.id} status={state.status} />
                 </div>
-                {/* operational numbers only (profile facts live in the Info tab) — three small cards like the student's room */}
-                <div className={cn("grid gap-2", endIn !== null ? "grid-cols-3" : "grid-cols-2")}>
-                  <SoftStat icon={GraduationCapIcon} label={tx("คาบที่เหลือ")} tone="sky" value={`${snap.sessionsLeft} ${tx("คาบ")}`} sub={`${+(snap.minutesLeft / 60).toFixed(1)} ${tx("ชม.")}`} />
-                  <SoftStat icon={UserCheckIcon} label={tx("เข้าเรียน")} tone="green" value={snap.attendance.rate === null ? "-" : `${Math.round(snap.attendance.rate * 100)}%`} sub={snap.attendance.rate === null ? null : `${tx("ลา")} ${snap.attendance.leave} ${tx("คาบ")}`} />
-                  {endIn !== null && <SoftStat icon={CalendarClockIcon} label={tx("คอร์สหมดใน")} tone={endIn <= 3 ? "red" : endIn <= 7 ? "amber" : "sky"} strong={endIn <= 3} value={endIn === 0 ? tx("วันนี้") : `${endIn} ${tx("วัน")}`} sub={courseList.find((c) => c.id === kidEnd?.courseId)?.name} />}
-                </div>
+                {/* operational numbers only (profile facts live in the Info tab) — plain rows with dividers like the other boxes: label left, number right */}
+                <ul className="divide-y text-sm">
+                  {[
+                    { label: tx("คาบที่เหลือ"), value: `${snap.sessionsLeft} ${tx("คาบ")}`, note: `${+(snap.minutesLeft / 60).toFixed(1)} ${tx("ชม.")}`, cls: "" },
+                    { label: tx("เข้าเรียน"), value: snap.attendance.rate === null ? "-" : `${Math.round(snap.attendance.rate * 100)}%`, note: snap.attendance.rate === null ? "" : `${tx("ลา")} ${snap.attendance.leave} ${tx("คาบ")}`, cls: "" },
+                    ...(endIn !== null ? [{ label: tx("คอร์สหมดใน"), value: endIn === 0 ? tx("วันนี้") : `${endIn} ${tx("วัน")}`, note: courseList.find((c) => c.id === kidEnd?.courseId)?.name ?? "", cls: endIn <= 3 ? "text-danger-ink" : endIn <= 7 ? "text-warning-ink" : "" }] : []),
+                  ].map((r) => (
+                    <li key={r.label} className="flex min-h-10 items-center gap-2 py-1">
+                      <span className="shrink-0 text-muted-foreground">{r.label}</span>
+                      <span className="min-w-0 flex-1 truncate text-right text-xs text-muted-foreground">{r.note}</span>
+                      <span className={cn("w-16 shrink-0 text-right font-semibold tabular-nums", r.cls)}>{r.value}</span>
+                    </li>
+                  ))}
+                </ul>
                 <FormSnapshot rows family={family} studentId={k.id} actions={formActions} />
               </Box>
             )
