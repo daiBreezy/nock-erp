@@ -236,13 +236,14 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
           const renewal = daysLeft <= 7 || left <= 1
           const canRenew = renewal && can(me, "billing.manage")
           return (
-            <li key={e.id} className="flex items-center gap-2 py-2 first:pt-0 last:pb-0">
-              <span className="min-w-0 flex-1 truncate font-medium">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</span>
-              {e.credit && !e.invoiceId && <CreditTag className="shrink-0" />}
-              <span className="shrink-0 text-sm tabular-nums">{tx("จบ")} {fmtDate(e.to)} <span className={cn("text-xs", daysLeftTone(daysLeft))}>· {tx("อีก {0} วัน", [daysLeft])}</span></span>
+            <li key={e.id} className="grid grid-cols-[minmax(0,1fr)_1.25rem_9.5rem_5.5rem] items-center gap-x-2 py-2 first:pt-0 last:pb-0">
+              <span className="truncate font-medium">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</span>
+              {/* fixed slot: the CC icon never pushes the dates out of line */}
+              <span className="grid place-items-center">{e.credit && !e.invoiceId && <CreditTag />}</span>
+              <span className="text-right text-sm tabular-nums">{tx("จบ")} {fmtDate(e.to)} <span className={cn("text-xs", daysLeftTone(daysLeft))}>· {tx("อีก {0} วัน", [daysLeft])}</span></span>
               {renewal
-                ? <button type="button" disabled={!canRenew} onClick={() => setRenewing(e.id)} title={canRenew ? tx("ต่ออายุ") : undefined} className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><Pill tone="amber" className={canRenew ? "hover:brightness-95" : undefined}>Renewal</Pill></button>
-                : <Pill tone="green" className="shrink-0">{tx("กำลังเรียน")}</Pill>}
+                ? <button type="button" disabled={!canRenew} onClick={() => setRenewing(e.id)} title={canRenew ? tx("ต่ออายุ") : undefined} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><Pill tone="amber" className={cn("w-full justify-center", canRenew && "hover:brightness-95")}>Renewal</Pill></button>
+                : <Pill tone="green" className="w-full justify-center">{tx("กำลังเรียน")}</Pill>}
             </li>
           )
         })}
