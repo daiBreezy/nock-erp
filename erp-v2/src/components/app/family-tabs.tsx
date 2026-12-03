@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CalendarClockIcon, GraduationCapIcon, UserCheckIcon, UserRoundPlusIcon, TimerIcon, ChevronRightIcon, CopyIcon, MapPinIcon, MegaphoneIcon, ReceiptIcon, ShieldCheckIcon, StarIcon, StoreIcon, UsersIcon, WalletIcon } from "lucide-react"
+import { CalendarClockIcon, GraduationCapIcon, PlaneIcon, StickyNoteIcon, UserCheckIcon, UserRoundPlusIcon, TimerIcon, ChevronRightIcon, CopyIcon, MapPinIcon, MegaphoneIcon, ReceiptIcon, ShieldCheckIcon, StarIcon, StoreIcon, UsersIcon, WalletIcon } from "lucide-react"
 import { Pill } from "@/components/app/badges"
 import { StudentFacts } from "@/components/app/student-facts"
 import { StudentStatusPill } from "@/components/app/student-status-pill"
@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { report } from "@/lib/feedback"
 import { daysBetween, fmtDate, fmtMoney, toDateStr } from "@/domain/dates"
-import { studentState } from "@/domain/rules/attendance"
+import { activeLeave, studentState } from "@/domain/rules/attendance"
 import { leadToCustomer, PDPA_LABEL, familyDisplay } from "@/domain/rules/people"
 import { LEAD_SOURCE_LABEL } from "@/domain/rules/crm"
 import type { Family, ID, Student } from "@/domain/types"
@@ -27,6 +27,9 @@ import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { CreditTag } from "@/components/app/credit-tag"
 import { creditDue, creditsOwed } from "@/domain/rules/credit"
+import { creditTotal } from "@/domain/rules/session-credit"
+import { invoiceNextStep } from "@/domain/rules/billing"
+import { can } from "@/domain/rules/permissions"
 import { SpanTip } from "@/components/app/span-tip"
 
 /** owner 2026-11-20: a DROPDOWN (not a segmented control) — "everyone" + one entry per child; only when the family has more than one child */
@@ -223,6 +226,7 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
   const referred = families.filter((f) => f.referredByFamilyId === family.id && !f.archived)
   const [openSession, setOpenSession] = useState<ID | null>(null)
   const sessionCredits = useStore((s) => s.sessionCredits)
+  const me = useStore((s) => s.me())
   const snapOf = (k: Student) => familySnapshot({ kids: [k], ents, invoices: allInvoices, leaves, sessions, attendance, classes, today, now, renewalDays })
   const all = familySnapshot({ kids, ents, invoices: allInvoices, leaves, sessions, attendance, classes, today, now, renewalDays })
   const creditCount = all.creditCount
@@ -267,20 +271,47 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
                   {snap.exiting.length > 0 && <Pill tone="amber">{tx("แจ้งออก")}</Pill>}
                   <StudentStatusPill studentId={k.id} status={state.status} />
                 </div>
-                {/* operational numbers only (profile facts live in the Info tab) — plain rows with dividers like the other boxes: label left, number right */}
-                <ul className="divide-y text-sm">
+                {/* three numbers: the number on top, its label under it, left → right, divided by thin lines (profile facts live in the Info tab) */}
+                <dl className={cn("grid divide-x", endIn !== null ? "grid-cols-3" : "grid-cols-2")}>
                   {[
-                    { label: tx("คาบที่เหลือ"), value: `${snap.sessionsLeft} ${tx("คาบ")}`, note: `${+(snap.minutesLeft / 60).toFixed(1)} ${tx("ชม.")}`, cls: "" },
-                    { label: tx("เข้าเรียน"), value: snap.attendance.rate === null ? "-" : `${Math.round(snap.attendance.rate * 100)}%`, note: snap.attendance.rate === null ? "" : `${tx("ลา")} ${snap.attendance.leave} ${tx("คาบ")}`, cls: "" },
-                    ...(endIn !== null ? [{ label: tx("คอร์สหมดใน"), value: endIn === 0 ? tx("วันนี้") : `${endIn} ${tx("วัน")}`, note: courseList.find((c) => c.id === kidEnd?.courseId)?.name ?? "", cls: endIn <= 3 ? "text-danger-ink" : endIn <= 7 ? "text-warning-ink" : "" }] : []),
+                    { label: tx("คาบที่เหลือ"), value: `${snap.sessionsLeft}`, cls: "" },
+                    { label: tx("เข้าเรียน"), value: snap.attendance.rate === null ? "-" : `${Math.round(snap.attendance.rate * 100)}%`, cls: "" },
+                    ...(endIn !== null ? [{ label: tx("คอร์สหมดใน (วัน)"), value: endIn === 0 ? tx("วันนี้") : `${endIn}`, cls: endIn <= 3 ? "text-danger-ink" : endIn <= 7 ? "text-warning-ink" : "" }] : []),
                   ].map((r) => (
-                    <li key={r.label} className="flex min-h-10 items-center gap-2 py-1">
-                      <span className="shrink-0 text-muted-foreground">{r.label}</span>
-                      <span className="min-w-0 flex-1 truncate text-right text-xs text-muted-foreground">{r.note}</span>
-                      <span className={cn("w-16 shrink-0 text-right font-semibold tabular-nums", r.cls)}>{r.value}</span>
-                    </li>
+                    <div key={r.label} className="min-w-0 px-3 first:pl-0 last:pr-0">
+                      <dd className={cn("text-2xl leading-tight font-light tabular-nums", r.cls)}>{r.value}</dd>
+                      <dt className="truncate text-xs text-muted-foreground">{r.label}</dt>
+                    </div>
                   ))}
-                </ul>
+                </dl>
+                {/* what else to know about this child — a row only when it is true */}
+                {(() => {
+                  const Row = ({ icon, label, note, value, bad, warn }: { icon: React.ReactNode; label: string; note?: string; value?: string; bad?: boolean; warn?: boolean }) => (
+                    <li className="flex min-h-10 items-center gap-2.5 py-1">
+                      {icon}
+                      <span className="min-w-0 flex-1 truncate">{label}{note && <span className={cn("ml-1.5 text-xs", bad ? "text-danger-ink" : "text-muted-foreground")}>{note}</span>}</span>
+                      {value && <span className={cn("shrink-0 font-semibold tabular-nums", bad && "text-danger-ink", warn && "text-warning-ink")}>{value}</span>}
+                    </li>
+                  )
+                  const dot = (Ic: React.ElementType) => <span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><Ic className="size-3" /></span>
+                  const canBill = can(me, "billing.view")
+                  const pending = canBill ? allInvoices.filter((i) => i.studentId === k.id && !!invoiceNextStep(i)).length : 0
+                  const csOpen = sessionCredits.filter((c) => c.studentId === k.id && c.status === "open")
+                  const csSum = creditTotal(csOpen)
+                  const late = worst?.days != null && worst.days < 0
+                  const leave = activeLeave(k.id, today, leaves)
+                  const next = snap.next?.session
+                  const rows = [
+                    canBill && owedCc.length > 0 && <Row key="cc" icon={<CreditTag className="shrink-0" />} label={tx("เรียนก่อนจ่าย")} bad={late} warn={!late} value={fmtMoney(owedCc.reduce((m, e) => m + (e.credit?.amount ?? 0), 0))}
+                      note={worst?.days == null ? tx("ยังไม่มีกำหนด") : late ? tx("เลย {0} วัน", [-worst.days]) : tx("อีก {0} วัน", [worst.days])} />,
+                    canBill && csOpen.length > 0 && <Row key="cs" icon={<CreditTag kind="cs" className="shrink-0" />} label="Credit Session" note={`${csSum.sessions} ${tx("คาบ")}`} value={fmtMoney(csSum.money)} warn />,
+                    pending > 0 && <Row key="inv" icon={dot(ReceiptIcon)} label={tx("ใบแจ้งหนี้รอดำเนินการ")} value={tx("{0} ใบ", [pending])} warn />,
+                    leave && <Row key="leave" icon={dot(PlaneIcon)} label={tx("ลาพักยาว")} note={`${fmtDate(leave.from)} – ${fmtDate(leave.to)}`} />,
+                    next && <Row key="next" icon={dot(CalendarClockIcon)} label={tx("คาบถัดไป")} value={`${fmtDate(next.date)} · ${next.start}`} note={next.subject} />,
+                    k.note && <li key="note" className="flex min-h-10 items-center gap-2.5 py-1"><span className="grid size-5 shrink-0 place-items-center rounded-full bg-warning-soft text-warning-ink"><StickyNoteIcon className="size-3" /></span><span className="min-w-0 flex-1 truncate">{k.note}</span></li>,
+                  ].filter(Boolean)
+                  return rows.length > 0 ? <ul className="divide-y text-sm">{rows}</ul> : null
+                })()}
                 <FormSnapshot rows family={family} studentId={k.id} actions={formActions} />
               </Box>
             )
