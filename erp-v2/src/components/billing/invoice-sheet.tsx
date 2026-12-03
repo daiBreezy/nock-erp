@@ -452,10 +452,6 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
         {noBank && ["draft", "pending_approval", "approved"].includes(inv.status) && (
           <p className="flex items-start gap-2 rounded-xl bg-danger-soft/50 p-2.5 text-xs text-danger-ink"><AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0" />{noBank} {inv.status === "draft" ? "· ใบร่างนี้จะใช้บัญชีใหม่โดยอัตโนมัติเมื่อบัญชีมาถึง" : "· ใบนี้ถูกหยุดไว้ — กลับมาทำต่อได้เมื่อบัญชีมาถึง"}</p>
         )}
-        {ccOfInvoice.length > 0 && inv.status !== "void" && (
-          <p className="flex items-center gap-2 rounded-xl bg-muted/50 p-2.5 text-xs"><CreditTag kind="cc" />
-            <span><span className="font-medium">เรียนก่อนจ่าย (CC)</span> — {ccOwing.length > 0 ? `นักเรียนเข้าเรียนไปแล้ว ${ccOfInvoice.length} คอร์ส ยังไม่ได้ชำระ` : "นักเรียนเข้าเรียนก่อนจ่าย และชำระครบแล้ว"}{ccDue ? ` · ${ccDue.text}` : ""}{ccCase && ` · ${CC_STATE_LABEL[ccCase.credit!.state!]}`}{ccCase?.credit?.state === "writeoff_pending" && !canApproveWriteOff(me, writeOffRequester(ccCase)) && ` ${tx("— ต้องให้ผู้จัดการอีกคน (ไม่ใช่ผู้ขอ) อนุมัติ")}`}</span></p>
-        )}
         {inv.status === "void" && <p className="rounded-lg bg-danger-soft/60 p-3 text-sm text-danger-ink">ยกเลิกแล้ว: {inv.voidReason}</p>}
         {/* Billing info as an accordion (owner 2026-11-05): Student · Promotion · Course · Advance · Bus · Summary */}
         {/* the message to the parent (owner 2026-11-05): remembered per student — the last one comes back on the next invoice, editable until it is sent */}
