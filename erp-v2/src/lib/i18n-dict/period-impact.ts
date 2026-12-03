@@ -58,6 +58,7 @@ export const PERIOD_IMPACT: Record<string, Entry> = {
   "ไม่อนุมัติหนี้เสีย": { en: "Bad-debt write-off rejected", ja: "貸倒れを却下" },
   "เรียนก่อน เก็บเงินทีหลัง (Credit Course)": { en: "Study now, pay later (Credit Course)", ja: "先に受講・後払い (Credit Course)" },
   "เริ่มเรียน {0}{1}": { en: "Started {0}{1}", ja: "開始 {0}{1}" },
+  "คอร์สหมดใน": { en: "Course ends in", ja: "コース終了まで" },
   "คาบ": { en: "sessions", ja: "コマ" },
   "เลือก Credit นี้": { en: "Select this Credit", ja: "この Credit を選択" },
   "เลือกแล้ว {0} คาบ · {1}": { en: "{0} sessions selected · {1}", ja: "{0} コマ選択 · {1}" },

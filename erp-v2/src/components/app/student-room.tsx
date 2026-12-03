@@ -45,6 +45,11 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
   const [openSession, setOpenSession] = useState<ID | null>(null)
   const snap = familySnapshot({ kids: [stu], ents, invoices, leaves, sessions, attendance, classes, today, now, renewalDays })
   const hours = +(snap.minutesLeft / 60).toFixed(1)
+  // owner 2026-12-03: the 3rd KPI — how soon the nearest running course ends (hidden when nothing is running)
+  const courseList = useStore((s) => s.courses)
+  const soonest = mergeSameCourse(ents.filter((e) => e.studentId === stu.id && e.to >= today)).sort((x, y) => x.to.localeCompare(y.to))[0]
+  const endIn = soonest ? Math.max(0, daysBetween(today, soonest.to)) : null
+  const endTone: Tone = endIn === null ? "gray" : endIn <= 3 ? "red" : endIn <= 7 ? "amber" : "sky"
   const a = snap.attendance
   const csOpen = useStore((s) => s.sessionCredits ?? []).filter((c) => c.studentId === stu.id && c.status === "open")
   const csSum = creditTotal(csOpen)
@@ -61,13 +66,15 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
 
   return (
     <div className="@container space-y-6">
-      <div className={cn("grid gap-2.5", "grid-cols-2")}>
+      <div className={cn("grid gap-2.5", soonest ? "grid-cols-3" : "grid-cols-2")}>
         <SoftStat icon={UserCheckIcon} label={tx("เข้าเรียน")} tone="green" value={a.rate === null ? "-" : `${Math.round(a.rate * 100)}%`} sub={a.rate === null ? null : `${tx("ลา")} ${a.leave} ${tx("คาบ")}`}>
           {rateLine.length > 1 && <Spark values={rateLine} />}
         </SoftStat>
         <SoftStat icon={GraduationCapIcon} label={tx("คาบที่เหลือ")} tone="sky" value={`${snap.sessionsLeft} ${tx("คาบ")}`} sub={`${hours} ${tx("ชม.")}`}>
           {covered.length > 0 && <ShareBar share={doneShare} />}
         </SoftStat>
+        {soonest && <SoftStat icon={CalendarClockIcon} label={tx("คอร์สหมดใน")} tone={endTone} strong={endTone === "red"} value={endIn === 0 ? tx("วันนี้") : `${endIn} ${tx("วัน")}`}
+          sub={courseList.find((c) => c.id === soonest.courseId)?.name ?? tx("คอร์ส")} onClick={() => onGoto("class")} />}
       </div>
 
       {/* owner 2026-12-03: every topic in a two-column grid — Next class | Courses, Finance | Exam, Notes; a hidden box simply lets the next one move up */}
@@ -191,13 +198,21 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
             return (
               <li key={s.id} className={cn("flex min-h-10 flex-col justify-center py-1", isPast(s) && "opacity-55")}>
                 {/* owner 2026-12-03 rule: a list lines up in COLUMNS — fixed widths, so every row starts each column at the same x */}
-                <button type="button" onClick={() => onOpen(s.id)} className="grid w-full grid-cols-[0.5rem_1.5rem_5rem_minmax(0,1fr)] items-center gap-2 rounded-md px-1 py-1 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40">
+                <button type="button" onClick={() => onOpen(s.id)} className="grid w-full grid-cols-[0.5rem_1.5rem_7.25rem_minmax(0,1fr)] items-center gap-2 rounded-md px-1 py-1 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40">
                   <span className={cn("size-2 rounded-full", subjectColor(s.subject).bar)} />
                   <span className="text-xs text-muted-foreground">{weekdayShort(weekdayOf(s.date))}</span>
-                  <span className={cn("truncate", s.id === nextId ? "font-semibold" : "font-medium")}>{s.subject}</span>
                   <span className="tabular-nums text-muted-foreground">{s.start}–{endTime(s.start, s.minutes)}</span>
+                  {/* owner 2026-12-03: day · time on the left, subject on the right with a note icon in front (fixed slot) — hover for the note */}
+                  <span className="flex min-w-0 items-center justify-end gap-1.5">
+                    {notes.length > 0 && (
+                      <HoverCard>
+                        <HoverCardTrigger render={<span role="img" aria-label={tx("โน้ต")} className="grid size-5 shrink-0 place-items-center rounded-full bg-warning-soft text-warning-ink" />}><StickyNoteIcon className="size-3" /></HoverCardTrigger>
+                        <HoverCardContent className="w-64 space-y-1 text-xs">{notes.map((n, i) => <p key={i}>{n}</p>)}</HoverCardContent>
+                      </HoverCard>
+                    )}
+                    <span className={cn("truncate", s.id === nextId ? "font-semibold" : "font-medium")}>{s.subject}</span>
+                  </span>
                 </button>
-                {notes.map((n, i) => <p key={i} className="mt-1 ml-5 rounded-lg bg-warning-soft/60 px-2 py-1 text-xs text-warning-ink">{n}</p>)}
               </li>
             )
           })} />
