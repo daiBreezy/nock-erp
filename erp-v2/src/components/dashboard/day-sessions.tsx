@@ -72,7 +72,7 @@ export function DaySessions({ todays, now, attendance, mineOnly, onOpen, bare }:
  * list. Same grey for every card; the OUTLINE's strength is the state: coming up = light · running = strong · over = faint (+ faded). The ring is drawn
  * inset so the scroll strip never clips it.
  */
-function SessionCard({ s, now, attendance, onOpen, students }: { s: Session; now: Date; attendance: Attendance[]; onOpen: () => void; /** owner 2026-12-01 (draft): the Calendar's FULL block — the students listed under the header */ students?: boolean }) {
+export function SessionCard({ s, now, attendance, onOpen, students, className, footer }: { s: Session; now: Date; attendance: Attendance[]; onOpen: () => void; /** width etc. when the card is used outside the Dashboard strip (the student room) */ className?: string; /** extra rows inside the card, under the teacher line (the student room: that student's notes for this class) */ footer?: React.ReactNode; /** owner 2026-12-01 (draft): the Calendar's FULL block — the students listed under the header */ students?: boolean }) {
   const allSessions = useStore((st) => st.sessions)
   const me = useStore((st) => st.me())
   const tone = subjectColor(s.subject)
@@ -92,7 +92,7 @@ function SessionCard({ s, now, attendance, onOpen, students }: { s: Session; now
       {...(students ? {} : { role: "button", tabIndex: 0, onClick: onOpen, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen() } } })}
       // the outline is an `outline` drawn just INSIDE the edge (negative offset): it is painted above the card's children, so the divider line of the
       // bottom row can no longer run over it (a box-shadow ring sits under its children)
-      className={cn("w-64 shrink-0 snap-start overflow-hidden rounded-2xl transition focus-visible:outline-2 focus-visible:outline-foreground/40",
+      className={cn("w-64 shrink-0 snap-start overflow-hidden rounded-2xl transition focus-visible:outline-2 focus-visible:outline-foreground/40", className,
       students ? "hover:brightness-95" : "cursor-pointer",
       // owner 2026-12-01 (draft cards): the card wears its SUBJECT's soft colour; the state is told by the outline and how strong the background is —
       // coming up = pale background + thin outline + soft shadow · running = deeper background + thick dark outline + stronger shadow · over = pale, faded, no shadow
@@ -105,6 +105,7 @@ function SessionCard({ s, now, attendance, onOpen, students }: { s: Session; now
         room={<RoomLine sessions={[s]} classes={klass ? [klass] : []} clash={[]} inCell noCoTeacher />} />
       {/* who teaches it (check-in is automatic now — everyone counts as present — so no check-in count here) */}
       {!students && <div className="border-t px-3 py-1.5 text-xs text-muted-foreground"><span className="block truncate">{[s.teacherId, ...s.coTeacherIds].map((id) => nm(L.teacher(id).label)).join(" · ")}</span></div>}
+      {footer}
     </div>
   )
 }

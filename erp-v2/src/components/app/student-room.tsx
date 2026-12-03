@@ -4,6 +4,7 @@ import { useId, useState } from "react"
 import { ArrowRightIcon, CalendarClockIcon, CheckCheckIcon, CreditCardIcon, FileTextIcon, GraduationCapIcon, NotebookPenIcon, ReceiptIcon, StickyNoteIcon, TrendingUpIcon, UserCheckIcon } from "lucide-react"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { SessionSheet } from "@/components/app/session-sheet"
+import { SessionCard } from "@/components/dashboard/day-sessions"
 import { Button } from "@/components/ui/button"
 import { daysBetween, endTime, fmtDate, fmtMoney, toDateStr } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
@@ -149,6 +150,7 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
   const sessions = useStore((s) => s.sessions)
   const staff = useStore((s) => s.staff)
   const calendarNotes = useStore((s) => s.calendarNotes)
+  const attendance = useStore((s) => s.attendance)
   const now = useNow(60_000)
   const up = sessions.filter((x) => x.studentIds.includes(stu.id) && !x.cancelled && x.date >= today && !x.trial && sessionState(x, now) === "upcoming").sort((p, q) => (p.date + p.start).localeCompare(q.date + q.start))
   // owner 2026-12-03: a day can hold several classes — show EVERY class of the next day, not only the first
@@ -165,20 +167,16 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
       {!day ? <Empty>ยังไม่มีคาบข้างหน้า</Empty> : (
         <>
           <p className="text-2xl font-light tabular-nums">{fmtDate(day, { weekday: true })} <span className="text-sm font-normal text-muted-foreground">· {away === 0 ? tx("วันนี้") : tx("อีก {0} วัน", [away])}{todays.length > 1 && <> · {tx("{0} คาบ", [todays.length])}</>}</span></p>
-          <ul className="space-y-1.5">
+          {/* each class of that day is the Dashboard's own session card (several classes = several cards) */}
+          <div className="grid gap-2.5">
             {todays.map((s) => {
               const notes = notesOf(s)
               return (
-                <li key={s.id}>
-                  <button type="button" onClick={() => onOpen(s.id)} className="block w-full rounded-xl px-2 py-1.5 text-left outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/40">
-                    <p className="flex items-baseline gap-2 text-sm"><span className="font-semibold tabular-nums">{s.start}–{endTime(s.start, s.minutes)}</span><span className="min-w-0 truncate">{s.subject}</span></p>
-                    {names(s) && <p className="truncate text-xs text-muted-foreground">{tx("ครู")} {names(s)}</p>}
-                    {notes.map((n, i) => <p key={i} className="mt-1 flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1 text-xs text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3 shrink-0" />{n}</p>)}
-                  </button>
-                </li>
+                <SessionCard key={s.id} s={s} now={now} attendance={attendance} onOpen={() => onOpen(s.id)} className="w-full"
+                  footer={notes.length > 0 ? <ul className="space-y-1 border-t px-3 py-2">{notes.map((n, i) => <li key={i} className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1 text-xs text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3 shrink-0" />{n}</li>)}</ul> : undefined} />
               )
             })}
-          </ul>
+          </div>
         </>
       )}
     </Box>
