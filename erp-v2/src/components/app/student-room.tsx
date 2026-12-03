@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useState } from "react"
-import { ArrowRightIcon, CalendarClockIcon, ChevronDownIcon, ChevronUpIcon, CreditCardIcon, FileTextIcon, GraduationCapIcon, NotebookPenIcon, ReceiptIcon, StickyNoteIcon, TrendingUpIcon, UserCheckIcon } from "lucide-react"
+import { ArrowRightIcon, CalendarClockIcon, ChevronDownIcon, ChevronUpIcon, CircleCheckIcon, RefreshCwIcon, CreditCardIcon, FileTextIcon, GraduationCapIcon, NotebookPenIcon, ReceiptIcon, StickyNoteIcon, TrendingUpIcon, UserCheckIcon } from "lucide-react"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
@@ -131,19 +131,19 @@ function ShareBar({ share }: { share: number }) {
 }
 
 /** one snapshot section (owner 2026-12-03: no card): a title, ONE big number, then the list under it. `quiet` = a secondary section (exam · note) */
-function Box({ icon: Icon, title, big, unit, onAll, children, quiet, className }: { className?: string; icon: React.ComponentType<{ className?: string }>; title: string; /** the headline number */ big?: React.ReactNode; /** small text after the number */ unit?: React.ReactNode; onAll?: () => void; children?: React.ReactNode; quiet?: boolean }) {
+function Box({ icon: Icon, title, big, unit, onAll, children, quiet, className, tone }: { className?: string; /** colours the icon + the big number: the section is something to ACT on (money), not just to read */ tone?: "danger" | "warning"; icon: React.ComponentType<{ className?: string }>; title: string; /** the headline number */ big?: React.ReactNode; /** small text after the number */ unit?: React.ReactNode; onAll?: () => void; children?: React.ReactNode; quiet?: boolean }) {
   const Head = onAll ? "button" : "div"
   return (
     <section className={cn("flex min-w-0 flex-col gap-3 border-t pt-6 pb-6", className)}>
       {/* owner 2026-12-03: the WHOLE header bar is the click target (not just the arrow) */}
       <Head {...(onAll ? { type: "button" as const, onClick: onAll, title: tx("ดูทั้งหมด"), "aria-label": `${tx(title)} · ${tx("ดูทั้งหมด")}` } : {})}
         className={cn("flex items-center gap-2 text-left", onAll && "-mx-2 -my-1.5 w-[calc(100%+1rem)] cursor-pointer rounded-lg px-2 py-1.5 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40")}>
-        <Icon className="size-4 shrink-0 text-muted-foreground" />
-        <h3 className={cn("min-w-0 truncate text-sm", quiet ? "font-medium text-muted-foreground" : "font-semibold")}>{tx(title)}</h3>
+        <Icon className={cn("size-4 shrink-0", tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning-ink" : "text-muted-foreground")} />
+        <h3 className={cn("min-w-0 truncate text-sm", quiet ? "font-medium text-muted-foreground" : "font-semibold", tone === "danger" && "text-danger-ink", tone === "warning" && "text-warning-ink")}>{tx(title)}</h3>
         <span className="flex-1" />
         {onAll && <ArrowRightIcon className="size-3.5 shrink-0 text-muted-foreground" />}
       </Head>
-      {big != null && <p className="flex items-baseline gap-2"><span className="text-5xl leading-none font-light tabular-nums">{big}</span>{unit != null && <span className="flex min-w-0 flex-1 items-baseline gap-2 truncate text-sm text-muted-foreground">{unit}</span>}</p>}
+      {big != null && <p className="flex items-baseline gap-2"><span className={cn("text-5xl leading-none font-light tabular-nums", tone === "danger" && "text-danger-ink", tone === "warning" && "text-warning-ink")}>{big}</span>{unit != null && <span className="flex min-w-0 flex-1 items-baseline gap-2 truncate text-sm text-muted-foreground">{unit}</span>}</p>}
       {children}
     </section>
   )
@@ -227,20 +227,21 @@ function FinanceBox({ stu, owed, paused, csOpenCount, csSum, onAll }: { stu: Stu
   const late = worst?.days != null && worst.days < 0
   // owner 2026-12-03: nothing owed = nothing to show — the box is hidden instead of saying "all clear"
   if (owed.length === 0 && csOpenCount === 0 && pending === 0 && !paused) return null
-  const Row = ({ icon, label, note, value, bad }: { icon: React.ReactNode; label: string; note?: string; value: string; bad?: boolean }) => (
+  const Row = ({ icon, label, note, value, bad, warn }: { icon: React.ReactNode; label: string; note?: string; value: string; bad?: boolean; warn?: boolean }) => (
     <li className="flex min-h-10 items-center gap-2.5 py-1">
       {icon}
       <span className="min-w-0 flex-1 truncate">{label}{note && <span className={cn("ml-1.5 text-xs", bad ? "text-danger-ink" : "text-muted-foreground")}>{note}</span>}</span>
-      <span className={cn("shrink-0 font-semibold tabular-nums", bad && "text-danger-ink")}>{value}</span>
+      <span className={cn("shrink-0 font-semibold tabular-nums", bad && "text-danger-ink", warn && "text-warning-ink")}>{value}</span>
     </li>
   )
   return (
-    <Box icon={ReceiptIcon} title="การเงิน" onAll={onAll} big={owed.length + csOpenCount + pending} unit={tx("รายการ")}>
+    <Box icon={ReceiptIcon} title="การเงิน" onAll={onAll} big={owed.length + csOpenCount + pending} tone={late ? "danger" : "warning"}
+      unit={<><span>{tx("รายการ")}</span><span className={cn("truncate font-medium", late ? "text-danger-ink" : "text-warning-ink")}>· {tx("ต้องจัดการ")}</span></>}>
       <ul className="divide-y text-sm">
-        {owed.length > 0 && <Row icon={<CreditTag className="shrink-0" />} label={tx("เรียนก่อนจ่าย")} bad={late} value={fmtMoney(owed.reduce((m, e) => m + (e.credit?.amount ?? 0), 0))}
+        {owed.length > 0 && <Row icon={<CreditTag className="shrink-0" />} label={tx("เรียนก่อนจ่าย")} bad={late} warn={!late} value={fmtMoney(owed.reduce((m, e) => m + (e.credit?.amount ?? 0), 0))}
           note={worst?.days == null ? tx("ยังไม่มีกำหนด") : late ? tx("เลย {0} วัน", [-worst.days]) : tx("อีก {0} วัน", [worst.days])} />}
-        {csOpenCount > 0 && <Row icon={<CreditTag kind="cs" className="shrink-0" />} label="Credit Session" note={`${csSum.sessions} ${tx("คาบ")}`} value={fmtMoney(csSum.money)} />}
-        {pending > 0 && <Row icon={<span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><ReceiptIcon className="size-3" /></span>} label={tx("ใบแจ้งหนี้รอดำเนินการ")} value={tx("{0} ใบ", [pending])} />}
+        {csOpenCount > 0 && <Row icon={<CreditTag kind="cs" className="shrink-0" />} label="Credit Session" note={`${csSum.sessions} ${tx("คาบ")}`} value={fmtMoney(csSum.money)} warn />}
+        {pending > 0 && <Row icon={<span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><ReceiptIcon className="size-3" /></span>} label={tx("ใบแจ้งหนี้รอดำเนินการ")} value={tx("{0} ใบ", [pending])} warn />}
         {paused && <li className="text-xs text-warning-ink">{tx("จ่ายแล้วแต่ยังพักเรียนอยู่ — ไปคืนสิทธิ์เข้าเรียน")}</li>}
       </ul>
     </Box>
@@ -274,10 +275,11 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
               <HoverCardTrigger render={<li className="flex min-h-10 flex-col justify-center py-1" />}>
                 <div className="flex items-center gap-2">
                   <span className="min-w-0 flex-1 truncate font-medium">{courseName}</span>
-                  {e.credit && !e.invoiceId && <CreditTag className="shrink-0" />}
+                  {/* fixed slots (list-alignment rule): CC icon · status icon sit at the same x on every row */}
+                  <span className="grid size-5 shrink-0 place-items-center">{e.credit && !e.invoiceId && <CreditTag />}</span>
                   {renewal
-                    ? <button type="button" disabled={!canRenew} onClick={() => setRenewing(e.id)} title={canRenew ? tx("ต่ออายุ") : undefined} className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><Pill tone="amber" className={canRenew ? "hover:brightness-95" : undefined}>Renewal</Pill></button>
-                    : <Pill tone="green" className="shrink-0">{tx("กำลังเรียน")}</Pill>}
+                    ? <button type="button" disabled={!canRenew} onClick={() => setRenewing(e.id)} title={canRenew ? `Renewal — ${tx("ต่ออายุ")}` : "Renewal"} aria-label="Renewal" className="grid size-5 shrink-0 place-items-center rounded-full bg-warning-soft text-warning-ink outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-default disabled:hover:brightness-100"><RefreshCwIcon className="size-3" /></button>
+                    : <span title={tx("กำลังเรียน")} aria-label={tx("กำลังเรียน")} role="img" className="grid size-5 shrink-0 place-items-center rounded-full bg-success-soft text-success-ink"><CircleCheckIcon className="size-3" /></span>}
                 </div>
                 <p className="text-xs tabular-nums text-muted-foreground">{used}/{covered.length} {tx("คาบ")} · <span className={daysLeftTone(daysLeft)}>{tx("อีก {0} วัน", [daysLeft])}</span></p>
               </HoverCardTrigger>
