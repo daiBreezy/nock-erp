@@ -19,7 +19,7 @@ import { invoiceTotals } from "@/domain/rules/billing"
 import { PACKAGE_LEGEND, PackageBadge } from "@/components/app/package-badge"
 import { can } from "@/domain/rules/permissions"
 import { gradeRanges, PACKAGE_LABEL } from "@/domain/rules/settings"
-import { matchesPeriod, PeriodCell, PeriodTag, usePeriodFilterOptions, usePeriods } from "@/components/app/period-tag"
+import { matchesPeriod, PeriodCell, usePeriodFilterOptions, usePeriods } from "@/components/app/period-tag"
 import type { Course, ID, PriceUnit } from "@/domain/types"
 import { useBranch, useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
@@ -110,7 +110,7 @@ export default function CoursesPage() {
     { id: "subject", label: "วิชา", width: "120px", sort: "subject", cell: (c) => <div className="flex gap-1">{c.subjects.map((x) => <span key={x} className={cn("rounded-full px-2 py-0.5 text-xs font-medium", subjectColor(x).chip)}>{x}</span>)}</div> },
     { id: "name", label: "ชื่อคอร์ส", width: "200px", sort: "name", required: true, cell: (c) => (
       <span className="flex flex-col leading-tight">
-        <span className="flex items-center gap-1.5"><span className="font-medium">{c.name}</span>{c.periodId && <PeriodTag periodId={c.periodId} />}{c.archived && <Pill tone="gray">เก็บเข้าคลัง</Pill>}</span>
+        <span className="flex items-center gap-1.5"><span className="font-medium">{c.name}</span>{c.archived && <Pill tone="gray">เก็บเข้าคลัง</Pill>}</span>
         {c.from && <span className="text-xs tabular-nums text-muted-foreground">{fmtDate(c.from, { year: true })}{c.to && ` – ${fmtDate(c.to, { year: true })}`}</span>}
       </span>
     ) },
