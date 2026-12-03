@@ -77,11 +77,11 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
           sub={owed.length ? worst?.text : csOpen.length ? "Credit Session" : null} onClick={() => onGoto("billing")} />}
       </div>
 
-      {/* owner 2026-12-03: every topic in a two-column grid — Next class | Finance, Courses | Exam, Notes; a hidden box simply lets the next one move up */}
+      {/* owner 2026-12-03: every topic in a two-column grid — Next class | Courses, Finance | Exam, Notes; a hidden box simply lets the next one move up */}
       <div className="-mb-6 grid @lg:grid-cols-2 @lg:[&>*:nth-child(odd)]:pr-6 @lg:[&>*:nth-child(even)]:border-l @lg:[&>*:nth-child(even)]:pl-6">
         <NextClassBox stu={stu} today={today} onOpen={setOpenSession} onAll={() => onGoto("class")} />
-        <FinanceBox stu={stu} owed={owed} paused={paused} csOpenCount={csOpen.length} csSum={csSum} onAll={() => onGoto("billing")} />
         <CoursesBox stu={stu} ents={ents} today={today} onAll={() => onGoto("class")} />
+        <FinanceBox stu={stu} owed={owed} paused={paused} csOpenCount={csOpen.length} csSum={csSum} onAll={() => onGoto("billing")} />
         <ExamBox stu={stu} onAll={() => onGoto("exam")} />
         <NotesBox stu={stu} onAll={() => onGoto("note")} />
       </div>
