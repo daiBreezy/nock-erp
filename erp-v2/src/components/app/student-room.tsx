@@ -78,10 +78,11 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
           sub={owed.length ? worst?.text : csOpen.length ? "Credit Session" : null} onClick={() => onGoto("billing")} />}
       </div>
 
-      <NextClassBox stu={stu} today={today} onOpen={setOpenSession} onAll={() => onGoto("class")} />
-      <FinanceBox stu={stu} owed={owed} paused={paused} csOpenCount={csOpen.length} csSum={csSum} onAll={() => onGoto("billing")} />
-      <CoursesBox stu={stu} ents={ents} today={today} onAll={() => onGoto("class")} />
+      {/* owner 2026-12-03: every topic in a two-column grid — Next class | Finance, Courses | Exam, Notes; a hidden box simply lets the next one move up */}
       <div className="grid gap-x-8 gap-y-6 @lg:grid-cols-2">
+        <NextClassBox stu={stu} today={today} onOpen={setOpenSession} onAll={() => onGoto("class")} />
+        <FinanceBox stu={stu} owed={owed} paused={paused} csOpenCount={csOpen.length} csSum={csSum} onAll={() => onGoto("billing")} />
+        <CoursesBox stu={stu} ents={ents} today={today} onAll={() => onGoto("class")} />
         <ExamBox stu={stu} onAll={() => onGoto("exam")} />
         <NotesBox stu={stu} onAll={() => onGoto("note")} />
       </div>
@@ -173,7 +174,7 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
       {!day ? <Empty>ยังไม่มีคาบข้างหน้า</Empty> : (
         <>
           {/* each class of that day is the Dashboard's own session card (several classes = several cards) */}
-          <div className="grid grid-cols-[repeat(3,minmax(0,13rem))] gap-2.5">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,13rem))] gap-2.5">
             {todays.map((s) => {
               const notes = notesOf(s)
               return (
@@ -233,7 +234,7 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
   return (
     <Box icon={GraduationCapIcon} title="คอร์สที่เรียน" onAll={onAll}>
       {current.length === 0 && <Empty>ไม่มีคอร์สที่ใช้อยู่</Empty>}
-      <div className="grid grid-cols-[repeat(3,minmax(0,13rem))] gap-2.5">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,13rem))] gap-2.5">
         {current.map((e) => {
           const covered = sessions.filter((x) => Att.packageCovers(e, x) && x.studentIds.includes(stu.id) && !x.cancelled)
           const left = Math.max(0, covered.length - attendance.filter((m) => m.studentId === stu.id && covered.some((x) => x.id === m.sessionId)).length)
