@@ -60,6 +60,7 @@ export const PERIOD_IMPACT: Record<string, Entry> = {
   "เริ่มเรียน {0}{1}": { en: "Started {0}{1}", ja: "開始 {0}{1}" },
   "คอร์สหมดใน": { en: "Course ends in", ja: "コース終了まで" },
   "แก้ไขข้อมูลนักเรียน": { en: "Edit student details", ja: "生徒情報を編集" },
+  "ให้ใคร?": { en: "For whom?", ja: "誰に？" },
   "คาบ": { en: "sessions", ja: "コマ" },
   "เลือก Credit นี้": { en: "Select this Credit", ja: "この Credit を選択" },
   "เลือกแล้ว {0} คาบ · {1}": { en: "{0} sessions selected · {1}", ja: "{0} コマ選択 · {1}" },

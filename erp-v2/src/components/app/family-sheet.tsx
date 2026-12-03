@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { ContactJump } from "@/components/app/contact-jump"
-import { ArchiveIcon, ArchiveRestoreIcon, CakeIcon, ChevronDownIcon, ReceiptIcon, SmartphoneIcon, Trash2Icon, UsersIcon, UsersRoundIcon, PencilIcon, UserPlusIcon } from "lucide-react"
+import { ArchiveIcon, ArchiveRestoreIcon, CakeIcon, ChevronDownIcon, ReceiptIcon, SmartphoneIcon, Trash2Icon, UsersIcon, UsersRoundIcon, PencilIcon, UserPlusIcon, CreditCardIcon } from "lucide-react"
 import { ParentPreview } from "@/components/parent/parent-preview"
 import { tx } from "@/lib/i18n"
 import { ActivityTab } from "@/components/dashboard/activity-box"
@@ -21,6 +21,8 @@ import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { FamilyBillingTab, FamilyClassTab, FamilyOverview, FamilyNotesTab } from "@/components/app/family-tabs"
 import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { can } from "@/domain/rules/permissions"
+import { creditCourseOn } from "@/domain/rules/credit"
+import { CreditCourseDialog } from "@/components/billing/credit-course-dialog"
 import { EntityPanel, PanelBody, PanelFooter, PanelForm, PanelMore } from "./form-shell"
 import { FamilyForm, type FamilyFormOnly } from "./family-form"
 import { FamilyEditItems, type EditTarget } from "./family-edit-menu"
@@ -83,6 +85,8 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
   const newKids = kids.filter((k) => !k.archived && isNewcomer(k.id, allInvoices))
   const [parentApp, setParentApp] = useState(false)
   const [archiving, setArchiving] = useState(false)
+  const [ccFor, setCcFor] = useState<ID | null>(null)
+  const ccOn = creditCourseOn(useStore((s) => s.system.settings))
   const lossReasons = useStore((s) => s.system.lossReasons)
   const [deleting, setDeleting] = useState(false)
   const manage = can(me, "family.manage")
@@ -136,7 +140,7 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
                 ]} />
               </SheetHeader>
               <PanelBody>
-                {tab === "overview" && <FamilyOverview family={f} kids={kids} onOpen={setStudentOpen} onGoBilling={() => setTab("billing")} formActions={formActions} />}
+                {tab === "overview" && <FamilyOverview family={f} kids={kids} onOpen={setStudentOpen} onGoBilling={() => setTab("billing")} onGoto={setTab} formActions={formActions} />}
                 {tab === "info" && <FamilyInfoTab f={f} kids={kids} onOpenStudent={setStudentOpen} onAddParent={() => pick({ kind: "newParent" })} onGoBilling={() => setTab("billing")} />}
                 {tab === "billing" && <FamilyBillingTab kids={kids} />}
                 {tab === "courses" && <FamilyClassTab kids={kids} />}
@@ -150,7 +154,9 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
               <PanelFooter>
                 <PanelMore items={[
                   // owner 2026-11-25: “แก้ไข” lives in ⋯ and asks WHO (family details · a guardian · a child) before opening anything
-                  { label: tx("แก้ไข"), icon: PencilIcon, onClick: () => undefined, sub: <FamilyEditItems family={f} kids={kids} onPick={pick} /> },
+                  { label: tx("แก้ไขข้อมูลครอบครัว"), icon: PencilIcon, onClick: () => undefined, sub: <FamilyEditItems family={f} kids={kids} onPick={pick} /> },
+                  // CC: moved here from the overview (owner 2026-12-03: same as the student panel) — asks which child
+                  manage && !f.archived && ccOn && kids.length > 0 && { label: "เพิ่มคอร์ส (Credit)", icon: CreditCardIcon, onClick: () => undefined, sub: <DropdownMenuGroup><DropdownMenuLabel>{tx("ให้ใคร?")}</DropdownMenuLabel>{kids.map((k) => <DropdownMenuItem key={k.id} onClick={() => setCcFor(k.id)}>{k.nickname} · {k.grade}</DropdownMenuItem>)}</DropdownMenuGroup> },
                   { label: "ดูแบบผู้ปกครอง", icon: SmartphoneIcon, onClick: () => setParentApp(true) },
                   manage && !f.archived && { label: "เก็บเข้าคลัง", icon: ArchiveIcon, destructive: true, onClick: () => setArchiving(true) },
                       manage && !f.archived && { label: "ลบถาวร", icon: Trash2Icon, destructive: true, disabled: kids.length > 0, title: kids.length > 0 ? "ครอบครัวนี้มีนักเรียนผูกอยู่ — เก็บเข้าคลังแทน" : undefined, onClick: () => setDeleting(true) },
@@ -183,6 +189,7 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
                   </DropdownMenu>
                 )}
               </PanelFooter>
+              {ccFor && <CreditCourseDialog studentId={ccFor} onClose={() => setCcFor(null)} />}
               <ReasonChipsDialog open={archiving} title={`เก็บครอบครัว “${familyDisplay(f.name)}” เข้าคลัง`} description={tx("ครอบครัวจะหายจากลิสต์ปกติแต่ประวัติยังอยู่ — Inbox ยังคุยกับผู้ปกครองได้ · เอากลับมาได้")}
                 options={reasonsForFamily(lossReasons).map((r) => ({ id: r.id, label: r.label }))} remarkRequiredFor={["lr_other"]} confirmLabel={tx("เก็บเข้าคลัง")} destructive
                 onConfirm={(p) => report(archive(f.id, p.remark ? `${p.label} · ${p.remark}` : p.label), "เก็บครอบครัวเข้าคลังแล้ว")} onClose={() => setArchiving(false)} />

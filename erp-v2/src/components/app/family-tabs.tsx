@@ -1,19 +1,18 @@
 "use client"
 
 import { useState } from "react"
-import { UserRoundPlusIcon, TimerIcon, ChevronRightIcon, CopyIcon, MapPinIcon, MegaphoneIcon, ReceiptIcon, ShieldCheckIcon, StarIcon, StoreIcon, UsersIcon, WalletIcon } from "lucide-react"
+import { CalendarClockIcon, GraduationCapIcon, UserCheckIcon, UserRoundPlusIcon, TimerIcon, ChevronRightIcon, CopyIcon, MapPinIcon, MegaphoneIcon, ReceiptIcon, ShieldCheckIcon, StarIcon, StoreIcon, UsersIcon, WalletIcon } from "lucide-react"
 import { Pill } from "@/components/app/badges"
 import { StudentStatusPill } from "@/components/app/student-status-pill"
 import { NativeSelect } from "@/components/app/native-select"
 import { avatarTone, gradeTone, initial } from "@/components/app/subject-color"
 import { useInvoicesOf, useOwed } from "@/components/billing/invoice-rows"
 import { StudentFacts } from "@/components/app/student-facts"
-import { StudentKpis } from "@/components/app/student-kpis"
-import { Kpi, KpiGroup, kpiMoney } from "@/components/app/kpi"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { LeadHistory } from "@/components/app/lead-history"
 import { familySnapshot, mergeSameCourse } from "@/domain/rules/family-overview"
-import { PackageRow, StudentBilling, StudentClassTab, StudentNotes } from "@/components/app/student-sheet"
+import { StudentBilling, StudentClassTab, StudentNotes } from "@/components/app/student-sheet"
+import { CoursesBox, NextClassBox, NotesBox, SoftStat, type Tone } from "@/components/app/student-room"
 import { Button } from "@/components/ui/button"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { report } from "@/lib/feedback"
@@ -27,8 +26,7 @@ import { tx } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { CreditTag } from "@/components/app/credit-tag"
-import { CreditCourseDialog } from "@/components/billing/credit-course-dialog"
-import { creditCourseOn, creditDue, creditsOwed } from "@/domain/rules/credit"
+import { creditDue, creditsOwed } from "@/domain/rules/credit"
 import { SpanTip } from "@/components/app/span-tip"
 
 /** owner 2026-11-20: a DROPDOWN (not a segmented control) — "everyone" + one entry per child; only when the family has more than one child */
@@ -205,13 +203,14 @@ export function FamilyProfile({ family, kids, onGoBilling }: { family: Family; k
 import { FormSnapshot } from "@/components/forms/form-snapshot"
 import type { FormActions } from "@/components/forms/form-card"
 
-export function FamilyOverview({ family, kids, onOpen, onGoBilling, formActions }: { family: Family; kids: Student[]; onOpen: (id: ID) => void; onGoBilling?: () => void; formActions?: FormActions }) {
+export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, formActions }: { family: Family; kids: Student[]; onOpen: (id: ID) => void; onGoBilling?: () => void; /** the room's boxes open their tab */ onGoto?: (t: "courses" | "notes") => void; formActions?: FormActions }) {
   const families = useStore((s) => s.families)
   const ents = useEntitlements()
   const leaves = useStore((s) => s.leaves)
   const sessions = useStore((s) => s.sessions)
   const attendance = useStore((s) => s.attendance)
   const classes = useStore((s) => s.classes)
+  const courseList = useStore((s) => s.courses)
   const allInvoices = useStore((s) => s.invoices)
   const renewalDays = useStore((s) => s.system.settings.renewalDaysBefore)
   const now = useNow(60_000)
@@ -223,65 +222,62 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, formActions 
   const referrer = family.referredByFamilyId ? families.find((f) => f.id === family.referredByFamilyId) : undefined
   const referred = families.filter((f) => f.referredByFamilyId === family.id && !f.archived)
   const [openSession, setOpenSession] = useState<ID | null>(null)
-  const [ccFor, setCcFor] = useState<ID | null>(null)
   const sessionCredits = useStore((s) => s.sessionCredits)
-  const ccOn = creditCourseOn(useStore((s) => s.system.settings))
   const snapOf = (k: Student) => familySnapshot({ kids: [k], ents, invoices: allInvoices, leaves, sessions, attendance, classes, today, now, renewalDays })
-  const creditCount = familySnapshot({ kids, ents, invoices: allInvoices, leaves, sessions, attendance, classes, today, now, renewalDays }).creditCount
+  const all = familySnapshot({ kids, ents, invoices: allInvoices, leaves, sessions, attendance, classes, today, now, renewalDays })
+  const creditCount = all.creditCount
+  // same three headline numbers as the student's room, over every child (owner 2026-12-03: the family panel follows the student panel's design)
+  const rate = all.attendance.rate
+  const soonest = mergeSameCourse(ents.filter((e) => kids.some((k) => k.id === e.studentId) && e.to >= today)).sort((x, y) => x.to.localeCompare(y.to))[0]
+  const endIn = soonest ? Math.max(0, daysBetween(today, soonest.to)) : null
+  const endTone: Tone = endIn === null ? "gray" : endIn <= 3 ? "red" : endIn <= 7 ? "amber" : "sky"
   if (!kids.length) return <p className="py-4 text-center text-xs text-muted-foreground">{tx("ยังไม่มีลูกในครอบครัวนี้")}</p>
   return (
-    <div className="space-y-4">
-      {/* the money, first: everything received — and, if something is still owed, right in the same card · next to it the referrals (owner 2026-11-20) */}
-      <KpiGroup className="grid grid-cols-2 gap-2">
-        <Kpi variant="tonal" label={tx("ยอดรวมทั้งหมด")} value={kpiMoney(received)} onClick={owed > 0 ? onGoBilling : undefined} go
+    <div className="@container space-y-6">
+      <div className="grid grid-cols-2 gap-2.5 @lg:grid-cols-4">
+        <SoftStat icon={WalletIcon} label={tx("ยอดรวมทั้งหมด")} tone={owed > 0 ? "amber" : "green"} value={fmtMoney(received)} onClick={owed > 0 ? onGoBilling : undefined}
           sub={owed > 0 ? <span className="text-warning-ink">{tx("ค้างชำระ")} {fmtMoney(owed)}{creditCount > 0 && ` · ${tx("Credit ค้าง {0} รายการ", [creditCount])}`}</span> : creditCount > 0 ? tx("Credit ค้าง {0} รายการ", [creditCount]) : tx("ชำระครบแล้ว {0} ใบ", [paidCount])} />
-        <Kpi variant="tonal" label="Referral" value={referred.length > 0 ? `${referred.length} ${tx("ครอบครัว")}` : "-"}
+        <SoftStat icon={UserCheckIcon} label={tx("เข้าเรียน")} tone="green" value={rate === null ? "-" : `${Math.round(rate * 100)}%`} sub={rate === null ? null : `${tx("ลา")} ${all.attendance.leave} ${tx("คาบ")}`} />
+        {soonest ? <SoftStat icon={CalendarClockIcon} label={tx("คอร์สหมดใน")} tone={endTone} strong={endTone === "red"} value={endIn === 0 ? tx("วันนี้") : `${endIn} ${tx("วัน")}`}
+          sub={courseList.find((c) => c.id === soonest.courseId)?.name ?? tx("คอร์ส")} onClick={() => onGoto?.("courses")} /> : <SoftStat icon={GraduationCapIcon} label={tx("คาบที่เหลือ")} tone="sky" value={`${all.sessionsLeft} ${tx("คาบ")}`} />}
+        <SoftStat icon={UsersIcon} label="Referral" tone="gray" muted value={referred.length > 0 ? `${referred.length} ${tx("ครอบครัว")}` : "-"}
           sub={referrer ? `${tx("แนะนำโดย")} ${familyDisplay(referrer.name)}` : referred.length > 0 ? referred.slice(0, 2).map((f) => familyDisplay(f.name)).join(", ") : tx("ยังไม่มีผู้แนะนำ")} />
-      </KpiGroup>
+      </div>
       {/* owner 2026-11-26: forms that went out and are not done yet — gone from here once done (still in ฟอร์มทั้งหมด) */}
       <FormSnapshot family={family} actions={formActions} />
+      {/* the children: one line each (tap = that child's panel) — the CC button now lives in the panel's ⋯ like the student's */}
       <div className="divide-y">
         {kids.map((k) => {
           const mine = ents.filter((e) => e.studentId === k.id)
           const state = studentState(k, mine, leaves.filter((l) => l.studentId === k.id), today, renewalDays)
-          const current = mergeSameCourse(mine.filter((e) => e.to >= today).sort((a, b) => a.to.localeCompare(b.to)))
           const snap = snapOf(k)
+          const owedCc = creditsOwed(k.id, ents, allInvoices)
+          const csN = sessionCredits.filter((c) => c.studentId === k.id && c.status === "open").length
+          const worst = owedCc.map((e) => creditDue(e, allInvoices, today)).sort((a, b) => (a.days ?? 9e9) - (b.days ?? 9e9))[0]
           return (
-            <section key={k.id} className="py-4 first:pt-0">
-              <Button variant="row" size="inline" type="button" onClick={() => onOpen(k.id)} className="flex w-full items-center gap-3 rounded-xl px-1 py-1 text-left text-sm hover:bg-muted/50">
-                <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(k.id))}>{initial(k.nickname)}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5"><span className="font-medium">{k.nickname}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
-                  <span className="block truncate text-xs text-muted-foreground">{k.name}</span>
-                </span>
-                {(() => {
-                  const owedCc = creditsOwed(k.id, ents, allInvoices)
-                  const csN = sessionCredits.filter((c) => c.studentId === k.id && c.status === "open").length
-                  const worst = owedCc.map((e) => creditDue(e, allInvoices, today)).sort((a, b) => (a.days ?? 9e9) - (b.days ?? 9e9))[0]
-                  return <>
-                    {owedCc.length > 0 && <CreditTag kind="cc" hint={worst?.text} />}
-                    {csN > 0 && <span className="inline-flex items-center gap-0.5 text-2xs text-muted-foreground"><CreditTag kind="cs" />×{csN}</span>}
-                  </>
-                })()}
-                {snap.exiting.length > 0 && <Pill tone="amber">{tx("แจ้งออก")}</Pill>}
-                <StudentStatusPill studentId={k.id} status={state.status} />
-                <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-              </Button>
-              {ccOn && <div className="mt-1 flex justify-end"><Button variant="ghost" size="sm" type="button" onClick={() => setCcFor(k.id)}><CreditTag kind="cc" /> {tx("เพิ่ม CC")}</Button></div>}
-              {/* the child's own numbers sit right under the name, full width (owner 2026-11-20) */}
-              <div className="mt-2 space-y-1">
-                <StudentKpis student={k} />
-                {current.length === 0
-                  ? <p className="pt-1 text-xs text-muted-foreground">{tx("ไม่มีคอร์สที่ใช้อยู่")}</p>
-                  : <ul className="divide-y">{current.map((e) => <PackageRow key={e.id} e={e} stu={k} today={today} />)}</ul>}
-              </div>
-            </section>
+            <Button key={k.id} variant="row" size="inline" type="button" onClick={() => onOpen(k.id)} className="flex w-full items-center gap-3 rounded-xl px-1 py-2 text-left text-sm first:pt-1 hover:bg-muted/50">
+              <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(k.id))}>{initial(k.nickname)}</span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5"><span className="font-medium">{k.nickname}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
+                <span className="block truncate text-xs text-muted-foreground">{k.name}</span>
+              </span>
+              {owedCc.length > 0 && <CreditTag kind="cc" hint={worst?.text} />}
+              {csN > 0 && <span className="inline-flex items-center gap-0.5 text-2xs text-muted-foreground"><CreditTag kind="cs" />×{csN}</span>}
+              {snap.exiting.length > 0 && <Pill tone="amber">{tx("แจ้งออก")}</Pill>}
+              <StudentStatusPill studentId={k.id} status={state.status} />
+              <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+            </Button>
           )
         })}
       </div>
+      {/* the student room's boxes, over every child: this week's classes | running courses, then the notes (a hidden box lets the next move up) */}
+      <div className="-mb-6 grid @lg:grid-cols-2 @lg:[&>*:nth-child(odd)]:pr-6 @lg:[&>*:nth-child(even)]:border-l @lg:[&>*:nth-child(even)]:pl-6">
+        <NextClassBox kids={kids} today={today} onOpen={setOpenSession} onAll={() => onGoto?.("courses")} />
+        <CoursesBox kids={kids} ents={ents} today={today} onAll={() => onGoto?.("courses")} />
+        <NotesBox kids={kids} onAll={() => onGoto?.("notes")} />
+      </div>
       <LeadHistory family={family} />
       <SessionSheet sessionId={openSession} onClose={() => setOpenSession(null)} />
-      {ccFor && <CreditCourseDialog studentId={ccFor} onClose={() => setCcFor(null)} />}
     </div>
   )
 }

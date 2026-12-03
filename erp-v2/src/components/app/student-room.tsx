@@ -79,22 +79,22 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
 
       {/* owner 2026-12-03: every topic in a two-column grid — Next class | Courses, Finance | Exam, Notes; a hidden box simply lets the next one move up */}
       <div className="-mb-6 grid @lg:grid-cols-2 @lg:[&>*:nth-child(odd)]:pr-6 @lg:[&>*:nth-child(even)]:border-l @lg:[&>*:nth-child(even)]:pl-6">
-        <NextClassBox stu={stu} today={today} onOpen={setOpenSession} onAll={() => onGoto("class")} />
-        <CoursesBox stu={stu} ents={ents} today={today} onAll={() => onGoto("class")} />
+        <NextClassBox kids={[stu]} today={today} onOpen={setOpenSession} onAll={() => onGoto("class")} />
+        <CoursesBox kids={[stu]} ents={ents} today={today} onAll={() => onGoto("class")} />
         <FinanceBox stu={stu} owed={owed} paused={paused} csOpenCount={csOpen.length} csSum={csSum} onAll={() => onGoto("billing")} />
         <ExamBox stu={stu} onAll={() => onGoto("exam")} />
-        <NotesBox stu={stu} onAll={() => onGoto("note")} />
+        <NotesBox kids={[stu]} onAll={() => onGoto("note")} />
       </div>
       <SessionSheet sessionId={openSession} onClose={() => setOpenSession(null)} />
     </div>
   )
 }
 
-type Tone = "green" | "sky" | "red" | "amber" | "gray"
+export type Tone = "green" | "sky" | "red" | "amber" | "gray"
 const TONE_INK: Record<Tone, string> = { green: "text-success", sky: "text-info", red: "text-danger", amber: "text-warning", gray: "text-muted-foreground" }
 
 /** a headline number in the look of the Dashboard cards: white card, a soft glow from the bottom-right corner, a light visual behind the number */
-function SoftStat({ icon: Icon, label, value, sub, tone, strong, muted, onClick, children }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string; sub?: React.ReactNode; tone: Tone; strong?: boolean; muted?: boolean; onClick?: () => void; children?: React.ReactNode }) {
+export function SoftStat({ icon: Icon, label, value, sub, tone, strong, muted, onClick, children }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string; sub?: React.ReactNode; tone: Tone; strong?: boolean; muted?: boolean; onClick?: () => void; children?: React.ReactNode }) {
   const Tag = onClick ? "button" : "div"
   return (
     <Tag type={onClick ? "button" : undefined} onClick={onClick} className={cn("relative flex min-h-24 min-w-0 flex-col gap-0.5 overflow-hidden rounded-[1.125rem] bg-card p-3 text-left ring-1 ring-foreground/10", onClick && "transition hover:ring-foreground/20", TONE_INK[tone])}>
@@ -174,7 +174,7 @@ function CapList({ items, start = 0, limit = 3 }: { items: React.ReactNode[]; st
 const Empty = ({ children }: { children: React.ReactNode }) => <p className="py-1 text-sm text-muted-foreground">{tx(String(children))}</p>
 
 // ---------------------------------------------------------------- Next class (Class tab)
-function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: string; onOpen: (id: ID) => void; onAll: () => void }) {
+export function NextClassBox({ kids, today, onOpen, onAll, className }: { kids: Student[]; className?: string; today: string; onOpen: (id: ID) => void; onAll: () => void }) {
   const sessions = useStore((s) => s.sessions)
   const staff = useStore((s) => s.staff)
   const calendarNotes = useStore((s) => s.calendarNotes)
@@ -182,23 +182,25 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
   // owner 2026-12-03: the WHOLE week (Mon–Sun), the ones already held too — big number = held / all of the week
   const monday = addDays(today, -((weekdayOf(today) + 6) % 7))
   const sunday = addDays(monday, 6)
-  const week = sessions.filter((x) => x.studentIds.includes(stu.id) && !x.cancelled && !x.trial && x.date >= monday && x.date <= sunday).sort((p, q) => (p.date + p.start).localeCompare(q.date + q.start))
+  const ids = kids.map((k) => k.id)
+  const multi = kids.length > 1
+  const week = sessions.filter((x) => x.studentIds.some((i) => ids.includes(i)) && !x.cancelled && !x.trial && x.date >= monday && x.date <= sunday).sort((p, q) => (p.date + p.start).localeCompare(q.date + q.start))
   const isPast = (x: Session) => sessionState(x, now) !== "upcoming"
   const held = week.filter(isPast).length
   const nextId = week.find((x) => !isPast(x))?.id
-  const notesOf = (s: Session) => [
+  const notesOf = (s: Session) => kids.filter((k) => s.studentIds.includes(k.id)).flatMap((stu) => [
     ...(s.notes?.[stu.id] ? [s.notes[stu.id]] : []),
     ...calendarNotes.filter((n) => n.studentId === stu.id && ((n.kind === "temporary" && n.sessionId === s.id) || (n.kind === "permanent" && !!s.classId && n.classId === s.classId))).map((n) => n.text),
-  ]
+  ])
   return (
-    <Box icon={CalendarClockIcon} title="คาบสัปดาห์นี้" onAll={onAll} big={week.length ? `${held}/${week.length}` : undefined} unit={week.length ? tx("คาบ") : undefined}>
+    <Box className={className} icon={CalendarClockIcon} title="คาบสัปดาห์นี้" onAll={onAll} big={week.length ? `${held}/${week.length}` : undefined} unit={week.length ? tx("คาบ") : undefined}>
       {week.length === 0 ? <Empty>ไม่มีคาบในสัปดาห์นี้</Empty> : (
         <CapList start={Math.max(0, week.findIndex((x) => x.id === nextId))} items={week.map((s) => {
             const notes = isPast(s) ? [] : notesOf(s)
             return (
               <li key={s.id} className={cn("flex min-h-10 flex-col justify-center py-1", isPast(s) && "opacity-55")}>
                 {/* owner 2026-12-03 rule: a list lines up in COLUMNS — fixed widths, so every row starts each column at the same x */}
-                <button type="button" onClick={() => onOpen(s.id)} className="grid w-full grid-cols-[0.5rem_1.5rem_7.25rem_minmax(0,1fr)] items-center gap-2 rounded-md px-1 py-1 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40">
+                <button type="button" onClick={() => onOpen(s.id)} className={cn("grid w-full items-center gap-2 rounded-md px-1 py-1 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40", multi ? "grid-cols-[0.5rem_1.5rem_7.25rem_minmax(0,1fr)_5rem]" : "grid-cols-[0.5rem_1.5rem_7.25rem_minmax(0,1fr)]")}>
                   <span className={cn("size-2 rounded-full", subjectColor(s.subject).bar)} />
                   <span className="text-xs text-muted-foreground">{weekdayShort(weekdayOf(s.date))}</span>
                   <span className="tabular-nums text-muted-foreground">{s.start}–{endTime(s.start, s.minutes)}</span>
@@ -212,6 +214,8 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
                     )}
                     <span className={cn("truncate", s.id === nextId ? "font-semibold" : "font-medium")}>{s.subject}</span>
                   </span>
+                  {/* family panel: whose class it is — a fixed last column so every row lines up */}
+                  {multi && <span className="truncate text-xs text-muted-foreground">{kids.filter((k) => s.studentIds.includes(k.id)).map((k) => k.nickname).join(", ")}</span>}
                 </button>
               </li>
             )
@@ -255,7 +259,7 @@ function FinanceBox({ stu, owed, paused, csOpenCount, csSum, onAll }: { stu: Stu
 }
 
 // ---------------------------------------------------------------- Courses — name · end date · status, one line each (Class tab)
-function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitlement[]; today: string; onAll: () => void }) {
+export function CoursesBox({ kids, ents, today, onAll, className }: { kids: Student[]; className?: string; ents: Entitlement[]; today: string; onAll: () => void }) {
   const courses = useStore((s) => s.courses)
   const sessions = useStore((s) => s.sessions)
   const attendance = useStore((s) => s.attendance)
@@ -263,11 +267,13 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
   const klasses = useStore((s) => s.classes)
   const me = useStore((s) => s.me())
   const [renewing, setRenewing] = useState<ID | null>(null)
-  const current = mergeSameCourse(ents.filter((e) => e.studentId === stu.id && e.to >= today)).sort((x, y) => x.to.localeCompare(y.to))
+  const multi = kids.length > 1
+  const current = mergeSameCourse(ents.filter((e) => kids.some((k) => k.id === e.studentId) && e.to >= today)).sort((x, y) => x.to.localeCompare(y.to))
   return (
-    <Box icon={GraduationCapIcon} title="คอร์สที่เรียน" onAll={onAll} big={current.length} unit={tx("คอร์ส")}>
+    <Box className={className} icon={GraduationCapIcon} title="คอร์สที่เรียน" onAll={onAll} big={current.length} unit={tx("คอร์ส")}>
       {current.length === 0 && <Empty>ไม่มีคอร์สที่ใช้อยู่</Empty>}
       <CapList items={current.map((e) => {
+          const stu = kids.find((k) => k.id === e.studentId)!
           const covered = sessions.filter((x) => Att.packageCovers(e, x) && x.studentIds.includes(stu.id) && !x.cancelled)
           const left = Math.max(0, covered.length - attendance.filter((m) => m.studentId === stu.id && covered.some((x) => x.id === m.sessionId)).length)
           const used = covered.length - left
@@ -287,7 +293,7 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
                     ? <button type="button" disabled={!canRenew} onClick={() => setRenewing(e.id)} title={canRenew ? `Renewal — ${tx("ต่ออายุ")}` : "Renewal"} aria-label="Renewal" className="grid size-5 shrink-0 place-items-center rounded-full bg-warning-soft text-warning-ink outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-default disabled:hover:brightness-100"><RefreshCwIcon className="size-3" /></button>
                     : <span title={tx("กำลังเรียน")} aria-label={tx("กำลังเรียน")} role="img" className="grid size-5 shrink-0 place-items-center rounded-full bg-success-soft text-success-ink"><CircleCheckIcon className="size-3" /></span>}
                 </div>
-                <p className="text-xs tabular-nums text-muted-foreground">{used}/{covered.length} {tx("คาบ")} · <span className={daysLeftTone(daysLeft)}>{tx("อีก {0} วัน", [daysLeft])}</span></p>
+                <p className="text-xs tabular-nums text-muted-foreground">{multi && <>{stu.nickname} · </>}{used}/{covered.length} {tx("คาบ")} · <span className={daysLeftTone(daysLeft)}>{tx("อีก {0} วัน", [daysLeft])}</span></p>
               </HoverCardTrigger>
               <HoverCardContent side="bottom" align="start" className="max-w-72 leading-relaxed">
                 <TipFacts title={courseName} value={<>{used}/{covered.length} <span className="text-sm font-normal text-muted-foreground">{tx("คาบ")}</span></>}
@@ -302,7 +308,7 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
             </HoverCard>
           )
         })} />
-      {renewing && <InvoiceSheet id="new" defaultStudentId={stu.id} renewEntitlementId={renewing} onClose={() => setRenewing(null)} />}
+      {renewing && <InvoiceSheet id="new" defaultStudentId={ents.find((x) => x.id === renewing)?.studentId} renewEntitlementId={renewing} onClose={() => setRenewing(null)} />}
     </Box>
   )
 }
@@ -329,16 +335,18 @@ function ExamBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
 }
 
 // ---------------------------------------------------------------- Notes (Note tab) — a quiet box
-function NotesBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
-  const all = useStore((s) => s.notes).filter((n) => n.studentId === stu.id).sort((p, q) => q.at.localeCompare(p.at))
+export function NotesBox({ kids, onAll, className }: { kids: Student[]; className?: string; onAll: () => void }) {
+  const all = useStore((s) => s.notes).filter((n) => kids.some((k) => k.id === n.studentId)).sort((p, q) => q.at.localeCompare(p.at))
   const staff = useStore((s) => s.staff)
+  const multi = kids.length > 1
+  const nick = (id: ID) => kids.find((k) => k.id === id)?.nickname
   // owner 2026-12-03: the notes themselves, no big number — max 3 rows, "ดูเพิ่มเติม" for the rest
   const rows = [
-    ...(stu.note ? [<li key="pin" className="flex min-h-10 flex-col justify-center py-1"><p className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1.5 text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{stu.note}</p></li>] : []),
-    ...all.map((n) => <li key={n.id} className="flex min-h-10 flex-col justify-center py-1"><p className="truncate">{n.text}</p><p className="text-xs text-muted-foreground">{staff.find((p) => p.id === n.by)?.nickname ?? "—"} · {fmtDate(n.at.slice(0, 10))}</p></li>),
+    ...kids.filter((k) => k.note).map((stu) => <li key={`pin-${stu.id}`} className="flex min-h-10 flex-col justify-center py-1"><p className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1.5 text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{multi && <b className="font-semibold">{stu.nickname}</b>}{stu.note}</p></li>),
+    ...all.map((n) => <li key={n.id} className="flex min-h-10 flex-col justify-center py-1"><p className="truncate">{n.text}</p><p className="text-xs text-muted-foreground">{multi && <>{nick(n.studentId)} · </>}{staff.find((p) => p.id === n.by)?.nickname ?? "—"} · {fmtDate(n.at.slice(0, 10))}</p></li>),
   ]
   return (
-    <Box icon={NotebookPenIcon} title="โน้ต" onAll={onAll} quiet className="@lg:col-span-2 @lg:border-l-0! @lg:pr-0! @lg:pl-0!">
+    <Box icon={NotebookPenIcon} title="โน้ต" onAll={onAll} quiet className={className ?? "@lg:col-span-2 @lg:border-l-0! @lg:pr-0! @lg:pl-0!"}>
       {rows.length === 0 ? <Empty>ยังไม่มีโน้ต</Empty> : <CapList items={rows} />}
     </Box>
   )
