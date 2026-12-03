@@ -5,7 +5,7 @@ import { ArrowRightIcon, CalendarClockIcon, CreditCardIcon, FileTextIcon, Gradua
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { daysBetween, endTime, fmtDate, fmtMoney, toDateStr } from "@/domain/dates"
+import { addDays, daysBetween, endTime, fmtDate, fmtMoney, toDateStr, weekdayOf, weekdayShort } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
 import * as Bill from "@/domain/rules/billing"
 import { creditDue } from "@/domain/rules/credit"
@@ -143,7 +143,7 @@ function Box({ icon: Icon, title, big, unit, onAll, children, quiet }: { icon: R
         <span className="flex-1" />
         {onAll && <ArrowRightIcon className="size-3.5 shrink-0 text-muted-foreground" />}
       </Head>
-      {big != null && <p className="flex items-baseline gap-2"><span className="text-3xl leading-none font-light tabular-nums">{big}</span>{unit != null && <span className="flex min-w-0 flex-1 items-baseline gap-2 truncate text-sm text-muted-foreground">{unit}</span>}</p>}
+      {big != null && <p className="flex items-baseline gap-2"><span className="text-5xl leading-none font-light tabular-nums">{big}</span>{unit != null && <span className="flex min-w-0 flex-1 items-baseline gap-2 truncate text-sm text-muted-foreground">{unit}</span>}</p>}
       {children}
     </section>
   )
@@ -156,33 +156,31 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
   const sessions = useStore((s) => s.sessions)
   const staff = useStore((s) => s.staff)
   const calendarNotes = useStore((s) => s.calendarNotes)
-  const attendance = useStore((s) => s.attendance)
   const now = useNow(60_000)
-  const up = sessions.filter((x) => x.studentIds.includes(stu.id) && !x.cancelled && x.date >= today && !x.trial && sessionState(x, now) === "upcoming").sort((p, q) => (p.date + p.start).localeCompare(q.date + q.start))
-  // owner 2026-12-03: a day can hold several classes — show EVERY class of the next day, not only the first
-  const day = up[0]?.date
-  const todays = day ? up.filter((x) => x.date === day) : []
+  // owner 2026-12-03: the WHOLE week (Mon–Sun), the ones already held too — big number = held / all of the week
+  const monday = addDays(today, -((weekdayOf(today) + 6) % 7))
+  const sunday = addDays(monday, 6)
+  const week = sessions.filter((x) => x.studentIds.includes(stu.id) && !x.cancelled && !x.trial && x.date >= monday && x.date <= sunday).sort((p, q) => (p.date + p.start).localeCompare(q.date + q.start))
+  const isPast = (x: Session) => sessionState(x, now) !== "upcoming"
+  const held = week.filter(isPast).length
+  const nextId = week.find((x) => !isPast(x))?.id
   const names = (s: Session) => [s.teacherId, ...s.coTeacherIds].filter((x): x is ID => !!x).map((id) => staff.find((p) => p.id === id)?.nickname).filter(Boolean).join(", ")
   const notesOf = (s: Session) => [
     ...(s.notes?.[stu.id] ? [s.notes[stu.id]] : []),
     ...calendarNotes.filter((n) => n.studentId === stu.id && ((n.kind === "temporary" && n.sessionId === s.id) || (n.kind === "permanent" && !!s.classId && n.classId === s.classId))).map((n) => n.text),
   ]
-  const away = day ? daysBetween(today, day) : 0
-  // the big number: classes on that day / classes in the coming 7 days
-  const week = up.filter((x) => daysBetween(today, x.date) < 7).length
   return (
-    <Box icon={CalendarClockIcon} title="คาบถัดไป" onAll={onAll}
-      big={day ? `${todays.length}/${week}` : undefined}
-      unit={day ? <><span>{tx("คาบ")}</span><span className="truncate">· {fmtDate(day, { weekday: true })} · {away === 0 ? tx("วันนี้") : tx("อีก {0} วัน", [away])}</span></> : undefined}>
-      {!day ? <Empty>ยังไม่มีคาบข้างหน้า</Empty> : (
+    <Box icon={CalendarClockIcon} title="คาบถัดไป" onAll={onAll} big={week.length ? `${held}/${week.length}` : undefined} unit={week.length ? <><span>{tx("คาบ")}</span><span className="truncate">· {tx("สัปดาห์นี้")}</span></> : undefined}>
+      {week.length === 0 ? <Empty>ไม่มีคาบในสัปดาห์นี้</Empty> : (
         <ul className="divide-y text-sm">
-          {todays.map((s) => {
-            const notes = notesOf(s)
+          {week.map((s) => {
+            const notes = isPast(s) ? [] : notesOf(s)
             return (
-              <li key={s.id} className="flex min-h-14 flex-col justify-center py-1.5">
+              <li key={s.id} className={cn("flex min-h-10 flex-col justify-center py-1", isPast(s) && "opacity-55")}>
                 <button type="button" onClick={() => onOpen(s.id)} className="flex w-full items-center gap-2 rounded-md px-1 py-1 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40">
                   <span className={cn("size-2 shrink-0 rounded-full", subjectColor(s.subject).bar)} />
-                  <span className="font-medium">{s.subject}</span>
+                  <span className="w-7 shrink-0 text-xs text-muted-foreground">{weekdayShort(weekdayOf(s.date))}</span>
+                  <span className={cn("shrink-0 whitespace-nowrap", s.id === nextId ? "font-semibold" : "font-medium")}>{s.subject}</span>
                   <span className="shrink-0 tabular-nums text-muted-foreground">{s.start}–{endTime(s.start, s.minutes)}</span>
                   <span className="ml-auto min-w-0 truncate text-xs text-muted-foreground">{names(s)}</span>
                 </button>
@@ -209,7 +207,7 @@ function FinanceBox({ stu, owed, paused, csOpenCount, csSum, onAll }: { stu: Stu
   // owner 2026-12-03: nothing owed = nothing to show — the box is hidden instead of saying "all clear"
   if (owed.length === 0 && csOpenCount === 0 && pending === 0 && !paused) return null
   const Row = ({ icon, label, note, value, bad }: { icon: React.ReactNode; label: string; note?: string; value: string; bad?: boolean }) => (
-    <li className="flex min-h-14 items-center gap-2.5 py-2">
+    <li className="flex min-h-10 items-center gap-2.5 py-1">
       {icon}
       <span className="min-w-0 flex-1 truncate">{label}{note && <span className={cn("ml-1.5 text-xs", bad ? "text-danger-ink" : "text-muted-foreground")}>{note}</span>}</span>
       <span className={cn("shrink-0 font-semibold tabular-nums", bad && "text-danger-ink")}>{value}</span>
@@ -253,7 +251,7 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
           const canRenew = renewal && can(me, "billing.manage")
           return (
             <HoverCard key={e.id}>
-              <HoverCardTrigger render={<li className="flex min-h-14 flex-col justify-center gap-0.5 py-2" />}>
+              <HoverCardTrigger render={<li className="flex min-h-10 flex-col justify-center py-1" />}>
                 <div className="flex items-center gap-2">
                   <span className="min-w-0 flex-1 truncate font-medium">{courseName}</span>
                   {e.credit && !e.invoiceId && <CreditTag className="shrink-0" />}
@@ -296,7 +294,7 @@ function ExamBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
       {!last && <Empty>ยังไม่มีผลสอบ</Empty>}
       {rows.length > 1 && (
         <ul className="divide-y text-sm">
-          {rows.slice(-4, -1).reverse().map((x) => <li key={x.r.id} className="flex min-h-14 items-center justify-between py-2"><span className="text-muted-foreground">{termName(x)}</span><span className="font-medium tabular-nums">{+x.avg.toFixed(1)}</span></li>)}
+          {rows.slice(-4, -1).reverse().map((x) => <li key={x.r.id} className="flex min-h-10 items-center justify-between py-1"><span className="text-muted-foreground">{termName(x)}</span><span className="font-medium tabular-nums">{+x.avg.toFixed(1)}</span></li>)}
         </ul>
       )}
     </Box>
@@ -312,8 +310,8 @@ function NotesBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
     <Box icon={NotebookPenIcon} title="โน้ตล่าสุด" onAll={onAll} quiet big={empty ? undefined : all.length + (stu.note ? 1 : 0)} unit={empty ? undefined : tx("โน้ต")}>
       {empty && <Empty>ยังไม่มีโน้ต</Empty>}
       <ul className="divide-y text-sm">
-        {stu.note && <li className="flex min-h-14 flex-col justify-center py-2"><p className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1.5 text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{stu.note}</p></li>}
-        {all.slice(0, 2).map((n) => <li key={n.id} className="flex min-h-14 flex-col justify-center py-2"><p className="line-clamp-2">{n.text}</p><p className="text-xs text-muted-foreground">{staff.find((p) => p.id === n.by)?.nickname ?? "—"} · {fmtDate(n.at.slice(0, 10))}</p></li>)}
+        {stu.note && <li className="flex min-h-10 flex-col justify-center py-1"><p className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1.5 text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{stu.note}</p></li>}
+        {all.slice(0, 2).map((n) => <li key={n.id} className="flex min-h-10 flex-col justify-center py-1"><p className="truncate">{n.text}</p><p className="text-xs text-muted-foreground">{staff.find((p) => p.id === n.by)?.nickname ?? "—"} · {fmtDate(n.at.slice(0, 10))}</p></li>)}
       </ul>
     </Box>
   )
