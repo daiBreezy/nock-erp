@@ -131,10 +131,10 @@ function ShareBar({ share }: { share: number }) {
 }
 
 /** one snapshot section (owner 2026-12-03: no card): a title, ONE big number, then the list under it. `quiet` = a secondary section (exam · note) */
-function Box({ icon: Icon, title, big, unit, onAll, children, quiet }: { icon: React.ComponentType<{ className?: string }>; title: string; /** the headline number */ big?: React.ReactNode; /** small text after the number */ unit?: React.ReactNode; onAll?: () => void; children?: React.ReactNode; quiet?: boolean }) {
+function Box({ icon: Icon, title, big, unit, onAll, children, quiet, className }: { className?: string; icon: React.ComponentType<{ className?: string }>; title: string; /** the headline number */ big?: React.ReactNode; /** small text after the number */ unit?: React.ReactNode; onAll?: () => void; children?: React.ReactNode; quiet?: boolean }) {
   const Head = onAll ? "button" : "div"
   return (
-    <section className="flex min-w-0 flex-col gap-3 border-t pt-6 pb-6">
+    <section className={cn("flex min-w-0 flex-col gap-3 border-t pt-6 pb-6", className)}>
       {/* owner 2026-12-03: the WHOLE header bar is the click target (not just the arrow) */}
       <Head {...(onAll ? { type: "button" as const, onClick: onAll, title: tx("ดูทั้งหมด"), "aria-label": `${tx(title)} · ${tx("ดูทั้งหมด")}` } : {})}
         className={cn("flex items-center gap-2 text-left", onAll && "-mx-2 -my-1.5 w-[calc(100%+1rem)] cursor-pointer rounded-lg px-2 py-1.5 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40")}>
@@ -326,7 +326,7 @@ function NotesBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
   const staff = useStore((s) => s.staff)
   const empty = all.length === 0 && !stu.note
   return (
-    <Box icon={NotebookPenIcon} title="โน้ตล่าสุด" onAll={onAll} quiet big={empty ? undefined : all.length + (stu.note ? 1 : 0)} unit={empty ? undefined : tx("โน้ต")}>
+    <Box icon={NotebookPenIcon} title="โน้ตล่าสุด" onAll={onAll} quiet className="@lg:col-span-2 @lg:border-l-0! @lg:pr-0! @lg:pl-0!" big={empty ? undefined : all.length + (stu.note ? 1 : 0)} unit={empty ? undefined : tx("โน้ต")}>
       {empty && <Empty>ยังไม่มีโน้ต</Empty>}
       <ul className="divide-y text-sm">
         {stu.note && <li className="flex min-h-10 flex-col justify-center py-1"><p className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1.5 text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{stu.note}</p></li>}
