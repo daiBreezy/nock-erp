@@ -18,7 +18,7 @@ export const daysLeftTone = (left: number) => (left < 3 ? "text-destructive" : l
  * ONE set of facts about a student, shared by the student's own Overview and the family panel's children list (owner 2026-11-20: "share the data, not two copies"):
  * Enroll date · end date (days left) · birthday · school · branch created · created on · bus (only for a rider) · the staff note.
  */
-export function StudentFacts({ student: k, className }: { student: Student; className?: string }) {
+export function StudentFacts({ student: k, className, brief }: { student: Student; className?: string; /** owner 2026-12-03: only the few that matter in a family box — end date · birthday · school · bus */ brief?: boolean }) {
   const ents = useEntitlements()
   const branches = useStore((s) => s.branches)
   const today = toDateStr(useNow())
@@ -38,9 +38,10 @@ export function StudentFacts({ student: k, className }: { student: Student; clas
     { icon: CalendarDaysIcon, label: tx("วันที่สร้าง"), value: tx("สร้างเมื่อ {0}", [fmtDate(k.createdAt.slice(0, 10), { year: true })]) },
     ...(k.usesBus && branchHasBus(branches.find((b) => b.id === k.branchId)) ? [{ icon: BusIcon, label: tx("รถรับส่ง"), value: `${tx("รถรับส่ง")}: ${BUS_USE_LABEL[busUseOf(k)]}` }] : []),
   ]
+  const shown = brief ? rows.filter((r) => [tx("วันสิ้นสุด"), tx("วันเกิด"), tx("โรงเรียน"), tx("รถรับส่ง")].includes(r.label)) : rows
   return (
     <div className={cn("space-y-3", className)}>
-      <InfoGrid rows={rows} />
+      <InfoGrid rows={shown} />
       {k.note && <p className="flex items-start gap-2 rounded-lg bg-warning-soft/60 p-2.5 text-sm text-warning-ink"><StickyNoteIcon className="mt-0.5 size-4 shrink-0" />{k.note}</p>}
     </div>
   )

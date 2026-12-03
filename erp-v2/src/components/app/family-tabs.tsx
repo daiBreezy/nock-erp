@@ -12,7 +12,7 @@ import { SessionSheet } from "@/components/app/session-sheet"
 import { LeadHistory } from "@/components/app/lead-history"
 import { familySnapshot, mergeSameCourse } from "@/domain/rules/family-overview"
 import { StudentBilling, StudentClassTab, StudentNotes } from "@/components/app/student-sheet"
-import { Box, CapList, CoursesBox, NextClassBox, NotesBox, SoftStat, type Tone } from "@/components/app/student-room"
+import { Box, CoursesBox, NextClassBox, NotesBox, SoftStat, type Tone } from "@/components/app/student-room"
 import { Button } from "@/components/ui/button"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { report } from "@/lib/feedback"
@@ -243,10 +243,10 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
         <SoftStat icon={UsersIcon} label="Referral" tone="gray" muted value={referred.length > 0 ? `${referred.length} ${tx("ครอบครัว")}` : "-"}
           sub={referrer ? `${tx("แนะนำโดย")} ${familyDisplay(referrer.name)}` : referred.length > 0 ? referred.slice(0, 2).map((f) => familyDisplay(f.name)).join(", ") : tx("ยังไม่มีผู้แนะนำ")} />
       </div>
-      {/* every topic is a Box like the student's room: นักเรียน · ฟอร์มที่ยังไม่จบงาน (full width), then this week's classes | running courses, then the notes (a hidden box lets the next move up) */}
+      {/* owner 2026-12-03: ONE box per child (a few facts + that child's open forms as a list); one child = the full row, several = a box each, side by side */}
       <div className="-mb-6">
-        <Box icon={UsersIcon} title="นักเรียน" big={kids.length} unit={tx("คน")}>
-          <CapList items={kids.map((k) => {
+        <div className={cn("grid", kids.length > 1 && "@lg:grid-cols-2 @lg:[&>*:nth-child(odd)]:pr-6 @lg:[&>*:nth-child(even)]:border-l @lg:[&>*:nth-child(even)]:pl-6")}>
+          {kids.map((k) => {
             const mine = ents.filter((e) => e.studentId === k.id)
             const state = studentState(k, mine, leaves.filter((l) => l.studentId === k.id), today, renewalDays)
             const snap = snapOf(k)
@@ -254,25 +254,25 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
             const csN = sessionCredits.filter((c) => c.studentId === k.id && c.status === "open").length
             const worst = owedCc.map((e) => creditDue(e, allInvoices, today)).sort((x, y) => (x.days ?? 9e9) - (y.days ?? 9e9))[0]
             return (
-              <li key={k.id}>
-                <Button variant="row" size="inline" type="button" onClick={() => onOpen(k.id)} className="flex w-full items-center gap-3 rounded-xl px-1 py-2 text-left text-sm hover:bg-muted/50">
+              <Box key={k.id} icon={GraduationCapIcon} title={k.nickname} onAll={() => onOpen(k.id)}>
+                <div className="flex items-center gap-2">
                   <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(k.id))}>{initial(k.nickname)}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5"><span className="font-medium">{k.nickname}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
-                    <span className="block truncate text-xs text-muted-foreground">{k.name}</span>
+                    <span className="flex items-center gap-1.5"><span className="truncate font-medium">{k.name}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
                   </span>
                   {owedCc.length > 0 && <CreditTag kind="cc" hint={worst?.text} />}
                   {csN > 0 && <span className="inline-flex items-center gap-0.5 text-2xs text-muted-foreground"><CreditTag kind="cs" />×{csN}</span>}
                   {snap.exiting.length > 0 && <Pill tone="amber">{tx("แจ้งออก")}</Pill>}
                   <StudentStatusPill studentId={k.id} status={state.status} />
-                  <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-                </Button>
-              </li>
+                </div>
+                <StudentFacts student={k} brief />
+                <FormSnapshot rows family={family} studentId={k.id} actions={formActions} />
+              </Box>
             )
-          })} />
-        </Box>
-        {/* owner 2026-11-26: forms that went out and are not done yet — gone from here once done (still in ฟอร์มทั้งหมด) */}
-        <FormSnapshot boxed family={family} actions={formActions} onAll={() => onGoto?.("forms")} />
+          })}
+        </div>
+        {/* forms that belong to no child in particular (e.g. an enroll invoice not picked yet) */}
+        <FormSnapshot boxed familyOnly family={family} actions={formActions} onAll={() => onGoto?.("forms")} />
         <div className="grid @lg:grid-cols-2 @lg:[&>*:nth-child(odd)]:pr-6 @lg:[&>*:nth-child(even)]:border-l @lg:[&>*:nth-child(even)]:pl-6">
           <NextClassBox kids={kids} today={today} onOpen={setOpenSession} onAll={() => onGoto?.("courses")} />
           <CoursesBox kids={kids} ents={ents} today={today} onAll={() => onGoto?.("courses")} />

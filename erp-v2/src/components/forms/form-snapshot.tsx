@@ -15,11 +15,17 @@ import { useFormItems } from "./use-form-items"
  * as collapsed cards. Gone from here the moment it is done — it stays in "ฟอร์มทั้งหมด". With `studentId` only that child's forms show.
  * Nothing open = nothing drawn (no empty box).
  */
-export function FormSnapshot({ family, studentId, actions, className, boxed, onAll }: { family: Family; studentId?: ID; actions?: FormActions; className?: string; /** the family overview: a Box like “คาบสัปดาห์นี้” (title · count · up to 3 rows) instead of loose cards */ boxed?: boolean; onAll?: () => void }) {
+export function FormSnapshot({ family, studentId, actions, className, boxed, onAll, rows, familyOnly }: { familyOnly?: boolean; /** inside a child's box: that child's forms (the exit notice too) as plain rows under a small heading */ rows?: boolean; family: Family; studentId?: ID; actions?: FormActions; className?: string; /** the family overview: a Box like “คาบสัปดาห์นี้” (title · count · up to 3 rows) instead of loose cards */ boxed?: boolean; onAll?: () => void }) {
   useEffect(() => { pullCustomFormResponses() }, [])
   const { items, subs } = useFormItems(family)
-  const open = items.filter((x) => x.open && (!studentId || x.studentIds.includes(studentId)) && !(studentId && x.kind === "exit"))
+  const open = items.filter((x) => x.open && (!familyOnly || x.studentIds.length === 0) && (!studentId || x.studentIds.includes(studentId)) && !(studentId && !rows && x.kind === "exit"))
   if (!open.length) return null
+  if (rows) return (
+    <div className={`space-y-1 ${className ?? ""}`}>
+      <h4 className="text-xs font-medium text-muted-foreground">{tx("ฟอร์มที่ยังไม่จบงาน")} ({open.length})</h4>
+      <CapList items={open.map((it) => <li key={it.key}><FormCard plain item={it} family={family} sub={subs.find((x) => x.id === it.subId)} actions={actions} /></li>)} />
+    </div>
+  )
   if (boxed) return (
     <Box className={className} icon={ClipboardListIcon} title="ฟอร์มที่ยังไม่จบงาน" big={open.length} onAll={onAll}>
       <CapList items={open.map((it) => <li key={it.key}><FormCard plain item={it} family={family} sub={subs.find((x) => x.id === it.subId)} actions={actions} /></li>)} />
