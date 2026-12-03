@@ -46,7 +46,7 @@ import { busDaysOf } from "@/domain/rules/parent-view"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import * as Seats from "@/domain/rules/seats"
 import { RescheduleDialog, SessionSheet, StudentSessionMenu } from "./session-sheet"
-import { CalendarClockIcon } from "lucide-react"
+import { CalendarClockIcon, RefreshCwIcon } from "lucide-react"
 import { AssessmentNote } from "./assessment-note"
 import { LeaveDialog } from "./leave-dialog"
 import { RenewalFollowUpSection } from "./renewal-followup"
@@ -66,9 +66,10 @@ import { SpanTip } from "@/components/app/span-tip"
 
 export { STATUS_PILL } from "./student-status"
 
-type Seg = "overview" | "class" | "billing" | "exam" | "note" | "timeline"
+type Seg = "overview" | "info" | "class" | "billing" | "exam" | "note" | "timeline"
 const SEGS: { id: Seg; label: string }[] = [
   { id: "overview", label: "ภาพรวม" },
+  { id: "info", label: "ข้อมูลนักเรียน" },
   { id: "class", label: "คลาส" },
   { id: "billing", label: "การเงิน" },
   { id: "exam", label: "ผลสอบ" },
@@ -175,12 +176,13 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         {stu.exit && <div className="mb-4"><ExitPanel stu={stu} /></div>}
+        {seg === "overview" && <TodoStrip stu={stu} owed={owed} paidPaused={paidPaused} status={state.status} today={today} onGoto={setSeg} />}
         {seg === "overview" && <StudentFormSnapshot stu={stu} />}
-        {seg === "overview" && (owed.length > 0 || paidPaused.length > 0) && <CreditPanel stu={stu} owed={owed} paidPaused={paidPaused} today={today} onInvoice={(id) => setInvoice(id ?? "new")} />}
-        {seg === "overview" && <Overview stu={stu} ents={ents} today={today} status={state.status} onNotRenewing={() => setArchiving(true)} onHistory={() => { setClassSub("history"); setSeg("class") }} onEditLeave={(leave) => setLeaveDialog({ leave })} onOpenInvoice={(id) => setInvoice(id)} onFamily={() => (back ? back.onBack() : setFamilyOpen(true))} onOpenStudent={onOpenStudent} />}
+        {seg === "overview" && <Overview stu={stu} ents={ents} today={today} status={state.status} onNotRenewing={() => setArchiving(true)} onEditLeave={(leave) => setLeaveDialog({ leave })} />}
+        {seg === "info" && <StudentInfoSeg stu={stu} onFamily={() => (back ? back.onBack() : setFamilyOpen(true))} onOpenStudent={onOpenStudent} />}
         {seg === "class" && <ClassSeg kids={[stu]} ents={ents} sub={classSub} setSub={setClassSub} />}
-        {seg === "billing" && <BillingSeg stu={stu} />}
-        {seg === "exam" && <StudentExams students={[stu]} />}
+        {seg === "billing" && <BillingSeg stu={stu} owed={owed} paidPaused={paidPaused} today={today} onInvoice={(id) => setInvoice(id ?? "new")} />}
+        {seg === "exam" && <ExamSeg stu={stu} />}
         {seg === "note" && <NoteSeg stu={stu} />}
         {seg === "timeline" && <TimelineSeg stu={stu} />}
       </div>
@@ -348,7 +350,7 @@ function packageProgress(e: Entitlement, sessions: Session[], attendance: { sess
 }
 
 /** one running package of a student — the SAME row in the student's Overview and in the family's Overview (owner 2026-11-20) */
-export function PackageRow({ e, stu, today }: { e: Entitlement; stu: Student; today: string }) {
+export function PackageRow({ e, stu, today, compact }: { e: Entitlement; stu: Student; today: string; /** owner 2026-12-03: the Overview shows the course on one line — the weekly classes with ย้ายวัน/คาบ live in the Class tab */ compact?: boolean }) {
   const [renewing, setRenewing] = useState(false)
 const me = useStore((s) => s.me())
 const courses = useStore((s) => s.courses)
@@ -391,7 +393,7 @@ const rawTo = useStore((s) => s.entitlements.find((x) => x.id === e.id)?.to)
         {(expired || renewal) && <span className="flex shrink-0 justify-end"><Pill tone={expired ? "gray" : "amber"}>{expired ? "หมดแล้ว" : "Renewal"}</Pill></span>}
       </div>
       {/* owner 2026-11-04: list the classes the student attends for this course — each day/time with a ย้ายวัน/คาบ button */}
-      {!expired && <ClassTransferList e={e} stu={stu} today={today} />}
+      {!expired && !compact && <ClassTransferList e={e} stu={stu} today={today} />}
     </li>
   )
 }
@@ -433,22 +435,12 @@ function ClassTransferList({ e, stu, today }: { e: Entitlement; stu: Student; to
   )
 }
 
-function Overview({ stu, ents, today, status, onNotRenewing, onHistory, onEditLeave, onOpenInvoice, onFamily, onOpenStudent }: { onOpenInvoice: (id: ID) => void; onFamily: () => void; onOpenStudent: (id: ID) => void; stu: Student; ents: Entitlement[]; today: string; status: Att.StudentStatus; onNotRenewing: () => void; onHistory: () => void; onEditLeave: (l: StudentLeave) => void }) {
-  const me = useStore((s) => s.me())
-  const leaves = useStore((s) => s.leaves)
-  const myAssessments = useStore((s) => s.assessments).filter((a) => a.studentId === stu.id).sort((a, b) => a.date.localeCompare(b.date))
+/** owner 2026-12-03: "ข้อมูลนักเรียน" tab — who the child is (family · brothers & sisters · the facts), moved out of the Overview so that one stays a snapshot of what is going on */
+function StudentInfoSeg({ stu, onFamily, onOpenStudent }: { stu: Student; onFamily: () => void; onOpenStudent: (id: ID) => void }) {
   const fam = useStore((s) => s.families.find((f) => f.id === stu.familyId))
-  const mine = ents.filter((e) => e.studentId === stu.id).sort((a, b) => b.to.localeCompare(a.to))
-  const current = mergeSameCourse(mine.filter((e) => e.to >= today))
-  const pastCount = mine.length - current.length
-  const myLeaves = leaves.filter((l) => l.studentId === stu.id).sort((a, b) => b.from.localeCompare(a.from))
-  const hasPending = usePendingInvoices(stu.id).length > 0
   const siblings = useStore((st) => st.students).filter((x) => stu.familyId && x.familyId === stu.familyId && x.id !== stu.id).sort((a, b) => a.nickname.localeCompare(b.nickname, "th"))
-
   return (
     <div className="space-y-4">
-      {/* owner 2026-11-20: the same three numbers the family panel shows under each child */}
-      <StudentKpis student={stu} />
       {/* owner 2026-11-20: plain information like the family's — the thumb and the name live in the Header; here: family · brothers & sisters, then the facts, then the courses */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted-foreground">
@@ -465,23 +457,32 @@ function Overview({ stu, ents, today, status, onNotRenewing, onHistory, onEditLe
         </div>
         <StudentFacts student={stu} />
       </section>
+    </div>
+  )
+}
 
-      <section className="border-t pt-1">
+
+function Overview({ stu, ents, today, status, onNotRenewing, onEditLeave }: { stu: Student; ents: Entitlement[]; today: string; status: Att.StudentStatus; onNotRenewing: () => void; onEditLeave: (l: StudentLeave) => void }) {
+  const me = useStore((s) => s.me())
+  const leaves = useStore((s) => s.leaves)
+  const mine = ents.filter((e) => e.studentId === stu.id).sort((a, b) => b.to.localeCompare(a.to))
+  const current = mergeSameCourse(mine.filter((e) => e.to >= today))
+  const myLeaves = leaves.filter((l) => l.studentId === stu.id).sort((a, b) => b.from.localeCompare(a.from))
+  const hasPending = usePendingInvoices(stu.id).length > 0
+
+  return (
+    <div className="space-y-4">
+      {/* owner 2026-11-20: the same three numbers the family panel shows under each child */}
+      <StudentKpis student={stu} />
+      <section>
         <p className="pt-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">คอร์สที่ลงเรียน</p>
         {/* owner 2026-10-12: only packages still running here — finished ones live in คลาส › ประวัติคอร์ส */}
         {current.length === 0 && !hasPending && <p className="py-3 text-sm text-muted-foreground">ไม่มีคอร์สที่ใช้อยู่</p>}
-        <ul className="divide-y">{current.map((e) => <PackageRow key={e.id} e={e} stu={stu} today={today} />)}</ul>
-        <PendingInvoices stu={stu} onOpen={onOpenInvoice} />
-        {pastCount > 0 && (
-          <Button variant="ghost" size="inline" type="button" onClick={onHistory} className="mt-1 flex w-full items-center gap-1 border-t pt-2.5 text-xs text-muted-foreground hover:text-foreground">
-            <HistoryIcon className="size-3.5" />ประวัติคอร์สที่หมดแล้ว {pastCount} รายการ<ChevronRightIcon className="ml-auto size-3.5" />
-          </Button>
-        )}
+        <ul className="divide-y">{current.map((e) => <PackageRow key={e.id} e={e} stu={stu} today={today} compact />)}</ul>
       </section>
 
       {status === "renewal" && <RenewalFollowUpSection stu={stu} canManage={can(me, "student.manage")} onNotRenewing={onNotRenewing} />}
 
-      {myAssessments.length > 0 && <PastAssessments items={myAssessments} editable={can(me, "session.manage")} />}
       {/* owner 2026-10-12: only once a long leave exists — new ones are added from ⋯ › ลาพักยาว in the bottom bar */}
       {myLeaves.length > 0 && (
       <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-foreground/5">
@@ -528,6 +529,27 @@ export function StudentClassTab({ kids, filter }: { kids: Student[]; /** the fam
   return <ClassSeg kids={kids} ents={ents} sub={sub} setSub={setSub} filter={filter} />
 }
 
+/** owner 2026-12-03: the weekly classes of each running course, each with ย้ายวัน/คาบ — moved here from the Overview */
+function ClassesNow({ stu, ents }: { stu: Student; ents: Entitlement[] }) {
+  const today = toDateStr(useNow())
+  const courses = useStore((s) => s.courses)
+  const current = mergeSameCourse(ents.filter((e) => e.studentId === stu.id && e.to >= today))
+  if (current.length === 0) return null
+  return (
+    <section className="rounded-2xl border bg-card p-3 shadow-sm">
+      <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">คลาสที่เรียนอยู่</p>
+      <ul className="divide-y">
+        {current.map((e) => (
+          <li key={e.id} className="py-2">
+            <p className="text-sm font-medium">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</p>
+            <ClassTransferList e={e} stu={stu} today={today} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 function ClassSeg({ kids, ents, sub, setSub, filter }: { kids: Student[]; ents: Entitlement[]; sub: ClassSub; setSub: (s: ClassSub) => void; filter?: React.ReactNode }) {
   return (
     <div className="space-y-3">
@@ -536,6 +558,7 @@ function ClassSeg({ kids, ents, sub, setSub, filter }: { kids: Student[]; ents: 
         <Segmented value={sub} onChange={setSub} options={[{ value: "session", label: "คาบเรียน" }, { value: "history", label: "ประวัติคอร์ส" }]} />
         {filter}
       </div>
+      {sub === "session" && kids.length === 1 && <ClassesNow stu={kids[0]} ents={ents} />}
       {sub === "session" ? <SessionList kids={kids} ents={ents} /> : <CourseHistory kids={kids} ents={ents} />}
     </div>
   )
@@ -728,8 +751,56 @@ function BusTag({ studentId, date, legs, editable }: { studentId: ID; date: stri
 
 // ---------------------------------------------------------------- Billing
 
-function BillingSeg({ stu }: { stu: Student }) {
-  return <StudentBilling kids={[stu]} />
+/** owner 2026-12-03: the money of ONE child lives here — the Credit Course card and the invoices waiting on someone moved in from the Overview */
+function BillingSeg({ stu, owed, paidPaused, today, onInvoice }: { stu: Student; owed: Entitlement[]; paidPaused: Entitlement[]; today: string; onInvoice: (invoiceId?: ID) => void }) {
+  return (
+    <div className="space-y-4">
+      {(owed.length > 0 || paidPaused.length > 0) && <CreditPanel stu={stu} owed={owed} paidPaused={paidPaused} today={today} onInvoice={onInvoice} />}
+      <PendingInvoices stu={stu} onOpen={(id) => onInvoice(id)} />
+      <StudentBilling kids={[stu]} />
+    </div>
+  )
+}
+
+/** owner 2026-12-03: results tab — the test / trial from before enrolling is history, so it sits here (folded) instead of on the Overview */
+function ExamSeg({ stu }: { stu: Student }) {
+  const me = useStore((s) => s.me())
+  const mine = useStore((s) => s.assessments).filter((a) => a.studentId === stu.id).sort((a, b) => a.date.localeCompare(b.date))
+  return (
+    <div className="space-y-3">
+      <StudentExams students={[stu]} />
+      {mine.length > 0 && <PastAssessments items={mine} editable={can(me, "session.manage")} />}
+    </div>
+  )
+}
+
+/** owner 2026-12-03: the top of the Overview — everything that needs a person, one line each, each line jumps to where it is handled */
+function TodoStrip({ stu, owed, paidPaused, status, today, onGoto }: { stu: Student; owed: Entitlement[]; paidPaused: Entitlement[]; status: Att.StudentStatus; today: string; onGoto: (s: Seg) => void }) {
+  const invoices = useStore((s) => s.invoices)
+  const pending = usePendingInvoices(stu.id)
+  const rows: { key: string; tone: "red" | "amber" | "gray"; icon: React.ElementType; text: string; to: Seg; go: string }[] = []
+  if (owed.length > 0) {
+    const worst = owed.map((e) => creditDue(e, invoices, today)).sort((a, b) => (a.days ?? 999) - (b.days ?? 999))[0]
+    rows.push({ key: "cc", tone: worst.tone === "red" ? "red" : worst.tone === "amber" ? "amber" : "gray", icon: CreditCardIcon, text: `เรียนก่อนจ่าย ${fmtMoney(owed.reduce((a, e) => a + (e.credit?.amount ?? 0), 0))} · ${worst.text}`, to: "billing", go: owed.some((e) => (creditDue(e, invoices, today).days ?? 1) < 0) ? "ตัดสิน" : "ดู" })
+  }
+  if (paidPaused.length > 0) rows.push({ key: "paused", tone: "amber", icon: CreditCardIcon, text: "จ่ายแล้วแต่ยังพักเรียนอยู่ — คืนสิทธิ์เข้าเรียน", to: "billing", go: "คืนสิทธิ์" })
+  if (pending.length > 0) rows.push({ key: "inv", tone: "amber", icon: ReceiptIcon, text: `ใบแจ้งหนี้รอดำเนินการ ${pending.length} ใบ · ${pending[0].next.todo}`, to: "billing", go: "เปิด" })
+  if (status === "renewal") rows.push({ key: "renew", tone: "amber", icon: RefreshCwIcon, text: "ใกล้หมดคอร์ส — ติดตามต่ออายุ", to: "overview", go: "" })
+  if (rows.length === 0) return null
+  return (
+    <section className="mb-4 rounded-2xl border bg-card shadow-sm" aria-label="ต้องทำ">
+      <p className="px-3 pt-2.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">ต้องทำ · ค้างอยู่</p>
+      <ul className="divide-y px-1 pb-1">
+        {rows.map((r) => (
+          <li key={r.key} className="flex items-center gap-2.5 px-2 py-2 text-sm">
+            <span className={cn("grid size-7 shrink-0 place-items-center rounded-full", r.tone === "red" ? "bg-destructive/10 text-destructive" : r.tone === "amber" ? "bg-warning-soft text-warning-ink" : "bg-muted text-muted-foreground")}><r.icon className="size-3.5" /></span>
+            <span className="min-w-0 flex-1 truncate">{r.text}</span>
+            {r.go && <Button size="xs" variant="outline" onClick={() => onGoto(r.to)}>{r.go}</Button>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }
 
 /** owner 2026-11-20: the Billing tab for ONE child or for several (the family panel) — with several, the table gains a "student" column and the new-invoice button leaves to the panel's own menu */

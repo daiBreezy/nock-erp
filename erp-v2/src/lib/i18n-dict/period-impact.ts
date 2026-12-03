@@ -160,4 +160,10 @@ export const PERIOD_IMPACT: Record<string, Entry> = {
   "รวมเข้าใบเดิม (Due date เดิม {0} · ใหม่ {1} → ใช้วันที่ไกลสุด)": { en: "merged into the existing invoice (old Due date {0} · new {1} → furthest used)", ja: "既存の請求書に統合（旧期限 {0} · 新 {1} → 最も遅い日を採用）" },
   "เรียนก่อนจ่าย · ณ วันนี้ ไม่ตามตัวกรองช่วง": { en: "Study now, pay later · as of today, ignores the period filter", ja: "先に受講・後払い · 本日時点（期間フィルタ対象外）" },
   "ค้างชำระ {0}": { en: "Owed {0}", ja: "未払い {0}" },
+  "คลาสที่เรียนอยู่": { en: "Current classes", ja: "受講中のクラス" },
+  "เรียนก่อนจ่าย {0} · {1}": { en: "Study now, pay later {0} · {1}", ja: "先に受講・後払い {0} · {1}" },
+  "ดู": { en: "View", ja: "見る" },
+  "จ่ายแล้วแต่ยังพักเรียนอยู่ — คืนสิทธิ์เข้าเรียน": { en: "Paid but still paused — restore access to class", ja: "支払い済みだが休止中 — 受講権を戻す" },
+  "ใกล้หมดคอร์ส — ติดตามต่ออายุ": { en: "Course ending soon — follow up on renewal", ja: "コース終了間近 — 更新フォロー" },
+  "ต้องทำ · ค้างอยู่": { en: "To do · outstanding", ja: "要対応 · 未処理" },
 }
