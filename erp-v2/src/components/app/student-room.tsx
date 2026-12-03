@@ -168,7 +168,7 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
         <>
           <p className="text-2xl font-light tabular-nums">{fmtDate(day, { weekday: true })} <span className="text-sm font-normal text-muted-foreground">· {away === 0 ? tx("วันนี้") : tx("อีก {0} วัน", [away])}{todays.length > 1 && <> · {tx("{0} คาบ", [todays.length])}</>}</span></p>
           {/* each class of that day is the Dashboard's own session card (several classes = several cards) */}
-          <div className="grid gap-2.5">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(13rem,18rem))] gap-2.5">
             {todays.map((s) => {
               const notes = notesOf(s)
               return (
