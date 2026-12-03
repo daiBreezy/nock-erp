@@ -12,7 +12,7 @@ import { SessionSheet } from "@/components/app/session-sheet"
 import { LeadHistory } from "@/components/app/lead-history"
 import { familySnapshot, mergeSameCourse } from "@/domain/rules/family-overview"
 import { StudentBilling, StudentClassTab, StudentNotes } from "@/components/app/student-sheet"
-import { CoursesBox, NextClassBox, NotesBox, SoftStat, type Tone } from "@/components/app/student-room"
+import { Box, CapList, CoursesBox, NextClassBox, NotesBox, SoftStat, type Tone } from "@/components/app/student-room"
 import { Button } from "@/components/ui/button"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { report } from "@/lib/feedback"
@@ -203,7 +203,7 @@ export function FamilyProfile({ family, kids, onGoBilling }: { family: Family; k
 import { FormSnapshot } from "@/components/forms/form-snapshot"
 import type { FormActions } from "@/components/forms/form-card"
 
-export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, formActions }: { family: Family; kids: Student[]; onOpen: (id: ID) => void; onGoBilling?: () => void; /** the room's boxes open their tab */ onGoto?: (t: "courses" | "notes") => void; formActions?: FormActions }) {
+export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, formActions }: { family: Family; kids: Student[]; onOpen: (id: ID) => void; onGoBilling?: () => void; /** the room's boxes open their tab */ onGoto?: (t: "courses" | "notes" | "forms") => void; formActions?: FormActions }) {
   const families = useStore((s) => s.families)
   const ents = useEntitlements()
   const leaves = useStore((s) => s.leaves)
@@ -243,38 +243,41 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
         <SoftStat icon={UsersIcon} label="Referral" tone="gray" muted value={referred.length > 0 ? `${referred.length} ${tx("ครอบครัว")}` : "-"}
           sub={referrer ? `${tx("แนะนำโดย")} ${familyDisplay(referrer.name)}` : referred.length > 0 ? referred.slice(0, 2).map((f) => familyDisplay(f.name)).join(", ") : tx("ยังไม่มีผู้แนะนำ")} />
       </div>
-      {/* owner 2026-11-26: forms that went out and are not done yet — gone from here once done (still in ฟอร์มทั้งหมด) */}
-      <FormSnapshot family={family} actions={formActions} />
-      {/* the children: one line each (tap = that child's panel) — the CC button now lives in the panel's ⋯ like the student's */}
-      <div className="divide-y">
-        {kids.map((k) => {
-          const mine = ents.filter((e) => e.studentId === k.id)
-          const state = studentState(k, mine, leaves.filter((l) => l.studentId === k.id), today, renewalDays)
-          const snap = snapOf(k)
-          const owedCc = creditsOwed(k.id, ents, allInvoices)
-          const csN = sessionCredits.filter((c) => c.studentId === k.id && c.status === "open").length
-          const worst = owedCc.map((e) => creditDue(e, allInvoices, today)).sort((a, b) => (a.days ?? 9e9) - (b.days ?? 9e9))[0]
-          return (
-            <Button key={k.id} variant="row" size="inline" type="button" onClick={() => onOpen(k.id)} className="flex w-full items-center gap-3 rounded-xl px-1 py-2 text-left text-sm first:pt-1 hover:bg-muted/50">
-              <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(k.id))}>{initial(k.nickname)}</span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5"><span className="font-medium">{k.nickname}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
-                <span className="block truncate text-xs text-muted-foreground">{k.name}</span>
-              </span>
-              {owedCc.length > 0 && <CreditTag kind="cc" hint={worst?.text} />}
-              {csN > 0 && <span className="inline-flex items-center gap-0.5 text-2xs text-muted-foreground"><CreditTag kind="cs" />×{csN}</span>}
-              {snap.exiting.length > 0 && <Pill tone="amber">{tx("แจ้งออก")}</Pill>}
-              <StudentStatusPill studentId={k.id} status={state.status} />
-              <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-            </Button>
-          )
-        })}
-      </div>
-      {/* the student room's boxes, over every child: this week's classes | running courses, then the notes (a hidden box lets the next move up) */}
-      <div className="-mb-6 grid @lg:grid-cols-2 @lg:[&>*:nth-child(odd)]:pr-6 @lg:[&>*:nth-child(even)]:border-l @lg:[&>*:nth-child(even)]:pl-6">
-        <NextClassBox kids={kids} today={today} onOpen={setOpenSession} onAll={() => onGoto?.("courses")} />
-        <CoursesBox kids={kids} ents={ents} today={today} onAll={() => onGoto?.("courses")} />
-        <NotesBox kids={kids} onAll={() => onGoto?.("notes")} />
+      {/* every topic is a Box like the student's room: นักเรียน · ฟอร์มที่ยังไม่จบงาน (full width), then this week's classes | running courses, then the notes (a hidden box lets the next move up) */}
+      <div className="-mb-6">
+        <Box icon={UsersIcon} title="นักเรียน" big={kids.length} unit={tx("คน")}>
+          <CapList items={kids.map((k) => {
+            const mine = ents.filter((e) => e.studentId === k.id)
+            const state = studentState(k, mine, leaves.filter((l) => l.studentId === k.id), today, renewalDays)
+            const snap = snapOf(k)
+            const owedCc = creditsOwed(k.id, ents, allInvoices)
+            const csN = sessionCredits.filter((c) => c.studentId === k.id && c.status === "open").length
+            const worst = owedCc.map((e) => creditDue(e, allInvoices, today)).sort((x, y) => (x.days ?? 9e9) - (y.days ?? 9e9))[0]
+            return (
+              <li key={k.id}>
+                <Button variant="row" size="inline" type="button" onClick={() => onOpen(k.id)} className="flex w-full items-center gap-3 rounded-xl px-1 py-2 text-left text-sm hover:bg-muted/50">
+                  <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(k.id))}>{initial(k.nickname)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5"><span className="font-medium">{k.nickname}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
+                    <span className="block truncate text-xs text-muted-foreground">{k.name}</span>
+                  </span>
+                  {owedCc.length > 0 && <CreditTag kind="cc" hint={worst?.text} />}
+                  {csN > 0 && <span className="inline-flex items-center gap-0.5 text-2xs text-muted-foreground"><CreditTag kind="cs" />×{csN}</span>}
+                  {snap.exiting.length > 0 && <Pill tone="amber">{tx("แจ้งออก")}</Pill>}
+                  <StudentStatusPill studentId={k.id} status={state.status} />
+                  <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+                </Button>
+              </li>
+            )
+          })} />
+        </Box>
+        {/* owner 2026-11-26: forms that went out and are not done yet — gone from here once done (still in ฟอร์มทั้งหมด) */}
+        <FormSnapshot boxed family={family} actions={formActions} onAll={() => onGoto?.("forms")} />
+        <div className="grid @lg:grid-cols-2 @lg:[&>*:nth-child(odd)]:pr-6 @lg:[&>*:nth-child(even)]:border-l @lg:[&>*:nth-child(even)]:pl-6">
+          <NextClassBox kids={kids} today={today} onOpen={setOpenSession} onAll={() => onGoto?.("courses")} />
+          <CoursesBox kids={kids} ents={ents} today={today} onAll={() => onGoto?.("courses")} />
+          <NotesBox kids={kids} onAll={() => onGoto?.("notes")} />
+        </div>
       </div>
       <LeadHistory family={family} />
       <SessionSheet sessionId={openSession} onClose={() => setOpenSession(null)} />

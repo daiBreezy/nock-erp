@@ -5,6 +5,8 @@ import type { Family, ID, Student } from "@/domain/types"
 import { useStore } from "@/store/store"
 import { pullCustomFormResponses } from "@/lib/forms"
 import { tx } from "@/lib/i18n"
+import { ClipboardListIcon } from "lucide-react"
+import { Box, CapList } from "@/components/app/student-room"
 import { FormCard, type FormActions } from "./form-card"
 import { useFormItems } from "./use-form-items"
 
@@ -13,11 +15,16 @@ import { useFormItems } from "./use-form-items"
  * as collapsed cards. Gone from here the moment it is done — it stays in "ฟอร์มทั้งหมด". With `studentId` only that child's forms show.
  * Nothing open = nothing drawn (no empty box).
  */
-export function FormSnapshot({ family, studentId, actions, className }: { family: Family; studentId?: ID; actions?: FormActions; className?: string }) {
+export function FormSnapshot({ family, studentId, actions, className, boxed, onAll }: { family: Family; studentId?: ID; actions?: FormActions; className?: string; /** the family overview: a Box like “คาบสัปดาห์นี้” (title · count · up to 3 rows) instead of loose cards */ boxed?: boolean; onAll?: () => void }) {
   useEffect(() => { pullCustomFormResponses() }, [])
   const { items, subs } = useFormItems(family)
   const open = items.filter((x) => x.open && (!studentId || x.studentIds.includes(studentId)) && !(studentId && x.kind === "exit"))
   if (!open.length) return null
+  if (boxed) return (
+    <Box className={className} icon={ClipboardListIcon} title="ฟอร์มที่ยังไม่จบงาน" big={open.length} onAll={onAll}>
+      <CapList items={open.map((it) => <li key={it.key}><FormCard plain item={it} family={family} sub={subs.find((x) => x.id === it.subId)} actions={actions} /></li>)} />
+    </Box>
+  )
   return (
     <section className={`space-y-2 ${className ?? ""}`}>
       <h3 className="text-sm font-semibold">{tx("ฟอร์มที่ยังไม่จบงาน")} <span className="font-normal text-muted-foreground">({open.length})</span></h3>

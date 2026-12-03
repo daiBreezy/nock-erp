@@ -29,7 +29,7 @@ export interface FormActions {
  * owner 2026-11-26 — ONE card for every form: Header (name · stage · date) · Body (a one-line summary) · CTA (the next step).
  * The details (what the parent still has to fill, the answers …) are hidden until the card is expanded, so many forms fit on one page.
  */
-export function FormCard({ item, family, sub, actions, defaultOpen }: { item: FormItem; family: Family; sub?: EnrollSubmission; actions?: FormActions; defaultOpen?: boolean }) {
+export function FormCard({ item, family, sub, actions, defaultOpen, plain }: { /** no frame of its own — a row inside a Box list (the family overview) */ plain?: boolean; item: FormItem; family: Family; sub?: EnrollSubmission; actions?: FormActions; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(!!defaultOpen)
   const [review, setReview] = useState(false)
   const [closing, setClosing] = useState(false)
@@ -53,9 +53,9 @@ export function FormCard({ item, family, sub, actions, defaultOpen }: { item: Fo
   const date = item.doneAt ?? item.sentAt
   const more = item.key === "enroll-wait" ? [{ label: tx("ยกเลิกการผูกกับใบแจ้งหนี้"), icon: XCircleIcon, destructive: true, onClick: () => { setWaiting(family.id, false); for (const id of item.invoiceIds ?? []) setBound(id, false) } }] : []
   return (
-    <section className={cn("rounded-2xl border", item.open ? "bg-background" : "bg-muted/30")}>
+    <section className={cn(!plain && "rounded-2xl border", !plain && (item.open ? "bg-background" : "bg-muted/30"))}>
       {/* Header + subtext in one block: name · date · status, the one-line summary right under the name */}
-      <Button variant="row" size="inline" type="button" disabled={!hasDetail} aria-expanded={hasDetail ? open : undefined} onClick={() => setOpen(!open)} className="flex w-full flex-col items-stretch gap-0.5 px-3 py-2.5 text-left text-sm">
+      <Button variant="row" size="inline" type="button" disabled={!hasDetail} aria-expanded={hasDetail ? open : undefined} onClick={() => setOpen(!open)} className={cn("flex w-full flex-col items-stretch gap-0.5 py-2.5 text-left text-sm", plain ? "px-1" : "px-3")}>
         <span className="flex w-full items-center gap-2">
           <Icon className="size-4 shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate font-medium">{item.kind === "survey" && item.year ? tx("แบบสอบถามประจำปี {0}", [item.year + 543]) : tx(item.title)}</span>

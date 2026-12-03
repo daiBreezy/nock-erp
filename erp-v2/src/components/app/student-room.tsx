@@ -131,7 +131,7 @@ function ShareBar({ share }: { share: number }) {
 }
 
 /** one snapshot section (owner 2026-12-03: no card): a title, ONE big number, then the list under it. `quiet` = a secondary section (exam · note) */
-function Box({ icon: Icon, title, big, unit, onAll, children, quiet, className, tone }: { className?: string; /** colours the icon + the big number: the section is something to ACT on (money), not just to read */ tone?: "danger" | "warning"; icon: React.ComponentType<{ className?: string }>; title: string; /** the headline number */ big?: React.ReactNode; /** small text after the number */ unit?: React.ReactNode; onAll?: () => void; children?: React.ReactNode; quiet?: boolean }) {
+export function Box({ icon: Icon, title, big, unit, onAll, children, quiet, className, tone }: { className?: string; /** colours the icon + the big number: the section is something to ACT on (money), not just to read */ tone?: "danger" | "warning"; icon: React.ComponentType<{ className?: string }>; title: string; /** the headline number */ big?: React.ReactNode; /** small text after the number */ unit?: React.ReactNode; onAll?: () => void; children?: React.ReactNode; quiet?: boolean }) {
   const Head = onAll ? "button" : "div"
   return (
     <section className={cn("flex min-w-0 flex-col gap-3 border-t pt-6 pb-6", className)}>
@@ -153,7 +153,7 @@ function Box({ icon: Icon, title, big, unit, onAll, children, quiet, className, 
  * owner 2026-12-03: a list in the room shows at most 3 rows; "ดูเพิ่มเติม" opens the rest, "ย่อ" folds it back to 3. `start` = the row the 3-row window begins at
  * (the next class, not last Monday's) — kept inside the list so the window is always full.
  */
-function CapList({ items, start = 0, limit = 3 }: { items: React.ReactNode[]; start?: number; limit?: number }) {
+export function CapList({ items, start = 0, limit = 3 }: { items: React.ReactNode[]; start?: number; limit?: number }) {
   const [open, setOpen] = useState(false)
   const over = items.length > limit
   const from = Math.max(0, Math.min(start, items.length - limit))
