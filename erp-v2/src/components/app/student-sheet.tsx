@@ -585,10 +585,11 @@ function SessionList({ kids, ents }: { kids: Student[]; ents: Entitlement[] }) {
           </ul>
         </section>
       )}
+      {/* the count sits on its own line above the controls — squeezed beside them in a narrow panel it wrapped word by word */}
+      {active.length > 0 && <p className="text-sm text-muted-foreground tabular-nums">{`ทั้งหมด ${active.length} คาบ · เรียนไปแล้ว ${done} · เหลือ ${active.length - done}`}</p>}
       <div className="flex items-center gap-2">
         <NativeSelect className="w-48" value={subject} onChange={(e) => setSubject(e.target.value)}
           options={[{ value: "", label: `ทุกวิชา (${all.length})` }, ...subjects.map((x) => ({ value: x, label: `${x} (${all.filter((s) => subjectsOf(s).includes(x)).length})` }))]} />
-        {active.length > 0 && <p className="text-sm text-muted-foreground tabular-nums">{`ทั้งหมด ${active.length} คาบ · เรียนไปแล้ว ${done} · เหลือ ${active.length - done}`}</p>}
         {/* owner Row 25 (2026-11-02): add this student into a class straight from the panel — no new-student form needed */}
         {can(me, "session.manage") && !many && <Button size="sm" variant="outline" className="ml-auto" onClick={() => setAdding(true)}><PlusIcon /> เพิ่มเข้าคลาส</Button>}
         <span className={cn((can(me, "session.manage") && !many) || "ml-auto")}><ColumnsMenu id={many ? "family-sessions" : "student-sessions"} columns={columns} /></span>
