@@ -229,12 +229,17 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
         {current.map((e) => {
           const covered = sessions.filter((x) => Att.packageCovers(e, x) && x.studentIds.includes(stu.id) && !x.cancelled)
           const left = Math.max(0, covered.length - attendance.filter((m) => m.studentId === stu.id && covered.some((x) => x.id === m.sessionId)).length)
+          const used = covered.length - left
           const daysLeft = Math.max(0, daysBetween(today, e.to))
           const renewal = daysLeft <= 7 || left <= 1
           const canRenew = renewal && can(me, "billing.manage")
           return (
             <article key={e.id} className="flex min-w-0 flex-col gap-2 rounded-2xl bg-card px-3 py-2.5 outline outline-1 -outline-offset-1 outline-foreground/10">
               <h4 className="line-clamp-2 min-w-0 text-sm font-semibold">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</h4>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-2xl font-semibold leading-none tabular-nums">{used}/{covered.length}</span>
+                <span className="text-xs text-muted-foreground">{tx("คาบ")}</span>
+              </div>
               <span className={cn("text-sm tabular-nums", daysLeftTone(daysLeft))}>{tx("อีก {0} วัน", [daysLeft])}</span>
               <div className="mt-auto flex flex-wrap items-center gap-1.5">
                 {renewal
