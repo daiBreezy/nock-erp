@@ -267,12 +267,12 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
                   {snap.exiting.length > 0 && <Pill tone="amber">{tx("แจ้งออก")}</Pill>}
                   <StudentStatusPill studentId={k.id} status={state.status} />
                 </div>
-                {/* operational numbers only — the profile facts (birthday · school · bus …) live in the Info tab */}
-                <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
-                  <span>{tx("คาบที่เหลือ")} <b className="font-semibold text-foreground">{snap.sessionsLeft}</b></span>
-                  <span>{tx("เข้าเรียน")} <b className="font-semibold text-foreground">{snap.attendance.rate === null ? "-" : `${Math.round(snap.attendance.rate * 100)}%`}</b></span>
-                  {endIn !== null && <span>{tx("คอร์สหมดใน")} <b className={cn("font-semibold", endIn <= 3 ? "text-danger-ink" : endIn <= 7 ? "text-warning-ink" : "text-foreground")}>{endIn === 0 ? tx("วันนี้") : `${endIn} ${tx("วัน")}`}</b></span>}
-                </p>
+                {/* operational numbers only (profile facts live in the Info tab) — three small cards like the student's room */}
+                <div className={cn("grid gap-2", endIn !== null ? "grid-cols-3" : "grid-cols-2")}>
+                  <SoftStat icon={GraduationCapIcon} label={tx("คาบที่เหลือ")} tone="sky" value={`${snap.sessionsLeft} ${tx("คาบ")}`} sub={`${+(snap.minutesLeft / 60).toFixed(1)} ${tx("ชม.")}`} />
+                  <SoftStat icon={UserCheckIcon} label={tx("เข้าเรียน")} tone="green" value={snap.attendance.rate === null ? "-" : `${Math.round(snap.attendance.rate * 100)}%`} sub={snap.attendance.rate === null ? null : `${tx("ลา")} ${snap.attendance.leave} ${tx("คาบ")}`} />
+                  {endIn !== null && <SoftStat icon={CalendarClockIcon} label={tx("คอร์สหมดใน")} tone={endIn <= 3 ? "red" : endIn <= 7 ? "amber" : "sky"} strong={endIn <= 3} value={endIn === 0 ? tx("วันนี้") : `${endIn} ${tx("วัน")}`} sub={courseList.find((c) => c.id === kidEnd?.courseId)?.name} />}
+                </div>
                 <FormSnapshot rows family={family} studentId={k.id} actions={formActions} />
               </Box>
             )
