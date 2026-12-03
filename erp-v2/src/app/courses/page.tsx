@@ -108,11 +108,16 @@ export default function CoursesPage() {
   }
 
   const columns: Column<Course>[] = [
-    { id: "subject", label: "วิชา", width: "120px", sort: "subject", cell: (c) => <div className="flex gap-1">{c.subjects.map((x) => <SubjectChip key={x} subject={x} />)}</div> },
+    { id: "subject", label: "วิชา", width: "170px", sort: "subject", cell: (c) => <div className="flex gap-1">{c.subjects.map((x) => <SubjectChip key={x} subject={x} />)}</div> },
     { id: "name", label: "ชื่อคอร์ส", width: "200px", sort: "name", required: true, cell: (c) => (
       <span className="flex flex-col leading-tight">
         <span className="flex items-center gap-1.5"><span className="font-medium">{c.name}</span>{c.archived && <Pill tone="gray">เก็บเข้าคลัง</Pill>}</span>
-        {c.from && <span className="text-xs tabular-nums text-muted-foreground">{fmtDate(c.from, { year: true })}{c.to && ` – ${fmtDate(c.to, { year: true })}`}</span>}
+        {(() => {
+          // a Special Period course runs the period's own dates unless it has its own (owner 2026-12-03: every special period has a start and an end)
+          const per = c.periodId ? allPeriods.find((x) => x.id === c.periodId) : undefined
+          const from = c.from ?? per?.from, to = c.to ?? per?.to
+          return from && <span className="text-xs tabular-nums text-muted-foreground">{fmtDate(from, { year: true })}{to && ` – ${fmtDate(to, { year: true })}`}</span>
+        })()}
       </span>
     ) },
     { id: "grades", label: "ระดับชั้น", width: "110px", cell: (c) => <div className="flex gap-1" title={c.grades.join(", ")}>{gradeRanges(c.grades).map((g) => <span key={g} className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", gradeTone(g))}>{g}</span>)}</div> },
