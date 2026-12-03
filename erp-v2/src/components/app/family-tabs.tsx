@@ -3,11 +3,11 @@
 import { useState } from "react"
 import { CalendarClockIcon, GraduationCapIcon, UserCheckIcon, UserRoundPlusIcon, TimerIcon, ChevronRightIcon, CopyIcon, MapPinIcon, MegaphoneIcon, ReceiptIcon, ShieldCheckIcon, StarIcon, StoreIcon, UsersIcon, WalletIcon } from "lucide-react"
 import { Pill } from "@/components/app/badges"
+import { StudentFacts } from "@/components/app/student-facts"
 import { StudentStatusPill } from "@/components/app/student-status-pill"
 import { NativeSelect } from "@/components/app/native-select"
 import { avatarTone, gradeTone, initial } from "@/components/app/subject-color"
 import { useInvoicesOf, useOwed } from "@/components/billing/invoice-rows"
-import { StudentFacts } from "@/components/app/student-facts"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { LeadHistory } from "@/components/app/lead-history"
 import { familySnapshot, mergeSameCourse } from "@/domain/rules/family-overview"
@@ -250,6 +250,8 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
             const mine = ents.filter((e) => e.studentId === k.id)
             const state = studentState(k, mine, leaves.filter((l) => l.studentId === k.id), today, renewalDays)
             const snap = snapOf(k)
+            const kidEnd = mergeSameCourse(mine.filter((e) => e.to >= today)).sort((x, y) => x.to.localeCompare(y.to))[0]
+            const endIn = kidEnd ? Math.max(0, daysBetween(today, kidEnd.to)) : null
             const owedCc = creditsOwed(k.id, ents, allInvoices)
             const csN = sessionCredits.filter((c) => c.studentId === k.id && c.status === "open").length
             const worst = owedCc.map((e) => creditDue(e, allInvoices, today)).sort((x, y) => (x.days ?? 9e9) - (y.days ?? 9e9))[0]
@@ -265,7 +267,12 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
                   {snap.exiting.length > 0 && <Pill tone="amber">{tx("แจ้งออก")}</Pill>}
                   <StudentStatusPill studentId={k.id} status={state.status} />
                 </div>
-                <StudentFacts student={k} brief />
+                {/* operational numbers only — the profile facts (birthday · school · bus …) live in the Info tab */}
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
+                  <span>{tx("คาบที่เหลือ")} <b className="font-semibold text-foreground">{snap.sessionsLeft}</b></span>
+                  <span>{tx("เข้าเรียน")} <b className="font-semibold text-foreground">{snap.attendance.rate === null ? "-" : `${Math.round(snap.attendance.rate * 100)}%`}</b></span>
+                  {endIn !== null && <span>{tx("คอร์สหมดใน")} <b className={cn("font-semibold", endIn <= 3 ? "text-danger-ink" : endIn <= 7 ? "text-warning-ink" : "text-foreground")}>{endIn === 0 ? tx("วันนี้") : `${endIn} ${tx("วัน")}`}</b></span>}
+                </p>
                 <FormSnapshot rows family={family} studentId={k.id} actions={formActions} />
               </Box>
             )
