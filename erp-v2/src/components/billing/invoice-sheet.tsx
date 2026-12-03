@@ -8,7 +8,7 @@ import { ManualSendDialog } from "./manual-send-dialog"
 import { ForceApprove } from "@/components/app/force-approve"
 import Link from "next/link"
 import { Fragment, useEffect, useState } from "react"
-import { AlertTriangleIcon, CheckIcon, ChevronDownIcon, CopyIcon, FileTextIcon, LayersIcon, PencilIcon, MessagesSquareIcon, PlusIcon, SendIcon, UploadIcon, XCircleIcon, Trash2Icon, UnlinkIcon, Undo2Icon } from "lucide-react"
+import { AlertTriangleIcon, CheckIcon, ChevronDownIcon, CopyIcon, CreditCardIcon, FileTextIcon, LayersIcon, PencilIcon, MessagesSquareIcon, PlusIcon, SendIcon, UploadIcon, XCircleIcon, Trash2Icon, UnlinkIcon, Undo2Icon } from "lucide-react"
 import { Pill } from "@/components/app/badges"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -26,7 +26,7 @@ import { invoiceMemo } from "@/domain/rules/documents"
 import { packageLabel } from "@/domain/rules/course"
 import { can } from "@/domain/rules/permissions"
 import { branchHasBus } from "@/domain/rules/settings"
-import type { ID } from "@/domain/types"
+import type { Entitlement, ID } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { slipDataUrl } from "@/lib/image"
 import { useBranch } from "@/lib/hooks"
@@ -36,7 +36,8 @@ import { useStore } from "@/store/store"
 import { invoiceTone } from "./status"
 import { CreditNotes } from "./credit-notes"
 import { StudyFirstDialog } from "./study-first-dialog"
-import { creditCourseOn, creditDue, creditState } from "@/domain/rules/credit"
+import { canApproveWriteOff, creditCourseOn, creditDue, creditState, writeOffRequester } from "@/domain/rules/credit"
+import { CreditDecisionDialog } from "./credit-decision-dialog"
 import { type DocItem } from "./doc-thumbs"
 import { StepList, type InvoiceStep } from "./step-list"
 import { PaySlipDialog } from "./pay-slip-dialog"
@@ -155,6 +156,9 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
   const [payOpen, setPayOpen] = useState(!!slipMediaId)
   const [receiptOpen, setReceiptOpen] = useState(false)
   const [studyFirst, setStudyFirst] = useState(false)
+  const [deciding, setDeciding] = useState<Entitlement | null>(null)
+  const resumeCredit = useStore((s) => s.resumeCreditStudy)
+  const decideWO = useStore((s) => s.decideCreditWriteOff)
   const ccSettings = useStore((s) => s.system.settings)
   const allEnts = useStore((s) => s.entitlements)
   const allInvoices = useStore((s) => s.invoices)
@@ -194,6 +198,17 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
   const ccOfInvoice = allEnts.filter((e) => inv.lines.some((l) => l.creditId === e.id))
   const ccOwing = ccOfInvoice.filter((e) => creditState(e, allInvoices) === "invoiced")
   const ccDue = ccOwing.length ? ccOwing.map((e) => creditDue(e, allInvoices, todayStr)).sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999))[0] : null
+  // owner 2026-12-03: the Credit Course decisions live here (⋯), not on a card in the student's Billing tab
+  const ccActions = !can(me, "billing.manage") ? [] : ccOfInvoice.flatMap((e) => {
+    const st = e.credit?.state, tag = ccOfInvoice.length > 1 ? ` · ${courses.find((c) => c.id === e.courseId)?.name ?? ""}` : ""
+    const approve = st === "writeoff_pending" && canApproveWriteOff(me, writeOffRequester(e))
+    return [
+      creditState(e, allInvoices) === "invoiced" && !st && { label: `ตัดสิน Credit Course${tag}`, icon: CreditCardIcon, onClick: () => setDeciding(e) },
+      st === "paused" && { label: `คืนสิทธิ์เข้าเรียน${tag}`, icon: CreditCardIcon, onClick: () => report(resumeCredit(e.id), (v) => `คืนสิทธิ์แล้ว — กลับเข้า ${v.restored} คาบ${v.skipped ? ` · ข้าม ${v.skipped} คาบที่ยกเลิก/ผ่านไปแล้ว` : ""}`) },
+      approve && { label: `อนุมัติหนี้เสีย${tag}`, icon: CheckIcon, onClick: () => report(decideWO([e.id], true, "อนุมัติ"), "อนุมัติตัดหนี้เสียแล้ว — นักเรียนพักเรียน") },
+      approve && { label: `ไม่อนุมัติหนี้เสีย${tag}`, icon: XCircleIcon, onClick: () => { const n = window.prompt("เหตุผลที่ไม่อนุมัติ"); if (n) report(decideWO([e.id], false, n), "ไม่อนุมัติ — กลับเป็นค้างชำระตามเดิม") } },
+    ].filter(Boolean) as { label: string; icon: typeof CheckIcon; onClick: () => void }[]
+  })
   const fam = families.find((f) => f.id === stu?.familyId)
   // owner 2026-11-24: who the invoice went to + a chat button to that LINE conversation in Inbox (main LINE account first)
   const convs = useStore((st) => st.conversations)
@@ -573,6 +588,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
           <PanelMore items={[
             { label: "ทำซ้ำเป็น Draft ใหม่", icon: CopyIcon, onClick: () => { const r = act.duplicate(inv.id); if (report(r, (v) => `สร้าง Draft ใหม่จากใบนี้แล้ว · ${v.number}`)) onDuplicated(r.value.id) } },
             { label: "คืนเงิน / ลดหนี้", icon: Undo2Icon, onClick: () => setRefunding(true) },
+            ...ccActions,
           ]} />
         </PanelFooter>
       )}
@@ -581,6 +597,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
         <PanelFooter>
           {/* owner 2026-10-12: negative actions behind ⋯ */}
           <PanelMore items={[
+            ...ccActions,
             // no running number yet = not a real document: merge into a set / delete for good · a numbered one is voided with a reason, never deleted
             manage && Bill.hasNoRunNo(inv) && mergeCandidates.length > 0 && { label: "รวมเป็นชุดกับใบอื่น…", icon: LayersIcon, onClick: () => setMerging(true) },
             manage && Bill.hasNoRunNo(inv) && { label: `ลบใบแจ้งหนี้ของ${nickOf(inv)}`, icon: Trash2Icon, destructive: true, onClick: () => setDeleting("one") },
@@ -606,6 +623,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
           onClose={() => setSendChoice(false)} onInvoiceOnly={() => { setSendChoice(false); sendAlone() }}
           onWithEnroll={async () => { const r = await sendEnrollWithInvoices(enrollConv.id, setMembers.length > 1 ? setMembers.map((x) => x.id) : [inv.id]); if (report(r, "ส่งใบสมัครเรียนพร้อมใบแจ้งหนี้แล้ว")) setSendChoice(false) }} />
       )}
+      {deciding && <CreditDecisionDialog ent={deciding} onClose={() => setDeciding(null)} />}
       {merging && <MergeInvoicesDialog inv={inv} onClose={() => setMerging(false)} />}
       <MathGate open={deleting !== false} onClose={() => setDeleting(false)} confirmLabel="ลบถาวร"
         title={deleting === "set" ? "ลบใบแจ้งหนี้ทั้งชุด" : `ลบใบแจ้งหนี้ของ${nickOf(inv)}`}
