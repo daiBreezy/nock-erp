@@ -74,6 +74,7 @@ export const PERIOD_IMPACT: Record<string, Entry> = {
   "เลือกจำนวนวัน": { en: "Choose days", ja: "日数を選ぶ" },
   "ติดตามต่ออายุ": { en: "Renewal follow-up", ja: "更新のフォロー" },
   "ยังไม่ได้ติดตาม": { en: "Not followed up yet", ja: "未フォロー" },
+  "คะแนนแนะนำ (NPS) จากผู้ปกครอง ปี {0} · {1}": { en: "Parent NPS score, {0} · {1}", ja: "保護者のNPS {0} · {1}" },
   "คาบ": { en: "sessions", ja: "コマ" },
   "เลือก Credit นี้": { en: "Select this Credit", ja: "この Credit を選択" },
   "เลือกแล้ว {0} คาบ · {1}": { en: "{0} sessions selected · {1}", ja: "{0} コマ選択 · {1}" },
