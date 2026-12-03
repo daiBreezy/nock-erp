@@ -11,7 +11,6 @@ import { tx } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { DataTable, type Column } from "@/components/app/data-grid"
-import { FilterChipGroup } from "@/components/app/filter-chip-group"
 import { NativeSelect } from "@/components/app/native-select"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
@@ -120,9 +119,9 @@ export function ActivityTab({ scope }: { scope: ActivityScope }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <FilterChipGroup value={kind} onChange={setKind} layout="scroll" className="min-w-0 flex-1"
-          options={[{ value: "all", label: tx("ทั้งหมด"), count: rows.length }, ...kinds.map((k) => ({ value: k, label: tx(KIND_LABEL[k]), count: rows.filter((r) => r.e.kind === k).length }))]} />
-        {kidIds.length > 1 && <NativeSelect className="w-32" value={who} onChange={(e) => setWho(e.target.value)} options={[{ value: "", label: tx("ทุกคน") }, ...kidIds.map((id) => ({ value: id, label: nick(id) }))]} />}
+        <NativeSelect className="w-44" value={kind} onChange={(e) => setKind(e.target.value as ActivityKind | "all")}
+          options={[{ value: "all", label: `${tx("ทุกประเภท")} (${rows.length})` }, ...kinds.map((k) => ({ value: k, label: `${tx(KIND_LABEL[k])} (${rows.filter((r) => r.e.kind === k).length})` }))]} />
+        {kidIds.length > 1 && <NativeSelect className="w-36" value={who} onChange={(e) => setWho(e.target.value)} options={[{ value: "", label: tx("ทุกคน") }, ...kidIds.map((id) => ({ value: id, label: nick(id) }))]} />}
       </div>
       <DataTable id="activity" columns={columns} rows={shown} rowKey={(r) => r.e.id} minWidth={480} maxHeight="calc(100dvh - 18rem)" empty={tx("ยังไม่มีความเคลื่อนไหว")}
         onRowClick={({ e }) => { if (e.href) router.push(e.href) }} rowClassName={({ e }) => e.href && "cursor-pointer"} />

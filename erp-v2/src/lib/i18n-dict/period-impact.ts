@@ -82,6 +82,7 @@ export const PERIOD_IMPACT: Record<string, Entry> = {
   "ข้อความถึงโรงเรียน": { en: "Message to the school", ja: "学校へのメッセージ" },
   "โทรกลับแล้ว": { en: "Called back", ja: "折り返し済" },
   "รอโทรกลับ": { en: "Waiting for a call-back", ja: "折り返し待ち" },
+  "ทุกประเภท": { en: "All types", ja: "すべての種類" },
   "ชำระเงิน": { en: "Payment", ja: "支払い" },
   "คำขอ": { en: "Request", ja: "リクエスト" },
   "คาบ": { en: "sessions", ja: "コマ" },
