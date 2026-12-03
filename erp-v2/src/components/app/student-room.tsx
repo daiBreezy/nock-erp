@@ -131,15 +131,18 @@ function ShareBar({ share }: { share: number }) {
 
 /** one snapshot section (owner 2026-12-03: no card — a divider line above each section): a title and the way to the tab that holds all of it. `quiet` = a secondary section (exam · note) */
 function Box({ icon: Icon, title, hint, onAll, children, quiet }: { icon: React.ComponentType<{ className?: string }>; title: string; /** quiet text after the title on the same line (saves a row) */ hint?: React.ReactNode; onAll?: () => void; children: React.ReactNode; quiet?: boolean }) {
+  const Head = onAll ? "button" : "div"
   return (
     <section className="flex min-w-0 flex-col gap-3 border-t pt-6">
-      <div className="flex items-center gap-2">
+      {/* owner 2026-12-03: the WHOLE header bar is the click target (not just the arrow) */}
+      <Head {...(onAll ? { type: "button" as const, onClick: onAll, title: tx("ดูทั้งหมด"), "aria-label": `${tx(title)} · ${tx("ดูทั้งหมด")}` } : {})}
+        className={cn("flex items-center gap-2 text-left", onAll && "-mx-2 -my-1.5 w-[calc(100%+1rem)] cursor-pointer rounded-lg px-2 py-1.5 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40")}>
         <Icon className="size-4 shrink-0 text-muted-foreground" />
         <h3 className={cn("min-w-0 truncate text-sm", quiet ? "font-medium text-muted-foreground" : "font-semibold")}>{tx(title)}</h3>
         {hint && <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{hint}</span>}
         {!hint && <span className="flex-1" />}
-        {onAll && <Button variant="ghost" size="icon-xs" type="button" onClick={onAll} aria-label={tx("ดูทั้งหมด")} title={tx("ดูทั้งหมด")} className="-my-1 shrink-0 text-muted-foreground hover:text-foreground"><ArrowRightIcon /></Button>}
-      </div>
+        {onAll && <ArrowRightIcon className="size-3.5 shrink-0 text-muted-foreground" />}
+      </Head>
       {children}
     </section>
   )
