@@ -2719,3 +2719,4 @@ commit 2857eb6 · tests 529 ผ่าน ยกเว้น `i18n-coverage` (9 �
 - 2026-12-03 · รูปภาพ: คอร์สมี Thumbnail abstract สร้างอัตโนมัติทุกคอร์ส (courseThumb, ตาราง+แผงคอร์ส) · พนักงานครบทุกคนมีรูปหน้าตรงชาย/หญิง (randomuser.me → public/avatars/staff, รวมคนขับรถ) · นักเรียน ~60% มีการ์ตูน DiceBear (scripts/gen-kid-avatars.mjs → public/avatars/kids) · เป็นไฟล์ใน public ไม่ใช่ localStorage จึงไม่หายตอน refresh (store v149)
 - 2026-12-03 · รูปคอร์ส: 47 รูป abstract จาก Pixabay (ฟรี) ใน public/thumbs + เครดิต src/data/thumbs.json · ทุกคอร์สมีรูปไม่ซ้ำในสาขา (withCourseThumbs/assignThumb, สร้างใหม่/ทำสำเนาได้รูปที่ยังไม่ถูกใช้) · แยกคอลัมน์ 'รูป' · สคริปต์ scripts/fetch-thumbs.py (คีย์ใน .env.local ไม่ขึ้น git) · store v150
 - 2026-12-03 · รูปคอร์ส: ลดมุมโค้ง rounded-xl → rounded-lg
+- 2026-12-03 · Catalog ผู้ปกครอง: การ์ดคอร์สใช้รูป thumb ของคอร์ส (buildCatalog ส่ง image) แทนบล็อกสีวิชา

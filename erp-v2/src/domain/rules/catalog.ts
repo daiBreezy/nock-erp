@@ -20,7 +20,7 @@ export function buildCatalog(courses: Course[], classes: Klass[], branchId: ID, 
   const live = classes.filter((k) => offers.some((o) => o.id === k.id))
   const list = courses
     .filter((c) => c.branchId === branchId && c.active && (!c.to || c.to >= today) && !c.periodId)
-    .map((c) => ({ id: c.id, name: c.name, subjects: c.subjects, grades: c.grades, format: c.format, unit: c.unit, duration: c.duration, price: c.price + (c.courseFee ?? 0), classIds: classesOfCourse(c, live) }))
+    .map((c) => ({ id: c.id, name: c.name, subjects: c.subjects, grades: c.grades, format: c.format, unit: c.unit, duration: c.duration, price: c.price + (c.courseFee ?? 0), classIds: classesOfCourse(c, live), image: c.thumb }))
     .sort((a, b) => a.subjects[0].localeCompare(b.subjects[0], "th") || a.price - b.price)
   return { courses: list, classes: offers }
 }
