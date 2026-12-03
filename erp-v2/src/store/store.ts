@@ -373,7 +373,7 @@ type Store = DB & UIState & {
   /** CC decisions (owner 2026-12-02): extend the Due date · pause studying · ask / approve a write-off — by Admin / MGR / RMGR, each with a note */
   extendCreditDue: (entId: ID, newDue: DateStr, note: string) => Result
   pauseCreditStudy: (entIds: ID[], scope: "course" | "all", note: string) => Result<{ removed: number }>
-  resumeCreditStudy: (entId: ID, note?: string) => Result<{ restored: number }>
+  resumeCreditStudy: (entId: ID, note?: string) => Result<{ restored: number; skipped: number }>
   requestCreditWriteOff: (entIds: ID[], note: string) => Result
   decideCreditWriteOff: (entIds: ID[], approve: boolean, note: string) => Result
   /** sends the "3 days past due — decide" Noti once per CC (called from the Dashboard) */
@@ -2930,7 +2930,7 @@ export const useStore = create<Store>()(
         // owner 2026-12-02: the Admin may say "not now" — the CC then stays "ยังไม่มีใบ" and the Dashboard / lists remind
         let invoice: Invoice | null = null
         if (makeDraft !== false) {
-          const draft: Invoice = target ? { ...target, lines: [...target.lines, ...invLines], dueDate: target.dueDate ?? dueDate } : {
+          const draft: Invoice = target ? { ...target, lines: [...target.lines, ...invLines], dueDate: [target.dueDate, dueDate].filter((d): d is DateStr => !!d).sort().pop() } : {
             id: uid("inv"), branchId: stu.branchId, studentId, number: null, lines: invLines, bus: [], busFeeId: null, busExtras: [], bookFee: 0, advance: [], concession: null,
             noteToParent: Bill.lastNoteFor(studentId, s.invoices), status: "draft", pdf: "none", createdBy: s.userId, createdAt: at, payments: [], dueDate,
           }
@@ -2939,7 +2939,7 @@ export const useStore = create<Store>()(
           invoice = saved.value
         }
         const names = made.map((e) => s.courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส").join(", ")
-        log("billing", [studentId], "เพิ่ม Credit Course", `${names} · ${fmtMoney(owedTotal)} · เรียนก่อนจ่าย · โน้ตนัดจ่าย: ${reason.trim()} · ${invoice ? (target ? "รวมเข้าใบเดิม" : "สร้างใบร่าง") : "ยังไม่ออกใบ"}`)
+        log("billing", [studentId], "เพิ่ม Credit Course", `${names} · ${fmtMoney(owedTotal)} · เรียนก่อนจ่าย · โน้ตนัดจ่าย: ${reason.trim()} · ${invoice ? (target ? `รวมเข้าใบเดิม (Due date เดิม ${target.dueDate ?? "-"} · ใหม่ ${dueDate ?? "-"} → ใช้วันที่ไกลสุด)` : "สร้างใบร่าง") : "ยังไม่ออกใบ"}`)
         set((st) => ({ notifications: [Notif.notify({ id: uid("no"), at: st.now(), kind: "info", title: "เพิ่ม Credit Course", body: `${stu.nickname} · ${names} · ${fmtMoney(owedTotal)} — เรียนก่อนจ่าย · ${invoice ? "ใบร่างรอตรวจและส่ง" : "ยังไม่ได้ออกใบแจ้งหนี้"} · นัดจ่าย: ${reason.trim()}`, fromId: st.userId, audience: { roles: ["admin", "manager", "area_manager"], branchId: stu.branchId } }), ...st.notifications] }))
         // owner 2026-12-02: the family's CC total reaching ฿20,000 → MGR / RMGR / Director are told once (the add that crosses the line)
         const kidIds = new Set(s.students.filter((k) => stu.familyId ? k.familyId === stu.familyId : k.id === stu.id).map((k) => k.id))
@@ -2998,16 +2998,18 @@ export const useStore = create<Store>()(
         const ids = new Set(en.credit.pausedSessionIds ?? [])
         const now = s.now()
         let restored = 0
+        let skipped = 0
         const sessions = s.sessions.map((x) => {
+          if (ids.has(x.id) && (x.cancelled || Sch.sessionState(x, now) !== "upcoming")) skipped++
           if (!ids.has(x.id) || x.cancelled || Sch.sessionState(x, now) !== "upcoming" || x.studentIds.includes(en.studentId)) return x
           restored++
           return { ...x, studentIds: [...x.studentIds, en.studentId] }
         })
         const at = now.toISOString()
         set({ sessions, entitlements: s.entitlements.map((e) => (e.credit?.state === "paused" && e.studentId === en.studentId ? { ...e, credit: { ...e.credit!, state: undefined, pausedSessionIds: undefined, events: [...(e.credit!.events ?? []), { at, by: s.userId, action: "resume" as const, note: note?.trim() || "คืนสิทธิ์เข้าเรียน" }] } } : e)) })
-        log("billing", [en.studentId], "CC: คืนสิทธิ์เข้าเรียน", `กลับเข้า ${restored} คาบ${note?.trim() ? ` · ${note.trim()}` : ""}`)
+        log("billing", [en.studentId], "CC: คืนสิทธิ์เข้าเรียน", `กลับเข้า ${restored} คาบ${skipped ? ` · ข้าม ${skipped} คาบที่ยกเลิก/ผ่านไปแล้ว` : ""}${note?.trim() ? ` · ${note.trim()}` : ""}`)
         notifyCc(set, get, en, "CC: คืนสิทธิ์เข้าเรียน", `กลับเข้า ${restored} คาบ`)
-        return { ok: true, value: { restored } }
+        return { ok: true, value: { restored, skipped } }
       },
       requestCreditWriteOff: (entIds, note) => {
         const s = get()

@@ -156,4 +156,8 @@ export const PERIOD_IMPACT: Record<string, Entry> = {
   "กดเพื่อตรวจสอบและอนุมัติเลื่อนชั้น": { en: "Click to review and approve the grade change", ja: "クリックして進級を確認・承認" },
   "— คลาสปกติหยุด": { en: "— regular classes pause", ja: "— 通常クラスは休止" },
   "(รอบนี้คิด ฿0 — ถ้าผู้ปกครองต้องการเรียนช่วงนี้ ให้เลือกคอร์สของช่วงพิเศษ)": { en: "(this round is ฿0 — if the parent wants to study in this period, pick the period's own course)", ja: "(今月は ฿0 — この期間に受講したい場合は期間限定コースを選択)" },
+  "· ข้าม {0} คาบที่ยกเลิก/ผ่านไปแล้ว (เลือกคาบอื่นแทนที่ Calendar)": { en: "· skipped {0} cancelled/past sessions (pick other sessions in Calendar)", ja: "· キャンセル済み/過去の{0}コマをスキップ（カレンダーで別のコマを選択）" },
+  "รวมเข้าใบเดิม (Due date เดิม {0} · ใหม่ {1} → ใช้วันที่ไกลสุด)": { en: "merged into the existing invoice (old Due date {0} · new {1} → furthest used)", ja: "既存の請求書に統合（旧期限 {0} · 新 {1} → 最も遅い日を採用）" },
+  "เรียนก่อนจ่าย · ณ วันนี้ ไม่ตามตัวกรองช่วง": { en: "Study now, pay later · as of today, ignores the period filter", ja: "先に受講・後払い · 本日時点（期間フィルタ対象外）" },
+  "ค้างชำระ {0}": { en: "Owed {0}", ja: "未払い {0}" },
 }

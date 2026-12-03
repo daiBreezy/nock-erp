@@ -33,6 +33,7 @@ import { useNow } from "@/lib/hooks"
 import { downloadReports } from "@/lib/reports-export"
 import { pullSurveyResponses } from "@/lib/forms"
 import * as Survey from "@/domain/rules/survey"
+import { creditSummary } from "@/domain/rules/credit"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
@@ -198,7 +199,7 @@ function Reports() {
       </div>
 
       {tab === "overview" && <Overview d={d} compare={showCompare} periodLabel={periodLabel} cmp={cmp} onAllRevenue={() => setTab("revenue")} onAllStudents={() => setTab("students")} />}
-      {tab === "revenue" && <RevenueTab d={d} compare={showCompare} periodLabel={periodLabel} cmp={cmp} />}
+      {tab === "revenue" && <RevenueTab d={d} compare={showCompare} periodLabel={periodLabel} cmp={cmp} branchIds={branchIds} />}
       {tab === "students" && <StudentsTab d={d} compare={showCompare} cmp={cmp} onOpen={setOpenId} />}
       {tab === "attendance" && <AttendanceTab d={d} compare={showCompare} cmp={cmp} onOpen={setOpenId} />}
       {tab === "operations" && <OperationsTab d={d} compare={showCompare} />}
@@ -833,7 +834,27 @@ function BestsellerMatrix({ d }: { d: ReportData }) {
 
 const TH_MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"]
 
-function RevenueTab({ d, compare, periodLabel, cmp }: { d: ReportData; compare: boolean; periodLabel: string; cmp: Cmp }) {
+/** owner 2026-12-02: Credit Course owed (still chased, by age) and bad debt apart — as of today, not the period filter */
+function CreditOwedPanel({ branchIds }: { branchIds: string[] }) {
+  const ents = useStore((s) => s.entitlements)
+  const invoices = useStore((s) => s.invoices)
+  const students = useStore((s) => s.students)
+  const today = toDateStr(useNow(60_000))
+  const owed = ents.filter((e) => e.credit && !e.invoiceId && branchIds.includes(students.find((x) => x.id === e.studentId)?.branchId ?? ""))
+  const sum = creditSummary(owed, invoices, today)
+  if (sum.chased === 0 && sum.badDebt === 0) return null
+  const rows: [string, number][] = [["ยังไม่ถึงกำหนด", sum.notDue], ["ยังไม่มีกำหนดชำระ", sum.noDue], ["เลย 1–7 วัน", sum.over1to7], ["เลยเกิน 7 วัน", sum.over8plus]]
+  return (
+    <Panel title="Credit Course" hint={tx("เรียนก่อนจ่าย · ณ วันนี้ ไม่ตามตัวกรองช่วง")} sub={tx("ค้างชำระ {0}", [fmtMoney(sum.chased)])}>
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {rows.map(([k, v]) => <div key={k}><dt className="text-xs text-muted-foreground">{tx(k)}</dt><dd className="text-lg font-semibold tabular-nums">{fmtMoney(v)}</dd></div>)}
+        <div className="border-l border-border pl-3"><dt className="text-xs text-muted-foreground">{tx("หนี้เสีย (แยกจากยอดค้าง)")}</dt><dd className="text-lg font-semibold tabular-nums text-muted-foreground">{fmtMoney(sum.badDebt)}</dd></div>
+      </dl>
+    </Panel>
+  )
+}
+
+function RevenueTab({ d, compare, periodLabel, cmp, branchIds }: { d: ReportData; compare: boolean; periodLabel: string; cmp: Cmp; branchIds: string[] }) {
   const ok = d.comparable
   const tail = cmp.label ? <span>{cmp.label}</span> : null
   const avg = (r: { total: number; invoices: number }) => (r.invoices ? r.total / r.invoices : null)
@@ -869,6 +890,7 @@ function RevenueTab({ d, compare, periodLabel, cmp }: { d: ReportData; compare: 
         {/* owner 2026-11-18: package × grade and package × subject merged — one card, a switch between them */}
         <BestsellerMatrix d={d} />
       </div>
+      <CreditOwedPanel branchIds={branchIds} />
       <Panel title={tx("ครอบครัวทั้งหมด")} hint={tx("{0} ครอบครัวที่จ่ายในช่วงนี้", [d.families.length])}>
         <Families rows={d.families} split />
       </Panel>

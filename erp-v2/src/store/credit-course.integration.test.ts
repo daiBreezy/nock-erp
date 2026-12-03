@@ -58,6 +58,15 @@ describe("Credit Course — end to end", () => {
     expect(st().invoices.filter((i) => i.studentId === k.id && i.status !== "void" && i.lines.some((l) => l.creditId && [...a.value.entitlements, ...(b.ok ? b.value.entitlements : [])].some((e) => e.id === l.creditId))).length).toBe(1)
   })
 
+  it("merging two CCs with different Due dates keeps the FURTHEST date", () => {
+    const { k, line } = pick()
+    const near = addDays(today(), 5), far = addDays(today(), 20)
+    const a = st().addCreditCourse({ studentId: k.id, lines: [line], reason: "ก", dueDate: near })
+    if (!a.ok || !a.value.invoice) throw new Error("setup")
+    expect(st().addCreditCourse({ studentId: k.id, lines: [other(line.courseId)], reason: "ข", mergeInvoiceId: a.value.invoice.id, dueDate: far }).ok).toBe(true)
+    expect(st().invoices.find((i) => i.id === a.value.invoice!.id)!.dueDate).toBe(far)
+  })
+
   it("an invoice with an official number cannot take more courses", () => {
     const numbered = st().invoices.find((i) => i.number && i.number !== "#" && i.status === "sent")!
     const { line } = pick()

@@ -302,7 +302,7 @@ function CreditPanel({ stu, owed, paidPaused, today, onInvoice }: { stu: Student
                 <Pill tone={due.tone}>{due.text}</Pill>
                 {e.credit!.state && <Pill tone={e.credit!.state === "written_off" ? "gray" : "red"}>{CC_STATE_LABEL[e.credit!.state]}</Pill>}
                 {can(me, "billing.manage") && !e.credit!.state && <Button size="xs" variant={due.days !== null && due.days <= -CC_DECIDE_DAYS ? "default" : "outline"} onClick={() => setDeciding(e)}>ตัดสิน</Button>}
-                {can(me, "billing.manage") && e.credit!.state === "paused" && <Button size="xs" variant="outline" onClick={() => report(resume(e.id), (v) => `คืนสิทธิ์แล้ว — กลับเข้า ${v.restored} คาบ`)}>คืนสิทธิ์เข้าเรียน</Button>}
+                {can(me, "billing.manage") && e.credit!.state === "paused" && <Button size="xs" variant="outline" onClick={() => report(resume(e.id), (v) => `คืนสิทธิ์แล้ว — กลับเข้า ${v.restored} คาบ${v.skipped ? ` · ข้าม ${v.skipped} คาบที่ยกเลิก/ผ่านไปแล้ว (เลือกคาบอื่นแทนที่ Calendar)` : ""}`)}>คืนสิทธิ์เข้าเรียน</Button>}
                 {e.credit!.state === "writeoff_pending" && canApproveWriteOff(me, writeOffRequester(e)) && (
                   <>
                     <Button size="xs" onClick={() => report(decideWO([e.id], true, "อนุมัติ"), "อนุมัติตัดหนี้เสียแล้ว — นักเรียนพักเรียน")}>อนุมัติหนี้เสีย</Button>
@@ -321,7 +321,7 @@ function CreditPanel({ stu, owed, paidPaused, today, onInvoice }: { stu: Student
             <li key={e.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
               <span className="min-w-0 flex-1 truncate">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"} <span className="text-xs text-muted-foreground">· จ่ายแล้ว แต่ยังพักเรียนอยู่</span></span>
               <Pill tone="red">{CC_STATE_LABEL.paused}</Pill>
-              {can(me, "billing.manage") && <Button size="xs" onClick={() => report(resume(e.id), (v) => `คืนสิทธิ์แล้ว — กลับเข้า ${v.restored} คาบ`)}>คืนสิทธิ์เข้าเรียน</Button>}
+              {can(me, "billing.manage") && <Button size="xs" onClick={() => report(resume(e.id), (v) => `คืนสิทธิ์แล้ว — กลับเข้า ${v.restored} คาบ${v.skipped ? ` · ข้าม ${v.skipped} คาบที่ยกเลิก/ผ่านไปแล้ว (เลือกคาบอื่นแทนที่ Calendar)` : ""}`)}>คืนสิทธิ์เข้าเรียน</Button>}
             </li>
           ))}
         </ul>
