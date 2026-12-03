@@ -179,7 +179,7 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
           {todays.map((s) => {
             const notes = notesOf(s)
             return (
-              <li key={s.id} className="py-1.5">
+              <li key={s.id} className="flex min-h-14 flex-col justify-center py-1.5">
                 <button type="button" onClick={() => onOpen(s.id)} className="flex w-full items-center gap-2 rounded-md px-1 py-1 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40">
                   <span className={cn("size-2 shrink-0 rounded-full", subjectColor(s.subject).bar)} />
                   <span className="font-medium">{s.subject}</span>
@@ -209,7 +209,7 @@ function FinanceBox({ stu, owed, paused, csOpenCount, csSum, onAll }: { stu: Stu
   // owner 2026-12-03: nothing owed = nothing to show — the box is hidden instead of saying "all clear"
   if (owed.length === 0 && csOpenCount === 0 && pending === 0 && !paused) return null
   const Row = ({ icon, label, note, value, bad }: { icon: React.ReactNode; label: string; note?: string; value: string; bad?: boolean }) => (
-    <li className="flex items-center gap-2.5 py-2">
+    <li className="flex min-h-14 items-center gap-2.5 py-2">
       {icon}
       <span className="min-w-0 flex-1 truncate">{label}{note && <span className={cn("ml-1.5 text-xs", bad ? "text-danger-ink" : "text-muted-foreground")}>{note}</span>}</span>
       <span className={cn("shrink-0 font-semibold tabular-nums", bad && "text-danger-ink")}>{value}</span>
@@ -253,7 +253,7 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
           const canRenew = renewal && can(me, "billing.manage")
           return (
             <HoverCard key={e.id}>
-              <HoverCardTrigger render={<li className="space-y-0.5 py-2" />}>
+              <HoverCardTrigger render={<li className="flex min-h-14 flex-col justify-center gap-0.5 py-2" />}>
                 <div className="flex items-center gap-2">
                   <span className="min-w-0 flex-1 truncate font-medium">{courseName}</span>
                   {e.credit && !e.invoiceId && <CreditTag className="shrink-0" />}
@@ -296,7 +296,7 @@ function ExamBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
       {!last && <Empty>ยังไม่มีผลสอบ</Empty>}
       {rows.length > 1 && (
         <ul className="divide-y text-sm">
-          {rows.slice(-4, -1).reverse().map((x) => <li key={x.r.id} className="flex items-center justify-between py-2"><span className="text-muted-foreground">{termName(x)}</span><span className="font-medium tabular-nums">{+x.avg.toFixed(1)}</span></li>)}
+          {rows.slice(-4, -1).reverse().map((x) => <li key={x.r.id} className="flex min-h-14 items-center justify-between py-2"><span className="text-muted-foreground">{termName(x)}</span><span className="font-medium tabular-nums">{+x.avg.toFixed(1)}</span></li>)}
         </ul>
       )}
     </Box>
@@ -312,8 +312,8 @@ function NotesBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
     <Box icon={NotebookPenIcon} title="โน้ตล่าสุด" onAll={onAll} quiet big={empty ? undefined : all.length + (stu.note ? 1 : 0)} unit={empty ? undefined : tx("โน้ต")}>
       {empty && <Empty>ยังไม่มีโน้ต</Empty>}
       <ul className="divide-y text-sm">
-        {stu.note && <li className="py-2"><p className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1.5 text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{stu.note}</p></li>}
-        {all.slice(0, 2).map((n) => <li key={n.id} className="py-2"><p className="line-clamp-2">{n.text}</p><p className="text-xs text-muted-foreground">{staff.find((p) => p.id === n.by)?.nickname ?? "—"} · {fmtDate(n.at.slice(0, 10))}</p></li>)}
+        {stu.note && <li className="flex min-h-14 flex-col justify-center py-2"><p className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1.5 text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{stu.note}</p></li>}
+        {all.slice(0, 2).map((n) => <li key={n.id} className="flex min-h-14 flex-col justify-center py-2"><p className="line-clamp-2">{n.text}</p><p className="text-xs text-muted-foreground">{staff.find((p) => p.id === n.by)?.nickname ?? "—"} · {fmtDate(n.at.slice(0, 10))}</p></li>)}
       </ul>
     </Box>
   )
