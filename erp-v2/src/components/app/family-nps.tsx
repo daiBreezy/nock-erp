@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { ClockIcon, PhoneCallIcon } from "lucide-react"
+import { ClockIcon, FrownIcon, MehIcon, PhoneCallIcon, SmileIcon } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { Pill } from "@/components/app/badges"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { fmtDate } from "@/domain/dates"
@@ -29,9 +30,13 @@ export function FamilyNps({ familyId }: { familyId: string }) {
   const late = last && Survey.isUnhappy(last.answers) && !last.followUp
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} title={tx("ดูคะแนน NPS จากผู้ปกครอง")} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
-        <Pill tone={g ? TONE[g] : "gray"} className="cursor-pointer">NPS {n ?? "—"}{pending && <ClockIcon className="size-3" />}</Pill>
-      </button>
+      {/* owner 2026-12-03: plain text after a middle dot — a face for the group (smile · meh · frown), then the score; no frame */}
+      <span aria-hidden>·</span>
+      <Button type="button" variant="ghost" onClick={() => setOpen(true)} title={pending ? `${tx("ดูคะแนน NPS จากผู้ปกครอง")} · ${tx("ส่งแล้ว · ยังไม่ตอบ")}` : tx("ดูคะแนน NPS จากผู้ปกครอง")}
+        className={cn("h-auto gap-1 rounded-sm px-1 py-0 text-xs font-normal hover:bg-transparent hover:underline", g === "promoter" && "text-success-ink", g === "passive" && "text-warning-ink", g === "detractor" && "text-danger-ink")}>
+        {(() => { const Face = g === "promoter" ? SmileIcon : g === "detractor" ? FrownIcon : MehIcon; return <Face className="size-3" /> })()}
+        <span className="tabular-nums">{n ?? "—"}</span>
+      </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85vh] overflow-y-auto lg:max-w-lg">
           <DialogHeader><DialogTitle>{tx("NPS จากผู้ปกครอง")}</DialogTitle><DialogDescription>{tx("แนะนำ 9–10 · เฉยๆ 7–8 · ไม่แนะนำ 0–6")}</DialogDescription></DialogHeader>
