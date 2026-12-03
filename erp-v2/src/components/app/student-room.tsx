@@ -239,8 +239,8 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
               <div className="flex items-baseline gap-1.5">
                 <span className="text-2xl font-light leading-none tabular-nums">{used}/{covered.length}</span>
                 <span className="text-xs text-muted-foreground">{tx("คาบ")}</span>
+                <span className={cn("ml-auto text-sm tabular-nums", daysLeftTone(daysLeft))}>{tx("อีก {0} วัน", [daysLeft])}</span>
               </div>
-              <span className={cn("text-sm tabular-nums", daysLeftTone(daysLeft))}>{tx("อีก {0} วัน", [daysLeft])}</span>
               <div className="mt-auto flex flex-wrap items-center gap-1.5">
                 {renewal
                   ? <button type="button" disabled={!canRenew} onClick={() => setRenewing(e.id)} title={canRenew ? tx("ต่ออายุ") : undefined} className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><Pill tone="amber" className={canRenew ? "hover:brightness-95" : undefined}>Renewal</Pill></button>
