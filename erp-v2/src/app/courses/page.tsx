@@ -106,7 +106,10 @@ export default function CoursesPage() {
   const columns: Column<Course>[] = [
     { id: "subject", label: "วิชา", width: "120px", sort: "subject", cell: (c) => <div className="flex gap-1">{c.subjects.map((x) => <span key={x} className={cn("rounded-full px-2 py-0.5 text-xs font-medium", subjectColor(x).chip)}>{x}</span>)}</div> },
     { id: "name", label: "ชื่อคอร์ส", width: "200px", sort: "name", required: true, cell: (c) => (
-      <span className="flex items-center gap-1.5"><span className="font-medium">{c.name}</span>{c.periodId && <PeriodTag periodId={c.periodId} />}{c.archived && <Pill tone="gray">เก็บเข้าคลัง</Pill>}</span>
+      <span className="flex flex-col leading-tight">
+        <span className="flex items-center gap-1.5"><span className="font-medium">{c.name}</span>{c.periodId && <PeriodTag periodId={c.periodId} />}{c.archived && <Pill tone="gray">เก็บเข้าคลัง</Pill>}</span>
+        {c.from && <span className="text-xs tabular-nums text-muted-foreground">{fmtDate(c.from, { year: true })}{c.to && ` – ${fmtDate(c.to, { year: true })}`}</span>}
+      </span>
     ) },
     { id: "grades", label: "ระดับชั้น", width: "110px", cell: (c) => <div className="flex gap-1" title={c.grades.join(", ")}>{gradeRanges(c.grades).map((g) => <span key={g} className={cn("rounded-md px-1.5 py-0.5 text-xs font-semibold", gradeTone(g))}>{g}</span>)}</div> },
     { id: "kind", label: "ประเภท", width: "100px", sort: "kind", cell: (c) => <Pill tone={c.kind === "bundle" ? "special" : "gray"}>{c.kind === "bundle" ? <><LayersIcon className="size-3" /> Bundle</> : "Single"}</Pill> },
@@ -121,10 +124,6 @@ export default function CoursesPage() {
     } },
     { id: "classes", label: "คลาสที่ผูก", width: "100px", sort: "classes", align: "center", className: "tabular-nums", cell: (c) => stats.get(c.id)!.classes || <span className="text-muted-foreground">—</span> },
     { id: "branch", label: "สาขา", width: "72px", cell: (c) => <BranchCode code={scope.code(c.branchId)} /> },
-    { id: "start", label: "วันเริ่ม", width: "100px", sort: "start", align: "right", className: "text-xs tabular-nums", cell: (c) => (
-      // owner 2026-10-15: start on one line, end under it — a narrower column
-      c.from ? <span className="inline-flex flex-col items-end leading-tight">{fmtDate(c.from, { year: true })}{c.to && <span className="text-muted-foreground">– {fmtDate(c.to, { year: true })}</span>}</span> : <span className="text-muted-foreground">—</span>
-    ) },
   ]
 
   return (
