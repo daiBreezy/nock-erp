@@ -5,25 +5,23 @@ import type { Course, Staff, Student } from "@/domain/types"
 /**
  * owner 2026-12-03 — pictures that never go missing (they are files in /public, committed with the project — nothing lives in localStorage):
  *  · every STAFF has a front-facing portrait, men / women apart (randomuser.me portraits, `public/avatars/staff/<id>.jpg`)
- *  · ~60 % of the STUDENTS have a cartoon avatar (never a photo of a real child — `scripts/gen-kid-avatars.mjs`, `public/avatars/kids/<id>.svg`)
+ *  · a STUDENT without an uploaded photo shows a "dylan" cartoon, a teacher without one a "micah" cartoon (made from the id — lib/avatar.ts)
  *  · every COURSE has a thumbnail picture from the pool in public/thumbs (`withCourseThumbs`, never repeating inside a branch while the pool lasts); `courseThumb` falls back to a generated abstract one
  */
 /** the demo van drivers are staff too (id `stf_drv_<branch>_<nickname>`) — their files have plain ASCII names */
 const DRIVER_FILE: Record<string, string> = { "น้าสมชาย": "drv_somchai", "น้าชัย": "drv_chai", "น้าเอื้อง": "drv_aueang", "น้าเบ้ง": "drv_beng" }
 const driverKey = (id: string) => DRIVER_FILE[id.replace(/^stf_drv_[a-z_]+?_(?=น้า)/, "")]
 export const staffPhotoPath = (id: string) => `/avatars/staff/${driverKey(id) ?? id}.jpg`
-export const kidPhotoPath = (id: string) => `/avatars/kids/${id}.svg`
 
 const hash = (s: string) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h }
-/** the same rule as scripts/gen-kid-avatars.mjs — keep the two identical */
-export const hasKidPhoto = (id: string) => hash(id) % 10 < 6
 
 /** staff ids that have a portrait file (all the demo staff); other staff fall back to the initial on a circle */
 const STAFF_WITH_PHOTO = new Set(["u_nock", "u_sa", "u_am", "u_ploy", "u_ton", "u_dai", "u_jo", "u_mint", "u_prae", "u_beam", "u_fon", "u_kaew", "u_dev", "u_old", "u_t_br_prd", "u_t_br_skv", "u_t_br_slm", "u_t_br_src", "u_t_br_bna", "u_t_br_cbr", "u_t_br_pty", "u_t_br_sth"])
 
 /** fill the demo pictures into a staff / student list — a photo someone set themselves is never touched */
 export const withStaffPhotos = <T extends Pick<Staff, "id" | "photo">>(list: T[]): T[] => list.map((x) => (x.photo || !(STAFF_WITH_PHOTO.has(x.id) || driverKey(x.id)) ? x : { ...x, photo: staffPhotoPath(x.id) }))
-export const withKidPhotos = <T extends Pick<Student, "id" | "photo">>(list: T[]): T[] => list.map((x) => (x.photo || !/^stu_\d+$/.test(x.id) || !hasKidPhoto(x.id) ? x : { ...x, photo: kidPhotoPath(x.id) }))
+/** the first demo cartoons (adventurer files) are gone — a student without an uploaded photo now gets the dylan cartoon (lib/avatar.ts); a saved path to a removed file is cleared */
+export const withKidPhotos = <T extends Pick<Student, "photo">>(list: T[]): T[] => list.map((x) => (x.photo?.startsWith("/avatars/kids/") ? { ...x, photo: undefined } : x))
 
 const shade = (hex: string, t: number) => { // mix with white (t > 0) or black (t < 0)
   const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(t >= 0 ? v + (255 - v) * t : v * (1 + t)))

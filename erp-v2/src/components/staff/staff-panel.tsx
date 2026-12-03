@@ -3,7 +3,7 @@
 // Staff side panel (owner 2026-10-09): click a person → their information with tabs (Info · Classes · Sessions ·
 // Summaries · Note · Log). "แก้ไข" switches the same panel to the edit form; "เพิ่มบุคลากร" opens it empty and turns
 // into the information view once saved. Roles / subjects / working days are set per branch.
-import { PersonAvatar } from "@/components/app/photo-cell"
+import { PhotoCell, PhotoField } from "@/components/app/photo-cell"
 import { LogPanel } from "@/components/logs/log-view"
 import { useMemo, useState } from "react"
 import { ArrowLeftRightIcon, PencilIcon, PlusIcon, TrashIcon, UserXIcon } from "lucide-react"
@@ -73,6 +73,7 @@ function StaffView({ s, onEdit }: { s: Staff; onEdit: () => void }) {
   const me = useStore((st) => st.me())
   const staff = useStore((st) => st.staff)
   const reactivate = useStore((st) => st.reactivateStaff)
+  const saveStaff = useStore((st) => st.saveStaff)
   const [tab, setTab] = useState<Tab>("info")
   const [leaving, setLeaving] = useState(false)
   const [transferring, setTransferring] = useState(false)
@@ -87,7 +88,7 @@ function StaffView({ s, onEdit }: { s: Staff; onEdit: () => void }) {
     <>
       <SheetHeader className="shrink-0 border-b pb-3">
         <div className="flex items-center gap-3">
-          <PersonAvatar person={s} className="size-11 text-lg" />
+          <PhotoCell person={s} size="size-11" disabled={!manage || !s.active} onSave={(photo, msg) => report(saveStaff({ ...s, photo }), msg)} />
           <div className="min-w-0">
             <SheetTitle className="text-lg">{s.nickname}{!s.active && <span className="ml-2 text-sm font-normal text-muted-foreground">(ปิดบัญชีแล้ว)</span>}</SheetTitle>
             <SheetDescription className="truncate">{s.name}{s.nameEn ? ` · ${s.nameEn}` : ""}</SheetDescription>
@@ -416,6 +417,7 @@ function StaffEdit({ staff: initial, onCancel, onSaved }: { staff?: Staff; onCan
         <SheetDescription>บทบาท วิชา และวันทำงาน แยกตามสาขา</SheetDescription>
       </SheetHeader>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pt-4 pb-4">
+        <PhotoField person={{ id: f.id, nickname: f.nickname || "?", roles: f.roles } as Parameters<typeof PhotoField>[0]["person"]} value={f.photo} onChange={(photo) => setF({ ...f, photo })} />
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={nativeLabel(branch.brand, "ชื่อ-นามสกุล")} error={err("name")}><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <EnNameField label="ชื่อ-นามสกุล" native={f.name} value={f.nameEn} onChange={(v) => setF({ ...f, nameEn: v })} />

@@ -1,6 +1,6 @@
 "use client"
 
-import { PersonAvatar } from "@/components/app/photo-cell"
+import { PersonAvatar, PhotoCell } from "@/components/app/photo-cell"
 import { StudentExams } from "@/components/exams/student-exams"
 import { SessionCreditsCard } from "./student-credits"
 import { FrontTrunc } from "@/components/app/data-table"
@@ -142,6 +142,7 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
   const [archiving, setArchiving] = useState(false)
   const [closingNow, setClosingNow] = useState(false)
   const restore = useStore((s) => s.restoreStudent)
+  const saveStudent = useStore((s) => s.saveStudent)
   const invoices = useStore((s) => s.invoices)
   const [creditAdd, setCreditAdd] = useState(false)
   const [familyOpen, setFamilyOpen] = useState(false)
@@ -161,7 +162,7 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
         <div className="flex items-center gap-3 pr-10">
           {/* owner 2026-11-20: Back sits in front of the thumb — no extra row of its own; the name of where it goes is its tooltip */}
           {back && <Button variant="ghost" size="icon" className="-ml-2 shrink-0 text-muted-foreground" aria-label={`ย้อนกลับ · ${back.label}`} title={`ย้อนกลับ · ${back.label}`} onClick={back.onBack}><ChevronLeftIcon /></Button>}
-          <PersonAvatar person={stu} className="size-11" />
+          <PhotoCell person={stu} size="size-11" disabled={!can(me, "student.manage")} onSave={(photo, msg) => report(saveStudent({ ...stu, photo }), msg)} />
           <div className="min-w-0">
             <SheetTitle className="truncate text-lg">{stu.nickname} <span className="font-normal text-muted-foreground">{stu.name}</span></SheetTitle>
             <SheetDescription className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">

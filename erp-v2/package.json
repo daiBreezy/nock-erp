@@ -14,6 +14,9 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
+    "@dicebear/core": "^9.4.3",
+    "@dicebear/dylan": "^9.4.2",
+    "@dicebear/micah": "^9.4.2",
     "@line/liff": "^2.31.0",
     "@riz007/thai-address-data": "^0.1.4",
     "class-variance-authority": "^0.7.1",
@@ -37,8 +40,6 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
-    "@dicebear/collection": "^9.4.2",
-    "@dicebear/core": "^9.4.3",
     "@tailwindcss/postcss": "^4",
     "@types/leaflet": "^1.9.22",
     "@types/node": "^24.13.6",

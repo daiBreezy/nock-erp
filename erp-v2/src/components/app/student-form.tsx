@@ -1,5 +1,6 @@
 "use client"
 
+import { PhotoField } from "@/components/app/photo-cell"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -49,7 +50,8 @@ export function StudentForm({ student, familyId, onClose, onSaved }: { student?:
   const [staffOnly, setStaffOnly] = useState<{ familyId: string | null; usesBus: boolean; busLeg?: BusUse; source?: LeadSource }>({ familyId: base.familyId, usesBus: base.usesBus, busLeg: base.busLeg, source: base.source })
   const [touched, setTouched] = useState(false)
   const [pickingFamily, setPickingFamily] = useState(false)
-  const f: Student = { ...base, ...studentInputOf(d), ...staffOnly }
+  const [photo, setPhoto] = useState(base.photo)
+  const f: Student = { ...base, ...studentInputOf(d), ...staffOnly, photo }
   // owner 2026-10-21: a new student says where they came from (the reports count walk-ins / social in their channel)
   const errs = [...validateStudent(f, today), ...(!student && !f.source ? [{ field: "source", message: "เลือกว่ามาจากช่องทางไหน" }] : [])]
   const err = (field: string) => (touched && errs.find((e) => e.field === field)?.message) || undefined
@@ -108,6 +110,7 @@ export function StudentForm({ student, familyId, onClose, onSaved }: { student?:
           บันทึก
         </Button>
       </>}>
+        <PhotoField person={{ id: base.id, nickname: f.nickname || "?", gender: f.gender }} value={photo} onChange={setPhoto} />
         <StudentFields t={DICT.th} value={d} onChange={(patch) => setD((x) => ({ ...x, ...patch }))} grades={branch.grades} province={branch.province} maxBirth={today}
           errors={{ name: err("name"), nickname: err("nickname"), grade: err("grade"), birthDate: err("birthDate") }} />
         <div className="space-y-3 rounded-2xl bg-muted/50 p-3">
