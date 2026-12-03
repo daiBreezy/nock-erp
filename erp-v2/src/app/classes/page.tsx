@@ -1,5 +1,6 @@
 "use client"
 
+import { SubjectChip } from "@/components/app/subject-chip"
 import { tx } from "@/lib/i18n"
 import { ListPage, SearchBox } from "@/components/app/page-layout"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
@@ -10,7 +11,7 @@ import { Pager, usePage, useSort } from "@/components/app/data-table"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { Kpi } from "@/components/app/kpi"
 import { FilterMenu } from "@/components/app/filter-menu"
-import { avatarTone, initial, subjectColor } from "@/components/app/subject-color"
+import { avatarTone, initial } from "@/components/app/subject-color"
 import { Button } from "@/components/ui/button"
 import { endTime, fmtDate, TH_DAYS_FULL, toDateStr } from "@/domain/dates"
 import { CAPACITY, subjectsOf } from "@/domain/rules/scheduling"
@@ -94,7 +95,7 @@ export default function ClassesPage() {
 
   type Row = (typeof rows)[number]
   const columns: Column<Row>[] = [
-    { id: "subject", label: "วิชา", width: "120px", sort: "subject", cell: (c) => <div className="flex gap-1">{subjectsOf(c).map((x) => <span key={x} className={cn("rounded-full px-2 py-0.5 text-xs font-medium", subjectColor(x).chip)}>{x}</span>)}</div> },
+    { id: "subject", label: "วิชา", width: "120px", sort: "subject", cell: (c) => <div className="flex gap-1">{subjectsOf(c).map((x) => <SubjectChip key={x} subject={x} />)}</div> },
     // owner Row 16 (2026-10-28): when a class is linked to a course, show the course name under the class name
     { id: "name", label: "ชื่อคลาส", width: "180px", sort: "name", required: true, className: "font-medium", cell: (c) => { const co = courseOf(c); const pid = c.periodId ?? co?.periodId; return <div className="leading-tight"><span className="inline-flex items-center gap-1.5">{c.name}{pid && <PeriodTag periodId={pid} />}</span>{co && <div className="text-xs font-normal text-muted-foreground">{co.name}</div>}</div> } },
     // owner 2026-11-26: the course's Package (H · S · W · M + size), the same badge as the Courses list

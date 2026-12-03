@@ -1,8 +1,9 @@
 "use client"
 
+import { SubjectChip } from "@/components/app/subject-chip"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { ChipOverflow } from "@/components/app/chip-overflow"
-import { gradeTone, subjectColor } from "@/components/app/subject-color"
+import { gradeTone } from "@/components/app/subject-color"
 import { LayersIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { usePeriod } from "@/components/app/period-control"
@@ -289,7 +290,7 @@ function CourseSummaryTab({ head }: { head: Head }) {
     { id: "course", label: "คอร์ส", cell: (r) => <span className="truncate">{courses.find((x) => x.id === r.courseId)?.name ?? "คอร์ส"}</span> },
     { id: "type", label: "ประเภทคอร์ส", cell: (r) => courses.find((x) => x.id === r.courseId)?.kind === "bundle"
       ? <Pill tone="special"><LayersIcon className="size-3" /> Bundle</Pill> : <Pill>Single</Pill> },
-    { id: "subjects", label: "วิชา", cell: (r) => <ChipOverflow items={courses.find((x) => x.id === r.courseId)?.subjects ?? []} label={(x) => x} render={(x) => <span className={cn("rounded-full px-2 py-0.5 text-xs", subjectColor(x).chip)}>{x}</span>} /> },
+    { id: "subjects", label: "วิชา", cell: (r) => <ChipOverflow items={courses.find((x) => x.id === r.courseId)?.subjects ?? []} label={(x) => x} render={(x) => <SubjectChip subject={x} />} /> },
     { id: "teacher", label: "ครู", cell: (r) => { const t = teacherOf(r); return t ? L.teacher(t).label : <span className="text-muted-foreground">—</span> } },
     { id: "due", label: "กำหนดส่ง", info: "ต้องส่งสรุปภายในกี่วันหลังคอร์สจบ", cell: (r) => {
       if (bucket(r) === "sent") return <span className="text-muted-foreground">—</span>

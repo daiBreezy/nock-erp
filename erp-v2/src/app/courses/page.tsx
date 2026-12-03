@@ -1,5 +1,6 @@
 "use client"
 
+import { SubjectChip } from "@/components/app/subject-chip"
 import { tx } from "@/lib/i18n"
 import { ListPage, ShowChip, SearchBox } from "@/components/app/page-layout"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
@@ -10,7 +11,7 @@ import { BookOpenIcon, LayersIcon, PlusIcon, StarIcon, UsersIcon, WalletIcon } f
 import { Pill } from "@/components/app/badges"
 import { Kpi, kpiMoney } from "@/components/app/kpi"
 import { FilterMenu } from "@/components/app/filter-menu"
-import { gradeTone, subjectColor } from "@/components/app/subject-color"
+import { gradeTone } from "@/components/app/subject-color"
 import { emptyCourse } from "@/components/courses/course-dialog"
 import { CoursePanel } from "@/components/courses/course-panel"
 import { Button } from "@/components/ui/button"
@@ -107,7 +108,7 @@ export default function CoursesPage() {
   }
 
   const columns: Column<Course>[] = [
-    { id: "subject", label: "วิชา", width: "120px", sort: "subject", cell: (c) => <div className="flex gap-1">{c.subjects.map((x) => <span key={x} className={cn("rounded-full px-2 py-0.5 text-xs font-medium", subjectColor(x).chip)}>{x}</span>)}</div> },
+    { id: "subject", label: "วิชา", width: "120px", sort: "subject", cell: (c) => <div className="flex gap-1">{c.subjects.map((x) => <SubjectChip key={x} subject={x} />)}</div> },
     { id: "name", label: "ชื่อคอร์ส", width: "200px", sort: "name", required: true, cell: (c) => (
       <span className="flex flex-col leading-tight">
         <span className="flex items-center gap-1.5"><span className="font-medium">{c.name}</span>{c.archived && <Pill tone="gray">เก็บเข้าคลัง</Pill>}</span>

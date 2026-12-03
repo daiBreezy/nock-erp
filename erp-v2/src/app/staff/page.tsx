@@ -1,5 +1,6 @@
 "use client"
 
+import { SubjectChip } from "@/components/app/subject-chip"
 import { useState } from "react"
 import { CalendarDaysIcon, ClockIcon, GraduationCapIcon, PlusIcon, UsersIcon } from "lucide-react"
 import { ListPage, SearchBox } from "@/components/app/page-layout"
@@ -7,7 +8,6 @@ import { Kpi } from "@/components/app/kpi"
 import { ROLE_TONE } from "@/components/app/badges"
 import { useSort } from "@/components/app/data-table"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
-import { subjectColor } from "@/components/app/subject-color"
 import { PhotoCell } from "@/components/app/photo-cell"
 import { mondayOf, StaffPanel } from "@/components/staff/staff-panel"
 import { Button } from "@/components/ui/button"
@@ -101,7 +101,7 @@ export default function StaffPage() {
       <div className="flex gap-1">{x.roles.map((r) => <span key={r} className={cn(CHIP, ROLE_TONE[r])}>{ROLE_LABEL[r]}</span>)}</div>
     ) },
     { id: "subjects", label: "วิชาที่สอน", width: "150px", cell: (x) => (
-      <div className="flex gap-1">{x.subjects.length ? x.subjects.map((v) => <span key={v} className={cn(CHIP, subjectColor(v).chip)}>{v}</span>) : <span className="text-muted-foreground">—</span>}</div>
+      <div className="flex gap-1">{x.subjects.length ? x.subjects.map((v) => <SubjectChip key={v} subject={v} />) : <span className="text-muted-foreground">—</span>}</div>
     ) },
     { id: "email", label: "อีเมล", width: "220px", defaultHidden: true, className: "text-muted-foreground", cell: (x) => (
       <span className="flex items-center gap-1.5"><EditCell kind="email" value={x.s.email ?? ""} disabled={ro(x)} placeholder={x.s.canLogin ? "ใส่อีเมล" : "ไม่บังคับ"} className="flex-1" onSave={(v) => edit(x.s, { email: v })} />{!x.s.canLogin && <span className="shrink-0 rounded-full bg-muted px-1.5 text-2xs">ไม่ล็อกอิน</span>}</span>
