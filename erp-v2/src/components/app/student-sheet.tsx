@@ -60,6 +60,10 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Empty } from "@/components/app/empty"
 import { CreditTag } from "./credit-tag"
 import { StudentRoom } from "./student-room"
+import { AmountCell, ItemCell } from "@/components/billing/invoice-facts-ui"
+import { InvoiceStepper } from "@/components/billing/invoice-stepper"
+import { invoiceSteps } from "@/domain/rules/invoice-steps"
+import { invoiceFacts, itemTitle } from "@/domain/rules/invoice-facts"
 import { CreditCourseDialog } from "@/components/billing/credit-course-dialog"
 import { canApproveWriteOff, CC_DECIDE_DAYS, CC_STATE_LABEL, creditCourseOn, creditDue, creditOwedTotal, creditsOwed, creditState, invoiceOfCredit, writeOffRequester } from "@/domain/rules/credit"
 import { CreditDecisionDialog } from "@/components/billing/credit-decision-dialog"
@@ -231,42 +235,6 @@ function usePendingInvoices(studentId: ID) {
     .sort((a, b) => b.inv.createdAt.localeCompare(a.inv.createdAt))
 }
 
-/** Invoices waiting on someone: where each stands and what to do next, with a button into the invoice — so a student who has not
- *  started yet (no course running) still shows the next step, and the office can carry on the moment the parent pays */
-function PendingInvoices({ stu, onOpen }: { stu: Student; onOpen: (id: ID) => void }) {
-  const list = usePendingInvoices(stu.id)
-  const branches = useStore((s) => s.branches)
-  const courses = useStore((s) => s.courses)
-  const classes = useStore((s) => s.classes)
-  const holidays = useStore((s) => s.holidays)
-  if (!list.length) return null
-  return (
-    <div className="space-y-2 border-t pt-3">
-      <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">ใบแจ้งหนี้ที่รอดำเนินการ</p>
-      <ul className="space-y-2">
-        {list.map(({ inv, next }) => {
-          const branch = branches.find((b) => b.id === inv.branchId)
-          const total = branch ? Bill.invoiceTotals(inv, { branch, courses, classes, holidays }).total : 0
-          const names = inv.lines.map((l) => courses.find((c) => c.id === l.courseId)?.name).filter(Boolean).join(", ")
-          return (
-            <li key={inv.id} className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3">
-              <div className="min-w-0 flex-1 space-y-0.5">
-                <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium"><span className="font-mono text-xs text-muted-foreground">{inv.number ?? "ร่าง"}</span><Pill tone={next.tone}>{next.stage}</Pill></p>
-                {names && <p className="truncate text-xs text-muted-foreground">{names}</p>}
-                <p className="text-sm">ต้องทำต่อ: <span className="font-medium">{next.todo}</span></p>
-              </div>
-              <div className="shrink-0 text-right">
-                <p className="font-semibold tabular-nums">{fmtMoney(total)}</p>
-                <Button size="xs" variant="outline" className="mt-1" onClick={() => onOpen(inv.id)}><ReceiptIcon /> เปิดใบ</Button>
-              </div>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
-  )
-}
-
 /** Credit Course card (owner 2026-11-19): what the student studies on credit — amount, how long, where the invoice is */
 function CreditPanel({ stu, owed, paidPaused, today, onInvoice }: { stu: Student; owed: Entitlement[]; paidPaused: Entitlement[]; today: string; onInvoice: (invoiceId?: ID) => void }) {
   const [deciding, setDeciding] = useState<Entitlement | null>(null)
@@ -295,12 +263,9 @@ function CreditPanel({ stu, owed, paidPaused, today, onInvoice }: { stu: Student
                 <span className="min-w-0 flex-1 truncate font-medium">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</span>
                 <span className="tabular-nums font-semibold">{fmtMoney(e.credit!.amount)}</span>
               </div>
-              <p className="text-xs text-muted-foreground">
-                เรียน {fmtDate(e.from)} – {fmtDate(e.to, { year: true })} · เพิ่มเมื่อ {fmtDate(e.credit!.at.slice(0, 10))}{by ? ` โดย ${by.nickname ?? by.name}` : ""} 
-              </p>
               <p className="text-xs text-muted-foreground">โน้ตนัดจ่าย: {e.credit!.reason}</p>
               <p className="flex flex-wrap items-center gap-1.5 text-xs">
-                {on ? (on.status === "draft" ? <Pill tone="gray">มีใบร่าง {on.number ?? ""}</Pill> : <Pill tone="amber">อยู่ในใบ {on.number ?? ""} · รอชำระ</Pill>) : <Pill tone="gray">ยังไม่ได้ออกใบแจ้งหนี้</Pill>}
+                {!on && <Pill tone="gray">ยังไม่ได้ออกใบแจ้งหนี้</Pill>}
                 <Pill tone={due.tone}>{due.text}</Pill>
                 {e.credit!.state && <Pill tone={e.credit!.state === "written_off" ? "gray" : "red"}>{CC_STATE_LABEL[e.credit!.state]}</Pill>}
                 {can(me, "billing.manage") && !e.credit!.state && <Button size="xs" variant={due.days !== null && due.days <= -CC_DECIDE_DAYS ? "default" : "outline"} onClick={() => setDeciding(e)}>ตัดสิน</Button>}
@@ -311,7 +276,6 @@ function CreditPanel({ stu, owed, paidPaused, today, onInvoice }: { stu: Student
                     <Button size="xs" variant="outline" onClick={() => { const n = window.prompt("เหตุผลที่ไม่อนุมัติ"); if (n) report(decideWO([e.id], false, n), "ไม่อนุมัติ — กลับเป็นค้างชำระตามเดิม") }}>ไม่อนุมัติ</Button>
                   </>
                 )}
-                {on && can(me, "billing.view") && <Button size="xs" variant="outline" className="ml-auto" onClick={() => onInvoice(on.id)}><ReceiptIcon /> เปิดใบ</Button>}
               </p>
             </li>
           )
@@ -743,7 +707,6 @@ function BillingSeg({ stu, owed, paidPaused, today, onInvoice }: { stu: Student;
   return (
     <div className="space-y-4">
       {(owed.length > 0 || paidPaused.length > 0) && <CreditPanel stu={stu} owed={owed} paidPaused={paidPaused} today={today} onInvoice={onInvoice} />}
-      <PendingInvoices stu={stu} onOpen={(id) => onInvoice(id)} />
       <StudentBilling kids={[stu]} />
     </div>
   )
@@ -773,14 +736,31 @@ export function StudentBilling({ kids, toolbar }: { kids: Student[]; /** extra c
   const courses = useStore((s) => s.courses)
   const classes = useStore((s) => s.classes)
   const holidays = useStore((s) => s.holidays)
-  const subjectsOfInv = (i: Invoice) => [...new Set(i.lines.flatMap((l) => courses.find((x) => x.id === l.courseId)?.subjects ?? []))]
-  const invoiceCols: Column<Invoice>[] = [
-    ...(many ? [{ id: "student", label: "นักเรียน", cell: (i: Invoice) => kids.find((k) => k.id === i.studentId)?.nickname ?? "—" } as Column<Invoice>] : []),
-    { id: "number", label: "เลขที่", required: true, className: "tabular-nums", cell: (i) => i.number ?? "—" },
-    { id: "items", label: "รายการ", cell: (i) => { const subjects = subjectsOfInv(i); return <span className="flex items-center gap-1">{subjects.length ? subjects.map((x) => <span key={x} className={cn("rounded-full px-2 py-0.5 text-xs", subjectColor(x).chip)}>{x}</span>) : <span className="text-xs text-muted-foreground">{i.busExtras?.length ? "ค่ารถเพิ่ม" : "ค่าอื่นๆ"}</span>}</span> } },
-    { id: "date", label: "วันที่", cell: (i) => fmtDate(i.createdAt.slice(0, 10), { year: true }) },
-    { id: "total", label: "ยอด", align: "right", className: "tabular-nums", cell: (i) => fmtMoney(invoiceTotals(i, { branch: branches.find((b) => b.id === i.branchId)!, courses, classes, holidays }).total) },
-    { id: "status", label: "สถานะ", align: "right", cell: (i) => <Pill tone={invoiceTone(i)}>{invoiceStatusLabel(i)}</Pill> },
+  const creditNotes = useStore((s) => s.creditNotes)
+  const sessionCredits = useStore((s) => s.sessionCredits ?? [])
+  const nowD = useNow()
+  // owner 2026-12-03: the SAME list as Billing, narrowed to this student and cut to what matters here —
+  // 1 status · 2 what it is about (course · credit · bus…) · 3 due · 4 amount. Open invoices first, paid / void after.
+  const OPEN = ["draft", "pending_approval", "approved", "sent"]
+  const rows = invoices.map((inv) => {
+    const branch = branches.find((b) => b.id === inv.branchId)!
+    return { inv, facts: invoiceFacts(inv, { branch, courses, classes, holidays, creditNotes, sessionCredits }) }
+  }).sort((a, b) => (OPEN.includes(a.inv.status) === OPEN.includes(b.inv.status) ? 0 : OPEN.includes(a.inv.status) ? -1 : 1) || b.inv.createdAt.localeCompare(a.inv.createdAt))
+  type R = (typeof rows)[number]
+  const courseNames = (i: Invoice) => i.lines.map((l) => courses.find((c) => c.id === l.courseId)?.name).filter((n): n is string => !!n)
+  const invoiceCols: Column<R>[] = [
+    ...(many ? [{ id: "student", label: "นักเรียน", width: "1%", cell: ({ inv }: R) => kids.find((k) => k.id === inv.studentId)?.nickname ?? "—" } as Column<R>] : []),
+    { id: "number", label: "เลขที่", width: "1%", defaultHidden: true, className: "tabular-nums text-muted-foreground", cell: ({ inv }) => inv.number ?? "—" },
+    { id: "items", label: "รายการ", required: true, cell: ({ inv, facts }) => <ItemCell title={itemTitle(inv, courseNames(inv), facts)} facts={facts} picked={[]} onPick={() => {}} /> },
+    { id: "due", label: "Due", width: "1%", className: "tabular-nums", cell: ({ inv }) => {
+      if (inv.status === "void" || inv.status === "paid") return <span className="text-muted-foreground">—</span>
+      const d = Bill.dueDateOf(inv).date
+      const cd = Bill.isFollowed(inv) ? Bill.dueCountdown(Bill.daysToDue(d, toDateStr(nowD))) : null
+      return <span className="block leading-tight"><span className="text-muted-foreground">{fmtDate(d)}</span>{cd && <span className={cn("block text-2xs", cd.tone === "red" ? "text-danger" : "text-warning-ink")}>{cd.text}</span>}</span>
+    } },
+    { id: "total", label: "ยอด", width: "1%", align: "right", className: "font-medium tabular-nums", cell: ({ facts }) => <AmountCell facts={facts} /> },
+    { id: "steps", label: "ขั้นตอน", width: "1%", cell: ({ inv }) => <InvoiceStepper steps={invoiceSteps(inv)} /> },
+    { id: "status", label: "สถานะ", width: "1%", align: "right", cell: ({ inv }) => <Pill tone={invoiceTone(inv)}>{invoiceStatusLabel(inv)}</Pill> },
   ]
   return (
     <div className="space-y-3">
@@ -792,7 +772,7 @@ export function StudentBilling({ kids, toolbar }: { kids: Student[]; /** extra c
         <span className="ml-auto flex items-center gap-2">{toolbar}</span>
         <ColumnsMenu id={many ? "family-invoices" : "student-invoices"} columns={invoiceCols} />
       </div>
-      <DataTable id={many ? "family-invoices" : "student-invoices"} columns={invoiceCols} rows={invoices} rowKey={(i) => i.id} onRowClick={(i) => setInvoice(i.id)} minWidth={520} empty="ยังไม่มีใบแจ้งหนี้" />
+      <DataTable id={many ? "family-invoices" : "student-invoices"} columns={invoiceCols} rows={rows} rowKey={(r) => r.inv.id} onRowClick={(r) => setInvoice(r.inv.id)} minWidth={520} empty="ยังไม่มีใบแจ้งหนี้" />
       <InvoiceSheet id={invoice} defaultStudentId={stu.id} onClose={() => setInvoice(null)} />
     </div>
   )
