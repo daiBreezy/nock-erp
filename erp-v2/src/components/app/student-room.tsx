@@ -4,8 +4,6 @@ import { useId, useState } from "react"
 import { ArrowRightIcon, CalendarClockIcon, CreditCardIcon, FileTextIcon, GraduationCapIcon, NotebookPenIcon, ReceiptIcon, StickyNoteIcon, TrendingUpIcon, UserCheckIcon } from "lucide-react"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { SessionSheet } from "@/components/app/session-sheet"
-import { SessionCard } from "@/components/dashboard/day-sessions"
-import { Button } from "@/components/ui/button"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { daysBetween, endTime, fmtDate, fmtMoney, toDateStr } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
@@ -24,6 +22,7 @@ import { useStore } from "@/store/store"
 import { Pill } from "./badges"
 import { TipFacts } from "./info-tip"
 import { CreditTag } from "./credit-tag"
+import { subjectColor } from "./subject-color"
 import { daysLeftTone } from "./student-facts"
 
 export type RoomSeg = "overview" | "info" | "class" | "billing" | "exam" | "note" | "timeline"
@@ -79,7 +78,7 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
       </div>
 
       {/* owner 2026-12-03: every topic in a two-column grid — Next class | Finance, Courses | Exam, Notes; a hidden box simply lets the next one move up */}
-      <div className="grid gap-x-8 gap-y-6 @lg:grid-cols-2">
+      <div className="-mb-6 grid @lg:grid-cols-2 @lg:[&>*:nth-child(odd)]:pr-6 @lg:[&>*:nth-child(even)]:border-l @lg:[&>*:nth-child(even)]:pl-6">
         <NextClassBox stu={stu} today={today} onOpen={setOpenSession} onAll={() => onGoto("class")} />
         <FinanceBox stu={stu} owed={owed} paused={paused} csOpenCount={csOpen.length} csSum={csSum} onAll={() => onGoto("billing")} />
         <CoursesBox stu={stu} ents={ents} today={today} onAll={() => onGoto("class")} />
@@ -131,20 +130,20 @@ function ShareBar({ share }: { share: number }) {
   )
 }
 
-/** one snapshot section (owner 2026-12-03: no card — a divider line above each section): a title and the way to the tab that holds all of it. `quiet` = a secondary section (exam · note) */
-function Box({ icon: Icon, title, hint, onAll, children, quiet }: { icon: React.ComponentType<{ className?: string }>; title: string; /** quiet text after the title on the same line (saves a row) */ hint?: React.ReactNode; onAll?: () => void; children: React.ReactNode; quiet?: boolean }) {
+/** one snapshot section (owner 2026-12-03: no card): a title, ONE big number, then the list under it. `quiet` = a secondary section (exam · note) */
+function Box({ icon: Icon, title, big, unit, onAll, children, quiet }: { icon: React.ComponentType<{ className?: string }>; title: string; /** the headline number */ big?: React.ReactNode; /** small text after the number */ unit?: React.ReactNode; onAll?: () => void; children?: React.ReactNode; quiet?: boolean }) {
   const Head = onAll ? "button" : "div"
   return (
-    <section className="flex min-w-0 flex-col gap-3 border-t pt-6">
+    <section className="flex min-w-0 flex-col gap-3 border-t pt-6 pb-6">
       {/* owner 2026-12-03: the WHOLE header bar is the click target (not just the arrow) */}
       <Head {...(onAll ? { type: "button" as const, onClick: onAll, title: tx("ดูทั้งหมด"), "aria-label": `${tx(title)} · ${tx("ดูทั้งหมด")}` } : {})}
         className={cn("flex items-center gap-2 text-left", onAll && "-mx-2 -my-1.5 w-[calc(100%+1rem)] cursor-pointer rounded-lg px-2 py-1.5 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40")}>
         <Icon className="size-4 shrink-0 text-muted-foreground" />
         <h3 className={cn("min-w-0 truncate text-sm", quiet ? "font-medium text-muted-foreground" : "font-semibold")}>{tx(title)}</h3>
-        {hint && <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{hint}</span>}
-        {!hint && <span className="flex-1" />}
+        <span className="flex-1" />
         {onAll && <ArrowRightIcon className="size-3.5 shrink-0 text-muted-foreground" />}
       </Head>
+      {big != null && <p className="flex items-baseline gap-2"><span className="text-3xl leading-none font-light tabular-nums">{big}</span>{unit != null && <span className="flex min-w-0 flex-1 items-baseline gap-2 truncate text-sm text-muted-foreground">{unit}</span>}</p>}
       {children}
     </section>
   )
@@ -169,21 +168,29 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
     ...calendarNotes.filter((n) => n.studentId === stu.id && ((n.kind === "temporary" && n.sessionId === s.id) || (n.kind === "permanent" && !!s.classId && n.classId === s.classId))).map((n) => n.text),
   ]
   const away = day ? daysBetween(today, day) : 0
+  // the big number: classes on that day / classes in the coming 7 days
+  const week = up.filter((x) => daysBetween(today, x.date) < 7).length
   return (
-    <Box icon={CalendarClockIcon} title="คาบถัดไป" onAll={onAll} hint={day ? <>· {fmtDate(day, { weekday: true })} · {away === 0 ? tx("วันนี้") : tx("อีก {0} วัน", [away])}{todays.length > 1 && <> · {tx("{0} คาบ", [todays.length])}</>}</> : undefined}>
+    <Box icon={CalendarClockIcon} title="คาบถัดไป" onAll={onAll}
+      big={day ? `${todays.length}/${week}` : undefined}
+      unit={day ? <><span>{tx("คาบ")}</span><span className="truncate">· {fmtDate(day, { weekday: true })} · {away === 0 ? tx("วันนี้") : tx("อีก {0} วัน", [away])}</span></> : undefined}>
       {!day ? <Empty>ยังไม่มีคาบข้างหน้า</Empty> : (
-        <>
-          {/* each class of that day is the Dashboard's own session card (several classes = several cards) */}
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,13rem))] gap-2.5">
-            {todays.map((s) => {
-              const notes = notesOf(s)
-              return (
-                <SessionCard key={s.id} s={s} now={now} attendance={attendance} onOpen={() => onOpen(s.id)} className="w-full outline-foreground/10!"
-                  footer={notes.length > 0 ? <ul className="space-y-1 border-t px-3 py-2">{notes.map((n, i) => <li key={i} className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1 text-xs text-warning-ink">{n}</li>)}</ul> : undefined} />
-              )
-            })}
-          </div>
-        </>
+        <ul className="divide-y text-sm">
+          {todays.map((s) => {
+            const notes = notesOf(s)
+            return (
+              <li key={s.id} className="py-1.5">
+                <button type="button" onClick={() => onOpen(s.id)} className="flex w-full items-center gap-2 rounded-md px-1 py-1 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40">
+                  <span className={cn("size-2 shrink-0 rounded-full", subjectColor(s.subject).bar)} />
+                  <span className="font-medium">{s.subject}</span>
+                  <span className="shrink-0 tabular-nums text-muted-foreground">{s.start}–{endTime(s.start, s.minutes)}</span>
+                  <span className="ml-auto min-w-0 truncate text-xs text-muted-foreground">{names(s)}</span>
+                </button>
+                {notes.map((n, i) => <p key={i} className="mt-1 ml-5 rounded-lg bg-warning-soft/60 px-2 py-1 text-xs text-warning-ink">{n}</p>)}
+              </li>
+            )
+          })}
+        </ul>
       )}
     </Box>
   )
@@ -202,15 +209,15 @@ function FinanceBox({ stu, owed, paused, csOpenCount, csSum, onAll }: { stu: Stu
   // owner 2026-12-03: nothing owed = nothing to show — the box is hidden instead of saying "all clear"
   if (owed.length === 0 && csOpenCount === 0 && pending === 0 && !paused) return null
   const Row = ({ icon, label, note, value, bad }: { icon: React.ReactNode; label: string; note?: string; value: string; bad?: boolean }) => (
-    <li className="flex items-center gap-2.5">
+    <li className="flex items-center gap-2.5 py-2">
       {icon}
       <span className="min-w-0 flex-1 truncate">{label}{note && <span className={cn("ml-1.5 text-xs", bad ? "text-danger-ink" : "text-muted-foreground")}>{note}</span>}</span>
       <span className={cn("shrink-0 font-semibold tabular-nums", bad && "text-danger-ink")}>{value}</span>
     </li>
   )
   return (
-    <Box icon={ReceiptIcon} title="การเงิน" onAll={onAll}>
-      <ul className="space-y-2 text-sm">
+    <Box icon={ReceiptIcon} title="การเงิน" onAll={onAll} big={owed.length + csOpenCount + pending} unit={tx("รายการ")}>
+      <ul className="divide-y text-sm">
         {owed.length > 0 && <Row icon={<CreditTag className="shrink-0" />} label={tx("เรียนก่อนจ่าย")} bad={late} value={fmtMoney(owed.reduce((m, e) => m + (e.credit?.amount ?? 0), 0))}
           note={worst?.days == null ? tx("ยังไม่มีกำหนด") : late ? tx("เลย {0} วัน", [-worst.days]) : tx("อีก {0} วัน", [worst.days])} />}
         {csOpenCount > 0 && <Row icon={<CreditTag kind="cs" className="shrink-0" />} label="Credit Session" note={`${csSum.sessions} ${tx("คาบ")}`} value={fmtMoney(csSum.money)} />}
@@ -232,9 +239,9 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
   const [renewing, setRenewing] = useState<ID | null>(null)
   const current = mergeSameCourse(ents.filter((e) => e.studentId === stu.id && e.to >= today)).sort((x, y) => x.to.localeCompare(y.to))
   return (
-    <Box icon={GraduationCapIcon} title="คอร์สที่เรียน" onAll={onAll}>
+    <Box icon={GraduationCapIcon} title="คอร์สที่เรียน" onAll={onAll} big={current.length} unit={tx("คอร์ส")}>
       {current.length === 0 && <Empty>ไม่มีคอร์สที่ใช้อยู่</Empty>}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,13rem))] gap-2.5">
+      <ul className="divide-y text-sm">
         {current.map((e) => {
           const covered = sessions.filter((x) => Att.packageCovers(e, x) && x.studentIds.includes(stu.id) && !x.cancelled)
           const left = Math.max(0, covered.length - attendance.filter((m) => m.studentId === stu.id && covered.some((x) => x.id === m.sessionId)).length)
@@ -246,35 +253,30 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
           const canRenew = renewal && can(me, "billing.manage")
           return (
             <HoverCard key={e.id}>
-            <HoverCardTrigger render={<article className="@container flex min-w-0 flex-col gap-2 rounded-2xl bg-card px-3 py-2.5 outline outline-1 -outline-offset-1 outline-foreground/10" />}>
-              <h4 className="line-clamp-2 min-h-10 min-w-0 text-sm font-semibold">{courseName}</h4>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-light leading-none tabular-nums">{used}/{covered.length}</span>
-                <span className="hidden text-xs text-muted-foreground @[11rem]:inline">{tx("คาบ")}</span>
-                {/* squeezed card: drop "คาบ" and "อีก", and "วัน" becomes "ว" */}
-                <span className={cn("ml-auto whitespace-nowrap text-sm tabular-nums", daysLeftTone(daysLeft))}><span className="hidden @[11rem]:inline">{tx("อีก {0} วัน", [daysLeft])}</span><span className="@[11rem]:hidden">{tx("{0}ว", [daysLeft])}</span></span>
-              </div>
-              <div className="mt-auto flex flex-wrap items-center gap-1.5">
-                {renewal
-                  ? <button type="button" disabled={!canRenew} onClick={() => setRenewing(e.id)} title={canRenew ? tx("ต่ออายุ") : undefined} className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><Pill tone="amber" className={canRenew ? "hover:brightness-95" : undefined}>Renewal</Pill></button>
-                  : <Pill tone="green" className="shrink-0">{tx("กำลังเรียน")}</Pill>}
-                {e.credit && !e.invoiceId && <CreditTag className="shrink-0" />}
-              </div>
-            </HoverCardTrigger>
-            <HoverCardContent side="bottom" align="start" className="max-w-72 leading-relaxed">
-              <TipFacts title={courseName} value={<>{used}/{covered.length} <span className="text-sm font-normal text-muted-foreground">{tx("คาบ")}</span></>}
-                rows={[
-                  { label: tx("ช่วงเรียน"), value: `${fmtDate(e.from)} – ${fmtDate(e.to)}` },
-                  { label: tx("เหลืออีก"), value: tx("{0} วัน", [daysLeft]) },
-                  { label: tx("คาบที่เหลือ"), value: `${left} ${tx("คาบ")}` },
-                  { label: tx("ลาไปแล้ว"), value: Att.leaveUnlimited(e, klasses) ? `${leaveUsed}` : `${leaveUsed}/${Att.leaveQuota(e)}` },
-                  ...(Att.leaveUnlimited(e, klasses) ? [] : [{ label: tx("ลาได้อีก"), value: `${Math.max(0, Att.leaveQuota(e) - leaveUsed)}` }]),
-                ]} />
-            </HoverCardContent>
+              <HoverCardTrigger render={<li className="space-y-0.5 py-2" />}>
+                <div className="flex items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate font-medium">{courseName}</span>
+                  {e.credit && !e.invoiceId && <CreditTag className="shrink-0" />}
+                  {renewal
+                    ? <button type="button" disabled={!canRenew} onClick={() => setRenewing(e.id)} title={canRenew ? tx("ต่ออายุ") : undefined} className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><Pill tone="amber" className={canRenew ? "hover:brightness-95" : undefined}>Renewal</Pill></button>
+                    : <Pill tone="green" className="shrink-0">{tx("กำลังเรียน")}</Pill>}
+                </div>
+                <p className="text-xs tabular-nums text-muted-foreground">{used}/{covered.length} {tx("คาบ")} · <span className={daysLeftTone(daysLeft)}>{tx("อีก {0} วัน", [daysLeft])}</span></p>
+              </HoverCardTrigger>
+              <HoverCardContent side="bottom" align="start" className="max-w-72 leading-relaxed">
+                <TipFacts title={courseName} value={<>{used}/{covered.length} <span className="text-sm font-normal text-muted-foreground">{tx("คาบ")}</span></>}
+                  rows={[
+                    { label: tx("ช่วงเรียน"), value: `${fmtDate(e.from)} – ${fmtDate(e.to)}` },
+                    { label: tx("เหลืออีก"), value: tx("{0} วัน", [daysLeft]) },
+                    { label: tx("คาบที่เหลือ"), value: `${left} ${tx("คาบ")}` },
+                    { label: tx("ลาไปแล้ว"), value: Att.leaveUnlimited(e, klasses) ? `${leaveUsed}` : `${leaveUsed}/${Att.leaveQuota(e)}` },
+                    ...(Att.leaveUnlimited(e, klasses) ? [] : [{ label: tx("ลาได้อีก"), value: `${Math.max(0, Att.leaveQuota(e) - leaveUsed)}` }]),
+                  ]} />
+              </HoverCardContent>
             </HoverCard>
           )
         })}
-      </div>
+      </ul>
       {renewing && <InvoiceSheet id="new" defaultStudentId={stu.id} renewEntitlementId={renewing} onClose={() => setRenewing(null)} />}
     </Box>
   )
@@ -289,10 +291,13 @@ function ExamBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
   const prev = rows[rows.length - 2]
   const termName = (x: { r: { year: number; term: string } }) => `${Exam.EXAM_TERMS.find((t) => t.id === x.r.term)?.short ?? ""} ${String((x.r.year + 543) % 100)}`
   return (
-    <Box icon={FileTextIcon} title="ผลสอบ" onAll={onAll} quiet>
-      {!last ? <Empty>ยังไม่มีผลสอบ</Empty> : (
-        <p className="flex items-baseline gap-2"><span className="text-2xl font-light tabular-nums">{+last.avg.toFixed(1)}</span><span className="text-sm text-muted-foreground">{tx("เฉลี่ย")} · {termName(last)}</span>
-          {prev && <span className={cn("ml-auto flex items-center gap-0.5 text-xs tabular-nums", last.avg >= prev.avg ? "text-success-ink" : "text-danger-ink")}><TrendingUpIcon className={cn("size-3.5", last.avg < prev.avg && "-scale-y-100")} />{last.avg >= prev.avg ? "+" : ""}{+(last.avg - prev.avg).toFixed(1)}</span>}</p>
+    <Box icon={FileTextIcon} title="ผลสอบ" onAll={onAll} quiet big={last ? +last.avg.toFixed(1) : undefined}
+      unit={last ? <><span>{tx("เฉลี่ย")} · {termName(last)}</span>{prev && <span className={cn("ml-auto flex shrink-0 items-center gap-0.5 text-xs tabular-nums", last.avg >= prev.avg ? "text-success-ink" : "text-danger-ink")}><TrendingUpIcon className={cn("size-3.5", last.avg < prev.avg && "-scale-y-100")} />{last.avg >= prev.avg ? "+" : ""}{+(last.avg - prev.avg).toFixed(1)}</span>}</> : undefined}>
+      {!last && <Empty>ยังไม่มีผลสอบ</Empty>}
+      {rows.length > 1 && (
+        <ul className="divide-y text-sm">
+          {rows.slice(-4, -1).reverse().map((x) => <li key={x.r.id} className="flex items-center justify-between py-2"><span className="text-muted-foreground">{termName(x)}</span><span className="font-medium tabular-nums">{+x.avg.toFixed(1)}</span></li>)}
+        </ul>
       )}
     </Box>
   )
@@ -300,13 +305,16 @@ function ExamBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
 
 // ---------------------------------------------------------------- Notes (Note tab) — a quiet box
 function NotesBox({ stu, onAll }: { stu: Student; onAll: () => void }) {
-  const notes = useStore((s) => s.notes).filter((n) => n.studentId === stu.id).sort((p, q) => q.at.localeCompare(p.at)).slice(0, 1)
+  const all = useStore((s) => s.notes).filter((n) => n.studentId === stu.id).sort((p, q) => q.at.localeCompare(p.at))
   const staff = useStore((s) => s.staff)
+  const empty = all.length === 0 && !stu.note
   return (
-    <Box icon={NotebookPenIcon} title="โน้ตล่าสุด" onAll={onAll} quiet>
-      {stu.note && <p className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1.5 text-sm text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{stu.note}</p>}
-      {notes.length === 0 && !stu.note && <Empty>ยังไม่มีโน้ต</Empty>}
-      {notes.map((n) => <div key={n.id} className="text-sm"><p className="line-clamp-2">{n.text}</p><p className="text-xs text-muted-foreground">{staff.find((p) => p.id === n.by)?.nickname ?? "—"} · {fmtDate(n.at.slice(0, 10))}</p></div>)}
+    <Box icon={NotebookPenIcon} title="โน้ตล่าสุด" onAll={onAll} quiet big={empty ? undefined : all.length + (stu.note ? 1 : 0)} unit={empty ? undefined : tx("โน้ต")}>
+      {empty && <Empty>ยังไม่มีโน้ต</Empty>}
+      <ul className="divide-y text-sm">
+        {stu.note && <li className="py-2"><p className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1.5 text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{stu.note}</p></li>}
+        {all.slice(0, 2).map((n) => <li key={n.id} className="py-2"><p className="line-clamp-2">{n.text}</p><p className="text-xs text-muted-foreground">{staff.find((p) => p.id === n.by)?.nickname ?? "—"} · {fmtDate(n.at.slice(0, 10))}</p></li>)}
+      </ul>
     </Box>
   )
 }
