@@ -177,12 +177,13 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
             const notes = isPast(s) ? [] : notesOf(s)
             return (
               <li key={s.id} className={cn("flex min-h-10 flex-col justify-center py-1", isPast(s) && "opacity-55")}>
-                <button type="button" onClick={() => onOpen(s.id)} className="flex w-full items-center gap-2 rounded-md px-1 py-1 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40">
-                  <span className={cn("size-2 shrink-0 rounded-full", subjectColor(s.subject).bar)} />
-                  <span className="w-7 shrink-0 text-xs text-muted-foreground">{weekdayShort(weekdayOf(s.date))}</span>
-                  <span className={cn("shrink-0 whitespace-nowrap", s.id === nextId ? "font-semibold" : "font-medium")}>{s.subject}</span>
-                  <span className="shrink-0 tabular-nums text-muted-foreground">{s.start}–{endTime(s.start, s.minutes)}</span>
-                  <span className="ml-auto min-w-0 truncate text-xs text-muted-foreground">{names(s)}</span>
+                {/* owner 2026-12-03 rule: a list lines up in COLUMNS — fixed widths, so every row starts each column at the same x */}
+                <button type="button" onClick={() => onOpen(s.id)} className="grid w-full grid-cols-[0.5rem_1.5rem_5rem_7.25rem_minmax(0,1fr)] items-center gap-2 rounded-md px-1 py-1 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40">
+                  <span className={cn("size-2 rounded-full", subjectColor(s.subject).bar)} />
+                  <span className="text-xs text-muted-foreground">{weekdayShort(weekdayOf(s.date))}</span>
+                  <span className={cn("truncate", s.id === nextId ? "font-semibold" : "font-medium")}>{s.subject}</span>
+                  <span className="tabular-nums text-muted-foreground">{s.start}–{endTime(s.start, s.minutes)}</span>
+                  <span className="min-w-0 truncate text-right text-xs text-muted-foreground">{names(s)}</span>
                 </button>
                 {notes.map((n, i) => <p key={i} className="mt-1 ml-5 rounded-lg bg-warning-soft/60 px-2 py-1 text-xs text-warning-ink">{n}</p>)}
               </li>
