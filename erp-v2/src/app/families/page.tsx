@@ -2,7 +2,9 @@
 
 import { tx } from "@/lib/i18n"
 import { birthdaysToday, familyShortName, PARENT_RELATIONS, familyDisplay } from "@/domain/rules/people"
-import { toDateStr } from "@/domain/dates"
+import { daysBetween, fmtDate, toDateStr } from "@/domain/dates"
+import { creditDue, creditsOwed, invoiceOfCredit } from "@/domain/rules/credit"
+import { SpanTip } from "@/components/app/span-tip"
 import { useEntitlements, useLeadSets, useNow, useOpenFromQuery } from "@/lib/hooks"
 import { familyStatus, type FamilyStatus } from "@/domain/rules/attendance"
 import { STATUS_PILL } from "@/components/app/student-status"
@@ -115,6 +117,26 @@ export default function FamiliesPage() {
   const kpi = { all: active.length, multi: active.filter((f) => (kidsOf.get(f.id)?.length ?? 0) >= 2).length, bus: active.filter(usesBus).length, follow: active.filter(needsFollow).length, noLine: active.filter((f) => !lineDone(f)).length, busNoAddr: active.filter((f) => usesBus(f) && noAddress(f)).length }
 
   const followOf = useFollowedByStudent(today)
+  // owner 2026-12-03: the INV column tells the same as the Students list — invoices waiting for money + CC + CS of every child — and an End date column
+  const entitlements = useEntitlements()
+  const invoices = useStore((s) => s.invoices)
+  const courses = useStore((s) => s.courses)
+  const sessionCredits = useStore((s) => s.sessionCredits ?? [])
+  const csOpenOf = (ids: ID[]) => sessionCredits.filter((c) => c.status === "open" && ids.includes(c.studentId)).length
+  const csOnInvoicesOf = (ids: ID[]) => {
+    const out: Record<string, number> = {}
+    for (const i of invoices) {
+      if (!ids.includes(i.studentId) || i.status === "void" || !i.creditsUsed?.length) continue
+      const n = sessionCredits.filter((c) => i.creditsUsed!.some((u) => u.creditNoteId === c.settle?.creditNoteId)).length
+      if (n > 0) out[i.id] = n
+    }
+    return out
+  }
+  /** the family's course end: the active package that ends FIRST across the children — or, with none active, the last one that ended */
+  const endOf = (kids: Student[]) => {
+    const mine = entitlements.filter((e) => kids.some((k) => k.id === e.studentId) && e.from <= today)
+    return [...mine].filter((e) => e.to >= today).sort((a, b) => a.to.localeCompare(b.to))[0] ?? [...mine].sort((a, b) => b.to.localeCompare(a.to))[0]
+  }
   const columns: Column<Family>[] = [
     { id: "name", label: "ครอบครัว", width: "150px", sort: "name", required: true, className: "font-medium", cell: (f) => (
       <div className="flex min-w-0 items-center gap-1">
@@ -135,7 +157,26 @@ export default function FamiliesPage() {
       return <BranchCodes ids={[...new Set((kidsOf.get(f.id) ?? []).map((k) => k.branchId))]} />
     } },
     // owner 2026-11-26: sent-and-unpaid invoices of any child — an icon coloured by the nearest pay-by date, hover for the list
-    { id: "invoice", label: "INV", width: "80px", align: "center", info: <InvoiceFollowInfo />, cell: (f) => <InvoiceFollowCell items={followOf((kidsOf.get(f.id) ?? []).map((k) => k.id))} nameOf={(id) => (kidsOf.get(f.id) ?? []).find((k) => k.id === id)?.nickname ?? ""} /> },
+    { id: "invoice", label: "INV", width: "150px", info: <InvoiceFollowInfo />, cell: (f) => {
+      const kids = kidsOf.get(f.id) ?? [], ids = kids.map((k) => k.id)
+      return (
+        <InvoiceFollowCell items={followOf(ids)} nameOf={(id) => kids.find((k) => k.id === id)?.nickname ?? ""} sessions={csOpenOf(ids)} invoiceSessions={csOnInvoicesOf(ids)}
+          credit={kids.flatMap((k) => creditsOwed(k.id, entitlements, invoices)).map((e) => { const d = creditDue(e, invoices, today); const on = invoiceOfCredit(e, invoices); return { id: e.id, course: courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส", amount: e.credit!.amount, text: d.text, reason: e.credit!.reason, overdue: d.days !== null && d.days < 0, invoiceId: on?.id, invoiceNumber: on?.number } })} />
+      )
+    } },
+    // the same End date cell as the Students list: the date stays neutral, "เหลือ N วัน" shows only in the last 7 days — 4–7 yellow, 0–3 red
+    { id: "end", label: "End date", width: "110px", cell: (f) => {
+      const main = endOf(kidsOf.get(f.id) ?? [])
+      if (!main) return <span className="text-muted-foreground">—</span>
+      const days = daysBetween(today, main.to)
+      return (
+        <span className={cn("block leading-tight tabular-nums", main.to < today && "text-muted-foreground")}>
+          {fmtDate(main.to)}
+          {main.to < today ? <span className="block text-xs font-normal text-muted-foreground">{tx("หมดแล้ว")}</span>
+            : days <= 7 && <span className={cn("block text-xs font-medium", days <= 3 ? "text-danger" : "text-warning")}><SpanTip days={days} phrase="เหลือ {0}" date={main.to} /></span>}
+        </span>
+      )
+    } },
     // owner 2026-11-26: Active while any child is Active
     { id: "status", label: "สถานะ", width: "100px", sort: "status", alignWhenLast: "right", cell: (f) => {
       const st = statusOf.get(f.id) ?? "inactive"
