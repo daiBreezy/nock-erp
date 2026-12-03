@@ -93,9 +93,10 @@ export const creditsWriteOffPending = (ents: Entitlement[]) => ents.filter((e) =
 /** bad debt (approved write-offs) — kept apart from "owed" in the totals */
 export const creditsWrittenOff = (ents: Entitlement[]) => ents.filter((e) => e.credit?.state === "written_off" && !e.invoiceId)
 
-/** MGR / RMGR (and the Director / Super Admin above them) approve a write-off — never the person who asked (owner 2026-12-02) */
+/** MGR / RMGR (and the Director / Super Admin above them) approve a write-off — a manager never approves their own request (owner 2026-12-02);
+ *  owner 2026-12-03: the Director / Super Admin sit above that rule — they see and may decide every case, even one they asked for themselves */
 export const canApproveWriteOff = (me: Pick<Staff, "id" | "roles">, requesterId: ID | undefined) =>
-  me.id !== requesterId && me.roles.some((r) => r === "manager" || r === "area_manager" || r === "director" || r === "super_admin")
+  me.roles.some((r) => r === "director" || r === "super_admin") || (me.id !== requesterId && me.roles.some((r) => r === "manager" || r === "area_manager"))
 
 /** who asked for the write-off (the last request) */
 export const writeOffRequester = (e: Pick<Entitlement, "credit">) => [...(e.credit?.events ?? [])].reverse().find((x) => x.action === "writeoff_request")?.by

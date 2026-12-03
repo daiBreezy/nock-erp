@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest"
 import { addDays, toDateStr } from "../domain/dates"
-import { creditDue, creditState, creditSummary, creditsNoInvoice, creditsToDecide } from "../domain/rules/credit"
+import { canApproveWriteOff, creditDue, creditState, creditSummary, creditsNoInvoice, creditsToDecide } from "../domain/rules/credit"
 import { useStore } from "./store"
 
 // owner 2026-12-02: Credit Course (CC) end to end against the real store + demo seed
@@ -106,7 +106,12 @@ describe("Credit Course — end to end", () => {
       expect(st().requestCreditWriteOff(["ent_cc_0"], "").ok).toBe(false)
       expect(st().requestCreditWriteOff(["ent_cc_0"], "ผู้ปกครองติดต่อไม่ได้").ok).toBe(true)
       expect(ent("ent_cc_0").credit!.state).toBe("writeoff_pending")
-      expect(st().decideCreditWriteOff(["ent_cc_0"], true, "").ok).toBe(false) // same person
+      // owner 2026-12-03: a manager never approves their own request; the Director / Super Admin sit above that rule
+      expect(canApproveWriteOff({ id: "m1", roles: ["manager"] }, "m1")).toBe(false)
+      expect(canApproveWriteOff({ id: "m2", roles: ["manager"] }, "m1")).toBe(true)
+      expect(canApproveWriteOff({ id: "d1", roles: ["director"] }, "d1")).toBe(true)
+      expect(canApproveWriteOff({ id: "a1", roles: ["admin"] }, "m1")).toBe(false)
+      st().decideCreditWriteOff(["ent_cc_0"], false, "") // no note → refused whoever asks
       const mgr = st().staff.find((x) => x.roles.includes("manager") && x.id !== "u_nock")!
       useStore.setState({ userId: mgr.id })
       const a = st().decideCreditWriteOff(["ent_cc_0"], true, "รับทราบ")
