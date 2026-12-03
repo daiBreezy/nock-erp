@@ -75,10 +75,8 @@ export function StudentRoom({ stu, owed, paused, onGoto }: { stu: Student; owed:
           sub={owed.length ? worst?.text : csOpen.length ? "Credit Session" : null} onClick={owed.length || csOpen.length ? () => onGoto("billing") : undefined} />
       </div>
 
-      <div className="grid gap-x-8 gap-y-6 @lg:grid-cols-2">
-        <NextClassBox stu={stu} today={today} onOpen={setOpenSession} onAll={() => onGoto("class")} />
-        <FinanceBox stu={stu} owed={owed} paused={paused} csOpenCount={csOpen.length} csSum={csSum} onAll={() => onGoto("billing")} />
-      </div>
+      <NextClassBox stu={stu} today={today} onOpen={setOpenSession} onAll={() => onGoto("class")} />
+      <FinanceBox stu={stu} owed={owed} paused={paused} csOpenCount={csOpen.length} csSum={csSum} onAll={() => onGoto("billing")} />
       <CoursesBox stu={stu} ents={ents} today={today} onAll={() => onGoto("class")} />
       <div className="grid gap-x-8 gap-y-6 @lg:grid-cols-2">
         <ExamBox stu={stu} onAll={() => onGoto("exam")} />
@@ -130,13 +128,15 @@ function ShareBar({ share }: { share: number }) {
 }
 
 /** one snapshot section (owner 2026-12-03: no card — a divider line above each section): a title and the way to the tab that holds all of it. `quiet` = a secondary section (exam · note) */
-function Box({ icon: Icon, title, onAll, children, quiet }: { icon: React.ComponentType<{ className?: string }>; title: string; onAll?: () => void; children: React.ReactNode; quiet?: boolean }) {
+function Box({ icon: Icon, title, hint, onAll, children, quiet }: { icon: React.ComponentType<{ className?: string }>; title: string; /** quiet text after the title on the same line (saves a row) */ hint?: React.ReactNode; onAll?: () => void; children: React.ReactNode; quiet?: boolean }) {
   return (
     <section className="flex min-w-0 flex-col gap-3 border-t pt-6">
       <div className="flex items-center gap-2">
         <Icon className="size-4 shrink-0 text-muted-foreground" />
-        <h3 className={cn("min-w-0 flex-1 truncate text-sm", quiet ? "font-medium text-muted-foreground" : "font-semibold")}>{tx(title)}</h3>
-        {onAll && <Button variant="ghost" size="inline" type="button" onClick={onAll} className="inline-flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground">{tx("ดูทั้งหมด")}<ArrowRightIcon className="size-3" /></Button>}
+        <h3 className={cn("min-w-0 truncate text-sm", quiet ? "font-medium text-muted-foreground" : "font-semibold")}>{tx(title)}</h3>
+        {hint && <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{hint}</span>}
+        {!hint && <span className="flex-1" />}
+        {onAll && <Button variant="ghost" size="icon-xs" type="button" onClick={onAll} aria-label={tx("ดูทั้งหมด")} title={tx("ดูทั้งหมด")} className="-my-1 shrink-0 text-muted-foreground hover:text-foreground"><ArrowRightIcon /></Button>}
       </div>
       {children}
     </section>
@@ -163,12 +163,11 @@ function NextClassBox({ stu, today, onOpen, onAll }: { stu: Student; today: stri
   ]
   const away = day ? daysBetween(today, day) : 0
   return (
-    <Box icon={CalendarClockIcon} title="คาบถัดไป" onAll={onAll}>
+    <Box icon={CalendarClockIcon} title="คาบถัดไป" onAll={onAll} hint={day ? <>· {fmtDate(day, { weekday: true })} · {away === 0 ? tx("วันนี้") : tx("อีก {0} วัน", [away])}{todays.length > 1 && <> · {tx("{0} คาบ", [todays.length])}</>}</> : undefined}>
       {!day ? <Empty>ยังไม่มีคาบข้างหน้า</Empty> : (
         <>
-          <p className="text-2xl font-light tabular-nums">{fmtDate(day, { weekday: true })} <span className="text-sm font-normal text-muted-foreground">· {away === 0 ? tx("วันนี้") : tx("อีก {0} วัน", [away])}{todays.length > 1 && <> · {tx("{0} คาบ", [todays.length])}</>}</span></p>
           {/* each class of that day is the Dashboard's own session card (several classes = several cards) */}
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(13rem,18rem))] gap-2.5">
+          <div className="grid grid-cols-[repeat(3,minmax(0,13rem))] gap-2.5">
             {todays.map((s) => {
               const notes = notesOf(s)
               return (
@@ -226,7 +225,7 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
   return (
     <Box icon={GraduationCapIcon} title="คอร์สที่เรียน" onAll={onAll}>
       {current.length === 0 && <Empty>ไม่มีคอร์สที่ใช้อยู่</Empty>}
-      <ul className="divide-y">
+      <div className="grid grid-cols-[repeat(3,minmax(0,13rem))] gap-2.5">
         {current.map((e) => {
           const covered = sessions.filter((x) => Att.packageCovers(e, x) && x.studentIds.includes(stu.id) && !x.cancelled)
           const left = Math.max(0, covered.length - attendance.filter((m) => m.studentId === stu.id && covered.some((x) => x.id === m.sessionId)).length)
@@ -234,21 +233,21 @@ function CoursesBox({ stu, ents, today, onAll }: { stu: Student; ents: Entitleme
           const renewal = daysLeft <= 7 || left <= 1
           const canRenew = renewal && can(me, "billing.manage")
           return (
-            <li key={e.id} className="grid grid-cols-[minmax(0,1fr)_1.25rem_4.5rem_5.5rem] items-center gap-x-2 py-2 first:pt-0 last:pb-0">
-              <span className="truncate font-medium">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</span>
-              {/* fixed slot: the CC icon never pushes the dates out of line */}
-              <span className="grid place-items-center">{e.credit && !e.invoiceId && <CreditTag />}</span>
-              <span className={cn("text-right text-sm tabular-nums", daysLeftTone(daysLeft))}>{tx("อีก {0} วัน", [daysLeft])}</span>
-              {/* the tag hugs its text; the slot keeps every row's tag on the same right edge */}
-              <span className="flex justify-end">
+            <article key={e.id} className="flex min-w-0 flex-col gap-2 rounded-2xl bg-card px-3 py-2.5 shadow-md outline outline-1 -outline-offset-1 outline-foreground/25">
+              <div className="flex items-start gap-2">
+                <h4 className="min-w-0 flex-1 text-sm font-semibold">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</h4>
+                {e.credit && !e.invoiceId && <CreditTag className="shrink-0" />}
+              </div>
+              <div className="flex items-center gap-2">
+                <span className={cn("min-w-0 flex-1 truncate text-sm tabular-nums", daysLeftTone(daysLeft))}>{tx("อีก {0} วัน", [daysLeft])}</span>
                 {renewal
-                  ? <button type="button" disabled={!canRenew} onClick={() => setRenewing(e.id)} title={canRenew ? tx("ต่ออายุ") : undefined} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><Pill tone="amber" className={canRenew ? "hover:brightness-95" : undefined}>Renewal</Pill></button>
-                  : <Pill tone="green">{tx("กำลังเรียน")}</Pill>}
-              </span>
-            </li>
+                  ? <button type="button" disabled={!canRenew} onClick={() => setRenewing(e.id)} title={canRenew ? tx("ต่ออายุ") : undefined} className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/40"><Pill tone="amber" className={canRenew ? "hover:brightness-95" : undefined}>Renewal</Pill></button>
+                  : <Pill tone="green" className="shrink-0">{tx("กำลังเรียน")}</Pill>}
+              </div>
+            </article>
           )
         })}
-      </ul>
+      </div>
       {renewing && <InvoiceSheet id="new" defaultStudentId={stu.id} renewEntitlementId={renewing} onClose={() => setRenewing(null)} />}
     </Box>
   )
