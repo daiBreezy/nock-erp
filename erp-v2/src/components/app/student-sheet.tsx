@@ -61,7 +61,7 @@ import { Empty } from "@/components/app/empty"
 import { CreditTag } from "./credit-tag"
 import { StudentRoom } from "./student-room"
 import { AmountCell, ItemCell } from "@/components/billing/invoice-facts-ui"
-import { invoiceFacts, itemTitle } from "@/domain/rules/invoice-facts"
+import { invoiceFacts, itemTitle, type InvoiceFacts } from "@/domain/rules/invoice-facts"
 import { CreditCourseDialog } from "@/components/billing/credit-course-dialog"
 import { canApproveWriteOff, CC_DECIDE_DAYS, CC_STATE_LABEL, creditCourseOn, creditDue, creditOwedTotal, creditsOwed, creditState, invoiceOfCredit, writeOffRequester } from "@/domain/rules/credit"
 import { CreditDecisionDialog } from "@/components/billing/credit-decision-dialog"
@@ -231,68 +231,6 @@ function usePendingInvoices(studentId: ID) {
   if (!can(me, "billing.view")) return []
   return invoices.filter((i) => i.studentId === studentId).map((inv) => ({ inv, next: Bill.invoiceNextStep(inv) })).filter((x): x is { inv: Invoice; next: NonNullable<ReturnType<typeof Bill.invoiceNextStep>> } => !!x.next)
     .sort((a, b) => b.inv.createdAt.localeCompare(a.inv.createdAt))
-}
-
-/** Credit Course card (owner 2026-11-19): what the student studies on credit — amount, how long, where the invoice is */
-function CreditPanel({ stu, owed, paidPaused, today, onInvoice }: { stu: Student; owed: Entitlement[]; paidPaused: Entitlement[]; today: string; onInvoice: (invoiceId?: ID) => void }) {
-  const [deciding, setDeciding] = useState<Entitlement | null>(null)
-  const resume = useStore((s) => s.resumeCreditStudy)
-  const decideWO = useStore((s) => s.decideCreditWriteOff)
-  const me = useStore((s) => s.me())
-  const courses = useStore((s) => s.courses)
-  const invoices = useStore((s) => s.invoices)
-  const staff = useStore((s) => s.staff)
-  return (
-    <section className="mb-4 space-y-2 rounded-2xl border bg-card p-3 shadow-sm" aria-label="Credit Course">
-      <div className="flex flex-wrap items-center gap-2">
-        <CreditTag />
-        <span className="text-sm font-semibold">{stu.nickname} เรียนก่อนจ่าย · ค้าง {fmtMoney(creditOwedTotal(owed))}</span>
-        <InfoTip text="คอร์สที่เพิ่มให้เรียนไปก่อนโดยยังไม่ออกใบแจ้งหนี้/ยังไม่ชำระ — แท็บนี้หายเองเมื่อใบแจ้งหนี้ของคอร์สนี้ชำระครบ" />
-        {can(me, "billing.manage") && owed.some((e) => creditState(e, invoices) === "open") && <Button size="xs" variant="outline" className="ml-auto" onClick={() => onInvoice()}><ReceiptIcon /> ออกใบแจ้งหนี้จาก Credit</Button>}
-      </div>
-      <ul className="divide-y divide-border">
-        {owed.map((e) => {
-          const on = invoiceOfCredit(e, invoices)
-          const due = creditDue(e, invoices, today)
-          const by = staff.find((x) => x.id === e.credit!.by)
-          return (
-            <li key={e.id} className="space-y-0.5 py-2 text-sm">
-              <div className="flex items-center gap-2">
-                <span className="min-w-0 flex-1 truncate font-medium">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"}</span>
-                <span className="tabular-nums font-semibold">{fmtMoney(e.credit!.amount)}</span>
-              </div>
-              <p className="text-xs text-muted-foreground">โน้ตนัดจ่าย: {e.credit!.reason}</p>
-              <p className="flex flex-wrap items-center gap-1.5 text-xs">
-                {!on && <Pill tone="gray">ยังไม่ได้ออกใบแจ้งหนี้</Pill>}
-                <Pill tone={due.tone}>{due.text}</Pill>
-                {e.credit!.state && <Pill tone={e.credit!.state === "written_off" ? "gray" : "red"}>{CC_STATE_LABEL[e.credit!.state]}</Pill>}
-                {can(me, "billing.manage") && !e.credit!.state && <Button size="xs" variant={due.days !== null && due.days <= -CC_DECIDE_DAYS ? "default" : "outline"} onClick={() => setDeciding(e)}>ตัดสิน</Button>}
-                {can(me, "billing.manage") && e.credit!.state === "paused" && <Button size="xs" variant="outline" onClick={() => report(resume(e.id), (v) => `คืนสิทธิ์แล้ว — กลับเข้า ${v.restored} คาบ${v.skipped ? ` · ข้าม ${v.skipped} คาบที่ยกเลิก/ผ่านไปแล้ว (เลือกคาบอื่นแทนที่ Calendar)` : ""}`)}>คืนสิทธิ์เข้าเรียน</Button>}
-                {e.credit!.state === "writeoff_pending" && canApproveWriteOff(me, writeOffRequester(e)) && (
-                  <>
-                    <Button size="xs" onClick={() => report(decideWO([e.id], true, "อนุมัติ"), "อนุมัติตัดหนี้เสียแล้ว — นักเรียนพักเรียน")}>อนุมัติหนี้เสีย</Button>
-                    <Button size="xs" variant="outline" onClick={() => { const n = window.prompt("เหตุผลที่ไม่อนุมัติ"); if (n) report(decideWO([e.id], false, n), "ไม่อนุมัติ — กลับเป็นค้างชำระตามเดิม") }}>ไม่อนุมัติ</Button>
-                  </>
-                )}
-              </p>
-            </li>
-          )
-        })}
-      </ul>
-      {paidPaused.length > 0 && (
-        <ul className="divide-y divide-border">
-          {paidPaused.map((e) => (
-            <li key={e.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
-              <span className="min-w-0 flex-1 truncate">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"} <span className="text-xs text-muted-foreground">· จ่ายแล้ว แต่ยังพักเรียนอยู่</span></span>
-              <Pill tone="red">{CC_STATE_LABEL.paused}</Pill>
-              {can(me, "billing.manage") && <Button size="xs" onClick={() => report(resume(e.id), (v) => `คืนสิทธิ์แล้ว — กลับเข้า ${v.restored} คาบ${v.skipped ? ` · ข้าม ${v.skipped} คาบที่ยกเลิก/ผ่านไปแล้ว (เลือกคาบอื่นแทนที่ Calendar)` : ""}`)}>คืนสิทธิ์เข้าเรียน</Button>}
-            </li>
-          ))}
-        </ul>
-      )}
-      {deciding && <CreditDecisionDialog ent={deciding} onClose={() => setDeciding(null)} />}
-    </section>
-  )
 }
 
 // ---------------------------------------------------------------- Overview
@@ -702,12 +640,9 @@ function BusTag({ studentId, date, legs, editable }: { studentId: ID; date: stri
 
 /** owner 2026-12-03: the money of ONE child lives here — the Credit Course card and the invoices waiting on someone moved in from the Overview */
 function BillingSeg({ stu, owed, paidPaused, today, onInvoice }: { stu: Student; owed: Entitlement[]; paidPaused: Entitlement[]; today: string; onInvoice: (invoiceId?: ID) => void }) {
-  return (
-    <div className="space-y-4">
-      {(owed.length > 0 || paidPaused.length > 0) && <CreditPanel stu={stu} owed={owed} paidPaused={paidPaused} today={today} onInvoice={onInvoice} />}
-      <StudentBilling kids={[stu]} />
-    </div>
-  )
+  void onInvoice
+  // owner 2026-12-03: the Credit Course card is gone — its decisions live in each invoice row's ⋯ menu, and a debt with no invoice yet is a row of its own
+  return <StudentBilling kids={[stu]} credit={{ owed, paidPaused, today }} />
 }
 
 /** owner 2026-12-03: results tab — the test / trial from before enrolling is history, so it sits here (folded) instead of on the Overview */
@@ -724,7 +659,7 @@ function ExamSeg({ stu }: { stu: Student }) {
 
 
 /** owner 2026-11-20: the Billing tab for ONE child or for several (the family panel) — with several, the table gains a "student" column and the new-invoice button leaves to the panel's own menu */
-export function StudentBilling({ kids, toolbar }: { kids: Student[]; /** extra controls placed right before the columns icon (the family panel's child dropdown) */ toolbar?: React.ReactNode }) {
+export function StudentBilling({ kids, toolbar, credit }: { kids: Student[]; /** the single-student tab: its Credit Course debts, shown as rows / ⋯ actions */ credit?: { owed: Entitlement[]; paidPaused: Entitlement[]; today: string }; /** extra controls placed right before the columns icon (the family panel's child dropdown) */ toolbar?: React.ReactNode }) {
   const stu = kids[0]
   const many = kids.length > 1
   const [invoice, setInvoice] = useState<ID | "new" | null>(null)
@@ -737,28 +672,70 @@ export function StudentBilling({ kids, toolbar }: { kids: Student[]; /** extra c
   const creditNotes = useStore((s) => s.creditNotes)
   const sessionCredits = useStore((s) => s.sessionCredits ?? [])
   const nowD = useNow()
+  const me = useStore((s) => s.me())
+  const resume = useStore((s) => s.resumeCreditStudy)
+  const decideWO = useStore((s) => s.decideCreditWriteOff)
+  const [deciding, setDeciding] = useState<Entitlement | null>(null)
+  const canBill = can(me, "billing.manage")
+  const ccOwed = credit?.owed ?? []
+  const ccOf = (inv: Invoice) => ccOwed.find((e) => invoiceOfCredit(e, invoices)?.id === inv.id) ?? credit?.paidPaused.find((e) => e.invoiceId === inv.id)
   // owner 2026-12-03: the SAME list as Billing, narrowed to this student and cut to what matters here —
   // 1 status · 2 what it is about (course · credit · bus…) · 3 due · 4 amount. Open invoices first, paid / void after.
   const OPEN = ["draft", "pending_approval", "approved", "sent"]
-  const rows = invoices.map((inv) => {
+  type R = { key: string; inv: Invoice | null; facts: InvoiceFacts | null; ent: Entitlement | null }
+  const invRows: R[] = invoices.map((inv) => {
     const branch = branches.find((b) => b.id === inv.branchId)!
-    return { inv, facts: invoiceFacts(inv, { branch, courses, classes, holidays, creditNotes, sessionCredits }) }
-  }).sort((a, b) => (OPEN.includes(a.inv.status) === OPEN.includes(b.inv.status) ? 0 : OPEN.includes(a.inv.status) ? -1 : 1) || b.inv.createdAt.localeCompare(a.inv.createdAt))
-  type R = (typeof rows)[number]
+    return { key: inv.id, inv, facts: invoiceFacts(inv, { branch, courses, classes, holidays, creditNotes, sessionCredits }), ent: ccOf(inv) ?? null }
+  }).sort((a, b) => (OPEN.includes(a.inv!.status) === OPEN.includes(b.inv!.status) ? 0 : OPEN.includes(a.inv!.status) ? -1 : 1) || b.inv!.createdAt.localeCompare(a.inv!.createdAt))
+  // a Credit Course debt with no invoice yet: a row of its own (first — it is the thing still to do), so nothing owed hides from this list
+  const bareRows: R[] = ccOwed.filter((e) => !invoiceOfCredit(e, invoices)).map((e) => ({ key: e.id, inv: null, facts: null, ent: e }))
+  const rows = [...bareRows, ...invRows]
   const courseNames = (i: Invoice) => i.lines.map((l) => courses.find((c) => c.id === l.courseId)?.name).filter((n): n is string => !!n)
+  const courseOf = (e: Entitlement) => courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"
+  const today = credit?.today ?? toDateStr(nowD)
   const invoiceCols: Column<R>[] = [
-    ...(many ? [{ id: "student", label: "นักเรียน", width: "1%", cell: ({ inv }: R) => kids.find((k) => k.id === inv.studentId)?.nickname ?? "—" } as Column<R>] : []),
-    { id: "items", label: "รายการ", required: true, cell: ({ inv, facts }) => <ItemCell title={itemTitle(inv, courseNames(inv), facts)} facts={facts} picked={[]} onPick={() => {}} /> },
-    { id: "due", label: "Due", width: "1%", className: "tabular-nums", cell: ({ inv }) => {
+    ...(many ? [{ id: "student", label: "นักเรียน", width: "1%", cell: ({ inv }: R) => kids.find((k) => k.id === inv?.studentId)?.nickname ?? "—" } as Column<R>] : []),
+    { id: "items", label: "รายการ", required: true, cell: ({ inv, facts, ent }) => inv && facts
+      ? <ItemCell title={itemTitle(inv, courseNames(inv), facts)} facts={facts} picked={[]} onPick={() => {}} />
+      : <span className="flex min-w-0 items-center gap-2"><span className="min-w-0 flex-1 line-clamp-2 whitespace-normal leading-snug">{courseOf(ent!)}</span><CreditTag /></span> },
+    { id: "due", label: "Due", width: "1%", className: "tabular-nums", cell: ({ inv, ent }) => {
+      if (!inv) return <span className="text-xs text-danger">{creditDue(ent!, invoices, today).text}</span>
       if (inv.status === "void" || inv.status === "paid") return <span className="text-muted-foreground">—</span>
       const d = Bill.dueDateOf(inv).date
       const cd = Bill.isFollowed(inv) ? Bill.dueCountdown(Bill.daysToDue(d, toDateStr(nowD))) : null
       return <span className="block leading-tight"><span className="text-muted-foreground">{fmtDate(d)}</span>{cd && <span className={cn("block text-2xs", cd.tone === "red" ? "text-danger" : "text-warning-ink")}>{cd.text}</span>}</span>
     } },
-    { id: "total", label: "ยอด", width: "1%", align: "right", className: "font-medium tabular-nums", cell: ({ facts }) => <AmountCell facts={facts} /> },
+    { id: "total", label: "ยอด", width: "1%", align: "right", className: "font-medium tabular-nums", cell: ({ facts, ent }) => facts ? <AmountCell facts={facts} /> : fmtMoney(ent!.credit!.amount) },
     // owner 2026-12-03: the 4-step bar is gone (the status pill says it, the room is small) — the invoice number takes its place
-    { id: "number", label: "เลขที่", width: "1%", className: "tabular-nums text-muted-foreground", cell: ({ inv }) => inv.number ?? "—" },
-    { id: "status", label: "สถานะ", width: "1%", align: "right", cell: ({ inv }) => <Pill tone={invoiceTone(inv)}>{invoiceStatusLabel(inv)}</Pill> },
+    { id: "number", label: "เลขที่", width: "1%", className: "tabular-nums text-muted-foreground", cell: ({ inv }) => inv?.number ?? "—" },
+    { id: "status", label: "สถานะ", width: "1%", align: "right", cell: ({ inv, ent }) => (
+      <span className="flex flex-col items-end gap-1">
+        {inv ? <Pill tone={invoiceTone(inv)}>{invoiceStatusLabel(inv)}</Pill> : <Pill tone="gray">ยังไม่ออกใบ</Pill>}
+        {ent?.credit?.state && <Pill tone={ent.credit.state === "written_off" ? "gray" : "red"}>{CC_STATE_LABEL[ent.credit.state]}</Pill>}
+      </span>
+    ) },
+    // owner 2026-12-03: the Credit Course decisions (was a card above the list) — only a row that carries a debt has a menu
+    { id: "menu", label: "", width: "1%", required: true, cell: ({ ent }) => {
+      if (!ent || !canBill) return null
+      const st = ent.credit?.state, owes = ccOwed.some((x) => x.id === ent.id)
+      const approve = st === "writeoff_pending" && canApproveWriteOff(me, writeOffRequester(ent))
+      const items = [
+        owes && !invoiceOfCredit(ent, invoices) && <DropdownMenuItem key="inv" onClick={() => setInvoice("new")}><ReceiptIcon /> ออกใบแจ้งหนี้จาก Credit</DropdownMenuItem>,
+        owes && !st && <DropdownMenuItem key="dec" onClick={() => setDeciding(ent)}>ตัดสิน</DropdownMenuItem>,
+        st === "paused" && <DropdownMenuItem key="res" onClick={() => report(resume(ent.id), (v) => `คืนสิทธิ์แล้ว — กลับเข้า ${v.restored} คาบ${v.skipped ? ` · ข้าม ${v.skipped} คาบที่ยกเลิก/ผ่านไปแล้ว (เลือกคาบอื่นแทนที่ Calendar)` : ""}`)}>คืนสิทธิ์เข้าเรียน</DropdownMenuItem>,
+        approve && <DropdownMenuItem key="ok" onClick={() => report(decideWO([ent.id], true, "อนุมัติ"), "อนุมัติตัดหนี้เสียแล้ว — นักเรียนพักเรียน")}>อนุมัติหนี้เสีย</DropdownMenuItem>,
+        approve && <DropdownMenuItem key="no" onClick={() => { const n = window.prompt("เหตุผลที่ไม่อนุมัติ"); if (n) report(decideWO([ent.id], false, n), "ไม่อนุมัติ — กลับเป็นค้างชำระตามเดิม") }}>ไม่อนุมัติ</DropdownMenuItem>,
+      ].filter(Boolean)
+      if (items.length === 0) return null
+      return (
+        <span onClick={(e) => e.stopPropagation()} className="block">
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" type="button" aria-label={tx("เพิ่มเติม")} className="text-muted-foreground hover:text-foreground" />}><EllipsisIcon /></DropdownMenuTrigger>
+            <DropdownMenuContent align="end">{items}</DropdownMenuContent>
+          </DropdownMenu>
+        </span>
+      )
+    } },
   ]
   return (
     <div className="space-y-3">
@@ -770,8 +747,9 @@ export function StudentBilling({ kids, toolbar }: { kids: Student[]; /** extra c
         <span className="ml-auto flex items-center gap-2">{toolbar}</span>
         <ColumnsMenu id={many ? "family-invoices" : "student-invoices"} columns={invoiceCols} />
       </div>
-      <DataTable id={many ? "family-invoices" : "student-invoices"} columns={invoiceCols} rows={rows} rowKey={(r) => r.inv.id} onRowClick={(r) => setInvoice(r.inv.id)} minWidth={520} empty="ยังไม่มีใบแจ้งหนี้" />
+      <DataTable id={many ? "family-invoices" : "student-invoices"} columns={invoiceCols} rows={rows} rowKey={(r) => r.key} onRowClick={(r) => setInvoice(r.inv?.id ?? "new")} minWidth={520} empty="ยังไม่มีใบแจ้งหนี้" />
       <InvoiceSheet id={invoice} defaultStudentId={stu.id} onClose={() => setInvoice(null)} />
+      {deciding && <CreditDecisionDialog ent={deciding} onClose={() => setDeciding(null)} />}
     </div>
   )
 }
