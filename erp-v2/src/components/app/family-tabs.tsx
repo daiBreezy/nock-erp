@@ -240,7 +240,12 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
     <div className="@container space-y-6">
       <div className="grid grid-cols-2 gap-2.5 @lg:grid-cols-4">
         <SoftStat icon={WalletIcon} label={tx("ยอดรวมทั้งหมด")} tone={owed > 0 ? "amber" : "green"} value={fmtMoney(received)} onClick={owed > 0 ? onGoBilling : undefined}
-          sub={owed > 0 ? <span className="text-warning-ink">{tx("ค้างชำระ")} {fmtMoney(owed)}{creditCount > 0 && ` · ${tx("Credit ค้าง {0} รายการ", [creditCount])}`}</span> : creditCount > 0 ? tx("Credit ค้าง {0} รายการ", [creditCount]) : tx("ชำระครบแล้ว {0} ใบ", [paidCount])} />
+          sub={owed > 0 || creditCount > 0 ? (
+            <span className="inline-flex items-center gap-1.5">
+              {owed > 0 && <span className="text-warning-ink">{tx("ค้าง")} {fmtMoney(owed)}</span>}
+              {creditCount > 0 && <span className="inline-flex items-center gap-0.5 text-muted-foreground"><CreditTag kind="cc" />×{creditCount}</span>}
+            </span>
+          ) : tx("ชำระครบแล้ว {0} ใบ", [paidCount])} />
         <SoftStat icon={UserCheckIcon} label={tx("เข้าเรียน")} tone="green" value={rate === null ? "-" : `${Math.round(rate * 100)}%`} sub={rate === null ? null : `${tx("ลา")} ${all.attendance.leave} ${tx("คาบ")}`} />
         {soonest ? <SoftStat icon={CalendarClockIcon} label={tx("คอร์สหมดใน")} tone={endTone} strong={endTone === "red"} value={endIn === 0 ? tx("วันนี้") : `${endIn} ${tx("วัน")}`}
           sub={courseList.find((c) => c.id === soonest.courseId)?.name ?? tx("คอร์ส")} onClick={() => onGoto?.("courses")} /> : <SoftStat icon={GraduationCapIcon} label={tx("คาบที่เหลือ")} tone="sky" value={`${all.sessionsLeft} ${tx("คาบ")}`} />}
