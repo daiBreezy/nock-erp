@@ -109,9 +109,9 @@ export default function CoursesPage() {
   }
 
   const columns: Column<Course>[] = [
-    { id: "thumb", label: "รูป", width: "64px", cell: (c) => <CourseThumb course={c} /> },
-    { id: "subject", label: "วิชา", width: "170px", sort: "subject", cell: (c) => <div className="flex gap-1">{c.subjects.map((x) => <SubjectChip key={x} subject={x} />)}</div> },
-    { id: "name", label: "ชื่อคอร์ส", width: "220px", sort: "name", required: true, cell: (c) => (
+    { id: "thumb", label: "รูป", width: "72px", media: true, cell: (c) => <CourseThumb course={c} className="size-12" /> },
+    { id: "subject", label: "วิชา", width: "170px", grow: 0, sort: "subject", cell: (c) => <div className="flex gap-1">{c.subjects.map((x) => <SubjectChip key={x} subject={x} />)}</div> },
+    { id: "name", label: "ชื่อคอร์ส", width: "220px", min: "160px", grow: 2, sort: "name", required: true, cell: (c) => (
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="flex items-center gap-1.5"><span className="font-medium">{c.name}</span>{c.archived && <Pill tone="gray">เก็บเข้าคลัง</Pill>}</span>
         {(() => {
@@ -122,20 +122,20 @@ export default function CoursesPage() {
         })()}
       </span>
     ) },
-    { id: "grades", label: "ระดับชั้น", width: "110px", cell: (c) => <div className="flex gap-1" title={c.grades.join(", ")}>{gradeRanges(c.grades).map((g) => <span key={g} className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", gradeTone(g))}>{g}</span>)}</div> },
-    { id: "period", label: "ช่วงพิเศษ", width: "130px", sort: "period", cell: (c) => <PeriodCell periodId={c.periodId} /> },
-    { id: "kind", label: "ประเภท", width: "100px", sort: "kind", cell: (c) => <Pill tone={c.kind === "bundle" ? "special" : "gray"}>{c.kind === "bundle" ? <><LayersIcon className="size-3" /> Bundle</> : "Single"}</Pill> },
-    { id: "package", label: "Package", width: "96px", sort: "package", info: PACKAGE_LEGEND, cell: (c) => <PackageBadge course={c} /> },
-    { id: "price", label: "ราคา", width: "110px", sort: "price", align: "right", className: "tabular-nums", cell: (c) => <span className="font-medium" title={c.courseFee > 0 ? `+ Course fee ${fmtMoney(c.courseFee)}` : undefined}>{fmtMoney(c.price)}</span> },
+    { id: "grades", label: "ระดับชั้น", width: "110px", grow: 0, cell: (c) => <div className="flex gap-1" title={c.grades.join(", ")}>{gradeRanges(c.grades).map((g) => <span key={g} className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", gradeTone(g))}>{g}</span>)}</div> },
+    { id: "period", label: "ช่วงพิเศษ", width: "130px", grow: 0, sort: "period", cell: (c) => <PeriodCell periodId={c.periodId} /> },
+    { id: "kind", label: "ประเภท", width: "100px", grow: 0, sort: "kind", cell: (c) => <Pill tone={c.kind === "bundle" ? "special" : "gray"}>{c.kind === "bundle" ? <><LayersIcon className="size-3" /> Bundle</> : "Single"}</Pill> },
+    { id: "package", label: "Package", width: "96px", grow: 0, sort: "package", info: PACKAGE_LEGEND, cell: (c) => <PackageBadge course={c} /> },
+    { id: "price", label: "ราคา", width: "110px", grow: 0, sort: "price", align: "right", className: "tabular-nums", cell: (c) => <span className="font-medium" title={c.courseFee > 0 ? `+ Course fee ${fmtMoney(c.courseFee)}` : undefined}>{fmtMoney(c.price)}</span> },
     // owner 2026-10-12: counts centred, start date right-aligned
-    { id: "students", label: "นักเรียน", width: "96px", sort: "students", align: "center", className: "tabular-nums", cell: (c) => {
+    { id: "students", label: "นักเรียน", width: "96px", grow: 0, sort: "students", align: "center", className: "tabular-nums", cell: (c) => {
       // owner 2026-10-13: with a Max Student the cell reads enrolled / max (red when full)
       const n = stats.get(c.id)!.students
       if (c.maxStudents) return <span className={cn(n >= c.maxStudents && "font-medium text-danger")} title={n >= c.maxStudents ? "คอร์สเต็ม" : `รับได้อีก ${c.maxStudents - n} คน`}>{n}/{c.maxStudents}</span>
       return n || <span className="text-muted-foreground">—</span>
     } },
-    { id: "classes", label: "คลาสที่ผูก", width: "100px", sort: "classes", align: "center", className: "tabular-nums", cell: (c) => stats.get(c.id)!.classes || <span className="text-muted-foreground">—</span> },
-    { id: "branch", label: "สาขา", width: "72px", cell: (c) => <BranchCode code={scope.code(c.branchId)} /> },
+    { id: "classes", label: "คลาสที่ผูก", width: "100px", grow: 0, sort: "classes", align: "center", className: "tabular-nums", cell: (c) => stats.get(c.id)!.classes || <span className="text-muted-foreground">—</span> },
+    { id: "branch", label: "สาขา", width: "72px", grow: 0, cell: (c) => <BranchCode code={scope.code(c.branchId)} /> },
   ]
 
   return (

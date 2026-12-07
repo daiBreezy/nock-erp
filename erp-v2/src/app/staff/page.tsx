@@ -80,19 +80,19 @@ export default function StaffPage() {
   const ro = (x: Row) => !manage || !x.s.active
   const columns: Column<Row>[] = [
     // owner 2026-10-12: photo and name in their own columns — click the photo to upload / change / remove
-    { id: "photo", label: "รูป", width: "64px", cell: (x) => <PhotoCell person={x.s} disabled={ro(x)} onSave={(photo, msg) => report(saveStaff({ ...x.s, photo }), msg)} /> },
-    { id: "nickname", label: "ชื่อเล่น", width: "130px", sort: "nickname", required: true, cell: (x) => (
+    { id: "photo", label: "รูป", width: "72px", media: true, cell: (x) => <PhotoCell person={x.s} size="size-12" disabled={ro(x)} onSave={(photo, msg) => report(saveStaff({ ...x.s, photo }), msg)} /> },
+    { id: "nickname", label: "ชื่อเล่น", width: "130px", min: "100px", grow: 1, sort: "nickname", required: true, cell: (x) => (
       <div className="flex min-w-0 items-center gap-2">
         <EditCell value={x.s.nickname} disabled={ro(x)} className="flex-1 font-medium" onSave={(v) => edit(x.s, { nickname: v })} />
       </div>
     ) },
     // owner 2026-10-15: every list shows which branch each row comes from
     // owner 2026-10-15: Super Admin / Director / Developer work across the whole company — just "All"
-    { id: "branch", label: "สาขา", width: "100px", cell: (x) => x.s.roles.some((r) => r === "super_admin" || r === "director" || r === "developer")
+    { id: "branch", label: "สาขา", width: "100px", grow: 0, cell: (x) => x.s.roles.some((r) => r === "super_admin" || r === "director" || r === "developer")
       ? <span title="ทุกสาขา" className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-semibold text-primary">All</span> : <BranchCodes ids={x.s.branchIds} /> },
-    { id: "name", label: "ชื่อ-นามสกุล", width: "160px", sort: "name", className: "text-muted-foreground", cell: (x) => <EditCell value={x.s.name} disabled={ro(x)} onSave={(v) => edit(x.s, { name: v })} /> },
+    { id: "name", label: "ชื่อ-นามสกุล", width: "160px", min: "120px", grow: 1, sort: "name", className: "text-muted-foreground", cell: (x) => <EditCell value={x.s.name} disabled={ro(x)} onSave={(v) => edit(x.s, { name: v })} /> },
     // owner 2026-10-12: Part-time / Full-time both chips, each its own colour
-    { id: "type", label: "ประเภท", width: "110px", sort: "type", cell: (x) => (
+    { id: "type", label: "ประเภท", width: "110px", grow: 0, sort: "type", cell: (x) => (
       <EditCell kind="select" value={x.s.partTime ? "part" : "full"} disabled={ro(x)}
         display={<span className={cn(CHIP, x.s.partTime ? "bg-warning-soft text-warning-ink" : "bg-success-soft text-success-ink")}>{x.s.partTime ? "Part-time" : "Full-time"}</span>}
         options={[{ value: "full", label: "Full-time" }, { value: "part", label: "Part-time" }]} onSave={(v) => edit(x.s, { partTime: v === "part" })} />
@@ -100,14 +100,14 @@ export default function StaffPage() {
     { id: "role", label: scope.multi ? "ตำแหน่ง" : "ตำแหน่ง (สาขานี้)", width: "150px", sort: "role", cell: (x) => (
       <div className="flex gap-1">{x.roles.map((r) => <span key={r} className={cn(CHIP, ROLE_TONE[r])}>{ROLE_LABEL[r]}</span>)}</div>
     ) },
-    { id: "subjects", label: "วิชาที่สอน", width: "150px", cell: (x) => (
+    { id: "subjects", label: "วิชาที่สอน", width: "150px", min: "110px", grow: 1, cell: (x) => (
       <div className="flex gap-1">{x.subjects.length ? x.subjects.map((v) => <SubjectChip key={v} subject={v} />) : <span className="text-muted-foreground">—</span>}</div>
     ) },
-    { id: "email", label: "อีเมล", width: "220px", defaultHidden: true, className: "text-muted-foreground", cell: (x) => (
+    { id: "email", label: "อีเมล", width: "220px", grow: 1, defaultHidden: true, className: "text-muted-foreground", cell: (x) => (
       <span className="flex items-center gap-1.5"><EditCell kind="email" value={x.s.email ?? ""} disabled={ro(x)} placeholder={x.s.canLogin ? "ใส่อีเมล" : "ไม่บังคับ"} className="flex-1" onSave={(v) => edit(x.s, { email: v })} />{!x.s.canLogin && <span className="shrink-0 rounded-full bg-muted px-1.5 text-2xs">ไม่ล็อกอิน</span>}</span>
     ) },
     // owner 2026-10-15: "Session / Week", numbers only — 6 (5.8hr.)
-    { id: "week", label: "คาบ / สัปดาห์", width: "120px", sort: "week", align: "right", className: "tabular-nums text-muted-foreground", cell: (x) => (
+    { id: "week", label: "คาบ / สัปดาห์", width: "120px", grow: 0, sort: "week", align: "right", className: "tabular-nums text-muted-foreground", cell: (x) => (
       x.roles.includes("teacher") ? <span title="คาบที่สอน จ.–อา. สัปดาห์นี้ ที่สาขานี้">{x.week.length} <span className="text-xs">({Math.round(x.week.reduce((m, w) => m + w.minutes, 0) / 6) / 10}hr.)</span></span> : "—"
     ) },
     // owner 2026-10-15: Workload = classes and students this month, side by side — no "too much" judgement yet;

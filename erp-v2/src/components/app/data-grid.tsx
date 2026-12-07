@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react"
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, Columns3Icon, GripVerticalIcon, InfoIcon, PinIcon, PinOffIcon, RotateCcwIcon } from "lucide-react"
@@ -41,6 +41,15 @@ export interface Column<R> {
   required?: boolean
   /** owner 2026-10-15: starts unticked in the column menu — shown only when someone turns it on */
   defaultHidden?: boolean
+  /** owner 2026-12-07 (table rules): `width` is the wanted width; `min` = a floor you set (the table also raises it by itself when a cell would be clipped — the
+   *  narrowest is always "the content fits"); `max` = never wider (default none); `grow` = weight when the table has room to spare / must give some back
+   *  (0 = keeps its width; default 1, or 0 for a `media` / `max` column). Narrower than every minimum added up → the table scrolls sideways; columns are
+   *  never hidden or overlapped. Setting any of these turns the table "managed": it measures its own card (not the screen), so collapsing the side menu re-flows it. */
+  min?: string
+  max?: string
+  grow?: number
+  /** a picture column (48px, never stretched) — fixed width, and every row of the table is as tall as the picture needs */
+  media?: boolean
   /** owner 2026-12-01: the column is as wide as its CELLS, not its header — a long header label is clipped with … (the full name is in the hover title) */
   fitCells?: boolean
 }
@@ -132,7 +141,76 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
   maxHeight?: string
 }) {
   const L = useLayout(id, columns)
-  const cols = L.visible
+  const all = L.visible
+  // owner 2026-12-07: a managed table measures ITS CARD (collapsing the side menu changes the card, not the screen)
+  const cardRef = useRef<HTMLDivElement>(null)
+  const [cardW, setCardW] = useState(0)
+  useLayoutEffect(() => {
+    const el = cardRef.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setCardW(Math.floor(e.contentRect.width)))
+    ro.observe(el)
+    setCardW(Math.floor(el.clientWidth))
+    return () => ro.disconnect()
+  }, [])
+  const px = (v: string | undefined, d = 120) => parseInt(v ?? "", 10) || d
+  const managed = all.some((c) => c.grow !== undefined || c.min || c.max || c.media)
+  const hasMedia = all.some((c) => c.media)
+  const userWidths = !!L.widths && all.every((c) => L.widths![c.id]) && Object.keys(L.widths).every((k) => columns.some((c) => c.id === k))
+  const live = managed && cardW > 0
+  // a width someone dragged is the WANTED width — a managed table still re-flows to its card; a picture column never moves from its width
+  const pref = (c: Column<R>) => (c.media ? px(c.width, 72) : (L.widths?.[c.id] ?? px(c.width)))
+  // the narrowest a column may be: what the author set (default = its width), raised by what a clipped cell was seen to need (see the effect below)
+  const [need, setNeed] = useState<Record<string, number>>({})
+  const minOf = (c: Column<R>) => (c.media ? px(c.width, 72) : L.widths?.[c.id] ? Math.min(px(c.min ?? c.width), pref(c)) : Math.max(px(c.min ?? c.width), need[c.id] ?? 0))
+  const maxOf = (c: Column<R>) => (c.media ? px(c.width, 72) : c.max ? Math.max(px(c.max), pref(c), L.widths?.[c.id] ? 0 : need[c.id] ?? 0) : Infinity)
+  const weight = (c: Column<R>) => c.grow ?? (c.media || c.max ? 0 : 1)
+  const cols = all
+  // widths: start at `width` (kept inside min…max), then share the spare room — or take the shortfall back — by `grow` weight
+  const W: Record<string, number> = {}
+  if (live) {
+    for (const c of cols) W[c.id] = Math.min(maxOf(c), Math.max(minOf(c), pref(c)))
+    const total = () => cols.reduce((a, c) => a + W[c.id], 0)
+    for (let i = 0; i < 6; i++) {
+      const diff = cardW - total()
+      if (Math.abs(diff) < 1) break
+      const pool = cols.filter((c) => weight(c) > 0 && (diff > 0 ? W[c.id] < maxOf(c) : W[c.id] > minOf(c)))
+      const tw = pool.reduce((a, c) => a + weight(c), 0)
+      if (!pool.length) break
+      for (const c of pool) W[c.id] = Math.min(maxOf(c), Math.max(minOf(c), W[c.id] + (diff * weight(c)) / tw))
+    }
+    for (const c of cols) W[c.id] = Math.floor(W[c.id])
+  }
+  const sumW = cols.reduce((a, c) => a + (W[c.id] ?? 0), 0)
+  // a cell (or header) that is clipped at its column's width tells the table what that column really needs — the minimum only ever goes UP, capped (long text
+  // columns end in …); once the sum of the minimums is wider than the card the table scrolls sideways instead of squeezing / hiding columns
+  useLayoutEffect(() => {
+    const card = cardRef.current
+    if (!card || !live) return
+    const seen: Record<string, number> = {}
+    card.querySelectorAll<HTMLTableRowElement>("tbody > tr").forEach((tr) => {
+      if (tr.children.length !== cols.length) return
+      cols.forEach((c, i) => {
+        const td = tr.children[i] as HTMLElement
+        if (!c.media && td.scrollWidth > td.clientWidth + 1) seen[c.id] = Math.max(seen[c.id] ?? 0, td.scrollWidth)
+      })
+    })
+    card.querySelectorAll<HTMLElement>("thead th").forEach((th, i) => {
+      const c = cols[i]
+      const nat = th.querySelector<HTMLElement>("[data-natural]")?.offsetWidth
+      if (c && nat && nat + 24 > th.clientWidth + 1) seen[c.id] = Math.max(seen[c.id] ?? 0, nat + 24)
+    })
+    setNeed((prev) => {
+      let changed = false
+      const next = { ...prev }
+      for (const c of cols) {
+        const v = Math.min(seen[c.id] ?? 0, c.max ? px(c.max) : 320)
+        if (v > (next[c.id] ?? 0)) { next[c.id] = v; changed = true }
+      }
+      return changed ? next : prev
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again when the rows, the card or the widths change (`need` only ever grows, so this settles)
+  }, [rows, cardW, live, need, sumW, cols.length])
   const lockedVisible = cols.filter((c) => L.locked.includes(c.id))
   const lastLocked = lockedVisible.at(-1)?.id
   const [over, setOver] = useState<string | null>(null)
@@ -143,7 +221,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
   const [room, setRoom] = useState<Record<string, 0 | 1 | 2>>({})
   const [overInfo, setOverInfo] = useState(false)
   // widths saved for a different set of columns (one added / removed in the code since) are stale — fit content again
-  const fixed = !!L.widths && cols.every((c) => L.widths![c.id]) && Object.keys(L.widths).every((k) => columns.some((c) => c.id === k))
+  const fixed = userWidths && !managed
   const totalWidth = fixed ? cols.reduce((a, c) => a + L.widths![c.id], 0) : 0
   /** drag a column edge: every column's current width is taken as the start, then only the dragged edge moves.
    *  The last column is dragged by its LEFT edge (owner) — it and the column before it trade width. */
@@ -191,15 +269,43 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-measure when the locked set or the rows change
   }, [lockKey, rows])
 
+  // owner 2026-12-07 (all lists): the header stays pinned to the top while the page scrolls. The table sits in an overflow-x box (needed for sideways
+  // scroll), which breaks CSS `position: sticky` against the page — so the header is slid down by hand: translateY = how far the table's top has gone
+  // above the visible top (the app header on a page; the scrolling box in a dialog / panel), never past the last rows. A `maxHeight` table scrolls itself.
+  const theadRef = useRef<HTMLTableSectionElement>(null)
+  useEffect(() => {
+    const card = cardRef.current, head = theadRef.current
+    if (!card || !head || maxHeight) return
+    let sp: HTMLElement | null = card.parentElement
+    while (sp && !/(auto|scroll)/.test(getComputedStyle(sp).overflowY)) sp = sp.parentElement
+    let raf = 0
+    const run = () => {
+      raf = 0
+      const tb = card.querySelector("table")?.getBoundingClientRect()
+      if (!tb) return
+      const top = sp ? sp.getBoundingClientRect().top : (document.querySelector("header.sticky")?.getBoundingClientRect().bottom ?? 0)
+      const dy = Math.max(0, Math.min(top - tb.top, tb.height - head.offsetHeight - 48))
+      head.style.transform = dy ? `translateY(${dy}px)` : ""
+      if (dy) head.setAttribute("data-stuck", ""); else head.removeAttribute("data-stuck")
+    }
+    const queue = () => { if (!raf) raf = requestAnimationFrame(run) }
+    const target: HTMLElement | Window = sp ?? window
+    target.addEventListener("scroll", queue, { passive: true })
+    if (sp) window.addEventListener("scroll", queue, { passive: true })
+    window.addEventListener("resize", queue)
+    queue()
+    return () => { target.removeEventListener("scroll", queue); if (sp) window.removeEventListener("scroll", queue); window.removeEventListener("resize", queue); if (raf) cancelAnimationFrame(raf) }
+  }, [maxHeight, rows.length])
+
   const sticky = (c: Column<R>) => L.locked.includes(c.id)
   const stickyCls = (c: Column<R>, head: boolean) => sticky(c) && cn("sticky z-10", head ? "bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))]" : "bg-card group-hover/row:shadow-[inset_0_0_0_100vmax_color-mix(in_oklab,var(--muted)_40%,transparent)]", c.id === lastLocked && "border-r")
 
   return (
-    <div className="overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5">
+    <div ref={cardRef} className="overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5">
       <div className={maxHeight ? "overflow-auto" : "overflow-x-auto"} style={maxHeight ? { maxHeight } : undefined}>
-        <table className={cn("text-sm [&_td]:align-middle [&_th]:align-middle", fixed ? "table-fixed" : "w-full")} style={fixed ? { width: totalWidth, minWidth: "100%" } : { minWidth: fit ? cols.reduce((a, c) => a + (parseInt(c.width ?? "", 10) || 120), 0) : minWidth }}>
-          <colgroup>{cols.map((c) => <col key={c.id} style={fixed ? { width: L.widths![c.id] } : c.width ? { width: c.width } : undefined} />)}</colgroup>
-          <thead className={HEAD}>
+        <table className={cn("text-sm [&_td]:align-middle [&_th]:align-middle", fixed || live ? "table-fixed" : "w-full")} style={fixed ? { width: totalWidth, minWidth: "100%" } : live ? { width: sumW > cardW ? sumW : "100%" } : { minWidth: fit ? cols.reduce((a, c) => a + (parseInt(c.width ?? "", 10) || 120), 0) : minWidth }}>
+          <colgroup>{cols.map((c) => <col key={c.id} style={fixed ? { width: L.widths![c.id] } : live ? { width: W[c.id] } : c.width ? { width: c.width } : undefined} />)}</colgroup>
+          <thead ref={theadRef} className={cn(HEAD, maxHeight ? "sticky top-0 z-20" : "relative z-20", "bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] [&_th]:border-b [&_th]:border-border")}>
             <tr>
               {cols.map((c) => {
                 const active = !!sort?.custom && sort.key === c.sort
@@ -230,7 +336,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
                       </span>
                 )
                 const sortNode = c.sort && onSort ? (
-                  <Button variant="ghost" size="inline" type="button" title={c.label} onClick={() => (onSort as (k: string) => void)(c.sort!)} className={cn("inline-flex min-w-0 items-center gap-1 hover:bg-transparent aria-expanded:bg-transparent", active && "text-foreground")}>
+                  <Button variant="ghost" size="inline" type="button" title={c.label} onClick={() => (onSort as (k: string) => void)(c.sort!)} className={cn("inline-flex min-w-0 items-center gap-1 text-xs font-medium hover:bg-transparent aria-expanded:bg-transparent", active && "text-foreground")}>
                     {toLeft && <SortIcon className={cn("size-3.5 shrink-0 transition-colors", active ? "text-foreground" : "text-muted-foreground group-hover/button:text-foreground")} />}<span className="truncate">{c.label}</span>{!toLeft && <SortIcon className={cn("size-3.5 shrink-0 transition-colors", active ? "text-foreground" : "text-muted-foreground group-hover/button:text-foreground")} />}
                   </Button>
                 ) : <span className="truncate" title={c.label}>{c.label}</span>
@@ -259,7 +365,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
                     onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG_TYPE)) { e.preventDefault(); setOver(c.id) } }}
                     onDragLeave={() => setOver((o) => (o === c.id ? null : o))}
                     onDrop={(e) => { const src = e.dataTransfer.getData(DRAG_TYPE); setOver(null); if (src) L.move(src, c.id) }}
-                    className={cn("group/th relative px-3 py-2.5 font-medium whitespace-nowrap", maxHeight && "sticky top-0 z-[5] bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))]", textAlign(al), stickyCls(c, true), maxHeight && sticky(c) && "z-20", hoverCol === c.id && "bg-primary/10 text-foreground", over === c.id && "bg-primary/10 shadow-[inset_2px_0_0_var(--primary)]")}>
+                    className={cn("group/th relative h-10 px-3 py-2 font-medium whitespace-nowrap", maxHeight && "sticky top-0 z-[5] bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))]", textAlign(al), stickyCls(c, true), maxHeight && sticky(c) && "z-20", hoverCol === c.id && "bg-primary/10 text-foreground", over === c.id && "bg-primary/10 shadow-[inset_2px_0_0_var(--primary)]")}>
                     {/* owner 2026-10-12: the pin / drag icons take no room until the header is hovered — then they slide in
                         and the label gets shorter (…) inside the SAME column width: hovering never widens a column.
                         owner 2026-10-29: drag handle goes LAST, lock → pin. The invisible sizer gives the column its width. */}
@@ -298,7 +404,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
                         <HoverCard open={hoverCol === c.id && !overInfo}>
                           <HoverCardTrigger render={<span aria-hidden className="pointer-events-none absolute inset-0" />} />
                           <HoverCardContent side="top" align="start" className="leading-relaxed">
-                            <p className="font-medium text-foreground">{c.label}</p>
+                            <p className="text-xs font-medium text-foreground">{c.label}</p>
                             {lv === 2 && c.info && <div className="mt-1.5 border-t pt-1.5 text-muted-foreground">{c.info}</div>}
                           </HoverCardContent>
                         </HoverCard>
@@ -308,7 +414,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
                     <span role="separator" aria-orientation="vertical" aria-label={`ปรับความกว้าง ${c.label}`} title="ลากเพื่อปรับความกว้าง · ดับเบิลคลิก = พอดีเนื้อหา"
                       onPointerDown={(e) => startResize(e, c.id)} onDoubleClick={() => L.setWidths(undefined)} onClick={(e) => e.stopPropagation()}
                       className={cn("group/rs absolute inset-y-0 z-20 w-2 cursor-col-resize touch-none", isLast ? "-left-1" : "-right-1")}>
-                      <span className="absolute inset-y-1.5 left-1/2 w-px -translate-x-1/2 bg-border opacity-0 transition-opacity group-hover/th:opacity-100 group-hover/rs:w-0.5 group-hover/rs:bg-primary" />
+                      <span className="absolute inset-y-3.5 left-1/2 w-px -translate-x-1/2 bg-border transition-all group-hover/rs:inset-y-0 group-hover/rs:w-0.5 group-hover/rs:bg-primary" />
                     </span>
                   </th>
                 )
@@ -320,10 +426,10 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
               const more = expanded?.(r)
               return (
                 <Fragment key={rowKey(r)}>
-                  <tr onClick={onRowClick && (() => onRowClick(r))} {...rowProps?.(r)} className={cn("group/row", ROW, "[&>td]:whitespace-nowrap", !onRowClick && "cursor-default", more != null && "bg-primary/5 hover:bg-primary/5", rowClassName?.(r))}>
+                  <tr onClick={onRowClick && (() => onRowClick(r))} {...rowProps?.(r)} className={cn("group/row", ROW, hasMedia && "[&>td]:h-15", "[&>td]:whitespace-nowrap", !onRowClick && "cursor-default", more != null && "bg-primary/5 hover:bg-primary/5", rowClassName?.(r))}>
                     {cols.map((c, ci) => (
                       <td key={c.id} style={sticky(c) ? { left: left[c.id] ?? 0 } : undefined}
-                        className={cn(textAlign(ci === cols.length - 1 && cols.length > 1 && c.alignWhenLast ? c.alignWhenLast : c.align), stickyCls(c, false), fixed && "overflow-hidden text-ellipsis", hoverCol === c.id && "bg-primary/5", rowActions && ci === cols.length - 1 && !sticky(c) && "relative", typeof c.className === "function" ? c.className(r) : c.className)}>
+                        className={cn(textAlign(ci === cols.length - 1 && cols.length > 1 && c.alignWhenLast ? c.alignWhenLast : c.align), stickyCls(c, false), (fixed || live) && "overflow-hidden text-ellipsis", hoverCol === c.id && "bg-primary/5", rowActions && ci === cols.length - 1 && !sticky(c) && "relative", typeof c.className === "function" ? c.className(r) : c.className)}>
                         {c.cell(r)}
                         {rowActions && ci === cols.length - 1 && (
                           // over the last cell, so nothing moves: hidden until the row is hovered (or its menu is open)

@@ -21,6 +21,7 @@ import { can } from "@/domain/rules/permissions"
 import type { ExamTerm, ID } from "@/domain/types"
 import { useBranch, useLeadSets, useNow, useQueryState } from "@/lib/hooks"
 import { tx } from "@/lib/i18n"
+import { subjectAbbr } from "@/domain/rules/settings"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 
@@ -100,13 +101,14 @@ export default function ExamsPage() {
   const periods = subject ? [...Exam.previousPeriods(year, term, 4), { year, term }] : []
   const label = (p: { year: number; term: ExamTerm }) => `${Exam.termLabel(p.term)} ${String(p.year + 543).slice(2)}`
 
+  const subjectNames = useStore((s) => s.system.subjectNames)
   const columns: Column<Row>[] = [
-    { id: "nickname", label: "ชื่อเล่น", width: "120px", sort: "nickname", required: true, cell: ({ s }) => <span className="font-medium">{s.nickname}</span> },
-    { id: "branch", label: "สาขา", width: "72px", cell: ({ s }) => <BranchCode code={scope.code(s.branchId)} /> },
+    { id: "nickname", label: "ชื่อเล่น", width: "100px", min: "80px", grow: 1, sort: "nickname", required: true, cell: ({ s }) => <span className="font-medium">{s.nickname}</span> },
+    { id: "branch", label: "สาขา", width: "64px", grow: 0, cell: ({ s }) => <BranchCode code={scope.code(s.branchId)} /> },
     { id: "name", label: "ชื่อ-นามสกุล", width: "170px", defaultHidden: true, className: "text-muted-foreground", cell: ({ s }) => s.name },
-    { id: "grade", label: "ชั้น", width: "76px", sort: "grade", cell: ({ s }) => <GradeCell grade={s.grade} tone={gradeTone(s.grade)} /> },
-    { id: "school", label: "โรงเรียน", width: "120px", className: "text-muted-foreground", cell: ({ s }) => (s.school ? <span className="block max-w-32 truncate" title={s.school}>{s.school}</span> : "—") },
-    { id: "status", label: "สถานะ", width: "96px", cell: ({ done }) => <Pill tone={done ? "green" : "amber"}>{done ? "Done" : "Waiting"}</Pill> },
+    { id: "grade", label: "ชั้น", width: "68px", grow: 0, sort: "grade", cell: ({ s }) => <GradeCell grade={s.grade} tone={gradeTone(s.grade)} /> },
+    { id: "school", label: "โรงเรียน", width: "110px", min: "80px", grow: 2, className: "text-muted-foreground", cell: ({ s }) => (s.school ? <span className="block max-w-32 truncate" title={s.school}>{s.school}</span> : "—") },
+    { id: "status", label: "สถานะ", width: "88px", grow: 0, cell: ({ done }) => <Pill tone={done ? "green" : "amber"}>{done ? "Done" : "Waiting"}</Pill> },
     ...(subject
       ? periods.map((p): Column<Row> => ({ id: `p-${p.year}-${p.term}`, label: label(p), width: edit ? "176px" : "132px", align: "right",
         cell: ({ s }) => {
@@ -114,8 +116,8 @@ export default function ExamsPage() {
           return edit ? <ScoreInput studentId={s.id} year={p.year} term={p.term} subject={subject} /> : <ScoreCell score={sc} change={sc ? Exam.examChangeAt(results, s.id, p.year, p.term, subject) : null} />
         } }))
       : [
-        { id: "avg", label: "เฉลี่ย", width: "110px", sort: "avg" as const, align: "right" as const, info: "% เฉลี่ยของวิชาที่กรอกในการสอบนี้ · ลูกศร = เทียบครั้งก่อน", cell: ({ avg, change }: Row) => (edit ? <span className="text-muted-foreground">—</span> : <PctChange pct={avg} change={change} />) },
-        ...allSubjects.map((sub): Column<Row> => ({ id: `sub-${sub}`, label: tx(sub), width: edit ? "176px" : "124px", align: "right", defaultHidden: Exam.isOptionalSubject(sub), cell: ({ s, res }) => (edit
+        { id: "avg", label: "เฉลี่ย", width: "100px", min: "84px", grow: 1, sort: "avg" as const, align: "right" as const, info: "% เฉลี่ยของวิชาที่กรอกในการสอบนี้ · ลูกศร = เทียบครั้งก่อน", cell: ({ avg, change }: Row) => (edit ? <span className="text-muted-foreground">—</span> : <PctChange pct={avg} change={change} />) },
+        ...allSubjects.map((sub): Column<Row> => ({ id: `sub-${sub}`, label: subjectAbbr(sub, subjectNames), width: edit ? "176px" : "100px", min: edit ? "176px" : "84px", grow: 1, align: "right", defaultHidden: Exam.isOptionalSubject(sub), cell: ({ s, res }) => (edit
           ? <ScoreInput studentId={s.id} year={year} term={term} subject={sub} />
           : <ScoreCell score={res?.scores[sub]} change={res?.scores[sub] ? Exam.examChangeAt(results, s.id, year, term, sub) : null} />) })),
       ]),

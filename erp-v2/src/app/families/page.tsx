@@ -138,7 +138,7 @@ export default function FamiliesPage() {
     return [...mine].filter((e) => e.to >= today).sort((a, b) => a.to.localeCompare(b.to))[0] ?? [...mine].sort((a, b) => b.to.localeCompare(a.to))[0]
   }
   const columns: Column<Family>[] = [
-    { id: "name", label: "ครอบครัว", width: "150px", sort: "name", required: true, className: "font-medium", cell: (f) => (
+    { id: "name", label: "ครอบครัว", width: "150px", min: "120px", grow: 2, sort: "name", required: true, className: "font-medium", cell: (f) => (
       <div className="flex min-w-0 items-center gap-1">
         <EditCell value={f.name} display={familyDisplay(f.name)} disabled={!manage || !!f.archived} className="min-w-0 flex-1" onSave={(v) => edit(f, { name: v })} />
         {/* the status icons sit a little apart from the name (owner 2026-11-20) */}
@@ -153,11 +153,11 @@ export default function FamiliesPage() {
       </div>
     ) },
     // owner 2026-10-15: every list shows which branch each row comes from
-    { id: "branch", label: "สาขา", width: "80px", cell: (f) => {
+    { id: "branch", label: "สาขา", width: "80px", grow: 0, cell: (f) => {
       return <BranchCodes ids={[...new Set((kidsOf.get(f.id) ?? []).map((k) => k.branchId))]} />
     } },
     // owner 2026-11-26: sent-and-unpaid invoices of any child — an icon coloured by the nearest pay-by date, hover for the list
-    { id: "invoice", label: "INV", width: "150px", info: <InvoiceFollowInfo />, cell: (f) => {
+    { id: "invoice", label: "INV", width: "150px", grow: 0, info: <InvoiceFollowInfo />, cell: (f) => {
       const kids = kidsOf.get(f.id) ?? [], ids = kids.map((k) => k.id)
       return (
         <InvoiceFollowCell items={followOf(ids)} nameOf={(id) => kids.find((k) => k.id === id)?.nickname ?? ""} sessions={csOpenOf(ids)} invoiceSessions={csOnInvoicesOf(ids)}
@@ -165,7 +165,7 @@ export default function FamiliesPage() {
       )
     } },
     // the same End date cell as the Students list: the date stays neutral, "เหลือ N วัน" shows only in the last 7 days — 4–7 yellow, 0–3 red
-    { id: "end", label: "End date", width: "110px", cell: (f) => {
+    { id: "end", label: "End date", width: "110px", grow: 0, cell: (f) => {
       const main = endOf(kidsOf.get(f.id) ?? [])
       if (!main) return <span className="text-muted-foreground">—</span>
       const days = daysBetween(today, main.to)
@@ -178,11 +178,11 @@ export default function FamiliesPage() {
       )
     } },
     // owner 2026-11-26: Active while any child is Active
-    { id: "status", label: "สถานะ", width: "100px", sort: "status", alignWhenLast: "right", cell: (f) => {
+    { id: "status", label: "สถานะ", width: "100px", min: "72px", grow: 0, sort: "status", alignWhenLast: "right", cell: (f) => {
       const st = statusOf.get(f.id) ?? "inactive"
       return <Pill tone={STATUS_PILL[st].tone}>{STATUS_PILL[st].label}</Pill>
     } },
-    { id: "parent", label: "ผู้ปกครองหลัก", width: "160px", sort: "parent", cell: (f) => {
+    { id: "parent", label: "ผู้ปกครองหลัก", width: "160px", min: "120px", grow: 1, sort: "parent", cell: (f) => {
       const primary = primaryOf(f)
       return (
         <div className="flex min-w-0 items-center gap-1">
@@ -192,17 +192,17 @@ export default function FamiliesPage() {
       )
     } },
     // owner 2026-10-12: relationship is its own column (names carry no คุณพ่อ / คุณแม่)
-    { id: "relationship", label: "ความสัมพันธ์", width: "110px", className: "text-muted-foreground", cell: (f) => {
+    { id: "relationship", label: "ความสัมพันธ์", width: "110px", grow: 0, className: "text-muted-foreground", cell: (f) => {
       const primary = primaryOf(f)
       return <EditCell kind="select" value={primary?.relationship ?? ""} disabled={!manage || !primary} placeholder="—" options={PARENT_RELATIONS.map((r) => ({ value: r, label: r }))} onSave={(v) => editPrimary(f, { relationship: v || undefined })} />
     } },
-    { id: "phone", label: "เบอร์โทร", width: "120px", className: "text-muted-foreground tabular-nums", cell: (f) => {
+    { id: "phone", label: "เบอร์โทร", width: "120px", grow: 0, className: "text-muted-foreground tabular-nums", cell: (f) => {
       const primary = primaryOf(f)
       return <EditCell kind="tel" value={primary?.phone ?? ""} disabled={!manage || !primary} placeholder="ใส่เบอร์" onSave={(v) => editPrimary(f, { phone: v })} />
     } },
-    { id: "line", label: "LINE", width: "110px", sort: "line", defaultHidden: true, cell: (f) => { const lc = linkedCount(f); return <Pill tone={lc === f.parents.length ? "green" : lc > 0 ? "amber" : "red"}>{lc}/{f.parents.length} ผูกแล้ว</Pill> } },
+    { id: "line", label: "LINE", width: "110px", grow: 0, sort: "line", defaultHidden: true, cell: (f) => { const lc = linkedCount(f); return <Pill tone={lc === f.parents.length ? "green" : lc > 0 ? "amber" : "red"}>{lc}/{f.parents.length} ผูกแล้ว</Pill> } },
     // owner 2026-10-12: every child is listed — never hidden, on one line
-    { id: "kids", label: "ลูก", width: "180px", sort: "kids", cell: (f) => {
+    { id: "kids", label: "ลูก", width: "180px", min: "130px", grow: 2, sort: "kids", cell: (f) => {
       const kids = kidsOf.get(f.id) ?? []
       return (
         <div className="flex gap-1">
@@ -211,7 +211,7 @@ export default function FamiliesPage() {
         </div>
       )
     } },
-    { id: "address", label: "ที่อยู่", width: "220px", sort: "address", className: "text-xs text-muted-foreground", cell: (f) => <EditCell value={f.address ?? ""} disabled={!manage} placeholder="ใส่ที่อยู่" onSave={(v) => edit(f, { address: v || undefined })} /> },
+    { id: "address", label: "ที่อยู่", width: "220px", min: "120px", grow: 2, sort: "address", className: "text-xs text-muted-foreground", cell: (f) => <EditCell value={f.address ?? ""} disabled={!manage} placeholder="ใส่ที่อยู่" onSave={(v) => edit(f, { address: v || undefined })} /> },
   ]
 
   return (

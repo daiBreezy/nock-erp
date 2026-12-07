@@ -38,6 +38,8 @@ src/app/<route>/page.tsx     ← หน้าต่างๆ
 6. เพิ่มกฎใหม่ → เพิ่ม test ใน `rules.test.ts` ด้วย
 7. **งาน responsive/มือถือ/แท็บเล็ต → อ่าน `RESPONSIVE.md` ก่อน** — breakpoint 3 ระดับ (base/sm/lg เท่านั้น ห้าม md/xl) · responsive อยู่ใน component กลาง หน้าห้ามเขียน breakpoint เอง · ตรวจด้วย `read_page` ถ่าย screenshot เฉพาะหน้าตัวแทน (ประหยัด credit)
 
+8. **ตาราง (DataTable) → อ่าน `TABLE-RULES.md` ก่อน** — หัวตาราง 40px/12px/ลอย · คอลัมน์ตั้ง `grow`/`min`/`max` (วัดตามการ์ด แคบสุด = เนื้อหาพอดี แคบกว่านั้นเลื่อนข้าง ไม่ซ่อนคอลัมน์) · รูป 48px `media: true` · ทำที่ component กลางเท่านั้น
+
 ## App ผู้ปกครองบน LINE (`src/components/parent/`) — กฎ UI (เจ้าของสั่ง 2026-11-06)
 
 **กฎเหล็ก: ใช้ component ชุดเดียวกับ ERP — ห้ามเขียน `<button>/<input>/<textarea>` ดิบ + Tailwind เอง**

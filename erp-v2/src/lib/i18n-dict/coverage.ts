@@ -517,7 +517,7 @@ export const COVERAGE: Record<string, Entry> = {
   "แทนวันนี้": { en: "Stand-in today", ja: "本日代理" },
   "เที่ยว": { en: "Trips", ja: "便" },
   "ที่นั่งใช้": { en: "Seat use", ja: "座席利用" },
-  "เฉลี่ย": { en: "Average", ja: "平均" },
+  "เฉลี่ย": { en: "Avg", ja: "平均" },
   "ตรงเวลา": { en: "On time", ja: "定刻" },
   "สัปดาห์นี้ยังไม่มีเที่ยวรถ": { en: "No trips this week yet", ja: "今週の便はまだありません" },
   "ผู้โดยสารรวม": { en: "Total passengers", ja: "乗客合計" },

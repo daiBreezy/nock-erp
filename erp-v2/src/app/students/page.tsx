@@ -171,20 +171,20 @@ export default function StudentsPage() {
   const ended = (r: Row) => !!r.main && r.main.to < today
   const columns: Column<Row>[] = [
     // owner 2026-10-12: photo and name in their own columns — click the photo to upload / change / remove
-    { id: "photo", label: "รูป", width: "64px", cell: ({ s }) => <PhotoCell person={s} disabled={!manage} onSave={(photo, msg) => report(saveStudent({ ...s, photo }), msg)} /> },
-    { id: "nickname", label: "ชื่อเล่น", width: "130px", sort: "nickname", required: true, cell: ({ s }) => (
+    { id: "photo", label: "รูป", width: "72px", media: true, cell: ({ s }) => <PhotoCell person={s} size="size-12" disabled={!manage} onSave={(photo, msg) => report(saveStudent({ ...s, photo }), msg)} /> },
+    { id: "nickname", label: "ชื่อเล่น", width: "130px", min: "90px", grow: 1, sort: "nickname", required: true, cell: ({ s }) => (
       <div className="flex min-w-0 items-center gap-2">
         <EditCell value={s.nickname} display={<span className="inline-flex items-center gap-1">{s.nickname}<GenderIcon gender={s.gender} /></span>} disabled={!manage} className="flex-1 font-medium" onSave={(v) => edit(s, { nickname: v })} />
       </div>
     ) },
     // owner 2026-10-15: every list shows which branch each row comes from
-    { id: "branch", label: "สาขา", width: "72px", cell: ({ s }) => <BranchCode code={scope.code(s.branchId)} /> },
-    { id: "name", label: "ชื่อ-นามสกุล", width: "170px", sort: "name", defaultHidden: true, className: "text-muted-foreground", cell: ({ s }) => <EditCell value={s.name} disabled={!manage} onSave={(v) => edit(s, { name: v })} /> },
-    { id: "grade", label: "ชั้น", width: "76px", sort: "grade", cell: ({ s }) => <EditCell kind="select" value={s.grade} disabled={!manage} display={s.graduatedAt ? <Pill tone="gray" title={`จบการศึกษา ${fmtDate(s.graduatedAt, { year: true })}`}>จบการศึกษา</Pill> : <GradeCell grade={s.grade} tone={gradeTone(s.grade)} />} options={branch.grades.map((g) => ({ value: g, label: g }))} onSave={(v) => edit(s, { grade: v })} /> },
-    { id: "family", label: "ครอบครัว", width: "130px", sort: "family", className: "text-muted-foreground", cell: ({ fam }) => (
+    { id: "branch", label: "สาขา", width: "72px", grow: 0, cell: ({ s }) => <BranchCode code={scope.code(s.branchId)} /> },
+    { id: "name", label: "ชื่อ-นามสกุล", width: "170px", min: "120px", grow: 1, sort: "name", defaultHidden: true, className: "text-muted-foreground", cell: ({ s }) => <EditCell value={s.name} disabled={!manage} onSave={(v) => edit(s, { name: v })} /> },
+    { id: "grade", label: "ชั้น", width: "76px", grow: 0, sort: "grade", cell: ({ s }) => <EditCell kind="select" value={s.grade} disabled={!manage} display={s.graduatedAt ? <Pill tone="gray" title={`จบการศึกษา ${fmtDate(s.graduatedAt, { year: true })}`}>จบการศึกษา</Pill> : <GradeCell grade={s.grade} tone={gradeTone(s.grade)} />} options={branch.grades.map((g) => ({ value: g, label: g }))} onSave={(v) => edit(s, { grade: v })} /> },
+    { id: "family", label: "ครอบครัว", width: "130px", min: "100px", grow: 1, sort: "family", className: "text-muted-foreground", cell: ({ fam }) => (
       fam ? <>{familyDisplay(fam.name)}{!fam.parents.some((p) => p.lineLinked) && <NoLine />}</> : <span className="text-warning">ยังไม่ผูกครอบครัว</span>
     ) },
-    { id: "course", label: "Course", width: "180px", sort: "course", cell: (r) => (
+    { id: "course", label: "Course", width: "180px", min: "140px", grow: 2, sort: "course", cell: (r) => (
       r.mainCourse ? (
         <span className={cn("flex items-center gap-1.5", ended(r) && "text-muted-foreground")} title={r.packs.map((p) => p.c?.name).filter(Boolean).join(", ") || r.mainCourse.name}>
           {r.mainCourse.name}
@@ -193,20 +193,20 @@ export default function StudentsPage() {
       ) : <span className="text-muted-foreground">—</span>
     ) },
     // owner 2026-11-19: the Bus column shows the 4 types and exists only when a branch in view runs a bus
-    ...(busOn ? [{ id: "bus", label: "รถรับส่ง", width: "150px", cell: ({ s }: Row) => (branchHasBus(branchOf(s.branchId)) ? <BusUseChip use={busUseOf(s)} /> : <span className="text-muted-foreground">—</span>) }] : []),
+    ...(busOn ? [{ id: "bus", label: "รถรับส่ง", width: "150px", grow: 0, cell: ({ s }: Row) => (branchHasBus(branchOf(s.branchId)) ? <BusUseChip use={busUseOf(s)} /> : <span className="text-muted-foreground">—</span>) }] : []),
     // owner 2026-11-23 (Shibasan): the schools the family hopes to enter — hidden until switched on in the columns menu
-    { id: "target", label: "โรงเรียนเป้าหมาย", width: "210px", defaultHidden: true, className: "text-muted-foreground",
+    { id: "target", label: "โรงเรียนเป้าหมาย", width: "210px", min: "120px", grow: 1, defaultHidden: true, className: "text-muted-foreground",
       cell: ({ s }) => (s.targetSchools?.length ? <span className="block truncate" title={s.targetSchools.map((t, i) => `${i + 1}. ${t.school}`).join("\n")}>{s.targetSchools.map((t, i) => `${i + 1}. ${t.school}`).join(" · ")}</span> : "—") },
     // owner 2026-11-25: the table keeps ONE exam column — the newest exam's average (▲▼ against the one before); every subject lives in the student's / family's ผลสอบ tab
-    { id: "exam-avg", label: "ผลสอบเฉลี่ย", width: "118px", align: "right", defaultHidden: true,
+    { id: "exam-avg", label: "ผลสอบเฉลี่ย", width: "118px", grow: 0, align: "right", defaultHidden: true,
       info: "% เฉลี่ยของการสอบล่าสุดที่กรอกไว้ (ลูกศร = เทียบครั้งก่อน) — ดูรายวิชาในแท็บ ผลสอบ ของนักเรียน",
       cell: ({ s }) => {
         const last = Exam.latestExam(examResults, s.id)
         return last ? <PctChange pct={Exam.examAverage(last)} change={Exam.examChangeAt(examResults, s.id, last.year, last.term)} /> : <span className="text-muted-foreground">—</span>
       } },
-    { id: "enroll", label: "Enroll date", width: "100px", sort: "enroll", defaultHidden: true, className: "text-muted-foreground tabular-nums", cell: ({ main }) => (main ? fmtDate(main.from) : "—") },
+    { id: "enroll", label: "Enroll date", width: "100px", grow: 0, sort: "enroll", defaultHidden: true, className: "text-muted-foreground tabular-nums", cell: ({ main }) => (main ? fmtDate(main.from) : "—") },
     // owner 2026-11-19: the date stays neutral; "เหลือ N วัน" shows only in the last 7 days and carries the colour — 4–7 yellow, 0–3 red
-    { id: "end", label: "End date", width: "110px", sort: "end", cell: ({ main }) => {
+    { id: "end", label: "End date", width: "110px", grow: 0, sort: "end", cell: ({ main }) => {
       if (!main) return "—"
       const days = daysBetween(today, main.to)
       return (
@@ -218,16 +218,16 @@ export default function StudentsPage() {
       )
     }, className: (r) => cn("tabular-nums", ended(r) ? "text-muted-foreground" : "text-foreground") },
     // owner 2026-11-04: "เหลือ" (sessions left) counts only session-based packs — monthly / flat-rate show — (unlimited)
-    { id: "left", label: "เหลือ", width: "80px", sort: "left", align: "center", info: "จำนวนคาบที่ยังเหลือในแพ็กเกจ — แพ็กเกจแบบนับคาบนับจากยอดคงเหลือ · รายเดือน/รายสัปดาห์นับคาบข้างหน้าที่ยังไม่ถึงจนถึงวันจบ", className: (r) => cn("tabular-nums", left(r) <= 2 && "font-semibold text-danger"),
+    { id: "left", label: "เหลือ", width: "80px", grow: 0, sort: "left", align: "center", info: "จำนวนคาบที่ยังเหลือในแพ็กเกจ — แพ็กเกจแบบนับคาบนับจากยอดคงเหลือ · รายเดือน/รายสัปดาห์นับคาบข้างหน้าที่ยังไม่ถึงจนถึงวันจบ", className: (r) => cn("tabular-nums", left(r) <= 2 && "font-semibold text-danger"),
       cell: (r) => { const n = left(r); return Number.isFinite(n) ? n : <span className="text-muted-foreground">—</span> } },
     // owner 2026-11-04: keep the status pill short — the date / details live in the tooltip, not the chip
     // owner 2026-11-26: sent-and-unpaid invoices — an icon coloured by the nearest pay-by date, hover for the list
     // owner 2026-12-02: ONE finance column — invoices waiting for money + CC + CS (icons; hover lists them)
-    { id: "invoice", label: "INV", width: "150px", info: <InvoiceFollowInfo />, cell: ({ s: stu, credit, cs }) => (
+    { id: "invoice", label: "INV", width: "150px", grow: 0, info: <InvoiceFollowInfo />, cell: ({ s: stu, credit, cs }) => (
       <InvoiceFollowCell items={followOf([stu.id])} nameOf={() => stu.nickname} sessions={cs} invoiceSessions={csOnInvoices(stu.id)}
         credit={credit.map((e) => { const d = creditDue(e, invoices, today); const on = invoiceOfCredit(e, invoices); return { id: e.id, course: courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส", amount: e.credit!.amount, text: d.text, reason: e.credit!.reason, overdue: d.days !== null && d.days < 0, invoiceId: on?.id, invoiceNumber: on?.number } })} />
     ) },
-    { id: "status", label: "สถานะ", width: "112px", sort: "status", align: "right", cell: ({ st, ex }) => {
+    { id: "status", label: "สถานะ", width: "112px", min: "72px", grow: 0, sort: "status", align: "right", cell: ({ st, ex }) => {
       if (!ex) return <Pill tone={STATUS_PILL[st].tone}>{STATUS_PILL[st].label}</Pill>
       // owner 2026-11-19: urgency is told by colour, never by extra words — a notice still running = soft red "แจ้งออก"; past the last day = solid red;
       // more than 3 days past = dark red, icon only
