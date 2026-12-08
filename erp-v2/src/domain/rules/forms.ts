@@ -16,6 +16,11 @@ export const FORM_TYPE_LABEL: Record<FormType, string> = { test: "สอบว�
  * not start empty). The family on file wins; otherwise the lead's own name/phone. Every child already in the
  * family comes along with the subjects they showed interest in (their past tests/trials).
  */
+/** owner 2026-12-08: does this branch use the base form template (test / trial / enroll / exit / survey)? Unset list = all on */
+export function formEnabled(branch: { enabledForms?: string[] }, key: string): boolean {
+  return !branch.enabledForms || branch.enabledForms.includes(key)
+}
+
 export function buildFormPrefill(input: {
   lead: Pick<Lead, "name" | "phone" | "lineId" | "childGrade" | "subject" | "source">
   family?: Family

@@ -2,7 +2,7 @@
 
 import { PersonAvatar } from "@/components/app/photo-cell"
 import { useState } from "react"
-import { CalendarClockIcon, GraduationCapIcon, PhoneCallIcon, PlaneIcon, StickyNoteIcon, UserCheckIcon, UserRoundPlusIcon, TimerIcon, ChevronRightIcon, CopyIcon, MapPinIcon, MegaphoneIcon, ReceiptIcon, ShieldCheckIcon, StarIcon, StoreIcon, UsersIcon, WalletIcon } from "lucide-react"
+import { CalendarClockIcon, GraduationCapIcon, PhoneCallIcon, PlaneIcon, StickyNoteIcon, UserCheckIcon, UserRoundPlusIcon, TimerIcon, ChevronRightIcon, CopyIcon, NavigationIcon, MapPinIcon, MegaphoneIcon, ReceiptIcon, ShieldCheckIcon, StarIcon, StoreIcon, UsersIcon, WalletIcon } from "lucide-react"
 import { Pill } from "@/components/app/badges"
 import { StudentFacts } from "@/components/app/student-facts"
 import { StudentStatusPill } from "@/components/app/student-status-pill"
@@ -65,16 +65,35 @@ export function FamilyNotesTab({ kids }: { kids: Student[] }) {
 }
 
 /** label / value facts — a quiet block: small, light text, a small light icon, "-" when empty; 2 columns when the panel is wide, 1 when narrow (container query on the panel's own width) */
-export type InfoRow = { icon: React.ElementType; label: string; value: React.ReactNode }
-export function InfoGrid({ rows, className }: { rows: InfoRow[]; className?: string }) {
+export type InfoRow = {
+  icon: React.ElementType; label: string; value: React.ReactNode
+  /** owner 2026-12-08: shown on hover at the row's end — copy this text, or open a map link in a new tab */
+  action?: { kind: "copy"; text: string } | { kind: "map"; url: string; /** clicking the text copies this */ text?: string }
+}
+/** `lg` = a page you skim (text-sm, 16px icons) instead of a side panel · `one` = always one column */
+const copyOf = (r: InfoRow) => (r.action?.kind === "copy" ? r.action.text : r.action?.kind === "map" ? r.action.text : undefined)
+export function InfoGrid({ rows, className, lg, one }: { rows: InfoRow[]; className?: string; lg?: boolean; one?: boolean }) {
+  const hoverIcon = "opacity-0 transition-opacity group-hover/fact:opacity-100 focus-visible:opacity-100"
   return (
     <div className={cn("@container", className)}>
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-xs @lg:grid-cols-2">
-        {rows.map((r) => (
-          <div key={r.label} title={r.label} className="flex min-w-0 items-center gap-2">
-            <r.icon className="size-3.5 shrink-0 text-muted-foreground/60" />
+      <dl className={cn("grid grid-cols-1 gap-x-6", lg ? "gap-y-2.5 text-sm" : "gap-y-1.5 text-xs", !one && "@lg:grid-cols-2")}>
+        {rows.map((r, i) => (
+          <div key={`${r.label}-${i}`} title={r.label} className="group/fact flex min-w-0 items-center gap-2">
+            <r.icon className={cn("shrink-0 text-muted-foreground/60", lg ? "size-4" : "size-3.5")} />
             <dt className="sr-only">{r.label}</dt>
-            <dd className="min-w-0 flex-1 truncate text-foreground/75">{r.value}</dd>
+            {/* owner 2026-12-08: the text itself copies; the icon sits right after it (a map row's icon opens the map) */}
+            <dd role={copyOf(r) ? "button" : undefined} tabIndex={copyOf(r) ? 0 : undefined} title={copyOf(r) ? tx("คลิกเพื่อคัดลอก") : undefined}
+              onClick={copyOf(r) ? () => copyText(copyOf(r)!, "คัดลอกแล้ว") : undefined}
+              onKeyDown={copyOf(r) ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); copyText(copyOf(r)!, "คัดลอกแล้ว") } } : undefined}
+              className={cn("min-w-0 truncate", !r.action && "flex-1", copyOf(r) && "cursor-copy rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/40", lg ? "text-foreground" : "text-foreground/75")}>{r.value}</dd>
+            {/* fixed slot, always rendered, so the row never shifts when the icon appears */}
+            {r.action && (
+              <span className="grid size-6 shrink-0 place-items-center">
+                {r.action.kind === "copy"
+                  ? <Button type="button" size="icon-xs" variant="ghost" className={hoverIcon} aria-label={`${tx("คัดลอก")} ${r.label}`} title={tx("คัดลอก")} onClick={() => copyText((r.action as { text: string }).text, "คัดลอกแล้ว")}><CopyIcon /></Button>
+                  : <Button type="button" size="icon-xs" variant="ghost" className={hoverIcon} aria-label={tx("เปิดแผนที่")} title={tx("เปิดใน Google Maps")} nativeButton={false} render={<a href={r.action.url} target="_blank" rel="noreferrer" />}><NavigationIcon /></Button>}
+              </span>
+            )}
           </div>
         ))}
       </dl>

@@ -1,8 +1,10 @@
 "use client"
 
 import Link from "next/link"
+import { InfoGrid, NotSet } from "@/components/app/family-tabs"
+import { formEnabled } from "@/domain/rules/forms"
 import { useEffect, useState } from "react"
-import { CheckCircle2Icon, CopyIcon, ExternalLinkIcon, LoaderCircleIcon, PencilIcon, PlusIcon, ShieldAlertIcon, TrashIcon, UploadIcon, XIcon } from "lucide-react"
+import { AtSignIcon, BookOpenIcon, ClockIcon, FileTextIcon, GraduationCapIcon, LandmarkIcon, LinkIcon, MegaphoneIcon, MessageCircleIcon, PackageIcon, SunIcon, TagIcon, UserRoundIcon, UsersIcon, WalletIcon, CheckCircle2Icon, CopyIcon, DoorOpenIcon, ExternalLinkIcon, GlobeIcon, HashIcon, LoaderCircleIcon, MailIcon, MapPinIcon, PhoneIcon, StoreIcon, PencilIcon, PlusIcon, ShieldAlertIcon, TrashIcon, UploadIcon, XIcon } from "lucide-react"
 import { Pill } from "@/components/app/badges"
 import { NativeSelect } from "@/components/app/native-select"
 import { Field } from "@/components/app/student-form"
@@ -11,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { ROLE_LABEL, staffInBranch } from "@/domain/rules/permissions"
-import { fmtDate, fmtMoney, TH_DAYS_FULL } from "@/domain/dates"
+import { fmtMoney, TH_DAYS_FULL } from "@/domain/dates"
 import { branchHasBus, KNOWN_PROVINCES } from "@/domain/rules/settings"
 import type { Branch } from "@/domain/types"
 import { uid } from "@/data/seed"
@@ -109,69 +111,88 @@ export function BranchInfoTab({ branch, onJump }: { branch: Branch; onJump: (tab
   if (editing) return <BranchInfoForm branch={branch} onDone={() => setEditing(false)} />
   const b = branch
   const people = staff.filter((x) => x.active && staffInBranch(x, b.id))
-  const days = ([1, 2, 3, 4, 5, 6, 0] as const).map((d) => ({ d, h: b.hours[d] }))
+  const mapUrl = b.location ? `https://www.google.com/maps/search/?api=1&query=${b.location.lat},${b.location.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address ?? "")}`
+  const bankText = [[b.bankAccount.bank, b.bankAccount.branchName].filter(Boolean).join(" · "), b.bankAccount.number, b.bankAccount.name].filter(Boolean).join("\n")
+  // consecutive days with the same hours read as one line: "จันทร์–ศุกร์ 10:00–19:00" (owner 2026-12-08)
+  const hourRuns = ([1, 2, 3, 4, 5, 6, 0] as const).reduce<{ days: number[]; text: string | null }[]>((acc, d) => {
+    const h = b.hours[d]
+    const text = h ? `${h.open}–${h.close}` : null
+    const last = acc[acc.length - 1]
+    if (last && last.text === text) last.days.push(d)
+    else acc.push({ days: [d], text })
+    return acc
+  }, []).map((r) => ({ text: r.text, label: r.days.length > 1 ? `${tx(TH_DAYS_FULL[r.days[0]])}–${tx(TH_DAYS_FULL[r.days[r.days.length - 1]])}` : tx(TH_DAYS_FULL[r.days[0]]) }))
   const edit = (tab: string) => <Button size="xs" variant="outline" onClick={() => onJump(tab)}><PencilIcon /> {tx("แก้ไข")}</Button>
-  const chips = (xs: string[]) => xs.length ? <span className="flex flex-wrap gap-1">{xs.map((x) => <span key={x} className="rounded-full bg-muted px-2 py-0.5 text-xs">{x}</span>)}</span> : null
   return (
     <div className="space-y-4">
       <SettingsCard title={tx("ข้อมูลสาขา")} hint={tx("ข้อมูลทั่วไปของสาขา — รหัสสาขาใช้ในเลขใบแจ้งหนี้/ใบเสร็จ")}
         action={<Button size="sm" variant="outline" onClick={() => setEditing(true)}><PencilIcon /> {tx("แก้ไข")}</Button>}>
-        <div className="grid gap-x-6 gap-y-3 sm:grid-cols-3">
-          <InfoRow label={tx("แบรนด์ (School type)")}>{BRAND_LABEL[b.brand]}</InfoRow>
-          <InfoRow label={tx("รหัสสาขา (Branch ID)")}>{b.code}</InfoRow>
-          <InfoRow label={tx("เลขสาขา")}>{b.branchNo}</InfoRow>
-          <InfoRow label={tx("ชื่อสาขา")}>{nm(b.name)}</InfoRow>
-          <InfoRow label={tx("ชื่อภาษาอังกฤษ")}>{b.nameEn || romanizeName(b.name)}</InfoRow>
-          <InfoRow label={tx("จังหวัด")}>{b.province}</InfoRow>
-          <InfoRow label={tx("อีเมล")}>{b.email}</InfoRow>
-          <InfoRow label={tx("เบอร์โทร")}>{b.phones.filter(Boolean).join(", ")}</InfoRow>
-          <InfoRow label="Social media">{b.socials.filter(Boolean).length ? <span className="flex flex-col">{b.socials.filter(Boolean).map((x) => <a key={x} href={x} target="_blank" rel="noreferrer" className="truncate text-primary hover:underline">{x}</a>)}</span> : null}</InfoRow>
-          <div className="sm:col-span-2"><InfoRow label={tx("ที่อยู่")}>{b.address}</InfoRow></div>
-          <InfoRow label={tx("ห้องเรียน ({0} ห้อง)", [b.rooms.length])}>{chips(b.rooms.map((r) => r.name))}</InfoRow>
-        </div>
+        {/* owner 2026-12-08: a page you skim — the Family / Student panel facts (icon + value, label on hover), one size up */}
+        <p className="mb-3 text-base font-medium">{nm(b.name)}{(b.nameEn || romanizeName(b.name)) && <span className="ml-1.5 font-normal text-muted-foreground">({b.nameEn || romanizeName(b.name)})</span>}</p>
+        <InfoGrid lg rows={[
+          { icon: StoreIcon, label: tx("แบรนด์ (School type)"), value: BRAND_LABEL[b.brand] },
+          { icon: HashIcon, label: tx("รหัสสาขา (Branch ID)") + " · " + tx("เลขสาขา"), value: `${b.code} · ${b.branchNo}` },
+          { icon: MapPinIcon, label: tx("จังหวัด"), value: b.province || <NotSet what="จังหวัด" /> },
+          { icon: DoorOpenIcon, label: tx("ห้องเรียน ({0} ห้อง)", [b.rooms.length]), value: b.rooms.length ? `${b.rooms.map((r) => r.name).join(", ")} (${b.rooms.length})` : <NotSet what="ห้องเรียน" /> },
+          { icon: MailIcon, label: tx("อีเมล"), value: b.email || <NotSet what="อีเมล" />, action: b.email ? { kind: "copy", text: b.email } : undefined },
+          { icon: PhoneIcon, label: tx("เบอร์โทร"), value: b.phones.filter(Boolean).join(", ") || <NotSet what="เบอร์โทร" />, action: b.phones.filter(Boolean).length ? { kind: "copy", text: b.phones.filter(Boolean).join(", ") } : undefined },
+          { icon: GlobeIcon, label: "Social media", value: b.socials.filter(Boolean).length ? b.socials.filter(Boolean).map((x) => <a key={x} href={x} target="_blank" rel="noreferrer" className="mr-2 text-primary hover:underline">{x.replace(/^https?:\/\/(www\.)?/, "")}</a>) : <NotSet what="Social media" /> },
+        ]} />
+        <InfoGrid lg one className="mt-2.5" rows={[{ icon: MapPinIcon, label: tx("ที่อยู่"), value: <span className="whitespace-normal">{b.address || <NotSet what="ที่อยู่" />}</span>, action: b.address || b.location ? { kind: "map", url: mapUrl, text: b.address } : undefined }]} />
       </SettingsCard>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <SettingsCard title={tx("บัญชีธนาคาร")} action={edit("bank")}>
-          <div className="grid grid-cols-2 gap-3">
-            <InfoRow label={tx("ธนาคาร")}>{[b.bankAccount.bank, b.bankAccount.branchName].filter(Boolean).join(" · ")}</InfoRow>
-            <InfoRow label={tx("เลขบัญชี")}>{b.bankAccount.number}</InfoRow>
-            <div className="col-span-2"><InfoRow label={tx("ชื่อบัญชี")}>{b.bankAccount.name}</InfoRow></div>
+          <div className="flex items-start gap-4">
+            <QrThumb src={b.bankAccount.qrImage} alt="Bank QR" />
+            <InfoGrid lg one className="min-w-0 flex-1" rows={[
+              { icon: LandmarkIcon, label: tx("ธนาคาร"), value: [b.bankAccount.bank, b.bankAccount.branchName].filter(Boolean).join(" · ") || <NotSet what="ธนาคาร" />, action: bankText ? { kind: "copy", text: bankText } : undefined },
+              { icon: HashIcon, label: tx("เลขบัญชี"), value: <span className="tabular-nums">{b.bankAccount.number || <NotSet what="เลขบัญชี" />}</span>, action: bankText ? { kind: "copy", text: bankText } : undefined },
+              { icon: UserRoundIcon, label: tx("ชื่อบัญชี"), value: b.bankAccount.name || <NotSet what="ชื่อบัญชี" />, action: bankText ? { kind: "copy", text: bankText } : undefined },
+            ]} />
           </div>
         </SettingsCard>
         <SettingsCard title="LINE Integration" action={edit("line")}>
-          <div className="grid grid-cols-2 gap-3">
-            <InfoRow label={tx("สถานะ")}><Pill tone={b.lineOaConnected ? "green" : "gray"}>{b.lineOaConnected ? tx("เชื่อมต่อแล้ว") : tx("ยังไม่เชื่อมต่อ")}</Pill></InfoRow>
-            <InfoRow label="Basic ID">{b.lineOa.botBasicId}</InfoRow>
-            <div className="col-span-2"><InfoRow label={tx("ลิงก์เพิ่มเพื่อน")}>{b.lineOa.addFriendUrl}</InfoRow></div>
+          <div className="flex items-start gap-4">
+            <QrThumb src={b.lineOa.qrImageDataUrl} alt="LINE QR" />
+            <InfoGrid lg one className="min-w-0 flex-1" rows={[
+              { icon: MessageCircleIcon, label: tx("สถานะ"), value: <Pill tone={b.lineOaConnected ? "green" : "gray"}>{b.lineOaConnected ? tx("เชื่อมต่อแล้ว") : tx("ยังไม่เชื่อมต่อ")}</Pill> },
+              { icon: AtSignIcon, label: "Basic ID", value: b.lineOa.botBasicId || <NotSet what="Basic ID" />, action: b.lineOa.botBasicId ? { kind: "copy", text: b.lineOa.botBasicId } : undefined },
+              { icon: LinkIcon, label: tx("ลิงก์เพิ่มเพื่อน"), value: b.lineOa.addFriendUrl || <NotSet what="ลิงก์เพิ่มเพื่อน" />, action: b.lineOa.addFriendUrl ? { kind: "copy", text: b.lineOa.addFriendUrl } : undefined },
+            ]} />
           </div>
         </SettingsCard>
         <SettingsCard title={tx("เวลาเปิด-ปิด & วันหยุด")} action={edit("scheduling")}>
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
-            {days.map(({ d, h }) => <li key={d} className="flex justify-between"><span className="text-muted-foreground">{tx(TH_DAYS_FULL[d])}</span><span className="tabular-nums">{h ? `${h.open}–${h.close}` : tx("ปิด")}</span></li>)}
-          </ul>
-          {b.specialPeriods.length > 0 && <p className="mt-2 text-xs text-muted-foreground">{tx("ช่วงเวลาพิเศษ")}: {b.specialPeriods.map((p) => `${p.name} (${fmtDate(p.from)} – ${fmtDate(p.to)})${p.active ? "" : " · ปิดใช้"}`).join(", ")}</p>}
+          <InfoGrid lg one rows={[
+            ...hourRuns.map((r) => ({ icon: ClockIcon, label: tx("เวลาเปิด-ปิด"), value: <span className="flex justify-between gap-3"><span>{r.label}</span><span className={cn("tabular-nums", !r.text && "text-muted-foreground")}>{r.text ?? tx("ปิด")}</span></span> })),
+            ...(b.specialPeriods.length ? [{ icon: SunIcon, label: tx("ช่วงเวลาพิเศษ ({0})", [b.specialPeriods.length]), value: <span className="whitespace-normal">{b.specialPeriods.map((p, k) => <span key={p.id}>{k > 0 && ", "}<span className={cn(!p.active && "text-muted-foreground line-through")}>{p.name}</span></span>)}</span> }] : []),
+          ]} />
         </SettingsCard>
-        <SettingsCard title={tx("วิชา & ระดับชั้น")} action={<span className="flex gap-1">{edit("subjects")}</span>}>
-          <div className="space-y-3">
-            <InfoRow label={tx("วิชา ({0})", [b.subjects.length])}>{chips(b.subjects)}</InfoRow>
-            <InfoRow label={tx("ระดับชั้น ({0})", [b.grades.length])}>{chips(b.grades)}</InfoRow>
-          </div>
+        <SettingsCard title={tx("วิชา ระดับชั้น & แพ็กเกจ")} action={edit("catalog")}>
+          <InfoGrid lg one rows={[
+            { icon: BookOpenIcon, label: tx("วิชา ({0})", [b.subjects.length]), value: <span className="whitespace-normal">{b.subjects.join(", ") || <NotSet what="วิชา" />}</span> },
+            { icon: GraduationCapIcon, label: tx("ระดับชั้น ({0})", [b.grades.length]), value: <span className="whitespace-normal">{b.grades.join(", ") || <NotSet what="ระดับชั้น" />}</span> },
+            { icon: PackageIcon, label: tx("แพ็กเกจ"), value: <span className="whitespace-normal">{[...b.packageDurations.hour.map((h) => `${h} ชม.`), ...b.packageDurations.week.map((w) => `${w} สัปดาห์`), tx("รายเดือน")].join(", ")}</span> },
+          ]} />
         </SettingsCard>
-        <SettingsCard title={tx("แพ็กเกจ & ค่าธรรมเนียม")} action={edit("packages")}>
-          <div className="space-y-3">
-            <InfoRow label={tx("แพ็กเกจ")}>{chips([...b.packageDurations.hour.map((h) => `${h} ชม.`), ...b.packageDurations.week.map((w) => `${w} สัปดาห์`), tx("รายเดือน")])}</InfoRow>
-            <InfoRow label={tx("ค่าธรรมเนียม")}>{b.fees.length ? <span className="flex flex-col">{b.fees.map((f) => <span key={f.id} className="flex justify-between gap-3"><span>{f.name}</span><span className="tabular-nums">{fmtMoney(f.price)}</span></span>)}</span> : null}</InfoRow>
-          </div>
+        <SettingsCard title={tx("ค่าธรรมเนียม & โปรโมชัน")} action={edit("fees")}>
+          <InfoGrid lg one rows={[
+            ...b.fees.map((f) => ({ icon: WalletIcon, label: tx("ค่าธรรมเนียม"), value: <span className="flex justify-between gap-3"><span>{f.name}</span><span className="tabular-nums">{fmtMoney(f.price)}</span></span> })),
+            ...(b.fees.length ? [] : [{ icon: WalletIcon, label: tx("ค่าธรรมเนียม"), value: <NotSet what="ค่าธรรมเนียม" /> }]),
+            { icon: TagIcon, label: tx("โปรโมชันที่เปิดอยู่"), value: <span className="whitespace-normal">{b.promotions.filter((p) => p.active).map((p) => `${p.name} · ${p.type === "pct" ? `${p.value}%` : p.type === "bonus_hours" ? `+${p.value} ${tx("ชม.")}` : fmtMoney(p.value)}`).join(", ") || <NotSet what="โปรโมชัน" />}</span> },
+          ]} />
         </SettingsCard>
-        <SettingsCard title={tx("โปรโมชัน & บุคลากร")} action={edit("promotions")}>
-          <div className="space-y-3">
-            <InfoRow label={tx("โปรโมชันที่เปิดอยู่")}>{chips(b.promotions.filter((p) => p.active).map((p) => `${p.name} · ${p.type === "pct" ? `${p.value}%` : p.type === "bonus_hours" ? `+${p.value} ${tx("ชม.")}` : fmtMoney(p.value)}`))}</InfoRow>
-            <InfoRow label={tx("บุคลากร ({0} คน)", [people.length])}>{chips(people.map((x) => x.nickname))}</InfoRow>
-          </div>
+        <SettingsCard title={tx("ฟอร์ม")} action={edit("forms")}>
+          <InfoGrid lg one rows={[
+            { icon: FileTextIcon, label: tx("ฟอร์มที่เปิดใช้"), value: [["test", "Test"], ["trial", "Trial"], ["enroll", "Enroll"], ["exit", "Quit"], ["survey", "NPS"]].filter(([k]) => formEnabled(b, k)).map(([, n]) => n).join(" · ") || <NotSet what="ฟอร์ม" /> },
+            { icon: MegaphoneIcon, label: tx("รู้จักเราจากช่องทางไหน"), value: <span className="whitespace-normal">{b.sourceOptions?.length ? b.sourceOptions.join(", ") : <span className="text-muted-foreground">{tx("ใช้ 7 ช่องทางมาตรฐาน")}</span>}</span> },
+          ]} />
         </SettingsCard>
+        <SettingsCard title={tx("บุคลากร ({0} คน)", [people.length])} action={<Button size="xs" variant="outline" nativeButton={false} render={<Link href="/staff" />}><ExternalLinkIcon /> {tx("ไปที่บุคลากร")}</Button>}>
+          <InfoGrid lg one rows={[{ icon: UsersIcon, label: tx("บุคลากร"), value: <span className="line-clamp-3 whitespace-normal">{people.map((x) => x.nickname).join(", ") || <NotSet what="บุคลากร" />}</span> }]} />
+        </SettingsCard>
+        <BranchAiHelper branch={b} />
       </div>
-      <BranchAiHelper branch={b} />
     </div>
   )
 }
@@ -334,6 +355,13 @@ export function ProvinceField({ value, onChange }: { value: string; onChange: (v
 }
 
 /** owner 2026-10-15: each branch chooses whether it uses Nock (the AI helper) — switching saves right away */
+/** A 64px QR thumbnail, or a plain "not uploaded yet" so the admin sees what is missing (owner 2026-12-08) */
+function QrThumb({ src, alt }: { src?: string; alt: string }) {
+  return src
+    ? <img src={src} alt={alt} className="size-16 shrink-0 rounded-lg border bg-white object-contain" />
+    : <span className="grid size-16 shrink-0 place-items-center rounded-lg border border-dashed px-1 text-center text-2xs leading-tight text-muted-foreground">{tx("ยังไม่ได้อัปโหลด")}</span>
+}
+
 function BranchAiHelper({ branch }: { branch: Branch }) {
   const saveBranch = useStore((s) => s.saveBranch)
   const systemOn = useStore((s) => s.system.aiHelper !== false)

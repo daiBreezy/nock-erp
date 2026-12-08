@@ -113,13 +113,13 @@ export interface MoreItem { label: ReactNode; icon?: ComponentType; onClick: () 
  * ปิดขาย, ปิดคลาส, ยกเลิกใบ …) lives here — nothing red sits next to the main buttons, so it can't be hit by mistake.
  * Renders nothing when there is nothing to show.
  */
-export function PanelMore({ items, className }: { items: (MoreItem | false | null | undefined)[]; className?: string }) {
+export function PanelMore({ items, className, side = "top", align = "start" }: { items: (MoreItem | false | null | undefined)[]; className?: string; side?: "top" | "bottom"; align?: "start" | "end" }) {
   const list = items.filter(Boolean) as MoreItem[]
   if (!list.length) return null
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button size="icon" variant="outline" className={cn("rounded-full", className)} aria-label="เพิ่มเติม" />}><EllipsisIcon /></DropdownMenuTrigger>
-      <DropdownMenuContent align="start" side="top" className="w-max min-w-52 max-w-sm">
+      <DropdownMenuContent align={align} side={side} className="w-max min-w-52 max-w-sm">
         {list.map((it, i) => {
           const Icon = it.icon
           if (it.sub) return (

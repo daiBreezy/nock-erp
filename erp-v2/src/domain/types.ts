@@ -221,6 +221,8 @@ export interface Branch {
   /** owner 2026-11-19: "how did you hear about us?" — this branch's own list on the parent form (unset / empty = the 7 standard channels).
    *  A choice that is not a standard channel is counted as "other" in reports; the name the parent ticked is kept on the family */
   sourceOptions?: string[]
+  /** owner 2026-12-08: which base form templates this branch uses (keys test/trial/enroll/exit/survey). Unset = all five */
+  enabledForms?: string[]
   /** fallback bus price per leg when no bus fee type is set in General Fees */
   busFeePerLeg: number
   /** the branch's own pin — bus distances are measured from here (owner 2026-10-16) */

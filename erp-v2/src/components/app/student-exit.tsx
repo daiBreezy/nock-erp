@@ -1,6 +1,7 @@
 "use client"
 
 import { familyDisplay, familyThai } from "@/domain/rules/people"
+import { formEnabled } from "@/domain/rules/forms"
 import { useEffect, useState } from "react"
 import { ChevronDownIcon, CopyIcon, DoorOpenIcon, ExternalLinkIcon, RefreshCwIcon, SendIcon, StarIcon, UndoIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -36,6 +37,7 @@ export function ExitRequestDialog({ stu, onClose, onCloseNow }: { stu: Student; 
   const fam = useStore((s) => s.families.find((f) => f.id === stu.familyId))
   const conv = useStore((s) => s.conversations.find((c) => c.familyId && c.familyId === stu.familyId))
   const request = useStore((s) => s.requestExit)
+  const exitFormOn = useStore((s) => formEnabled(s.branches.find((b) => b.id === stu.branchId) ?? {}, "exit"))
   const ents = useEntitlements()
   const today = toDateStr(useNow(60_000))
   // default last day: when the current package ends (or today)
@@ -102,7 +104,7 @@ export function ExitRequestDialog({ stu, onClose, onCloseNow }: { stu: Student; 
         )}
         <DialogFooter className="sm:justify-between">
           {!link ? <Button variant="ghost" className="text-muted-foreground" onClick={onCloseNow}>ปิดเลย ไม่ส่งฟอร์ม</Button> : <span />}
-          {!link ? <Button disabled={busy || !lastDate} onClick={send}><SendIcon /> {busy ? "กำลังส่ง…" : "ส่งฟอร์มแจ้งออก"}</Button> : <Button onClick={onClose}>เสร็จ</Button>}
+          {!link && !exitFormOn ? <span className="text-xs text-muted-foreground">{tx("สาขานี้ปิดฟอร์มแจ้งออก — ใช้ \"ปิดเลย\"")}</span> : !link ? <Button disabled={busy || !lastDate} onClick={send}><SendIcon /> {busy ? "กำลังส่ง…" : "ส่งฟอร์มแจ้งออก"}</Button> : <Button onClick={onClose}>เสร็จ</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>

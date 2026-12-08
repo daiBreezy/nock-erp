@@ -63,7 +63,7 @@ function NodeView({ n, depth, mode, only }: { n: FeatureNode; depth: number; mod
  */
 export function FeatureTree() {
   const lang = useUiLang((s) => s.lang)
-  const [mode, setMode] = useState<Mode>("default")
+  const [mode, setMode] = useState<Mode>("none")
   const [ver, setVer] = useState(0)
   const [only, setOnly] = useState(false)
   const pick = (m: Mode) => { setMode(m); setVer((v) => v + 1) }

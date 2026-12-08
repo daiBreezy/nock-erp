@@ -6,34 +6,56 @@ import { useQueryState } from "@/lib/hooks"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import {
-  BookOpenIcon, BuildingIcon, ChevronLeftIcon, ClockIcon, GraduationCapIcon, LandmarkIcon, MessageCircleIcon,
-  PackageIcon, TagIcon, UsersIcon, WalletIcon,
+  BookOpenIcon, BuildingIcon, ChevronLeftIcon, ClockIcon, LandmarkIcon, MessageCircleIcon,
+  FileTextIcon, PackageIcon, PowerIcon, PowerOffIcon, TagIcon, WalletIcon,
 } from "lucide-react"
+import { Segmented } from "@/components/app/page-layout"
+import { useState } from "react"
 import { Pill } from "@/components/app/badges"
-import { BankTab, BranchInfoTab, LineTab, StaffTab } from "@/components/settings/branch-basic"
+import { BankTab, BranchInfoTab, LineTab } from "@/components/settings/branch-basic"
 import { GradesTab, PackagesTab, SubjectsTab } from "@/components/settings/branch-catalog"
+import { FormsTab } from "@/components/settings/branch-forms"
 import { FeesTab, PromotionsTab } from "@/components/settings/branch-pricing"
 import { SchedulingTab } from "@/components/settings/branch-schedule"
-import { Button } from "@/components/ui/button"
+import { PanelMore } from "@/components/app/form-shell"
 import { can, inBranch } from "@/domain/rules/permissions"
 import type { Branch } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { useStore } from "@/store/store"
 import { branchShort, tx } from "@/lib/i18n"
 
-/** The 11 per-branch tabs of staging's Settings → Branch, in the same order. */
+/** Per-branch tabs (owner 2026-12-08: Staff tab removed · Subjects+Grades and Fees+Promotions merged). */
 const TABS: { id: string; label: string; icon: typeof BuildingIcon; body: (b: Branch, jump: (tab: string) => void) => React.ReactNode }[] = [
   { id: "info", label: "ข้อมูลสาขา", icon: BuildingIcon, body: (b, jump) => <BranchInfoTab branch={b} onJump={jump} /> },
   { id: "bank", label: "บัญชีธนาคาร", icon: LandmarkIcon, body: (b) => <BankTab branch={b} /> },
   { id: "line", label: "LINE Integration", icon: MessageCircleIcon, body: (b) => <LineTab branch={b} /> },
   { id: "scheduling", label: "เวลาเปิด-ปิด & วันหยุด", icon: ClockIcon, body: (b) => <SchedulingTab branch={b} /> },
-  { id: "subjects", label: "วิชา", icon: BookOpenIcon, body: (b) => <SubjectsTab branch={b} /> },
-  { id: "grades", label: "ระดับชั้น", icon: GraduationCapIcon, body: (b) => <GradesTab branch={b} /> },
-  { id: "packages", label: "แพ็กเกจ & ราคา", icon: PackageIcon, body: (b) => <PackagesTab branch={b} /> },
-  { id: "fees", label: "ค่าธรรมเนียม", icon: WalletIcon, body: (b) => <FeesTab branch={b} /> },
-  { id: "promotions", label: "โปรโมชัน", icon: TagIcon, body: (b) => <PromotionsTab branch={b} /> },
-  { id: "staff", label: "บุคลากร", icon: UsersIcon, body: (b) => <StaffTab branch={b} /> },
+  { id: "catalog", label: "วิชา ระดับชั้น & แพ็กเกจ", icon: BookOpenIcon, body: (b) => <CatalogPackagesTab branch={b} /> },
+  { id: "fees", label: "ค่าธรรมเนียม & โปรโมชัน", icon: WalletIcon, body: (b) => <FeesPromotionsTab branch={b} /> },
+  { id: "forms", label: "ฟอร์ม", icon: FileTextIcon, body: (b) => <FormsTab branch={b} /> },
 ]
+
+/** owner 2026-12-08: subjects + grades on one page, packages on the other, switched by a segmented control */
+function CatalogPackagesTab({ branch }: { branch: Branch }) {
+  const [part, setPart] = useState<"catalog" | "packages">("catalog")
+  return (
+    <div className="space-y-4">
+      <Segmented value={part} onChange={setPart} label={tx("วิชา ระดับชั้น & แพ็กเกจ")} options={[{ value: "catalog", label: tx("วิชา & ระดับชั้น"), icon: BookOpenIcon }, { value: "packages", label: tx("แพ็กเกจ & ราคา"), icon: PackageIcon }]} />
+      {part === "catalog" ? <div className="space-y-4"><SubjectsTab branch={branch} /><GradesTab branch={branch} /></div> : <PackagesTab branch={branch} />}
+    </div>
+  )
+}
+
+/** owner 2026-12-08: fees + promotions share one tab, switched by a segmented control */
+function FeesPromotionsTab({ branch }: { branch: Branch }) {
+  const [part, setPart] = useState<"fees" | "promotions">("fees")
+  return (
+    <div className="space-y-4">
+      <Segmented value={part} onChange={setPart} label={tx("ค่าธรรมเนียม & โปรโมชัน")} options={[{ value: "fees", label: tx("ค่าธรรมเนียม"), icon: WalletIcon }, { value: "promotions", label: tx("โปรโมชัน"), icon: TagIcon }]} />
+      {part === "fees" ? <FeesTab branch={branch} /> : <PromotionsTab branch={branch} />}
+    </div>
+  )
+}
 
 export default function BranchSettingsPage() {
   const { id } = useParams<{ id: string }>()
@@ -58,10 +80,11 @@ export default function BranchSettingsPage() {
           description={branch.address || tx("ยังไม่มีที่อยู่")}
           actions={full && <>
             <InfoTip text={tx("สาขาที่ปิดจะไม่ขึ้นในตัวเลือกสาขา และรับงานใหม่ไม่ได้")} />
-            <Button variant={branch.active ? "outline" : "default"}
-              onClick={() => report(setActive(branch.id, !branch.active), branch.active ? tx("ปิดสาขาแล้ว") : tx("เปิดสาขาแล้ว"))}>
-              {branch.active ? tx("ปิดสาขา") : tx("เปิดสาขา")}
-            </Button>
+            {/* owner 2026-12-08: closing a branch is rare — it sits behind ⋯ */}
+            <PanelMore side="bottom" align="end" items={[{
+              label: branch.active ? tx("ปิดสาขา") : tx("เปิดสาขา"), icon: branch.active ? PowerOffIcon : PowerIcon, destructive: branch.active,
+              onClick: () => report(setActive(branch.id, !branch.active), branch.active ? tx("ปิดสาขาแล้ว") : tx("เปิดสาขาแล้ว")),
+            }]} />
           </>} />
       </div>
 

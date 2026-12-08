@@ -7,7 +7,7 @@ import { useMemo, useState } from "react"
 import { CalendarClockIcon, CalendarRangeIcon, CheckIcon, ChevronLeftIcon, PlusIcon, SendIcon, TriangleAlertIcon, UsersIcon, XIcon } from "lucide-react"
 import { addDays, fmtDate, fromMinutes, TH_DAYS_FULL, toDateStr, toMinutes } from "@/domain/dates"
 import { siblingLead } from "@/domain/rules/crm"
-import { buildFormPrefill, COMBINED_MINUTES, commonSlots, visitTeachersAt, visitOffers, repeatTrials, findOfferSlots, FORM_TYPE_LABEL, freeTeachersAt } from "@/domain/rules/forms"
+import { formEnabled, buildFormPrefill, COMBINED_MINUTES, commonSlots, visitTeachersAt, visitOffers, repeatTrials, findOfferSlots, FORM_TYPE_LABEL, freeTeachersAt } from "@/domain/rules/forms"
 import { SOURCE_OF_CHANNEL } from "@/domain/rules/inbox"
 import type { FormOfferSlot, FormSubjectOffer, FormType, ID } from "@/domain/types"
 import { sendTestTrialForm } from "@/lib/forms"
@@ -72,8 +72,11 @@ export function SendFormDialog({
     ?? (lead?.lineUserId ? families.find((f) => f.lineUserId === lead.lineUserId) : undefined)
   const knownStudents = family ? students.filter((x) => x.familyId === family.id && !x.archived) : trialStudent ? [trialStudent] : []
 
+  // owner 2026-12-08: only the form templates this branch has switched on (Settings › Branch › Forms)
+  const sendBranch = useStore((s) => s.branches.find((b) => b.id === branchId))
+  const types = TYPES.filter((t) => !sendBranch || formEnabled(sendBranch, t))
   const [step, setStep] = useState<"type" | "offers" | "confirm">(initialType ? "offers" : "type")
-  const [type, setType] = useState<FormType>(initialType ?? "test")
+  const [type, setType] = useState<FormType>(initialType ?? types[0] ?? "test")
   const tappedClass = classes.find((c) => c.id === initialClassId)
   const tappedCourse = courses.find((c) => c.id === (initialCourseId || tappedClass?.courseId) && c.branchId === branchId && c.active)
   const startCourses = (initialCourseIds?.length ? initialCourseIds.map((id) => courses.find((c) => c.id === id)).filter((c): c is NonNullable<typeof c> => !!c && c.branchId === branchId && c.active) : tappedCourse ? [tappedCourse] : [])
@@ -233,7 +236,8 @@ export function SendFormDialog({
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-3">
           {step === "type" && (
             <div className="grid grid-cols-2 gap-3">
-              {TYPES.map((t) => (
+              {types.length === 0 && <p className="col-span-2 text-sm text-muted-foreground">{tx("สาขานี้ปิดฟอร์ม Test และ Trial ไว้ — เปิดได้ที่ ตั้งค่า › สาขา › ฟอร์ม")}</p>}
+              {types.map((t) => (
                 <Button variant="ghost" size="inline" key={t} type="button" onClick={() => setType(t)} className={cn("rounded-2xl border p-4 text-left transition-colors", type === t ? "border-foreground/40 bg-muted" : "hover:bg-muted")}>
                   <p className="font-medium">{FORM_TYPE_LABEL[t]}</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">{t === "test" ? "สอบวัดระดับ — หลายวิชามาวันเดียวได้" : "ทดลองเรียนในคลาสจริง — เวลาแยกตามวิชา"}</p>
@@ -424,7 +428,7 @@ export function SendFormDialog({
             </p>
           )}
           <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>
-          {step === "type" && <Button onClick={() => setStep("offers")}>ถัดไป</Button>}
+          {step === "type" && <Button disabled={types.length === 0} onClick={() => setStep("offers")}>ถัดไป</Button>}
           {step === "offers" && (
             <>
               {!initialType && <Button variant="outline" onClick={() => setStep("type")}><ChevronLeftIcon /> ย้อนกลับ</Button>}

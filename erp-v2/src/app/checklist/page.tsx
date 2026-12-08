@@ -104,7 +104,7 @@ function TodoView() {
 
 /** Checklist (owner 2026-11-24): two views — what is still open (src/data/checklist.ts) and the tree of every feature (src/data/features.ts) */
 export default function ChecklistPage() {
-  const [view, setView] = useQueryState<"todo" | "features">("view", "todo")
+  const [view, setView] = useQueryState<"todo" | "features">("view", "features")
   return (
     <Page>
       <PageHeader title="Checklist" actions={<Button variant="outline" nativeButton={false} render={<Link href="/architecture" />}><MapIcon /> {tx("แผนที่ ERP")}</Button>} />
