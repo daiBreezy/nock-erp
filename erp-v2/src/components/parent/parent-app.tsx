@@ -18,6 +18,7 @@ import { FilterChipGroup } from "@/components/app/filter-chip-group"
 import { NativeSelect } from "@/components/app/native-select"
 import { Segmented, Tabs } from "@/components/app/page-layout"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -240,6 +241,8 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
           {barBody && <div className="min-w-0 flex-1">{barBody}</div>}
         </div>
       </header>
+      {/* owner 2026-12-08: a Special Period is a slim announcement bar under the header — tap it for the details in a popup */}
+      {paid && !csId && !summaryKid && !catalogOpen && <PeriodBar periods={(childId ? child?.periods : view.periods) ?? []} kids={view.children} t={t} lang={lang} today={today} nick={nick} />}
 
       <main className={cn("flex-1 space-y-4 p-3", framed ? "pb-3" : "pb-24")}>
         {/* owner 2026-10-19: a family on the bus without a home pin is asked for it, wherever they are in the app */}
@@ -249,8 +252,6 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
             <span className="shrink-0 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">{t.homeBannerBtn}</span>
           </Button>
         )}
-        {paid && !csId && cur === "overview" && <PeriodStrip periods={view.periods ?? []} t={t} lang={lang} today={today} />}
-        {paid && !csId && cur === "study" && <PeriodStrip periods={(childId ? child?.periods : view.periods) ?? []} t={t} lang={lang} today={today} child={!!childId} />}
         {!child ? null : cur === "overview" ? <Overview view={childId ? { ...view, children: view.children.filter((c) => c.id === childId) } : view} t={t} lang={lang} today={today} dayLabel={dayLabel} nick={nick} onDrill={drill} />
           : cur === "study"
           ? <Study key={childId} today={today} course={course} setCourse={setCourse} kids={kids} nick={nick} t={t} lang={lang} dayLabel={dayLabel} csId={csId} setCsId={setCsId} onRequest={onRequest} requests={requests} onReturn={() => setTab("request")} />
@@ -285,23 +286,37 @@ function Chip({ on, onClick, children, disabled, state }: { on?: boolean; onClic
   )
 }
 
-/** owner 2026-11-25: Special Period strip — on the home page (every period touching the family) and on a child's schedule (with how many of THEIR classes it stops). Teal like the school calendar. */
-function PeriodStrip({ periods, t, lang, today, child }: { periods: ParentPeriod[]; t: T; lang: FormLang; today: string; child?: boolean }) {
+/** owner 2026-12-08: Special Period announcement bar — one quiet line under the header (the current / next period, +N when more), tap → a popup with every period touching the family and how many classes it stops per child */
+function PeriodBar({ periods, kids, t, lang, today, nick }: { periods: ParentPeriod[]; kids: ParentChild[]; t: T; lang: FormLang; today: string; nick: (c: ParentChild) => string }) {
+  const [open, setOpen] = useState(false)
   if (periods.length === 0) return null
   const days = (d: string) => Math.max(0, Math.round((Date.parse(d) - Date.parse(today)) / 86_400_000))
+  const status = (p: ParentPeriod) => (p.from > today ? t.periodSoon(days(p.from)) : t.periodNow)
+  const first = [...periods].sort((a, b) => a.from.localeCompare(b.from))[0]
   return (
-    <div className="space-y-2">
-      {periods.map((p) => (
-        <div key={p.id} className={cn("flex items-start gap-3 rounded-lg p-3 text-sm", HUE.teal.chip)}>
-          <SunIcon className="mt-0.5 size-5 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold">{t.periodTitle} · {p.name}</p>
-            <p className="text-xs">{fmtDay(p.from, lang)} – {fmtDay(p.to, lang)} · {p.from > today ? t.periodSoon(days(p.from)) : t.periodNow}</p>
-            <p className="text-xs">{t.periodRule}{child && (p.paused ?? 0) > 0 ? ` · ${t.periodPaused(p.paused ?? 0)}` : ""}</p>
+    <>
+      <Button variant="row" size="inline" type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-2 border-b bg-muted/50 px-4 py-1.5 text-left text-xs text-muted-foreground">
+        <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", HUE.teal.chip)}><SunIcon className="size-3" /></span>
+        <span className="min-w-0 flex-1 truncate"><span className="font-medium text-foreground">{first.name}</span> · {fmtDay(first.from, lang)} – {fmtDay(first.to, lang)} · {status(first)}</span>
+        {periods.length > 1 && <span className="shrink-0 tabular-nums">+{periods.length - 1}</span>}
+        <ChevronRightIcon className="size-3.5 shrink-0" />
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader><DialogTitle>{t.periodTitle}</DialogTitle></DialogHeader>
+          <div className="divide-y text-sm">
+            {periods.map((p) => (
+              <div key={p.id} className="space-y-1 py-3 first:pt-0 last:pb-0">
+                <p className="font-semibold">{p.name}</p>
+                <p className="text-xs text-muted-foreground">{fmtDay(p.from, lang)} – {fmtDay(p.to, lang)} · {status(p)}</p>
+                <p className="text-xs">{t.periodRule}</p>
+                {kids.map((c) => { const n = c.periods.find((x) => x.id === p.id)?.paused ?? 0; return n > 0 ? <p key={c.id} className="text-xs text-muted-foreground">{nick(c)} · {t.periodPaused(n)}</p> : null })}
+              </div>
+            ))}
           </div>
-        </div>
-      ))}
-    </div>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
 

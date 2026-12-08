@@ -29,7 +29,7 @@ export const ARCH_GROUPS = ["หลัก", "คน", "งานสอน", "ก
 /** the layers a request goes through — one line each, so a new page knows where its code goes */
 export const ARCH_LAYERS: { name: string; where: string; what: string }[] = [
   { name: "Page", where: "src/app/<route>/page.tsx", what: "หน้าจอ: ประกอบ component กลาง (PageHeader · Kpi · DataTable · Panel) แล้วเรียก store — ไม่คำนวณกฎธุรกิจเอง" },
-  { name: "Component", where: "src/components/**", what: "ชิ้นส่วนใช้ซ้ำ (KpiV = Kpi + Visual เฉพาะ Dashboard/Reports · DragScroll = ลากเมาส์เพื่อเลื่อนทุกกล่องที่เลื่อนได้ ติดที่ layout · ซูมพรีวิวใบแจ้งหนี้ Ctrl/Cmd+ลูกกลิ้ง): แผงด้านข้าง (Student · Family · Session · Invoice · Lead ฯลฯ), ตาราง, การ์ด, กล่องโต้ตอบ — หนึ่งชิ้นเดียวใช้ทุกหน้า" },
+  { name: "Component", where: "src/components/**", what: "ชิ้นส่วนใช้ซ้ำ (KpiV = Kpi + Visual เฉพาะ Dashboard/Reports · DragScroll = ลากเมาส์เพื่อเลื่อนทุกกล่องที่เลื่อนได้ ติดที่ layout · ซูมพรีวิวใบแจ้งหนี้ Ctrl/Cmd+ลูกกลิ้ง): แผงด้านข้าง (Student · Family · Session · Invoice · Lead ฯลฯ), ตาราง, การ์ด, กล่องโต้ตอบ — หนึ่งชิ้นเดียวใช้ทุกหน้า · DataTable (ตารางทุกหน้า — กฎใน TABLE-RULES.md): หัว 40px/12px มีเส้นล่างและลอยติดใต้แถบบนตอนเลื่อน · เส้นแบ่งลากความกว้างทุกช่อง · คอลัมน์ตั้ง grow/min/max/media วัดตามการ์ด (พับเมนูข้างแล้วจัดใหม่) แคบสุด = เนื้อหาพอดี แคบกว่านั้นเลื่อนข้าง ไม่ซ่อนคอลัมน์ · รูปในตาราง 48×48 object-cover แถวสูง 60px" },
   { name: "Domain rules", where: "src/domain/rules/*.ts", what: "กฎธุรกิจเป็นฟังก์ชันล้วน (ไม่มี UI) + ทดสอบใน rules.test.ts — UI กับ store เรียกตัวเดียวกัน" },
   { name: "Store", where: "src/store/store.ts", what: "zustand + localStorage: action ทุกตัวเรียกกฎแล้วคืน Result {ok|error} → report() แจ้งผลเสมอ" },
   { name: "Data", where: "src/data/seed.ts · domain/types.ts", what: "Mock data สร้างสัมพันธ์กับ 'วันนี้' · ชนิดข้อมูลทั้งหมด (prototype — ไม่ต่อ DB จริง ระบบจริงเป็นของ Dev)" },
@@ -481,7 +481,7 @@ export const ARCH_PAGES: ArchPage[] = [
       { title: "สิ่งที่เห็น", items: ["คาบถัดไป · ตารางเรียนต่อลูก · สรุปการเรียน/สรุปคอร์ส · ใบแจ้งหนี้ · ข้อมูลรถ"] },
       { title: "สิ่งที่ทำได้", items: ["แท็บ ภาพรวม · ตารางเรียน · แคตตาล็อก · เมนูอื่นๆ (แจ้งลา ขอรถ ฯลฯ ส่งเป็นคำขอเข้า ERP)", "ภาษาไทย / English / 日本語 ตามแบรนด์"] },
       { title: "ช่วงพิเศษ (Special Period)", items: [
-        "แถบ teal บนหน้าแรก (ระดับครอบครัว) และบนตารางเรียนของลูก (บอกจำนวนคาบของลูกที่หยุด): ชื่อช่วง · วันที่ · เริ่มอีก N วัน / กำลังอยู่ในช่วงนี้ · คลาสปกติหยุดในช่วงนี้ — เฉพาะช่วง Active ที่กำลังเดินหรือเริ่มภายใน 60 วัน",
+        "แถบประกาศเล็กๆ (Announcement bar) ใต้ Header ทุกแท็บ ไม่เด่น (พื้นเทาอ่อน + ไอคอนดวงอาทิตย์ teal) — บรรทัดเดียว: ชื่อช่วง · วันที่ · เริ่มอีก N วัน / กำลังอยู่ในช่วงนี้ (มีหลายช่วงแสดง +N) · กดแล้วเด้ง popup รายละเอียดทุกช่วงของครอบครัว: วันที่ · สถานะ · คลาสปกติหยุดในช่วงนี้ · จำนวนคาบที่หยุดของลูกแต่ละคน — เฉพาะช่วง Active ที่กำลังเดินหรือเริ่มภายใน 60 วัน (เจ้าของสั่ง 2026-12-08: แทนแถบ teal ใหญ่เดิมในหน้าแรก/ตารางเรียน)",
         "คาบที่ถูกช่วงพิเศษพัก ไม่หายจากรายการ แต่เป็นแถวจาง หยุดช่วงพิเศษ · ชื่อช่วง (ต่างจากงดเรียนเหตุอื่นที่เป็นป้ายแดง) · ใช้คำเต็ม ไม่ใช้ตัวย่อ ว/ด/ป",
       ] },
     ],
