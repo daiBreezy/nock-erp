@@ -1,5 +1,7 @@
 "use client"
 
+import { tx } from "@/lib/i18n"
+import { FitChips } from "@/components/app/chip-overflow"
 import { SubjectChip } from "@/components/app/subject-chip"
 import { useState } from "react"
 import { CalendarDaysIcon, ClockIcon, GraduationCapIcon, PlusIcon, UsersIcon } from "lucide-react"
@@ -101,7 +103,7 @@ export default function StaffPage() {
       <div className="flex gap-1">{x.roles.map((r) => <span key={r} className={cn(CHIP, ROLE_TONE[r])}>{ROLE_LABEL[r]}</span>)}</div>
     ) },
     { id: "subjects", label: "วิชาที่สอน", width: "150px", min: "110px", grow: 1, cell: (x) => (
-      <div className="flex gap-1">{x.subjects.length ? x.subjects.map((v) => <SubjectChip key={v} subject={v} />) : <span className="text-muted-foreground">—</span>}</div>
+      <FitChips items={x.subjects} label={(v) => tx(v)} render={(v) => <SubjectChip subject={v} />} />
     ) },
     { id: "email", label: "อีเมล", width: "220px", grow: 1, defaultHidden: true, className: "text-muted-foreground", cell: (x) => (
       <span className="flex items-center gap-1.5"><EditCell kind="email" value={x.s.email ?? ""} disabled={ro(x)} placeholder={x.s.canLogin ? "ใส่อีเมล" : "ไม่บังคับ"} className="flex-1" onSave={(v) => edit(x.s, { email: v })} />{!x.s.canLogin && <span className="shrink-0 rounded-full bg-muted px-1.5 text-2xs">ไม่ล็อกอิน</span>}</span>

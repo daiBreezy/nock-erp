@@ -1,5 +1,6 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import { Segmented } from "@/components/app/page-layout"
 import Link from "next/link"
 import { useState } from "react"
@@ -46,7 +47,10 @@ export function GradesTab({ branch }: { branch: Branch }) {
           <div key={g.name}>
             <div className="mb-1.5 flex items-center gap-2">
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{tx(g.name)}</p>
-              <Button variant="link" size="inline" className="text-xs text-primary underline" onClick={() => setB({ ...b, grades: sortGrades([...new Set([...b.grades, ...g.grades])]) })}>{tx("เลือกทั้งหมด")}</Button>
+              {(() => {
+                const all = g.grades.every((x) => b.grades.includes(x))
+                return <Button variant="ghost" size="xs" className={cn("-my-1", all ? "text-muted-foreground" : "text-primary")} onClick={() => setB({ ...b, grades: all ? b.grades.filter((x) => !g.grades.includes(x)) : sortGrades([...new Set([...b.grades, ...g.grades])]) })}>{all ? tx("ล้างทั้งหมด") : tx("เลือกทั้งหมด")}</Button>
+              })()}
             </div>
             <div className="flex flex-wrap gap-2">
               {g.grades.map((gr) => <Chip key={gr} on={b.grades.includes(gr)} onClick={() => setB({ ...b, grades: sortGrades(toggle(b.grades, gr)) })}>{gr}</Chip>)}

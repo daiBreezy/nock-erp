@@ -11,7 +11,7 @@ export default function LogsPage() {
   const scope = useBranchScope()
   const me = useStore((s) => s.me())
   const rows = useLogRows({ branchIds: scope.ids, system: crossBranch(me) })
-  const v = useLogView(rows, { id: "logs", branchCode: scope.code, defaultRange: "month" })
+  const v = useLogView(rows, { id: "logs", branchCode: scope.many ? scope.code : undefined, defaultRange: "month" })
   return (
     <ListPage branch={scope.select} title="Logs & Timeline" description="ใคร ทำอะไร เมื่อไหร่ — รวมทุกสาขาที่เลือก" search={v.search} filters={v.filters}>
       {v.body}

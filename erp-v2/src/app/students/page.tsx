@@ -178,7 +178,7 @@ export default function StudentsPage() {
       </div>
     ) },
     // owner 2026-10-15: every list shows which branch each row comes from
-    { id: "branch", label: "สาขา", width: "72px", grow: 0, cell: ({ s }) => <BranchCode code={scope.code(s.branchId)} /> },
+    ...(scope.many ? [{ id: "branch", label: "สาขา", width: "72px", grow: 0, cell: ({ s }) => <BranchCode code={scope.code(s.branchId)} /> } as Column<Row>] : []),
     { id: "name", label: "ชื่อ-นามสกุล", width: "170px", min: "120px", grow: 1, sort: "name", defaultHidden: true, className: "text-muted-foreground", cell: ({ s }) => <EditCell value={s.name} disabled={!manage} onSave={(v) => edit(s, { name: v })} /> },
     { id: "grade", label: "ชั้น", width: "76px", grow: 0, sort: "grade", cell: ({ s }) => <EditCell kind="select" value={s.grade} disabled={!manage} display={s.graduatedAt ? <Pill tone="gray" title={`จบการศึกษา ${fmtDate(s.graduatedAt, { year: true })}`}>จบการศึกษา</Pill> : <GradeCell grade={s.grade} tone={gradeTone(s.grade)} />} options={branch.grades.map((g) => ({ value: g, label: g }))} onSave={(v) => edit(s, { grade: v })} /> },
     { id: "family", label: "ครอบครัว", width: "130px", min: "100px", grow: 1, sort: "family", className: "text-muted-foreground", cell: ({ fam }) => (

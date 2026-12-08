@@ -1,5 +1,7 @@
 "use client"
 
+import { CourseKindTag } from "@/components/app/course-kind"
+import { FitChips } from "@/components/app/chip-overflow"
 import { CourseThumb } from "@/components/app/course-thumb"
 import { SubjectChip } from "@/components/app/subject-chip"
 import { tx } from "@/lib/i18n"
@@ -8,7 +10,7 @@ import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { Pager, usePage, useSort } from "@/components/app/data-table"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { useMemo, useState } from "react"
-import { BookOpenIcon, LayersIcon, PlusIcon, StarIcon, UsersIcon, WalletIcon } from "lucide-react"
+import { BookOpenIcon, PlusIcon, StarIcon, UsersIcon, WalletIcon } from "lucide-react"
 import { Pill } from "@/components/app/badges"
 import { Kpi, kpiMoney } from "@/components/app/kpi"
 import { FilterMenu } from "@/components/app/filter-menu"
@@ -110,7 +112,7 @@ export default function CoursesPage() {
 
   const columns: Column<Course>[] = [
     { id: "thumb", label: "รูป", width: "72px", media: true, cell: (c) => <CourseThumb course={c} className="size-12" /> },
-    { id: "subject", label: "วิชา", width: "170px", grow: 0, sort: "subject", cell: (c) => <div className="flex gap-1">{c.subjects.map((x) => <SubjectChip key={x} subject={x} />)}</div> },
+    { id: "subject", label: "วิชา", width: "170px", min: "84px", grow: 0, sort: "subject", cell: (c) => <FitChips items={c.subjects} label={(x) => tx(x)} render={(x) => <SubjectChip subject={x} />} /> },
     { id: "name", label: "ชื่อคอร์ส", width: "220px", min: "160px", grow: 2, sort: "name", required: true, cell: (c) => (
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="flex items-center gap-1.5"><span className="font-medium">{c.name}</span>{c.archived && <Pill tone="gray">เก็บเข้าคลัง</Pill>}</span>
@@ -122,9 +124,9 @@ export default function CoursesPage() {
         })()}
       </span>
     ) },
-    { id: "grades", label: "ระดับชั้น", width: "110px", grow: 0, cell: (c) => <div className="flex gap-1" title={c.grades.join(", ")}>{gradeRanges(c.grades).map((g) => <span key={g} className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", gradeTone(g))}>{g}</span>)}</div> },
-    { id: "period", label: "ช่วงพิเศษ", width: "130px", grow: 0, sort: "period", cell: (c) => <PeriodCell periodId={c.periodId} /> },
-    { id: "kind", label: "ประเภท", width: "100px", grow: 0, sort: "kind", cell: (c) => <Pill tone={c.kind === "bundle" ? "special" : "gray"}>{c.kind === "bundle" ? <><LayersIcon className="size-3" /> Bundle</> : "Single"}</Pill> },
+    { id: "grades", label: "ระดับชั้น", width: "110px", min: "84px", grow: 0, cell: (c) => <FitChips items={gradeRanges(c.grades)} render={(g) => <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", gradeTone(g))}>{g}</span>} /> },
+    { id: "period", label: "ช่วงพิเศษ", width: "130px", grow: 0, align: "center", leftWhenWide: true, sort: "period", cell: (c) => <PeriodCell periodId={c.periodId} /> },
+    { id: "kind", label: "ประเภท", width: "100px", min: "56px", grow: 0, align: "center", leftWhenWide: true, sort: "kind", cell: (c) => <CourseKindTag kind={c.kind} /> },
     { id: "package", label: "Package", width: "96px", grow: 0, sort: "package", info: PACKAGE_LEGEND, cell: (c) => <PackageBadge course={c} /> },
     { id: "price", label: "ราคา", width: "110px", grow: 0, sort: "price", align: "right", className: "tabular-nums", cell: (c) => <span className="font-medium" title={c.courseFee > 0 ? `+ Course fee ${fmtMoney(c.courseFee)}` : undefined}>{fmtMoney(c.price)}</span> },
     // owner 2026-10-12: counts centred, start date right-aligned
@@ -135,7 +137,7 @@ export default function CoursesPage() {
       return n || <span className="text-muted-foreground">—</span>
     } },
     { id: "classes", label: "คลาสที่ผูก", width: "100px", grow: 0, sort: "classes", align: "center", className: "tabular-nums", cell: (c) => stats.get(c.id)!.classes || <span className="text-muted-foreground">—</span> },
-    { id: "branch", label: "สาขา", width: "72px", grow: 0, cell: (c) => <BranchCode code={scope.code(c.branchId)} /> },
+    ...(scope.many ? [{ id: "branch", label: "สาขา", width: "72px", grow: 0, cell: (c) => <BranchCode code={scope.code(c.branchId)} /> } as Column<Course>] : []),
   ]
 
   return (

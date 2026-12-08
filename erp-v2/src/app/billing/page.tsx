@@ -199,7 +199,7 @@ function BillingPage() {
     { id: "created", label: "สร้างเมื่อ", width: "96px", defaultHidden: true, sort: "created", className: "text-muted-foreground tabular-nums", cell: ({ inv }) => fmtDate(inv.createdAt.slice(0, 10)) },
     { id: "student", label: "นักเรียน", width: "120px", sort: "student", cell: ({ student, group }) => (group ? group.map((g) => g.student?.nickname).filter(Boolean).join(", ") : student?.nickname ?? "—") },
     // owner 2026-10-15: every list shows which branch each row comes from
-    { id: "branch", label: "สาขา", width: "72px", cell: ({ inv }) => <BranchCode code={scope.code(inv.branchId)} /> },
+    ...(scope.many ? [{ id: "branch", label: "สาขา", width: "72px", cell: ({ inv }) => <BranchCode code={scope.code(inv.branchId)} /> } as Column<Row>] : []),
     { id: "grade", label: "ชั้น", width: "76px", sort: "grade", cell: ({ student, group }) => !group && student && <GradeCell grade={student.grade} tone={gradeTone(student.grade)} /> },
     // owner 2026-11-30: two lines — the title on top, small icons below (bus · book · exam · special period); hover = detail, click = filter
     { id: "lines", label: "รายการ", width: "340px", className: "text-muted-foreground", cell: (r) => <ItemCell title={r.group ? r.group.map(titleOf).join(" · ") : titleOf(r)} facts={r.group ? combineFacts(r.group.map((g) => g.facts)) : r.facts} picked={picked} onPick={togglePick} /> },

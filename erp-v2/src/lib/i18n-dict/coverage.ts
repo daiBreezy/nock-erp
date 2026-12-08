@@ -1472,4 +1472,5 @@ export const COVERAGE: Record<string, Entry> = {
   "ซ่อน": { en: "Hide", ja: "隠す" },
   "ปิดใช้อีก {0} ช่วง": { en: "{0} more switched off", ja: "ほか{0}件オフ" },
   "+อีก {0} ช่วง": { en: "+{0} more", ja: "ほか{0}件" },
+  "ล้างทั้งหมด": { en: "Clear all", ja: "すべて解除" },
 }

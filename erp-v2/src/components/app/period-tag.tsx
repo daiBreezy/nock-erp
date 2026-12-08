@@ -38,13 +38,26 @@ export function PeriodTag({ periodId }: { periodId?: ID }) {
   )
 }
 
-/** the "ช่วงพิเศษ" column: the icon + the period's name, "—" for a regular course; sorts by the name (regular ones first) */
+/** the "ช่วงพิเศษ" column: icon + the period's name when the column is wide (left), the icon alone (centred, name on hover) when it is narrow; "—" for a regular course.
+ *  Pair it with `align: "center", leftWhenWide: true` on the column so the header switches the same way. owner 2026-12-08 */
 export function PeriodCell({ periodId }: { periodId?: ID }) {
   const periods = usePeriods()
-  if (!periodId) return <span className="text-muted-foreground">—</span>
-  const per = periods.find((p) => p.id === periodId), name = per?.name
+  const per = periodId ? periods.find((p) => p.id === periodId) : undefined, name = per?.name
   const Icon = periodIcon(per)
-  return <span className="inline-flex items-center gap-1.5 text-special-ink"><Icon className="size-4 shrink-0" /><span className="truncate text-xs">{name ?? "—"}</span></span>
+  return (
+    <span className="@container/c block w-full">
+      <span className="mx-auto flex w-fit max-w-full items-center justify-center gap-1.5 @min-[6.5rem]/c:w-full @min-[6.5rem]/c:justify-start">
+        {!periodId ? <span className="text-muted-foreground">—</span> : (
+          <HoverCard>
+            <HoverCardTrigger render={<span className="inline-flex max-w-full items-center gap-1.5 text-special-ink" />}>
+              <Icon className="size-4 shrink-0" /><span className="hidden truncate text-xs @min-[6.5rem]/c:inline">{name ?? "—"}</span>
+            </HoverCardTrigger>
+            <HoverCardContent className="w-auto text-xs">{tx("ช่วงพิเศษ")} · {name ?? "—"}</HoverCardContent>
+          </HoverCard>
+        )}
+      </span>
+    </span>
+  )
 }
 
 export const matchesPeriod = (filter: string, periodId?: ID) => !filter || (filter === "regular" ? !periodId : filter === "special" ? !!periodId : periodId === filter)

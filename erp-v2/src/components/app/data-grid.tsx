@@ -30,6 +30,9 @@ export interface Column<R> {
   align?: "left" | "center" | "right"
   /** owner 2026-11-26: the alignment while this column is the LAST visible one (e.g. a Status pill sits flush right at the row end) — elsewhere `align` applies */
   alignWhenLast?: "left" | "center" | "right"
+  /** owner 2026-12-08: centred while narrow (an icon only), LEFT once the column is wide enough to show words (≥ 6.5rem of content) — header and cells switch together
+   *  (the cell does the same with the `@min-[6.5rem]/c` container query) */
+  leftWhenWide?: boolean
   /** sort key — the header becomes a sort button */
   sort?: string
   /** ⓘ after the label — hover explains the column */
@@ -222,6 +225,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
   const [overInfo, setOverInfo] = useState(false)
   // widths saved for a different set of columns (one added / removed in the code since) are stale — fit content again
   const fixed = userWidths && !managed
+  // owner 2026-12-08: dragged widths never push the table past its card — the LAST column takes whatever is left (min 120px), so the table always fits
   const totalWidth = fixed ? cols.reduce((a, c) => a + L.widths![c.id], 0) : 0
   /** drag a column edge: every column's current width is taken as the start, then only the dragged edge moves.
    *  The last column is dragged by its LEFT edge (owner) — it and the column before it trade width. */
@@ -303,8 +307,8 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
   return (
     <div ref={cardRef} className="overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5">
       <div className={maxHeight ? "overflow-auto" : "overflow-x-auto"} style={maxHeight ? { maxHeight } : undefined}>
-        <table className={cn("text-sm [&_td]:align-middle [&_th]:align-middle", fixed || live ? "table-fixed" : "w-full")} style={fixed ? { width: totalWidth, minWidth: "100%" } : live ? { width: sumW > cardW ? sumW : "100%" } : { minWidth: fit ? cols.reduce((a, c) => a + (parseInt(c.width ?? "", 10) || 120), 0) : minWidth }}>
-          <colgroup>{cols.map((c) => <col key={c.id} style={fixed ? { width: L.widths![c.id] } : live ? { width: W[c.id] } : c.width ? { width: c.width } : undefined} />)}</colgroup>
+        <table className={cn("text-sm [&_td]:align-middle [&_th]:align-middle", fixed || live ? "table-fixed" : "w-full")} style={fixed ? { width: totalWidth - L.widths![cols[cols.length - 1].id], minWidth: "100%" } : live ? { width: sumW > cardW ? sumW : "100%" } : { minWidth: fit ? cols.reduce((a, c) => a + (parseInt(c.width ?? "", 10) || 120), 0) : minWidth }}>
+          <colgroup>{cols.map((c) => <col key={c.id} style={fixed ? (c.id === cols[cols.length - 1].id && cols.length > 1 ? { minWidth: 120 } : { width: L.widths![c.id] }) : live ? { width: W[c.id] } : c.width ? { width: c.width } : undefined} />)}</colgroup>
           <thead ref={theadRef} className={cn(HEAD, maxHeight ? "sticky top-0 z-20" : "relative z-20", "bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] [&_th]:border-b [&_th]:border-border")}>
             <tr>
               {cols.map((c) => {
@@ -380,8 +384,12 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
                     </span>
                     {lv === 0 ? (
                       <>
-                        <span className={cn("flex min-w-0 items-center [contain:inline-size]", justify(al))}>
-                          {toLeft ? <>{isLocked && pinBtn}{infoNode}{sortNode}</> : <>{sortNode}{infoNode}{isLocked && pinBtn}</>}
+                        <span className={cn("flex min-w-0 items-center [contain:inline-size]", justify(al), c.leftWhenWide && "@container/h block")}>
+                          {c.leftWhenWide ? (
+                            <span className={cn("flex items-center", justify(al), "@min-[6.5rem]/h:justify-start")}>
+                              {toLeft ? <>{isLocked && pinBtn}{infoNode}{sortNode}</> : <>{sortNode}{infoNode}{isLocked && pinBtn}</>}
+                            </span>
+                          ) : toLeft ? <>{isLocked && pinBtn}{infoNode}{sortNode}</> : <>{sortNode}{infoNode}{isLocked && pinBtn}</>}
                         </span>
                         {/* owner 2026-11-26: with room to spare, the drag / pin icons slide in on the free side of the header (away from the text) */}
                         <span className={cn("pointer-events-none absolute top-1/2 z-[1] flex -translate-y-1/2 items-center rounded-full px-0.5 opacity-0 transition-opacity group-hover/th:pointer-events-auto group-hover/th:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100", toLeft ? "left-1" : "right-1")}>

@@ -1,5 +1,6 @@
 "use client"
 
+import { FitChips } from "@/components/app/chip-overflow"
 import { SubjectChip } from "@/components/app/subject-chip"
 import { tx } from "@/lib/i18n"
 import { ListPage, SearchBox } from "@/components/app/page-layout"
@@ -16,10 +17,8 @@ import { Button } from "@/components/ui/button"
 import { endTime, fmtDate, TH_DAYS_FULL, toDateStr } from "@/domain/dates"
 import { CAPACITY, subjectsOf } from "@/domain/rules/scheduling"
 import * as Att from "@/domain/rules/attendance"
-import { PACKAGE_LABEL } from "@/domain/rules/settings"
-import { PACKAGE_LEGEND, PackageBadge } from "@/components/app/package-badge"
 import { matchesPeriod, PeriodTag, usePeriodFilterOptions } from "@/components/app/period-tag"
-import type { ID, Klass, PriceUnit } from "@/domain/types"
+import type { ID, Klass } from "@/domain/types"
 import { useEntitlements, useLookup, useNow } from "@/lib/hooks"
 import { ATTENTION_THRESHOLDS } from "@/domain/rules/reports"
 import { useFocusFirst } from "@/components/app/focus-banner"
@@ -28,7 +27,7 @@ import { useStore } from "@/store/store"
 
 type ClassSort = "subject" | "name" | "day" | "time" | "students" | "teacher" | "room" | "status"
 
-/** Class page (owner design "Class Page.png", 2026-09-28): KPIs · search + Branch/Subject/Course type/Package
+/** Class page (owner design "Class Page.png", 2026-09-28): KPIs · search + Branch/Subject/Course type
  *  filters · data table. Inactive classes stay in the list, greyed. Click a row → edit panel. */
 export default function ClassesPage() {
   const allClasses = useStore((s) => s.classes)
@@ -45,7 +44,6 @@ export default function ClassesPage() {
   const scope = useBranchScope()
   const [subjectF, setSubjectF] = useState("")
   const [kindF, setKindF] = useState("")
-  const [unitF, setUnitF] = useState("")
   const [periodF, setPeriodF] = useState("") // owner 2026-11-26: Special Period classes show and filter
   const [openId, setOpenId] = useState<ID | null>(null)
   const { sort, toggle } = useSort<ClassSort>("day")
@@ -70,7 +68,6 @@ export default function ClassesPage() {
   const rows = classes
     .filter((c) => !subjectF || subjectsOf(c).includes(subjectF))
     .filter((c) => !kindF || courseOf(c)?.kind === kindF)
-    .filter((c) => !unitF || courseOf(c)?.unit === unitF)
     .filter((c) => matchesPeriod(periodF, c.periodId ?? courseOf(c)?.periodId))
     .filter((c) => {
       if (!needle) return true
@@ -95,11 +92,9 @@ export default function ClassesPage() {
 
   type Row = (typeof rows)[number]
   const columns: Column<Row>[] = [
-    { id: "subject", label: "วิชา", width: "120px", sort: "subject", cell: (c) => <div className="flex gap-1">{subjectsOf(c).map((x) => <SubjectChip key={x} subject={x} />)}</div> },
+    { id: "subject", label: "วิชา", width: "120px", sort: "subject", cell: (c) => <FitChips items={subjectsOf(c)} label={(x) => tx(x)} render={(x) => <SubjectChip subject={x} />} /> },
     // owner Row 16 (2026-10-28): when a class is linked to a course, show the course name under the class name
     { id: "name", label: "ชื่อคลาส", width: "180px", sort: "name", required: true, className: "font-medium", cell: (c) => { const co = courseOf(c); const pid = c.periodId ?? co?.periodId; return <div className="leading-tight"><span className="inline-flex items-center gap-1.5">{c.name}{pid && <PeriodTag periodId={pid} />}</span>{co && <div className="text-xs font-normal text-muted-foreground">{co.name}</div>}</div> } },
-    // owner 2026-11-26: the course's Package (H · S · W · M + size), the same badge as the Courses list
-    { id: "package", label: "Package", width: "96px", info: PACKAGE_LEGEND, cell: (c) => { const co = courseOf(c); return co ? <PackageBadge course={co} /> : <span className="text-muted-foreground">—</span> } },
     { id: "day", label: "วัน", width: "110px", sort: "day", cell: (c) => c.kind === "learning" ? TH_DAYS_FULL[c.weekday] : fmtDate(c.startDate, { weekday: true }) },
     { id: "time", label: "เวลา", width: "130px", sort: "time", className: "tabular-nums", cell: (c) => `${c.start}–${endTime(c.start, c.minutes)}` },
     { id: "students", label: "นักเรียน", width: "90px", sort: "students", align: "center", className: "tabular-nums", cell: (c) => {
@@ -123,7 +118,7 @@ export default function ClassesPage() {
       )
     } },
     { id: "room", label: "ห้อง", width: "100px", sort: "room", cell: (c) => L.room(c.roomId) },
-    { id: "branch", label: "สาขา", width: "72px", cell: (c) => <BranchCode code={scope.code(c.branchId)} /> },
+    ...(scope.many ? [{ id: "branch", label: "สาขา", width: "72px", cell: (c) => <BranchCode code={scope.code(c.branchId)} /> } as Column<Row>] : []),
     // owner 2026-10-12: status right-aligned
     { id: "status", label: "สถานะ", width: "100px", sort: "status", align: "right", cell: (c) => (c.active ? <span className="text-sm font-medium text-success">เปิดอยู่</span> : <span className="text-sm text-muted-foreground">ปิดแล้ว</span>) },
   ]
@@ -142,7 +137,6 @@ export default function ClassesPage() {
         <FilterMenu fields={[
           { id: "subject", label: "วิชา", value: subjectF, onChange: setSubjectF, placeholder: "ทุกวิชา", options: [...new Set(classes.flatMap((c) => subjectsOf(c)))].map((x) => ({ value: x, label: x })) },
           { id: "kind", label: "ประเภทคอร์ส", value: kindF, onChange: setKindF, placeholder: "ทุกประเภท", options: [{ value: "single", label: "Single" }, { value: "bundle", label: "Bundle" }] },
-          { id: "unit", label: "แพ็กเกจ", value: unitF, onChange: setUnitF, placeholder: "ทุกแพ็กเกจ", options: (["month", "week", "hour", "session"] as PriceUnit[]).map((u) => ({ value: u, label: PACKAGE_LABEL[u] })) },
           { id: "period", label: tx("ช่วง"), value: periodF, onChange: setPeriodF, placeholder: tx("ทุกช่วง"), options: periodOptions },
         ]} />
         <ColumnsMenu id="classes" columns={columns} />

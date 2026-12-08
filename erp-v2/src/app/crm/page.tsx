@@ -129,7 +129,7 @@ export default function CrmPage() {
       </div>
     ) },
     // owner 2026-10-15: every list shows which branch each row comes from
-    { id: "branch", label: "สาขา", width: "72px", cell: (l) => <BranchCode code={scope.code(l.branchId)} /> },
+    ...(scope.many ? [{ id: "branch", label: "สาขา", width: "72px", cell: (l) => <BranchCode code={scope.code(l.branchId)} /> } as Column<Lead>] : []),
     { id: "grade", label: "ชั้น", width: "76px", sort: "grade", cell: (l) => <EditCell kind="select" value={l.childGrade} disabled={ro(l)} display={<GradeCell grade={l.childGrade} tone={gradeTone(l.childGrade)} />} options={branch.grades.map((g) => ({ value: g, label: g }))} onSave={(v) => edit(l, { childGrade: v })} /> },
     // owner 2026-10-29: every subject of interest as chips (more than one → change them in the Lead panel)
     { id: "subject", label: "วิชา", width: "96px", sort: "subject", cell: (l) => <div className="flex gap-1">{leadSubjects(l).map((x) => <SubjectChip key={x} subject={x} />)}</div> },

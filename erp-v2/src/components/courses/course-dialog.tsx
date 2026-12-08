@@ -1,5 +1,6 @@
 "use client"
 
+import { tx } from "@/lib/i18n"
 import { useState } from "react"
 import { AlertTriangleIcon, CheckIcon, ChevronDownIcon, LayersIcon, MapPinIcon, StarIcon, TagIcon, UserIcon, UsersIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
@@ -145,7 +146,10 @@ export function CourseDialog({ branch, initial, onClose, onSaved }: { branch: Br
                 <div key={g.name}>
                   <div className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
                     {g.name}
-                    <Button variant="link" size="inline" type="button" className="text-primary underline" onClick={() => set({ grades: sortGrades([...new Set([...c.grades, ...g.grades])]) })}>เลือกทั้งหมด</Button>
+                    {(() => {
+                      const all = g.grades.every((x) => c.grades.includes(x))
+                      return <Button variant="ghost" size="xs" type="button" className={cn("-my-1", all ? "text-muted-foreground" : "text-primary")} onClick={() => set({ grades: all ? c.grades.filter((x) => !g.grades.includes(x)) : sortGrades([...new Set([...c.grades, ...g.grades])]) })}>{all ? tx("ล้างทั้งหมด") : tx("เลือกทั้งหมด")}</Button>
+                    })()}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {g.grades.map((gr) => {

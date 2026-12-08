@@ -104,7 +104,7 @@ export default function ExamsPage() {
   const subjectNames = useStore((s) => s.system.subjectNames)
   const columns: Column<Row>[] = [
     { id: "nickname", label: "ชื่อเล่น", width: "100px", min: "80px", grow: 1, sort: "nickname", required: true, cell: ({ s }) => <span className="font-medium">{s.nickname}</span> },
-    { id: "branch", label: "สาขา", width: "64px", grow: 0, cell: ({ s }) => <BranchCode code={scope.code(s.branchId)} /> },
+    ...(scope.many ? [{ id: "branch", label: "สาขา", width: "64px", grow: 0, cell: ({ s }) => <BranchCode code={scope.code(s.branchId)} /> } as Column<Row>] : []),
     { id: "name", label: "ชื่อ-นามสกุล", width: "170px", defaultHidden: true, className: "text-muted-foreground", cell: ({ s }) => s.name },
     { id: "grade", label: "ชั้น", width: "68px", grow: 0, sort: "grade", cell: ({ s }) => <GradeCell grade={s.grade} tone={gradeTone(s.grade)} /> },
     { id: "school", label: "โรงเรียน", width: "110px", min: "80px", grow: 2, className: "text-muted-foreground", cell: ({ s }) => (s.school ? <span className="block max-w-32 truncate" title={s.school}>{s.school}</span> : "—") },

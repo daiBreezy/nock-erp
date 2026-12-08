@@ -36,8 +36,11 @@ export function scopeOptions(list: Pick<Branch, "id" | "name" | "code" | "brand"
 export interface BranchScope {
   /** branches shown */
   ids: ID[]
-  /** more than one branch in view — pages add a branch column */
+  /** more than one branch in view — pages add a branch code beside names */
   multi: boolean
+  /** the person's permission covers several branches (Director / Super Admin / Area Manager) — the list's "สาขา" column is shown for them ALWAYS (even while one
+   *  branch is picked), and hidden for everyone who works in a single branch (owner 2026-12-08) */
+  many: boolean
   /** short label for a row, e.g. "TL" */
   code: (branchId: ID) => string
   /** the filter chip — null when the person works in one branch only */
@@ -57,7 +60,7 @@ export function useBranchScope(): BranchScope {
   const options = useMemo(() => [{ value: "", label: tx("สาขานี้ · {0}", [nm(branch.name)]) }, ...scopeOptions(allowed, allowed.length === branches.length)], [allowed, branch.name, branches.length])
   const code = (id: ID) => branches.find((b) => b.id === id)?.code ?? ""
   const select = allowed.length > 1 ? <BranchChip value={value} onChange={setValue} options={options} active={!!value} /> : null
-  return { ids, multi: ids.length > 1, code, select }
+  return { ids, multi: ids.length > 1, many: allowed.length > 1, code, select }
 }
 
 /** The branch chip — the one look for every page that picks branches (lists, Reports) */

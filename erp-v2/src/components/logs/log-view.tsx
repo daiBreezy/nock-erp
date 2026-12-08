@@ -102,18 +102,20 @@ export function useLogView(rows: LogRow[], o: { id: string; branchCode?: (id: ID
   const pg = usePage(shown, o.pageSize ?? 25)
   const people = [...new Set(rows.map((r) => r.by).filter(Boolean))]
 
-  // everything is one short line — the long detail is cut with … and opens in full on hover; the category is an icon, the person a small picture
-  const tip = (trigger: React.ReactNode, text: React.ReactNode, wide?: boolean) => (
-    <HoverCard><HoverCardTrigger render={<span className={wide ? "block truncate" : "inline-flex max-w-full"} />}>{trigger}</HoverCardTrigger><HoverCardContent className={cn("text-xs", wide ? "w-72" : "w-auto")}>{text}</HoverCardContent></HoverCard>
+  // one short line each, the long detail is at most 2 lines (owner 2026-12-08) cut with … and opens in full on hover; the category is an icon, the person a small picture
+  const tip = (trigger: React.ReactNode, text: React.ReactNode, wide?: boolean, fill?: boolean) => (
+    <HoverCard><HoverCardTrigger render={<span className={wide ? "line-clamp-2 break-words whitespace-normal" : fill ? "block w-full" : "inline-flex max-w-full"} />}>{trigger}</HoverCardTrigger><HoverCardContent className={cn("text-xs", wide ? "w-72" : "w-auto")}>{text}</HoverCardContent></HoverCard>
   )
   const columns: Column<LogRow>[] = [
-    { id: "date", label: "วันที่", required: true, width: "1%", cell: (r) => <span className="whitespace-nowrap">{fmtDate(toDateStr(new Date(r.at)), { year: true })}</span> },
-    { id: "time", label: "เวลา", width: "1%", cell: (r) => <span className="tabular-nums text-muted-foreground">{timeOf(r.at)}</span> },
+    // owner 2026-12-08: date and time share one column — date on top, the time under it smaller and lighter
+    { id: "date", label: "วันที่", required: true, width: "1%", cell: (r) => <span className="block leading-tight"><span className="block whitespace-nowrap">{fmtDate(toDateStr(new Date(r.at)), { year: true })}</span><span className="block text-xs tabular-nums text-muted-foreground/70">{timeOf(r.at)}</span></span> },
     ...(o.branchCode ? [{ id: "branch", label: "สาขา", width: "1%", cell: (r: LogRow) => (r.branchId ? <BranchCode code={o.branchCode!(r.branchId)} /> : <span className="text-muted-foreground">—</span>) } as Column<LogRow>] : []),
-    { id: "area", label: "หมวด", width: "1%", align: "center", cell: (r) => { const A = AREA[r.area]; return tip(<span className={cn("grid size-6 place-items-center", A.cls)}><A.icon className="size-4" /></span>, tx(A.label)) } },
-    { id: "by", label: "ผู้ทำ", width: "1%", align: "center", cell: (r) => {
+    // owner 2026-12-08: wide column = icon + words, narrow column = just the icon / picture (hover shows the words) — decided by the cell's own width
+    { id: "area", label: "หมวด", width: "1%", align: "center", leftWhenWide: true, cell: (r) => { const A = AREA[r.area]; return tip(<span className="@container/c block w-full"><span className="mx-auto flex w-fit max-w-full items-center justify-center gap-1.5 @min-[6.5rem]/c:w-full @min-[6.5rem]/c:justify-start"><span className={cn("grid size-6 shrink-0 place-items-center", A.cls)}><A.icon className="size-4" /></span><span className="hidden truncate @min-[6.5rem]/c:inline">{tx(A.label)}</span></span></span>, tx(A.label), false, true) } },
+    { id: "by", label: "ผู้ทำ", width: "1%", align: "center", leftWhenWide: true, cell: (r) => {
       const p = staff.find((x) => x.id === r.by)
-      return tip(p ? <PersonAvatar person={p} className="size-6 text-2xs" /> : <span className="grid size-6 place-items-center text-muted-foreground"><CogIcon className="size-4" /></span>, p?.nickname ?? tx("ระบบ"))
+      const name = p?.nickname ?? tx("ระบบ")
+      return tip(<span className="@container/c block w-full"><span className="mx-auto flex w-fit max-w-full items-center justify-center gap-1.5 @min-[6.5rem]/c:w-full @min-[6.5rem]/c:justify-start">{p ? <PersonAvatar person={p} className="size-6 shrink-0 text-2xs" /> : <span className="grid size-6 shrink-0 place-items-center text-muted-foreground"><CogIcon className="size-4" /></span>}<span className="hidden truncate @min-[6.5rem]/c:inline">{name}</span></span></span>, name, false, true)
     } },
     { id: "action", label: "การกระทำ", width: "1%", cell: (r) => <span className="whitespace-nowrap">{r.action}</span> },
     { id: "detail", label: "รายละเอียด", className: "w-full max-w-0", cell: (r) => tip(<span className="text-muted-foreground">{r.detail}</span>, r.detail, true) },
