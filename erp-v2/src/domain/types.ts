@@ -227,6 +227,11 @@ export interface Branch {
   busFeePerLeg: number
   /** the branch's own pin — bus distances are measured from here (owner 2026-10-16) */
   location?: { lat: number; lng: number }
+  /** owner 2026-12-08: the branch address kept like the parent form's — province (full name) → district → sub-district → post code → line + directions; `address` is the composed one-liner */
+  addressParts?: AddressParts
+  addressProvince?: string
+  postcode?: string
+  addressNote?: string
   busRounds?: BusRound[]
   vehicles?: Vehicle[]
   /** areas around the branch (owner 2026-10-19): each a slice by direction, served by one van */

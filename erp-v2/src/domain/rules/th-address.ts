@@ -11,6 +11,8 @@ export const BANGKOK = "กรุงเทพมหานคร"
 export const CHONBURI = "ชลบุรี"
 /** the branch's province code (Branch.province) → its Thai name; more codes later */
 export const PROVINCE_OF_CODE: Record<string, string> = { BKK: BANGKOK, CBR: CHONBURI }
+/** the other way round (owner 2026-12-08): the branch's province code comes from the province chosen in its location, never typed. Undefined = no code in the system yet */
+export const provinceCodeOf = (name: string | undefined | null): string | undefined => Object.entries(PROVINCE_OF_CODE).find(([, n]) => n === normalizeProvince(name))?.[0]
 
 /** "จังหวัดชลบุรี" / "กรุงเทพฯ" / "Bangkok" / "กทม." → the name used in the data */
 export function normalizeProvince(name: string | undefined | null): string {

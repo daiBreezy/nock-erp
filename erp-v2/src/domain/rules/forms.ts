@@ -7,6 +7,7 @@ import { staffAt } from "./permissions"
 import { addDays, at, fromMinutes, overlaps, toMinutes, weekdayOf } from "../dates"
 import type { Assessment, Attendance, Branch, Course, DateStr, EnrollClassOffer, Family, FormOfferSlot, FormParentInput, FormPick, FormPrefill, FormSubjectOffer, FormType, Holiday, ID, Klass, Lead, LeadStage, Result, Session, Staff, Student, TimeStr } from "../types"
 import { activePeriodOn } from "./period-impact"
+import { LEAD_SOURCE_LABEL } from "./crm"
 import { classCapacity, hoursFor, isHoliday, sessionState, slotProblem, teachersOf, validateClass } from "./scheduling"
 
 export const FORM_TYPE_LABEL: Record<FormType, string> = { test: "สอบวัดระดับ", trial: "ทดลองเรียน" }
@@ -457,3 +458,22 @@ export function enrollClassOffers(classes: Klass[], branchId: ID, teacherName: (
 }
 /** a child is ready on a class-offer form: at least one class + a start date */
 export const enrollClassValid = (v: { classIds?: ID[]; startDate: string }) => (v.classIds?.length ?? 0) > 0 && !!v.startDate
+
+/** owner 2026-12-08: the standard "how did you hear about us" channels a branch uses while it has not set its own list (in this order) */
+export const STANDARD_SOURCES: string[] = Object.values(LEAD_SOURCE_LABEL)
+
+/**
+ * How many families of this branch picked each channel — Reports count them, so deleting a channel that is in use changes the Report.
+ * A family counts for a channel when its own tick-list has that name, or (a standard channel) its stored standard source has it. Names compare ignoring case / spaces.
+ */
+export function sourceUsage(families: Pick<Family, "id" | "sources" | "sourceLabels">[], students: Pick<Student, "familyId" | "branchId">[], branchId: ID): Map<string, number> {
+  const inBranch = new Set(students.filter((s) => s.branchId === branchId && s.familyId).map((s) => s.familyId as ID))
+  const out = new Map<string, number>()
+  for (const f of families) {
+    if (!inBranch.has(f.id)) continue
+    const names = new Set([...(f.sources ?? []).map((x) => LEAD_SOURCE_LABEL[x] ?? x), ...(f.sourceLabels ?? [])].map((x) => x.trim().toLowerCase()))
+    for (const n of names) out.set(n, (out.get(n) ?? 0) + 1)
+  }
+  return out
+}
+export const usedCount = (usage: Map<string, number>, label: string) => usage.get(label.trim().toLowerCase()) ?? 0

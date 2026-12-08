@@ -14,12 +14,12 @@ interface Person { id: string; nickname: string; photo?: string; gender?: "male"
 
 /**
  * a person's uploaded photo — else (owner 2026-12-03) a cartoon made from their id: a student gets "dylan", a teacher / staff member (anyone with `roles`) gets "micah"
- * (lib/avatar.ts). Nobody is ever a blank circle.
+ * (lib/avatar.ts). Nobody is ever a blank circle. The cartoon is only a stand-in, so it is shown faded (owner 2026-12-08); an uploaded photo is shown in full colour.
  */
 export function PersonAvatar({ person, className }: { person: Person; className?: string }) {
   const src = person.photo || ("roles" in person ? staffAvatar(person.id) : studentAvatar(person.id, person.gender))
   // eslint-disable-next-line @next/next/no-img-element -- a data URL / a file in /public, nothing for next/image to optimise
-  return <img src={src} alt={person.nickname} className={cn("size-9 shrink-0 rounded-full object-cover", className)} />
+  return <img src={src} alt={person.nickname} className={cn("size-9 shrink-0 rounded-full object-cover", !person.photo && "opacity-50", className)} />
 }
 
 /**

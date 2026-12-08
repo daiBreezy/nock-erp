@@ -172,7 +172,7 @@ export default function FamiliesPage() {
       return (
         <span className={cn("block leading-tight tabular-nums", main.to < today && "text-muted-foreground")}>
           {fmtDate(main.to)}
-          {main.to < today ? <span className="block text-xs font-normal text-muted-foreground">{tx("หมดแล้ว")}</span>
+          {main.to < today ? <span className="block text-xs font-normal text-muted-foreground"><SpanTip days={daysBetween(main.to, today)} phrase="หมดมา {0}" date={main.to} /></span>
             : days <= 7 && <span className={cn("block text-xs font-medium", days <= 3 ? "text-danger" : "text-warning")}><SpanTip days={days} phrase="เหลือ {0}" date={main.to} /></span>}
         </span>
       )

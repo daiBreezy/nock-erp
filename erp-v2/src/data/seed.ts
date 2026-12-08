@@ -306,7 +306,7 @@ export function buildSeed(now = new Date()): DB {
       ["ปันปัน", "ป.5"], ["ข้าวหอม", "ป.5"], ["ภูมิ", "ป.5"], ["แพรวา", "ป.6"], ["ต้นกล้า", "ป.6"], ["เจได", "ป.6"],
       ["มะปราง", "ม.1"], ["ไอซ์", "ม.1"], ["ออมสิน", "ม.2"], ["ธันวา", "ม.2"], ["ใบบัว", "ป.4"], ["คิน", "ป.4"],
       ["น้ำฝน", "ม.3"], ["ปลื้ม", "ม.3"], ["ซันนี่", "ป.5"], ["บุ๊ค", "ป.6"],
-    ].map(([nick, grade], i) => s(`stu_${10 + i}`, i === 15 ? null : `fa_g${Math.floor(i / 2)}`, "br_thl", `ด.${i % 2 ? "ช" : "ญ"}. ${nick} ${SURNAMES[Math.floor(i / 2)]}`, nick, grade, i % 4 === 0)),
+    ].map(([nick, grade], i) => s(`stu_${10 + i}`, i === 15 ? null : `fa_g${Math.floor(i / 2)}`, "br_thl", `${nick === "เจได" ? "" : `ด.${i % 2 ? "ช" : "ญ"}. `}${nick} ${SURNAMES[Math.floor(i / 2)]}`, nick, grade, i % 4 === 0)), // เจได: no title → gender not said (owner 2026-12-08, shows the purple face)
   ]
   // siblings share a family; every third family has no LINE yet
   SURNAMES.forEach((sn, i) =>
@@ -1022,6 +1022,8 @@ function buildHistory(db: { today: string; branches: Branch[]; courses: Course[]
   const PARENT_FIRST = ["สุภาพร", "วิไลวรรณ", "ธนพล", "อรุณี", "กนกวรรณ", "สมศักดิ์", "ปิยะนุช", "จิราพร", "ณัฐวุฒิ", "รัตนา", "ศิริพร", "ประเสริฐ"]
   const SN = ["วงศ์", "ศรี", "สาย", "บุญ", "แสง", "ชื่น", "นาค", "พรหม", "ทอง", "แก้ว"].flatMap((a) => ["ใหญ่", "ทอง", "สุข", "มี", "ดาว", "ใจ", "ดี", "มา", "งาม", "ชัย"].map((b) => a + b))
   const leaves: StudentLeave[] = []
+  // owner 2026-12-08: a few students have no gender said (the purple, hair-less face) — ปุณ of the ศรีใหญ่ family and โอบอุ้ม of the บุญใหญ่ family, at ทองหล่อ
+  const notSaid = (branchId: string, nick: string, surname: string) => branchId === "br_thl" && ((nick === "ปุณ" && surname.startsWith("ศรีใหญ่")) || (nick === "โอบอุ้ม" && surname.startsWith("บุญใหญ่")))
   const iso = (d: string, h = 10) => new Date(`${d}T${String(h).padStart(2, "0")}:00:00`).toISOString()
   const startAt = addDays(db.today, -456)
   let running = 5000
@@ -1090,7 +1092,7 @@ function buildHistory(db: { today: string; branches: Branch[]; courses: Course[]
         followUps: followUps.filter((f) => f.at <= iso(open ? db.today : closedAt, 23)),
         assigneeId: ownerOf(i * 3 + j + 1), phone: `09${j}-800-${String(1000 + i)}`, lineId: "", createdAt: iso(at), notes: [], convertedStudentId: null })
     }
-    db.students.push({ id: sid, familyId, branchId: branch.id, name: `ด.${i % 2 ? "ช" : "ญ"}. ${nick} ${surname}`, nickname: nick, grade, usesBus: false, createdBranchId: branch.id, createdAt: iso(joined) })
+    db.students.push({ id: sid, familyId, branchId: branch.id, name: `${notSaid(branch.id, nick, surname) ? "" : `ด.${i % 2 ? "ช" : "ญ"}. `}${nick} ${surname}`, nickname: nick, grade, usesBus: false, createdBranchId: branch.id, createdAt: iso(joined) })
     // one package after another; each renewal 86% likely, sometimes a 6–12 week break and back
     // a 2-hour class a week: a 24-hour pack lasts 12 weeks
     const len = course.unit === "month" ? 30 : course.unit === "week" ? course.duration * 7 : Math.round(course.duration * 3.5)
@@ -1299,4 +1301,18 @@ function buildSurveys(db: { today: string; branches: Branch[]; families: Family[
     }
   }
   return { surveyCampaigns: campaigns, surveyResponses: responses }
+}
+
+/** owner 2026-12-08: three Thonglor students have no gender said (เจได · ปุณ of the ศรีใหญ่ family · โอบอุ้ม of the บุญใหญ่ family) so the purple, hair-less face and the violet icon show up. Nothing else changes. */
+export function withNotSaidDemo<S extends { students: Student[]; families: Family[] }>(s: S): S {
+  const familyName = new Map(s.families.map((f) => [f.id, f.name]))
+  return { ...s, students: s.students.map((k) => {
+    if (k.branchId !== "br_thl") return k
+    const fam = familyName.get(k.familyId ?? "") ?? ""
+    const hit = k.nickname === "เจได" || (k.nickname === "ปุณ" && fam.startsWith("ศรีใหญ่")) || (k.nickname === "โอบอุ้ม" && fam.startsWith("บุญใหญ่"))
+    if (hit) return k.gender ? { ...k, gender: undefined } : k
+    // the demo kids of the same names keep the gender the seed gave them (an earlier pass of this step took it away from the wrong ones)
+    const n = /^stu_h(\d+)$/.exec(k.id)
+    return !k.gender && n && ["ปุณ", "โอบอุ้ม"].includes(k.nickname) ? { ...k, gender: Number(n[1]) % 2 ? "male" : "female" } : k
+  }) }
 }

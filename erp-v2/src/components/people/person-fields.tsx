@@ -335,7 +335,7 @@ const GROWING = "py-2"
  *  The locate Button sits on the heading line. Provinces are ordered for the branch (its own, Bangkok, Chonburi, then A–Z); the post code fills itself from the
  *  sub-district (a district alone fills it only when it has one code) and is a dropdown when there is more than one. `address` is recomposed from the parts.
  *  The LINE form, the admin family panel AND the parent app's "pin home" page all use this one block. */
-export function AddressFields({ t, value: f, onChange, errors = {}, title, sub, first, branchProvince, lead, open = true }: { t: FieldsDict; value: AddressDraft; onChange: (patch: Partial<AddressDraft>) => void; errors?: Errors; /** the heading (the form's own sections pass it; the parent app has its own) */ title?: string; sub?: string; first?: boolean; branchProvince?: string; /** owner 2026-11-30: something in place of the heading — the "ต้องการให้ที่อยู่" tick; the locate Button then sits on ITS line */ lead?: React.ReactNode; /** false = only the heading line (the tick, no Button, no map, no fields) */ open?: boolean }) {
+export function AddressFields({ t, value: f, onChange, errors = {}, title, sub, first, branchProvince, lead, open = true, pairs }: { t: FieldsDict; value: AddressDraft; onChange: (patch: Partial<AddressDraft>) => void; errors?: Errors; /** the heading (the form's own sections pass it; the parent app has its own) */ title?: string; sub?: string; first?: boolean; branchProvince?: string; /** owner 2026-11-30: something in place of the heading — the "ต้องการให้ที่อยู่" tick; the locate Button then sits on ITS line */ lead?: React.ReactNode; /** false = only the heading line (the tick, no Button, no map, no fields) */ open?: boolean; /** owner 2026-12-08 (admin screens only): province + post code on one line, district + sub-district on the next */ pairs?: boolean }) {
   const locateRef = useRef<(() => void) | null>(null)
   const province = normalizeProvince(f.province)
   const { provinces, districts } = useThaiGeo(province, branchProvince)
@@ -377,14 +377,16 @@ export function AddressFields({ t, value: f, onChange, errors = {}, title, sub, 
       <MapPin value={f.location} onChange={(location) => onChange({ location })} onLocate={fill} locateLabel={t.locate} hideLocate locateRef={locateRef} />
       {listed || provinces === null ? (
         <>
-          <F label={t.province}><NativeSelect value={province} placeholder={t.pickProvince} disabled={provinces === null} onChange={(e) => pickProvince(e.target.value)} options={provinceOptions} /></F>
-          <F label={bkk ? t.districtBkk : t.district}><NativeSelect value={district} placeholder={t.pickDistrict} disabled={!province || !districts.length} onChange={(e) => pickDistrict(e.target.value)} options={districts.map((d) => ({ value: d.name, label: d.name }))} /></F>
-          <F label={bkk ? t.subdistrictBkk : t.subdistrict}><NativeSelect value={subdistrict} placeholder={t.pickDistrict} disabled={!district} onChange={(e) => pickSub(e.target.value)} options={subs.map((x) => ({ value: x.name, label: x.name }))} /></F>
-          <F label={t.postcode} error={errors.postcode}>
+          <div className={pairs ? "grid grid-cols-2 gap-x-3 gap-y-2.5" : "contents"}>
+          <F className={pairs ? "order-1" : undefined} label={t.province}><NativeSelect value={province} placeholder={t.pickProvince} disabled={provinces === null} onChange={(e) => pickProvince(e.target.value)} options={provinceOptions} /></F>
+          <F className={pairs ? "order-3" : undefined} label={bkk ? t.districtBkk : t.district}><NativeSelect value={district} placeholder={t.pickDistrict} disabled={!province || !districts.length} onChange={(e) => pickDistrict(e.target.value)} options={districts.map((d) => ({ value: d.name, label: d.name }))} /></F>
+          <F className={pairs ? "order-4" : undefined} label={bkk ? t.subdistrictBkk : t.subdistrict}><NativeSelect value={subdistrict} placeholder={t.pickDistrict} disabled={!district} onChange={(e) => pickSub(e.target.value)} options={subs.map((x) => ({ value: x.name, label: x.name }))} /></F>
+          <F className={pairs ? "order-2" : undefined} label={t.postcode} error={errors.postcode}>
             {zips.length > 1
               ? <NativeSelect value={f.postcode} placeholder={t.pickZip} onChange={(e) => onChange({ postcode: e.target.value })} options={zips.map((z) => ({ value: z, label: z }))} />
               : <Input inputMode="numeric" maxLength={5} value={f.postcode} onChange={(e) => onChange({ postcode: e.target.value })} />}
           </F>
+          </div>
         </>
       ) : (
         <>

@@ -87,6 +87,8 @@ export function NockWidget() {
     ], { duration: 400, easing: "cubic-bezier(0.65, 0, 0.35, 1)" })
   }, [drag, corner])
   const left = corner[1] === "l", top = corner[0] === "t"
+  // owner 2026-12-08: the hover frame never moves — it hugs the screen edge (orb pops 16px in from it) so the pointer can't slip out while Nock slides; while it is tucked in, only the visible orb itself reacts (frame is pointer-events-none)
+  const [near, setNear] = useState(false)
 
   const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     start.current = { x: e.clientX, y: e.clientY, moved: false }
@@ -121,20 +123,24 @@ export function NockWidget() {
       {/* owner 2026-10-13: Nock's face — the blinking orb */}
       {/* owner 2026-10-13: Nock hides at the screen edge, tilted 45° and peeking with its eyes — hover (or keyboard focus)
           and it slides out; mouse leaves and it slides back. Stays out while the chat is open.
+          owner 2026-12-08: peeks small (65%) at the edge; when it pops out (hover/focus/open) it is full size and sits 16px from the screen edge.
           owner 2026-10-15: it went back too fast — ease-in-out (no overshoot), 400 ms */}
+      <div onPointerEnter={() => setNear(true)} onPointerLeave={() => setNear(false)}
+        className={cn("fixed z-40 h-16.5 w-20.5 print:hidden", left ? "left-0" : "right-0", top ? "top-20" : "bottom-6", !near && "pointer-events-none")}>
       <Button variant="ghost" size="inline" ref={btn} type="button" aria-label={open ? "ปิด Nock" : "ถาม Nock"} title="ถาม Nock — ผู้ช่วยของ NockERP · ลากไปวางมุมไหนของจอก็ได้"
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
         onClick={() => { if (dragged.current) { dragged.current = false; return } setOpen((o) => !o) }}
         style={drag ? { left: drag.x - 32, top: drag.y - 32, right: "auto", bottom: "auto" } : undefined}
-        className={cn("fixed z-40 touch-none rounded-full focus-visible:outline-none print:hidden",
+        className={cn("pointer-events-auto fixed z-40 touch-none rounded-full focus-visible:outline-none print:hidden",
           drag ? "cursor-grabbing transition-none" : "cursor-grab transition-transform duration-400 ease-[cubic-bezier(0.65,0,0.35,1)]",
-          !drag && (left ? "left-0" : "right-0"), !drag && (top ? "top-20" : "bottom-6"),
-          drag ? "scale-110" : open ? (left ? "translate-x-5" : "-translate-x-5")
-            : left ? "-translate-x-[38%] rotate-45 hover:translate-x-5 hover:rotate-0 focus-visible:translate-x-5 focus-visible:rotate-0"
-            : "translate-x-[38%] -rotate-45 hover:-translate-x-5 hover:rotate-0 focus-visible:-translate-x-5 focus-visible:rotate-0")}>
+          !drag && (left ? "left-0 origin-left" : "right-0 origin-right"), !drag && (top ? "top-20" : "bottom-6"),
+          drag ? "scale-110" : (open || near) ? (left ? "translate-x-4" : "-translate-x-4") + " rotate-0 scale-100"
+            : left ? "-translate-x-[25%] rotate-45 scale-65 focus-visible:translate-x-4 focus-visible:rotate-0 focus-visible:scale-100"
+            : "translate-x-[25%] -rotate-45 scale-65 focus-visible:-translate-x-4 focus-visible:rotate-0 focus-visible:scale-100")}>
         <AiAvatar size="lg" followMouse />
         {open && <span className={cn("absolute -top-1 grid size-5 place-items-center rounded-full bg-background text-foreground shadow ring-1 ring-foreground/10", left ? "-left-1" : "-right-1")}><XIcon className="size-3" /></span>}
       </Button>
+      </div>
     </>
   )
 }

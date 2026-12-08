@@ -1,6 +1,9 @@
 "use client"
 
 import Link from "next/link"
+import { PROVINCE_OF_CODE, provinceCodeOf } from "@/domain/rules/th-address"
+import { DICT } from "@/app/liff/form/i18n"
+import { AddressFields, addressPartsOf, type AddressDraft } from "@/components/people/person-fields"
 import { InfoGrid, NotSet } from "@/components/app/family-tabs"
 import { formEnabled } from "@/domain/rules/forms"
 import { useEffect, useState } from "react"
@@ -24,7 +27,7 @@ import { uid } from "@/data/seed"
 import { report } from "@/lib/feedback"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
-import { InfoRow, SaveRow, SettingsCard, useBranchDraft } from "./common"
+import { InfoRow, SaveRow, SettingsCard, useBranchDraft, ViewportPanel } from "./common"
 import { romanizeName } from "@/domain/rules/romanize"
 import { RichMenuCard } from "./rich-menu"
 import { tx, nm } from "@/lib/i18n"
@@ -46,44 +49,66 @@ export function StringList({ values, onChange, placeholder, addLabel }: { values
   )
 }
 
-function BranchInfoForm({ branch, onDone }: { branch: Branch; onDone: () => void }) {
-  const { b, setB, dirty, reset, save } = useBranchDraft(branch, ["brand", "code", "branchNo", "name", "nameEn", "province", "email", "address", "phones", "socials", "rooms", "busEnabled", "sourceOptions", "gradeRolloverMode"])
-  const hasInvoices = useStore((s) => s.invoices.some((i) => i.branchId === branch.id && i.number))
+/** A titled group of fields, split from the next by a line (not a card) — so the long form reads as a few topics. */
+function FormGroup({ title, hint, first, children }: { title: string; hint: string; first?: boolean; children: React.ReactNode }) {
   return (
-    <SettingsCard title={tx("ข้อมูลสาขา")} hint={tx("ข้อมูลทั่วไปของสาขา — รหัสสาขาใช้ในเลขใบแจ้งหนี้/ใบเสร็จ")}>
-      <div className="grid gap-3 sm:grid-cols-2">
+    <section className={first ? "" : "mt-5 border-t pt-4"}>
+      <h3 className="text-sm font-semibold">{title}</h3>
+      <p className="mb-3 text-xs text-muted-foreground">{hint}</p>
+      <div className="max-w-xl space-y-3">{children}</div>
+    </section>
+  )
+}
+
+function BranchInfoForm({ branch, onDone }: { branch: Branch; onDone: () => void }) {
+  const { b, setB, dirty, reset, save } = useBranchDraft(branch, ["brand", "code", "branchNo", "name", "nameEn", "province", "email", "address", "phones", "socials", "rooms", "location", "addressParts", "addressProvince", "postcode", "addressNote", "busEnabled", "gradeRolloverMode"])
+  const hasInvoices = useStore((s) => s.invoices.some((i) => i.branchId === branch.id && i.number))
+  // the address is edited with the same block as the parent form (map pin or typed); it is saved on the branch under these names
+  const addr: AddressDraft = { address: b.address ?? "", parts: addressPartsOf(b.address, b.addressParts), province: b.addressProvince ?? PROVINCE_OF_CODE[b.province ?? ""] ?? "", postcode: b.postcode ?? "", location: b.location, addressNote: b.addressNote ?? "" }
+  const putAddr = (patch: Partial<AddressDraft>) => setB({
+    ...b,
+    ...("address" in patch ? { address: patch.address } : {}), ...("parts" in patch ? { addressParts: patch.parts } : {}),
+    ...("province" in patch ? { addressProvince: patch.province, province: provinceCodeOf(patch.province) ?? b.province } : {}), ...("postcode" in patch ? { postcode: patch.postcode } : {}),
+    ...("location" in patch ? { location: patch.location } : {}), ...("addressNote" in patch ? { addressNote: patch.addressNote } : {}),
+  })
+  return (
+    <ViewportPanel
+      header={<><h2 className="font-semibold">{tx("แก้ไขข้อมูลสาขา")}</h2><p className="text-xs text-muted-foreground">{tx("ข้อมูลทั่วไปของสาขา — รหัสสาขาใช้ในเลขใบแจ้งหนี้/ใบเสร็จ")}</p></>}
+      footer={<div className="flex items-center justify-end gap-2">
+        {dirty && <span className="mr-auto text-xs text-warning">{tx("มีการแก้ไขที่ยังไม่บันทึก")}</span>}
+        <Button variant="ghost" size="sm" onClick={() => { reset(); onDone() }}>{tx("ยกเลิก")}</Button>
+        <Button size="sm" disabled={!dirty} onClick={() => { if (save(tx("บันทึกข้อมูลสาขาแล้ว"))) onDone() }}>{tx("บันทึก")}</Button>
+      </div>}>
+      <FormGroup title={tx("ข้อมูลสาขา")} hint={tx("แบรนด์ ชื่อ และรหัสที่ใช้ในเลขเอกสาร")} first>
         <Field label={tx("แบรนด์ (School type)")}>
           <NativeSelect value={b.brand} onChange={(e) => setB({ ...b, brand: e.target.value as Branch["brand"] })} options={Object.entries(BRAND_LABEL).map(([value, label]) => ({ value, label }))} />
         </Field>
+        <div className="grid grid-cols-2 gap-3">
+        <Field label={tx("ชื่อสาขา *")}><Input value={b.name} onChange={(e) => setB({ ...b, name: e.target.value })} /></Field>
+        {/* owner 2026-10-07: shown when the UI is English / Japanese — empty = the standard spelling of the place (placeholder) */}
+        <Field label={tx("ชื่อภาษาอังกฤษ")}><Input value={b.nameEn ?? ""} placeholder={romanizeName(b.name)} onChange={(e) => setB({ ...b, nameEn: e.target.value })} /></Field>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
         <Field label={tx("รหัสสาขา (Branch ID)")} error={hasInvoices && tx("ออกใบแจ้งหนี้ไปแล้ว — เปลี่ยนรหัสไม่ได้")}>
           <Input value={b.code} disabled={hasInvoices} onChange={(e) => setB({ ...b, code: e.target.value.toUpperCase() })} />
         </Field>
         <Field label={tx("เลขสาขา (ในเลขเอกสาร 690930-01-001-0001)")} error={hasInvoices && tx("ออกเอกสารไปแล้ว — เปลี่ยนเลขไม่ได้")}>
           <Input value={b.branchNo} disabled={hasInvoices} maxLength={3} onChange={(e) => setB({ ...b, branchNo: e.target.value.replace(/\D/g, "") })} placeholder="001" />
         </Field>
-        <Field label={tx("ชื่อสาขา *")}><Input value={b.name} onChange={(e) => setB({ ...b, name: e.target.value })} /></Field>
-        {/* owner 2026-10-07: shown when the UI is English / Japanese — empty = the standard spelling of the place (placeholder) */}
-        <Field label={tx("ชื่อภาษาอังกฤษ")}><Input value={b.nameEn ?? ""} placeholder={romanizeName(b.name)} onChange={(e) => setB({ ...b, nameEn: e.target.value })} /></Field>
-        <ProvinceField value={b.province ?? ""} onChange={(province) => setB({ ...b, province })} />
-        <Field label={tx("อีเมล")}><Input type="email" value={b.email ?? ""} onChange={(e) => setB({ ...b, email: e.target.value })} /></Field>
-        <Field label={tx("ที่อยู่")} className="sm:col-span-2"><Input value={b.address ?? ""} onChange={(e) => setB({ ...b, address: e.target.value })} /></Field>
+        </div>
+      </FormGroup>
+      <div className="mt-5 max-w-xl">
+        <AddressFields t={DICT.th} value={addr} onChange={putAddr} pairs title={tx("ที่ตั้ง")} sub={tx("เลือกบนแผนที่หรือพิมพ์เอง — หมุดนี้ใช้วัดระยะทางไปบ้านนักเรียน")} />
+        {/* the province code is not typed — it follows the province chosen above (owner 2026-12-08) */}
+          <p className="mt-2 text-xs text-muted-foreground">{provinceCodeOf(addr.province) ? tx("รหัสจังหวัดของสาขา: {0} (ได้จากที่ตั้ง)", [b.province ?? ""]) : addr.province ? tx("จังหวัดนี้ยังไม่มีรหัสในระบบ — ใช้รหัสเดิม {0} ไปก่อน", [b.province ?? "—"]) : tx("เลือกจังหวัดแล้วระบบจะตั้งรหัสจังหวัดให้")}</p>
+      </div>
+      <FormGroup title={tx("ติดต่อ")} hint={tx("เบอร์โทร ช่องทางโซเชียล และอีเมลของสาขา")}>
         <Field label={tx("เบอร์โทร")}><StringList values={b.phones} onChange={(phones) => setB({ ...b, phones })} placeholder="02-xxx-xxxx" addLabel={tx("เพิ่มเบอร์")} /></Field>
-        {/* owner 2026-11-19: the branch decides whether it runs a school bus — off hides every bus field, column, fee and the Bus menu */}
-        <Field label={tx("รถรับส่ง (School Bus)")} className="sm:col-span-2">
-          <label className="flex items-center gap-2 text-sm"><Switch checked={branchHasBus(b)} onCheckedChange={(v) => setB({ ...b, busEnabled: v })} aria-label={tx("สาขานี้มีรถรับส่ง")} />{branchHasBus(b) ? tx("สาขานี้มีรถรับส่ง") : tx("สาขานี้ไม่มีรถรับส่ง — ซ่อนทุกอย่างที่เกี่ยวกับรถ")}</label>
-        </Field>
-        {/* owner 2026-11-19: the yearly grade change — Manual (the Admin approves, default) or Auto (the system does it on the day the Director set) */}
-        <Field label={tx("เลื่อนชั้นประจำปี")} className="sm:col-span-2">
-          <NativeSelect value={b.gradeRolloverMode ?? "manual"} onChange={(e) => setB({ ...b, gradeRolloverMode: e.target.value as "manual" | "auto" })}
-            options={[{ value: "manual", label: tx("Manual — Admin กดอนุมัติทุกปี") }, { value: "auto", label: tx("Auto — ระบบเลื่อนให้เองในวันที่ตั้งไว้") }]} />
-        </Field>
-        {/* owner 2026-11-19: each branch keeps its own list for "how did you hear about us?" on the parent forms — empty = the 7 standard channels */}
-        <Field label={tx("ช่องทางที่รู้จักเรา (ในฟอร์มผู้ปกครอง)")} className="sm:col-span-2">
-          <StringList values={b.sourceOptions ?? []} onChange={(sourceOptions) => setB({ ...b, sourceOptions })} placeholder={tx("เช่น ป้ายหน้าโรงเรียน")} addLabel={tx("เพิ่มช่องทาง")} />
-          {!(b.sourceOptions ?? []).length && <p className="text-xs text-muted-foreground">{tx("ยังไม่ตั้ง — ฟอร์มใช้ 7 ช่องทางมาตรฐาน (LINE OA, Facebook, Walk-in …)")}</p>}
-        </Field>
         <Field label="Social media"><StringList values={b.socials} onChange={(socials) => setB({ ...b, socials })} placeholder="https://facebook.com/…" addLabel={tx("เพิ่มลิงก์")} /></Field>
-        <Field label={tx("ห้องเรียน ({0} ห้อง) — ลบห้องที่ยังมีคาบในอนาคตไม่ได้", [b.rooms.length])} className="sm:col-span-2">
+        <Field label={tx("อีเมล")}><Input type="email" value={b.email ?? ""} onChange={(e) => setB({ ...b, email: e.target.value })} /></Field>
+      </FormGroup>
+      <FormGroup title={tx("ห้องเรียน & การเรียนการสอน")} hint={tx("ห้องที่มีในสาขา และการเลื่อนชั้นประจำปี")}>
+        <Field label={tx("ห้องเรียน ({0} ห้อง) — ลบห้องที่ยังมีคาบในอนาคตไม่ได้", [b.rooms.length])}>
           <div className="flex flex-wrap gap-1.5">
             {b.rooms.map((r, i) => (
               <div key={r.id} className="flex items-center gap-1">
@@ -94,13 +119,19 @@ function BranchInfoForm({ branch, onDone }: { branch: Branch; onDone: () => void
             <Button size="sm" variant="outline" onClick={() => setB({ ...b, rooms: [...b.rooms, { id: uid("rm"), name: tx("ห้อง {0}", [b.rooms.length + 1]) }] })}><PlusIcon />  {tx("เพิ่มห้อง")}</Button>
           </div>
         </Field>
-      </div>
-      <div className="mt-4 flex items-center justify-end gap-2">
-        {dirty && <span className="mr-auto text-xs text-warning">{tx("มีการแก้ไขที่ยังไม่บันทึก")}</span>}
-        <Button variant="ghost" size="sm" onClick={() => { reset(); onDone() }}>{tx("ยกเลิก")}</Button>
-        <Button size="sm" disabled={!dirty} onClick={() => { if (save(tx("บันทึกข้อมูลสาขาแล้ว"))) onDone() }}>{tx("บันทึก")}</Button>
-      </div>
-    </SettingsCard>
+        {/* owner 2026-11-19: the yearly grade change — Manual (the Admin approves, default) or Auto (the system does it on the day the Director set) */}
+        <Field label={tx("เลื่อนชั้นประจำปี")}>
+          <NativeSelect value={b.gradeRolloverMode ?? "manual"} onChange={(e) => setB({ ...b, gradeRolloverMode: e.target.value as "manual" | "auto" })}
+            options={[{ value: "manual", label: tx("Manual — Admin กดอนุมัติทุกปี") }, { value: "auto", label: tx("Auto — ระบบเลื่อนให้เองในวันที่ตั้งไว้") }]} />
+        </Field>
+      </FormGroup>
+      <FormGroup title={tx("รถรับส่ง (School Bus)")} hint={tx("เปิดแล้วจะมีเมนูรถรับส่ง ค่ารถ และรอบรถ")}>
+        {/* owner 2026-11-19: the branch decides whether it runs a school bus — off hides every bus field, column, fee and the Bus menu */}
+        <Field label={tx("รถรับส่ง (School Bus)")}>
+          <label className="flex items-center gap-2 text-sm"><Switch checked={branchHasBus(b)} onCheckedChange={(v) => setB({ ...b, busEnabled: v })} aria-label={tx("สาขานี้มีรถรับส่ง")} />{branchHasBus(b) ? tx("สาขานี้มีรถรับส่ง") : tx("สาขานี้ไม่มีรถรับส่ง — ซ่อนทุกอย่างที่เกี่ยวกับรถ")}</label>
+        </Field>
+      </FormGroup>
+    </ViewportPanel>
   )
 }
 

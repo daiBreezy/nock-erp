@@ -1,7 +1,7 @@
 "use client"
 
 import { InfoTip } from "@/components/app/info-tip"
-import { useState, type ReactNode } from "react"
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { CheckIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { Branch } from "@/domain/types"
@@ -63,6 +63,25 @@ export function InfoRow({ label, children }: { label: string; children: ReactNod
     <div>
       <p className="text-2xs font-medium tracking-wide text-muted-foreground uppercase">{label}</p>
       <div className="text-sm">{children || <span className="text-muted-foreground">—</span>}</div>
+    </div>
+  )
+}
+
+/** A page-sized panel with no card (owner 2026-12-08): header and bottom CTA bar stay put, only the body scrolls; the three share one centred column (max-w-xl) so the form sits in the middle. Its height is what is left of the window under it. */
+export function ViewportPanel({ header, footer, children }: { header: ReactNode; footer: ReactNode; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [h, setH] = useState<number>()
+  useLayoutEffect(() => {
+    const fit = () => { const r = ref.current?.getBoundingClientRect(); if (r) setH(Math.max(360, Math.round(window.innerHeight - r.top - 24))) }
+    fit()
+    window.addEventListener("resize", fit)
+    return () => window.removeEventListener("resize", fit)
+  }, [])
+  return (
+    <div ref={ref} style={h ? { height: h } : undefined} className="flex min-h-0 flex-col">
+      <header className="shrink-0 border-b pb-3"><div className="mx-auto w-full max-w-xl">{header}</div></header>
+      <div className="min-h-0 flex-1 overflow-y-auto py-4"><div className="mx-auto w-full max-w-xl">{children}</div></div>
+      <footer className="shrink-0 border-t pt-3"><div className="mx-auto w-full max-w-xl">{footer}</div></footer>
     </div>
   )
 }

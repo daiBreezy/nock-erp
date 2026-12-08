@@ -71,7 +71,7 @@ export default function BranchSettingsPage() {
   const current = tabs.find((t) => t.id === tab) ?? tabs[0]
 
   return (
-    <Page className="pb-16">
+    <Page>
       <div className="space-y-1">
         {/* owner 2026-10-13: the branch status sits on the header line, not in its own bar */}
         <PageHeader back={{ href: "/settings", label: tx("กลับไปรายชื่อสาขา") }}

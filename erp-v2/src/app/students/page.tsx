@@ -212,7 +212,8 @@ export default function StudentsPage() {
       return (
         <span className="block leading-tight">
           {fmtDate(main.to)}
-          {main.to < today ? <span className="block text-xs font-normal text-muted-foreground">หมดแล้ว</span>
+          {/* owner 2026-12-08: how long ago it ended — helps decide who goes to the Archived bin */}
+          {main.to < today ? <span className="block text-xs font-normal text-muted-foreground"><SpanTip days={daysBetween(main.to, today)} phrase="หมดมา {0}" date={main.to} /></span>
             : days <= 7 && <span className={cn("block text-xs font-medium", days <= 3 ? "text-danger" : "text-warning")}><SpanTip days={days} phrase="เหลือ {0}" date={main.to} /></span>}
         </span>
       )

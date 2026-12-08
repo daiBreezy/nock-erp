@@ -47,6 +47,7 @@ export function SessionStateBadge({ state }: { state: SessionState }) {
 
 /** owner 2026-10-12: student gender as a small icon next to the name (names carry no ด.ช. / ด.ญ.) */
 export function GenderIcon({ gender, className }: { gender?: "male" | "female"; className?: string }) {
+  // owner 2026-12-08: "not said" shows no icon — its purple face already says it
   if (!gender) return null
   const Icon = gender === "male" ? MarsIcon : VenusIcon
   return <Icon role="img" aria-label={gender === "male" ? "ชาย" : "หญิง"} className={cn("size-3.5 shrink-0", gender === "male" ? "text-sky-600" : "text-pink-500", className)}><title>{gender === "male" ? "ชาย" : "หญิง"}</title></Icon>
