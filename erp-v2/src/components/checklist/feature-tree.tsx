@@ -26,15 +26,17 @@ function Flags({ own, below, small }: { own?: FeatureNode; below?: { pending: nu
 }
 
 /** one node of the tree: a row you can open to read how it works and see its sub-features */
-function NodeView({ n, depth, mode, only }: { n: FeatureNode; depth: number; mode: Mode; only: boolean }) {
+/** `via` = the page of the nearest parent that has one — a Pending / Hold row with no page of its own links there */
+function NodeView({ n, depth, mode, only, via }: { n: FeatureNode; depth: number; mode: Mode; only: boolean; via?: string }) {
   const lang = useUiLang((s) => s.lang)
   if (only && !hasFlag(n)) return null
   const body = !!(n.how || n.c?.length)
+  const href = n.href ?? (n.pending || n.hold ? via : undefined)
   const head = (
     <>
       <span className={cn("min-w-0 text-sm", depth === 0 && "font-medium")}>{trFeature(n.t, lang)}</span>
       <Flags own={n} below={flagsBelow(n)} small />
-      {n.href && <Link href={n.href} onClick={(e) => e.stopPropagation()} aria-label={tx("ไปหน้านี้")} className="text-muted-foreground hover:text-primary"><ArrowUpRightIcon className="size-3.5" /></Link>}
+      {href && <Link href={href} onClick={(e) => e.stopPropagation()} aria-label={tx("ไปหน้านี้")} className="text-muted-foreground hover:text-primary"><ArrowUpRightIcon className="size-3.5" /></Link>}
     </>
   )
   if (!body) {
@@ -50,7 +52,7 @@ function NodeView({ n, depth, mode, only }: { n: FeatureNode; depth: number; mod
         </summary>
         <div className="ml-2 border-l pl-4">
           {n.how && <p className="py-1 text-xs leading-relaxed text-muted-foreground">{trFeature(n.how, lang)}</p>}
-          {n.c && <ul>{n.c.map((c) => <NodeView key={c.t} n={c} depth={depth + 1} mode={mode} only={only} />)}</ul>}
+          {n.c && <ul>{n.c.map((c) => <NodeView key={c.t} n={c} depth={depth + 1} mode={mode} only={only} via={n.href ?? via} />)}</ul>}
         </div>
       </details>
     </li>
@@ -96,7 +98,7 @@ export function FeatureTree() {
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm text-muted-foreground">{FEATURE_LISTS.length} List · {tx("เขียนละเอียด")} {written.length - drafts} · {tx("ตรวจกับโค้ดแล้ว")} {drafts} · Pending {pending} · Hold {hold}</p>
           <span className="ml-auto flex flex-wrap items-center gap-2">
-            <ShowChip label="เฉพาะ Pending / Hold" on={only} onChange={setOnly} />
+            <ShowChip label={`${tx("เฉพาะ")} Pending ${pending} / Hold ${hold}`} on={only} onChange={setOnly} />
             <Button variant="outline" size="sm" onClick={() => pick("all")}>{tx("กางทั้งหมด")}</Button>
             <Button variant="outline" size="sm" onClick={() => pick("none")}>{tx("พับทั้งหมด")}</Button>
           </span>
@@ -116,17 +118,21 @@ export function FeatureTree() {
                 }
                 return (
                   <details key={l.id} id={`f-${l.id}`} open={mode !== "none"} className="group scroll-mt-4 rounded-3xl bg-card px-4 py-3 shadow-sm ring-1 ring-foreground/5">
-                    <summary className="flex cursor-pointer list-none items-center gap-2">
+                    <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 lg:grid lg:grid-cols-[1rem_minmax(0,1fr)_11rem_7.5rem] lg:gap-3">
                       <ChevronRightIcon className="size-4 text-muted-foreground transition-transform group-open:rotate-90" />
-                      <span className="text-base font-semibold">{trFeature(l.label, lang)}</span>
-                      <span className="text-xs text-muted-foreground">{featureCount(l)} {tx("ข้อ")}</span>
+                      <span className="flex min-w-0 items-baseline gap-2">
+                        <span className="truncate text-base font-semibold">{trFeature(l.label, lang)}</span>
+                        <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{featureCount(l)} {tx("ข้อ")}</span>
+                      </span>
+                      <span className="flex flex-wrap items-center gap-1.5 lg:justify-end">
                       {pendingOf(l) > 0 && <Pill tone="amber">Pending {pendingOf(l)}</Pill>}
                       {holdOf(l) > 0 && <Pill tone="blue">Hold {holdOf(l)}</Pill>}
-                      {l.draft && <Pill tone="gray" title={tx("ชื่อฟีเจอร์ทุกข้อถูกตรวจกับโค้ดแล้ว — คำอธิบายยาวยังไม่ได้อ่านเทียบทีละบรรทัด")}>{tx("ตรวจกับโค้ดแล้ว")}</Pill>}
-                      {l.href && <Link href={l.href} onClick={(e) => e.stopPropagation()} className="ml-auto inline-flex items-center gap-0.5 font-mono text-xs text-primary hover:underline">{l.href}<ArrowUpRightIcon className="size-3" /></Link>}
+                      </span>
+                      <span className="ml-auto flex justify-end lg:ml-0">
+                      {l.href && <Link href={l.href} onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-0.5 font-mono text-xs text-primary hover:underline">{l.href}<ArrowUpRightIcon className="size-3" /></Link>}</span>
                     </summary>
                     {l.purpose && <p className="mt-1 pl-6 text-xs text-muted-foreground">{trFeature(l.purpose, lang)}</p>}
-                    <ul className="mt-2">{l.tree.map((n) => <NodeView key={n.t} n={n} depth={0} mode={mode} only={only} />)}</ul>
+                    <ul className="mt-2">{l.tree.map((n) => <NodeView key={n.t} n={n} depth={0} mode={mode} only={only} via={l.href} />)}</ul>
                   </details>
                 )
               })}
