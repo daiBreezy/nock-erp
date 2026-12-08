@@ -1465,4 +1465,11 @@ export const COVERAGE: Record<string, Entry> = {
   "ปิดอยู่": { en: "Off", ja: "オフ" },
   "เพิ่มเติม": { en: "More", ja: "その他" },
   "ฟอร์มนี้ปิดอยู่ — เปิด Active ก่อน รายการนี้ถึงจะถูกใช้": { en: "This form is off — turn Active on for this list to be used", ja: "このフォームはオフです — Activeをオンにするとこのリストが使われます" },
+  "คัดลอกข้อมูลบัญชีทั้งชุด": { en: "Copy the whole account details", ja: "口座情報をすべてコピー" },
+  "คัดลอกทั้งชุด": { en: "Copy all", ja: "すべてコピー" },
+  "ไม่มีช่วงที่เปิดอยู่": { en: "None in use", ja: "使用中なし" },
+  "ช่วงที่ปิดใช้": { en: "Switched off", ja: "オフの期間" },
+  "ซ่อน": { en: "Hide", ja: "隠す" },
+  "ปิดใช้อีก {0} ช่วง": { en: "{0} more switched off", ja: "ほか{0}件オフ" },
+  "+อีก {0} ช่วง": { en: "+{0} more", ja: "ほか{0}件" },
 }

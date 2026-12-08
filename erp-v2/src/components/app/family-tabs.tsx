@@ -68,7 +68,7 @@ export function FamilyNotesTab({ kids }: { kids: Student[] }) {
 export type InfoRow = {
   icon: React.ElementType; label: string; value: React.ReactNode
   /** owner 2026-12-08: shown on hover at the row's end — copy this text, or open a map link in a new tab */
-  action?: { kind: "copy"; text: string } | { kind: "map"; url: string; /** clicking the text copies this */ text?: string }
+  action?: { kind: "copy"; text: string; /** clicking the text still copies, but no icon on this row (one button elsewhere copies the set) */ noIcon?: boolean } | { kind: "map"; url: string; /** clicking the text copies this */ text?: string }
 }
 /** `lg` = a page you skim (text-sm, 16px icons) instead of a side panel · `one` = always one column */
 const copyOf = (r: InfoRow) => (r.action?.kind === "copy" ? r.action.text : r.action?.kind === "map" ? r.action.text : undefined)
@@ -87,7 +87,7 @@ export function InfoGrid({ rows, className, lg, one }: { rows: InfoRow[]; classN
               onKeyDown={copyOf(r) ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); copyText(copyOf(r)!, "คัดลอกแล้ว") } } : undefined}
               className={cn("min-w-0 truncate", !r.action && "flex-1", copyOf(r) && "cursor-copy rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/40", lg ? "text-foreground" : "text-foreground/75")}>{r.value}</dd>
             {/* fixed slot, always rendered, so the row never shifts when the icon appears */}
-            {r.action && (
+            {r.action && !(r.action.kind === "copy" && r.action.noIcon) && (
               <span className="grid size-6 shrink-0 place-items-center">
                 {r.action.kind === "copy"
                   ? <Button type="button" size="icon-xs" variant="ghost" className={hoverIcon} aria-label={`${tx("คัดลอก")} ${r.label}`} title={tx("คัดลอก")} onClick={() => copyText((r.action as { text: string }).text, "คัดลอกแล้ว")}><CopyIcon /></Button>

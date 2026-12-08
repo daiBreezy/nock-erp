@@ -10,10 +10,14 @@ import { NativeSelect } from "@/components/app/native-select"
 import { Field } from "@/components/app/student-form"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
+import { useNow } from "@/lib/hooks"
+import { SpanTip } from "@/components/app/span-tip"
+import { fmtSpan } from "@/lib/span"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { ROLE_LABEL, staffInBranch } from "@/domain/rules/permissions"
-import { fmtMoney, TH_DAYS_FULL } from "@/domain/dates"
+import { fmtMoney, TH_DAYS_FULL, toDateStr, fmtDate, daysBetween } from "@/domain/dates"
 import { branchHasBus, KNOWN_PROVINCES } from "@/domain/rules/settings"
 import type { Branch } from "@/domain/types"
 import { uid } from "@/data/seed"
@@ -107,12 +111,22 @@ function BranchInfoForm({ branch, onDone }: { branch: Branch; onDone: () => void
  */
 export function BranchInfoTab({ branch, onJump }: { branch: Branch; onJump: (tab: string) => void }) {
   const [editing, setEditing] = useState(false)
+  const now = useNow()
   const staff = useStore((s) => s.staff)
   if (editing) return <BranchInfoForm branch={branch} onDone={() => setEditing(false)} />
   const b = branch
   const people = staff.filter((x) => x.active && staffInBranch(x, b.id))
   const mapUrl = b.location ? `https://www.google.com/maps/search/?api=1&query=${b.location.lat},${b.location.lng}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address ?? "")}`
   const bankText = [[b.bankAccount.bank, b.bankAccount.branchName].filter(Boolean).join(" · "), b.bankAccount.number, b.bankAccount.name].filter(Boolean).join("\n")
+  // owner 2026-12-08: only the periods in use are named; the switched-off ones fold into "ปิดใช้อีก N ช่วง"
+  // owner 2026-12-08: sorted by date only (owner: nearest first, switched on or off): running → next coming → latest past; the first one is named on the card; the rest fold into a hover
+  const todayS = toDateStr(now)
+  const rank = (p: Branch["specialPeriods"][number]) => (p.from <= todayS && todayS <= p.to ? 0 : p.from > todayS ? 1 : 2)
+  const sortedPeriods = [...b.specialPeriods].sort((x, y) => rank(x) - rank(y) || (rank(x) === 2 ? y.to.localeCompare(x.to) : x.from.localeCompare(y.from)))
+  // plain (non-hover) countdown for the popup rows — a hover card inside a hover card gets messy
+  const countdownText = (p: Branch["specialPeriods"][number]) => (p.to < todayS ? "" : p.from <= todayS ? tx("กำลังอยู่ในช่วงนี้") : tx("เริ่มอีก {0}", [fmtSpan(daysBetween(todayS, p.from))]))
+  const headPeriod = sortedPeriods[0]
+  const restPeriods = sortedPeriods.slice(1)
   // consecutive days with the same hours read as one line: "จันทร์–ศุกร์ 10:00–19:00" (owner 2026-12-08)
   const hourRuns = ([1, 2, 3, 4, 5, 6, 0] as const).reduce<{ days: number[]; text: string | null }[]>((acc, d) => {
     const h = b.hours[d]
@@ -142,13 +156,17 @@ export function BranchInfoTab({ branch, onJump }: { branch: Branch; onJump: (tab
       </SettingsCard>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <SettingsCard title={tx("บัญชีธนาคาร")} action={edit("bank")}>
+        <SettingsCard title={tx("บัญชีธนาคาร")} action={<span className="flex items-center gap-1">
+          {/* owner 2026-12-08: ONE copy button for the whole account (bank · number · name) */}
+          {bankText && <Button size="icon-xs" variant="ghost" aria-label={tx("คัดลอกข้อมูลบัญชีทั้งชุด")} title={tx("คัดลอกทั้งชุด")} onClick={() => { navigator.clipboard?.writeText(bankText).catch(() => undefined); report({ ok: true, value: undefined }, tx("คัดลอกแล้ว")) }}><CopyIcon /></Button>}
+          {edit("bank")}
+        </span>}>
           <div className="flex items-start gap-4">
             <QrThumb src={b.bankAccount.qrImage} alt="Bank QR" />
             <InfoGrid lg one className="min-w-0 flex-1" rows={[
-              { icon: LandmarkIcon, label: tx("ธนาคาร"), value: [b.bankAccount.bank, b.bankAccount.branchName].filter(Boolean).join(" · ") || <NotSet what="ธนาคาร" />, action: bankText ? { kind: "copy", text: bankText } : undefined },
-              { icon: HashIcon, label: tx("เลขบัญชี"), value: <span className="tabular-nums">{b.bankAccount.number || <NotSet what="เลขบัญชี" />}</span>, action: bankText ? { kind: "copy", text: bankText } : undefined },
-              { icon: UserRoundIcon, label: tx("ชื่อบัญชี"), value: b.bankAccount.name || <NotSet what="ชื่อบัญชี" />, action: bankText ? { kind: "copy", text: bankText } : undefined },
+              { icon: LandmarkIcon, label: tx("ธนาคาร"), value: [b.bankAccount.bank, b.bankAccount.branchName].filter(Boolean).join(" · ") || <NotSet what="ธนาคาร" />, action: bankText ? { kind: "copy", text: bankText, noIcon: true } : undefined },
+              { icon: HashIcon, label: tx("เลขบัญชี"), value: <span className="tabular-nums">{b.bankAccount.number || <NotSet what="เลขบัญชี" />}</span>, action: bankText ? { kind: "copy", text: bankText, noIcon: true } : undefined },
+              { icon: UserRoundIcon, label: tx("ชื่อบัญชี"), value: b.bankAccount.name || <NotSet what="ชื่อบัญชี" />, action: bankText ? { kind: "copy", text: bankText, noIcon: true } : undefined },
             ]} />
           </div>
         </SettingsCard>
@@ -165,7 +183,34 @@ export function BranchInfoTab({ branch, onJump }: { branch: Branch; onJump: (tab
         <SettingsCard title={tx("เวลาเปิด-ปิด & วันหยุด")} action={edit("scheduling")}>
           <InfoGrid lg one rows={[
             ...hourRuns.map((r) => ({ icon: ClockIcon, label: tx("เวลาเปิด-ปิด"), value: <span className="flex justify-between gap-3"><span>{r.label}</span><span className={cn("tabular-nums", !r.text && "text-muted-foreground")}>{r.text ?? tx("ปิด")}</span></span> })),
-            ...(b.specialPeriods.length ? [{ icon: SunIcon, label: tx("ช่วงเวลาพิเศษ ({0})", [b.specialPeriods.length]), value: <span className="whitespace-normal">{b.specialPeriods.map((p, k) => <span key={p.id}>{k > 0 && ", "}<span className={cn(!p.active && "text-muted-foreground line-through")}>{p.name}</span></span>)}</span> }] : []),
+            ...(headPeriod ? [{ icon: SunIcon, label: tx("ช่วงเวลาพิเศษ ({0})", [b.specialPeriods.length]), value: (
+              <span className="flex items-center justify-between gap-3">
+                <span className="min-w-0 truncate">
+                  <span>{headPeriod.name}</span>
+                  {restPeriods.length > 0 && (
+                    <HoverCard>
+                      <HoverCardTrigger render={<span className="ml-2 cursor-default text-muted-foreground underline decoration-dotted underline-offset-4" />}>{tx("+อีก {0} ช่วง", [restPeriods.length])}</HoverCardTrigger>
+                      <HoverCardContent align="start" className="grid w-max max-w-[min(34rem,90vw)] grid-cols-[minmax(7rem,auto)_auto_auto_auto_auto_3.5rem] items-center gap-x-2.5 gap-y-1.5 px-4 py-3 text-sm">
+                        {sortedPeriods.map((p) => (
+                          <span key={p.id} className="col-span-6 grid grid-cols-subgrid items-center">
+                            <span className="mr-2.5 truncate font-medium">{p.name}</span>
+                            <span className="text-right tabular-nums">{fmtDate(p.from, { year: true })}</span>
+                            <span className="text-center">–</span>
+                            <span className="text-right tabular-nums">{fmtDate(p.to, { year: true })}</span>
+                            <span className="ml-2.5 text-xs tabular-nums">{countdownText(p)}</span>
+                            <span className="ml-2.5 text-right text-xs text-muted-foreground">{!p.active && tx("ปิดอยู่")}</span>
+                          </span>
+                        ))}
+                      </HoverCardContent>
+                    </HoverCard>
+                  )}
+                </span>
+                <span className="flex shrink-0 items-center gap-2 tabular-nums">
+                  {headPeriod.to >= todayS && <span className="text-xs text-muted-foreground">{headPeriod.from <= todayS ? tx("กำลังอยู่ในช่วงนี้") : <SpanTip days={daysBetween(todayS, headPeriod.from)} phrase="เริ่มอีก {0}" date={headPeriod.from} />}</span>}
+                  {!headPeriod.active && <span className="text-xs text-muted-foreground">{tx("ปิดอยู่")}</span>}
+                  <span>{fmtDate(headPeriod.from, { year: true })} – {fmtDate(headPeriod.to, { year: true })}</span>
+                </span>
+              </span>) }] : []),
           ]} />
         </SettingsCard>
         <SettingsCard title={tx("วิชา ระดับชั้น & แพ็กเกจ")} action={edit("catalog")}>
