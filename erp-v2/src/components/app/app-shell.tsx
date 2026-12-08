@@ -15,7 +15,6 @@ import { ArrowLeftRightIcon, BellIcon, CheckIcon, ChevronDownIcon, ChevronRightI
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { branchShort, englishNameOf, nm, tx, UI_LANGS, useT, useUiLang } from "@/lib/i18n"
-import { BUSINESS_SHORT } from "@/domain/rules/reports"
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarSeparator,
   SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
@@ -33,6 +32,7 @@ import { can, inBranch, ROLE_LABEL, type Permission } from "@/domain/rules/permi
 import { useStore } from "@/store/store"
 import { cn } from "@/lib/utils"
 import { LeadSheet } from "@/components/crm/lead-sheet"
+import { BranchTitle } from "./branch-title"
 import { Pill, ROLE_TONE } from "./badges"
 import { CustomerPicker } from "./customer-picker"
 import { StudentSheet } from "./student-sheet"
@@ -369,9 +369,8 @@ function UserCard() {
                         <li key={b.id}>
                           <Button variant="row" size="inline" type="button" onClick={() => { setBranch(b.id); setOpen(false) }}
                             className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted", b.id === branchId && "bg-primary/10 font-medium text-primary")}>
-                            <span className="min-w-0 flex-1 break-words">{BUSINESS_SHORT[b.brand]} · {nm(b.name)}</span>
+                            <BranchTitle b={b} className="min-w-0 flex-1 break-words" />
                             {!b.active && <Pill className="px-1 py-0 text-2xs">{t("ปิด")}</Pill>}
-                            <span className="text-2xs text-muted-foreground">{b.code}</span>
                             <CheckIcon className={cn("size-4", b.id !== branchId && "invisible")} />
                           </Button>
                         </li>

@@ -6,6 +6,12 @@ import type { Entry } from "./index"
  * counts as translated only when no Thai letter is left. Reports first, then the other pages.
  */
 export const GAPS: Record<string, Entry> = {
+  "พนักงาน": { en: "Staff", ja: "スタッフ" },
+  "วันที่เปิดทำการต่อสัปดาห์": { en: "Open days per week", ja: "週の営業日数" },
+  "นักเรียนที่กำลังเรียน": { en: "Students studying now", ja: "在籍中の生徒" },
+  "ผู้จัดการ (MGR)": { en: "Managers (MGR)", ja: "マネージャー (MGR)" },
+  "ผู้จัดการเขต (AMGR)": { en: "Area managers (AMGR)", ja: "エリアマネージャー (AMGR)" },
+  "คลาสต่อสัปดาห์": { en: "Classes per week", ja: "週のクラス数" },
   "ผู้ปกครองตอบแล้ว — รอตรวจ": { en: "The parent answered — waiting to be checked", ja: "保護者が回答済み — 確認待ち" },
   "ระยะทางรวม {0} กม.": { en: "Total distance {0} km", ja: "総距離 {0} km" },
   // ---- Reports

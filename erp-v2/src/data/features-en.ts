@@ -2,6 +2,14 @@
 // value = its English. A missing key shows the Thai text; features-en.test.ts fails when a Thai text has no English here.
 
 export const FEATURE_EN: Record<string, string> = {
+  "รายชื่อสาขา (2026-12-08)": "Branch list (2026-12-08)",
+  "แบ่ง 2 ฝั่ง BKK ซ้าย · CBR ขวา (จอแคบเรียงบนลงล่าง) · แถว = โลโก้แบรนด์ (Nock / Li) + ชื่อ LIS・TL・ชื่อเต็ม (ชื่อเต็มตัวบางสีจาง) + ที่อยู่": "Two sides: BKK left · CBR right (stacked on a narrow screen) · a row = brand logo (Nock / Li) + the title LIS・TL・full name (the full name light and faded) + address",
+  "บรรทัดล่างสุด: ไอคอนเล็กสีจาง 5 ช่อง ตำแหน่งตรงกันทุกแถว — วันเปิด/สัปดาห์ · ช่วงพิเศษ · นักเรียนที่เรียนอยู่ · พนักงาน (รวมครู/แอดมิน/MGR/AMGR) · คลาส/สัปดาห์ · Hover = คำอธิบาย + แยกตำแหน่งพนักงาน": "Last line: 5 small faded icons, aligned on every row — open days/week · special periods · students studying · staff (teachers/admins/MGR/AMGR) · classes/week · hover = the words + the staff split by role",
+  "ตัวเลือกสาขาที่มุมซ้ายล่างใช้ชื่อรูปแบบเดียวกัน (BranchTitle · components/app/branch-title.tsx) ไม่มีโลโก้": "The branch picker at the bottom left uses the same title (BranchTitle · components/app/branch-title.tsx), without the logo",
+  "คอลัมน์ครู (2026-12-08)": "Teacher column (2026-12-08)",
+  "รูปครู = PersonAvatar (รูปที่อัปโหลด หรือการ์ตูนจางจาก id) แทนตัวอักษรย่อ": "Teacher picture = PersonAvatar (the uploaded photo, or a faded cartoon made from the id) instead of an initial",
+  "ครูร่วมซ้อนกัน ครูหลักอยู่บนสุด": "Co-teachers overlap, the main teacher on top",
+  "ยังไม่มีครู = วงกลมเทา ?": "No teacher yet = a grey circle with ?",
   "นักเรียนเดิม (ชื่อตรงกันในครอบครัว) ไม่ถูกเขียนทับ — แต่โรงเรียนเป้าหมายที่กรอกใหม่จะแทนของเดิม": "An existing student (same name in the family) is not overwritten — but the target schools entered now replace the ones on file",
   "เพิ่มใบอื่นเข้าใบเสร็จที่ออกไปแล้ว — Admin เลือกกี่เดือนก็ได้ (ปุ่ม เพิ่มใบอื่นเข้าใบเสร็จ ในขั้นตอนใบเสร็จ)": "Add other invoices to a receipt already issued — the admin picks any months (button \"Add other invoices to this receipt\" in the receipt step)",
   "Refund: Hourly ใช้ ÷ คาบ · Monthly/Weekly ใช้สัปดาห์ที่เหลือ (3+ = 100% · 2 = 60% · 1 = 30%) นับจากวันหยุดเรียน": "Refund: Hourly = ÷ sessions · Monthly/Weekly = weeks left (3+ = 100% · 2 = 60% · 1 = 30%) counted from the stop date",
