@@ -2,8 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowUpRightIcon, ChevronRightIcon, MinusIcon } from "lucide-react"
-import { Pill } from "@/components/app/badges"
+import { ArrowUpRightIcon, ChevronRightIcon, CirclePauseIcon, ClockIcon, MinusIcon } from "lucide-react"
 import { ShowChip } from "@/components/app/page-layout"
 import { Button } from "@/components/ui/button"
 import { FEATURE_GROUPS, FEATURE_LISTS, featureCount, flagsBelow, hasFlag, holdOf, pendingOf, type FeatureNode } from "@/data/features"
@@ -13,40 +12,53 @@ import { cn } from "@/lib/utils"
 
 type Mode = "default" | "all" | "none"
 
-/** Pending / Hold pills: a node's own status in full, and — on a row that is folded — how many sit inside it */
-function Flags({ own, below, small }: { own?: FeatureNode; below?: { pending: number; hold: number }; small?: boolean }) {
+/** Pending (clock) / Hold (pause) as an icon — with a count when it stands for several (a List row, or a folded row) */
+function Status({ kind, n }: { kind: "pending" | "hold"; n?: number }) {
+  const Icon = kind === "pending" ? ClockIcon : CirclePauseIcon
+  const name = kind === "pending" ? "Pending" : "Hold"
+  return (
+    <span title={n ? `${name} ${n}` : name} aria-label={n ? `${name} ${n}` : name}
+      className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums", kind === "pending" ? "bg-warning-soft text-warning-ink" : "bg-info-soft text-info-ink")}>
+      <Icon className="size-3.5" />{n ? n : null}
+    </span>
+  )
+}
+
+/** a node's own status, and — on a row that is folded — how many sit inside it */
+function Flags({ own, below }: { own?: FeatureNode; below?: { pending: number; hold: number } }) {
   return (
     <>
-      {own?.pending && <Pill tone="amber">Pending</Pill>}
-      {own?.hold && <Pill tone="blue">Hold</Pill>}
-      {!!below?.pending && <span className={cn("rounded-full bg-warning-soft px-1.5 text-warning-ink tabular-nums", small ? "text-2xs" : "text-xs font-medium")} title={tx("ข้างในมี Pending")}>Pending {below.pending}</span>}
-      {!!below?.hold && <span className={cn("rounded-full bg-info-soft px-1.5 text-info-ink tabular-nums", small ? "text-2xs" : "text-xs font-medium")} title={tx("ข้างในมี Hold")}>Hold {below.hold}</span>}
+      {own?.pending && <Status kind="pending" />}
+      {own?.hold && <Status kind="hold" />}
+      {!!below?.pending && <Status kind="pending" n={below.pending} />}
+      {!!below?.hold && <Status kind="hold" n={below.hold} />}
     </>
   )
 }
 
-/** one node of the tree: a row you can open to read how it works and see its sub-features */
 /** `via` = the page of the nearest parent that has one — a Pending / Hold row with no page of its own links there */
 function NodeView({ n, depth, mode, only, via }: { n: FeatureNode; depth: number; mode: Mode; only: boolean; via?: string }) {
   const lang = useUiLang((s) => s.lang)
   if (only && !hasFlag(n)) return null
   const body = !!(n.how || n.c?.length)
   const href = n.href ?? (n.pending || n.hold ? via : undefined)
+  // same columns as a List row: name | status (right) | link (right) — so every level lines up
+  const ROW = "flex flex-wrap items-center gap-2 lg:grid lg:grid-cols-[1rem_minmax(0,1fr)_6rem_1rem] lg:gap-3"
   const head = (
     <>
       <span className={cn("min-w-0 text-sm", depth === 0 && "font-medium")}>{trFeature(n.t, lang)}</span>
-      <Flags own={n} below={flagsBelow(n)} small />
-      {href && <Link href={href} onClick={(e) => e.stopPropagation()} aria-label={tx("ไปหน้านี้")} className="text-muted-foreground hover:text-primary"><ArrowUpRightIcon className="size-3.5" /></Link>}
+      <span className="flex flex-wrap items-center gap-1.5 lg:justify-end"><Flags own={n} below={flagsBelow(n)} /></span>
+      <span className="ml-auto flex justify-end lg:ml-0">{href && <Link href={href} onClick={(e) => e.stopPropagation()} aria-label={tx("ไปหน้านี้")} className="text-muted-foreground hover:text-primary"><ArrowUpRightIcon className="size-3.5" /></Link>}</span>
     </>
   )
   if (!body) {
-    return <li className="flex items-center gap-2 py-1 pl-6">{<MinusIcon className="size-3 shrink-0 text-muted-foreground/60" />}{head}</li>
+    return <li className={cn(ROW, "py-1 pl-6")}><MinusIcon className="size-3 shrink-0 text-muted-foreground/60" />{head}</li>
   }
   const open = mode === "all" || (mode === "default" && depth === 0) || (only && hasFlag(n))
   return (
     <li>
       <details className="group" open={open}>
-        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg py-1 hover:bg-muted/50">
+        <summary className={cn(ROW, "cursor-pointer list-none rounded-lg py-1 hover:bg-muted/50")}>
           <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
           {head}
         </summary>
@@ -67,25 +79,28 @@ export function FeatureTree() {
   const lang = useUiLang((s) => s.lang)
   const [mode, setMode] = useState<Mode>("none")
   const [ver, setVer] = useState(0)
-  const [only, setOnly] = useState(false)
+  // owner 2026-12-08: opens on "only Pending / Hold" — the tree is mostly for seeing what is still open
+  const [only, setOnly] = useState(true)
   const pick = (m: Mode) => { setMode(m); setVer((v) => v + 1) }
   const written = FEATURE_LISTS.filter((l) => l.tree)
   const drafts = FEATURE_LISTS.filter((l) => l.draft).length
   const pending = FEATURE_LISTS.reduce((a, l) => a + pendingOf(l), 0)
   const hold = FEATURE_LISTS.reduce((a, l) => a + holdOf(l), 0)
+  /** the contents (left) and the cards (right) follow the same filter: only Lists that still have Pending / Hold when it is on */
+  const listsOf = (g: string) => FEATURE_LISTS.filter((l) => l.group === g && (!only || pendingOf(l) + holdOf(l) > 0))
   return (
     <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
       <nav aria-label={tx("สารบัญ")} className="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto">
-        {FEATURE_GROUPS.map((g) => (
-          <div key={g} className="mb-2">
+        {FEATURE_GROUPS.filter((g) => listsOf(g).length).map((g) => (
+          <div key={g} className="mt-2 border-t pt-2 first:mt-0 first:border-t-0 first:pt-0">
             <p className="px-3 py-1 text-2xs font-semibold tracking-wide text-muted-foreground uppercase">{tx(g)}</p>
             <ul>
-              {FEATURE_LISTS.filter((l) => l.group === g).map((l) => (
+              {listsOf(g).map((l) => (
                 <li key={l.id}>
                   <a href={`#f-${l.id}`} className={cn("flex items-center gap-2 rounded-xl px-3 py-1 text-sm hover:bg-muted", !l.tree && "text-muted-foreground/70")}>
                     <span className="min-w-0 flex-1 truncate">{trFeature(l.label, lang)}</span>
-                    {pendingOf(l) > 0 && <span className="rounded-full bg-warning-soft px-1.5 text-xs font-medium text-warning-ink tabular-nums" title="Pending">{pendingOf(l)}</span>}
-                    {holdOf(l) > 0 && <span className="rounded-full bg-info-soft px-1.5 text-xs font-medium text-info-ink tabular-nums" title="Hold">{holdOf(l)}</span>}
+                    {pendingOf(l) > 0 && <Status kind="pending" n={pendingOf(l)} />}
+                    {holdOf(l) > 0 && <Status kind="hold" n={holdOf(l)} />}
                     {pendingOf(l) + holdOf(l) === 0 && l.tree && <span className="text-xs text-muted-foreground">✓</span>}
                   </a>
                 </li>
@@ -104,11 +119,10 @@ export function FeatureTree() {
           </span>
         </div>
         <div key={ver} className="space-y-3">
-          {FEATURE_GROUPS.map((g) => (
+          {FEATURE_GROUPS.filter((g) => listsOf(g).length).map((g) => (
             <section key={g} className="space-y-2">
               <h2 className="pt-2 text-sm font-semibold text-muted-foreground">{tx(g)}</h2>
-              {FEATURE_LISTS.filter((l) => l.group === g).map((l) => {
-                if (only && pendingOf(l) + holdOf(l) === 0) return null
+              {listsOf(g).map((l) => {
                 if (!l.tree) {
                   return (
                     <div key={l.id} id={`f-${l.id}`} className="flex items-center gap-2 rounded-3xl bg-card/60 px-4 py-3 text-sm text-muted-foreground ring-1 ring-foreground/5">
@@ -118,18 +132,18 @@ export function FeatureTree() {
                 }
                 return (
                   <details key={l.id} id={`f-${l.id}`} open={mode !== "none"} className="group scroll-mt-4 rounded-3xl bg-card px-4 py-3 shadow-sm ring-1 ring-foreground/5">
-                    <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 lg:grid lg:grid-cols-[1rem_minmax(0,1fr)_11rem_7.5rem] lg:gap-3">
+                    <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 lg:grid lg:grid-cols-[1rem_minmax(0,1fr)_6rem_1rem] lg:gap-3">
                       <ChevronRightIcon className="size-4 text-muted-foreground transition-transform group-open:rotate-90" />
                       <span className="flex min-w-0 items-baseline gap-2">
                         <span className="truncate text-base font-semibold">{trFeature(l.label, lang)}</span>
                         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{featureCount(l)} {tx("ข้อ")}</span>
                       </span>
                       <span className="flex flex-wrap items-center gap-1.5 lg:justify-end">
-                      {pendingOf(l) > 0 && <Pill tone="amber">Pending {pendingOf(l)}</Pill>}
-                      {holdOf(l) > 0 && <Pill tone="blue">Hold {holdOf(l)}</Pill>}
+                      {pendingOf(l) > 0 && <Status kind="pending" n={pendingOf(l)} />}
+                      {holdOf(l) > 0 && <Status kind="hold" n={holdOf(l)} />}
                       </span>
                       <span className="ml-auto flex justify-end lg:ml-0">
-                      {l.href && <Link href={l.href} onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-0.5 font-mono text-xs text-primary hover:underline">{l.href}<ArrowUpRightIcon className="size-3" /></Link>}</span>
+                      {l.href && <Link href={l.href} onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-0.5 text-primary hover:text-primary/70" title={l.href} aria-label={l.href}><ArrowUpRightIcon className="size-3.5" /></Link>}</span>
                     </summary>
                     {l.purpose && <p className="mt-1 pl-6 text-xs text-muted-foreground">{trFeature(l.purpose, lang)}</p>}
                     <ul className="mt-2">{l.tree.map((n) => <NodeView key={n.t} n={n} depth={0} mode={mode} only={only} via={l.href} />)}</ul>
