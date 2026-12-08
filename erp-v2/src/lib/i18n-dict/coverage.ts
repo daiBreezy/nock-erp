@@ -1461,4 +1461,8 @@ export const COVERAGE: Record<string, Entry> = {
   "เปิดแผนที่": { en: "Open map", ja: "地図を開く" },
   "คัดลอกแล้ว": { en: "Copied", ja: "コピーしました" },
   "คลิกเพื่อคัดลอก": { en: "Click to copy", ja: "クリックでコピー" },
+  "ตัวอย่างฟอร์ม": { en: "Form preview", ja: "フォームのプレビュー" },
+  "ปิดอยู่": { en: "Off", ja: "オフ" },
+  "เพิ่มเติม": { en: "More", ja: "その他" },
+  "ฟอร์มนี้ปิดอยู่ — เปิด Active ก่อน รายการนี้ถึงจะถูกใช้": { en: "This form is off — turn Active on for this list to be used", ja: "このフォームはオフです — Activeをオンにするとこのリストが使われます" },
 }

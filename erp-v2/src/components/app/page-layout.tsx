@@ -9,6 +9,7 @@
 import { Children, Fragment, isValidElement, type ReactNode } from "react"
 import { KpiGroup } from "@/components/app/kpi"
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, SearchIcon } from "lucide-react"
+import Link from "next/link"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { DateRangePicker } from "@/components/app/date-range-picker"
@@ -21,14 +22,17 @@ export function Page({ children, className }: { children: React.ReactNode; class
   return <div className={cn("mx-auto max-w-7xl space-y-4", className)}>{children}</div>
 }
 
-export function PageHeader({ title, description, actions }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode }) {
+export function PageHeader({ title, description, actions, back }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode
+  /** owner 2026-12-08: a detail page's way back — an icon button at the start of the header row (label = hover) */
+  back?: { href: string; label: string } }) {
   return (
     <div className="flex flex-wrap items-end gap-3">
+      {back && <Button size="icon" variant="outline" className="shrink-0 self-center rounded-full" aria-label={back.label} title={back.label} nativeButton={false} render={<Link href={back.href} />}><ChevronLeftIcon /></Button>}
       <div className="min-w-0">
         <h1 className="text-xl font-semibold">{title}</h1>
         {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
       </div>
-      {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className={cn("ml-auto flex flex-wrap items-center gap-2", back && "self-center")}>{actions}</div>}
     </div>
   )
 }

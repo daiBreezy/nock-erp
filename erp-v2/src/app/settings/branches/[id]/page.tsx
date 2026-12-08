@@ -6,7 +6,7 @@ import { useQueryState } from "@/lib/hooks"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import {
-  BookOpenIcon, BuildingIcon, ChevronLeftIcon, ClockIcon, LandmarkIcon, MessageCircleIcon,
+  BookOpenIcon, BuildingIcon, ClockIcon, LandmarkIcon, MessageCircleIcon,
   FileTextIcon, PackageIcon, PowerIcon, PowerOffIcon, TagIcon, WalletIcon,
 } from "lucide-react"
 import { Segmented } from "@/components/app/page-layout"
@@ -73,9 +73,8 @@ export default function BranchSettingsPage() {
   return (
     <Page className="pb-16">
       <div className="space-y-1">
-        <Link href="/settings" className="flex items-center gap-1 text-xs text-muted-foreground hover:underline"><ChevronLeftIcon className="size-3.5" />  {tx("กลับไปรายชื่อสาขา")}</Link>
         {/* owner 2026-10-13: the branch status sits on the header line, not in its own bar */}
-        <PageHeader
+        <PageHeader back={{ href: "/settings", label: tx("กลับไปรายชื่อสาขา") }}
           title={<span className="flex flex-wrap items-center gap-2">{branchShort(branch)} <span className="text-sm font-normal text-muted-foreground">{branch.code}</span> <Pill tone={branch.active ? "green" : "gray"}>{branch.active ? tx("เปิดอยู่") : tx("ปิดแล้ว")}</Pill></span>}
           description={branch.address || tx("ยังไม่มีที่อยู่")}
           actions={full && <>

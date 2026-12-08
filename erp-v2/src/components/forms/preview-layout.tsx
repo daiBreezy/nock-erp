@@ -6,13 +6,15 @@
 import { RotateCwIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-export function PreviewLayout({ picker, controls, onRestart, phone, info }: {
+export function PreviewLayout({ picker, controls, onRestart, phone, info, bare }: {
   picker: React.ReactNode
   /** extra controls after the picker (language, brand, open in a new tab) */
   controls?: React.ReactNode
   onRestart: () => void
   phone: React.ReactNode
   info: React.ReactNode
+  /** owner 2026-12-08: the info side without the card frame (still scrolls on its own) */
+  bare?: boolean
 }) {
   return (
     <div className="space-y-4">
@@ -21,9 +23,9 @@ export function PreviewLayout({ picker, controls, onRestart, phone, info }: {
         {controls}
         <Button variant="outline" onClick={onRestart}><RotateCwIcon /> เริ่มใหม่</Button>
       </div>
-      <div className="grid items-start gap-4 lg:grid-cols-[390px_1fr]">
+      <div className={bare ? "grid items-start gap-8 lg:grid-cols-2" : "grid items-start gap-4 lg:grid-cols-[390px_1fr]"}>
         <div className="mx-auto h-190 w-97.5 max-w-full overflow-hidden rounded-[2.5rem] border-8 border-zinc-800 bg-zinc-800 shadow-xl">{phone}</div>
-        <section className="h-190 max-h-190 space-y-4 overflow-y-auto rounded-3xl bg-card p-5 shadow-sm ring-1 ring-foreground/10">{info}</section>
+        <section className={bare ? "h-190 max-h-190 space-y-6 overflow-y-auto pr-2" : "h-190 max-h-190 space-y-4 overflow-y-auto rounded-3xl bg-card p-5 shadow-sm ring-1 ring-foreground/10"}>{info}</section>
       </div>
     </div>
   )
