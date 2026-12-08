@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { DEV_KIND_ICON } from "./dev-kind-icon"
 import { ChipOverflow } from "@/components/app/chip-overflow"
+import { nm } from "@/lib/i18n"
 
 const STATUS_TONE: Record<DevTicketStatus, Tone> = { new: STATUS.todo, in_progress: STATUS.waiting, done: STATUS.done, wont_do: STATUS.idle, on_hold: STATUS.idle }
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })
@@ -141,7 +142,7 @@ function CreateTicketPanel({ onSent }: { onSent: (id: ID) => void }) {
     <>
       <SheetHeader className="shrink-0 border-b pb-3">
         <SheetTitle className="flex items-center gap-1.5 text-lg">ส่งเรื่องถึง Dev<InfoTip text="ทีมพัฒนาตอบกลับในเรื่องนี้ — คุณได้แจ้งเตือนทุกครั้งที่มีความคืบหน้า · เรื่องที่ส่งเห็นเฉพาะคุณกับ Developer" /></SheetTitle>
-        <SheetDescription>ส่งในนาม {me.nickname} · {me.roles.map((r) => ROLE_LABEL[r]).join(", ")} · สาขา{branch?.name}</SheetDescription>
+        <SheetDescription>ส่งในนาม {nm(me.nickname)} · {me.roles.map((r) => ROLE_LABEL[r]).join(", ")} · สาขา{nm(branch?.name)}</SheetDescription>
       </SheetHeader>
       <PanelBody>
         <Field label="ประเภท">
@@ -204,7 +205,7 @@ function TicketPanel({ id }: { id: ID }) {
       </SheetHeader>
       <PanelBody>
         <MetaGrid rows={[
-          ["แจ้งโดย", <><b>{who(t.by)?.nickname}</b>{t.roles.map((r) => <RoleChip key={r} role={r} />)}</>],
+          ["แจ้งโดย", <><b>{nm(who(t.by)?.nickname)}</b>{t.roles.map((r) => <RoleChip key={r} role={r} />)}</>],
           ["สาขา", branches.find((b) => b.id === t.branchId)?.name ?? "—"],
           ["วันที่", `${fmtDate(toDateStr(new Date(t.at)), { weekday: true, year: true })} · ${timeOf(t.at)} น.`],
           ["Part", <>{t.locations.map((l) => <span key={l} className="rounded-full bg-background px-2 py-0.5 text-xs ring-1 ring-foreground/10">{locationLabel(l)}</span>)}</>],
@@ -221,7 +222,7 @@ function TicketPanel({ id }: { id: ID }) {
             const fromDev = who(m.by)?.roles.includes("developer")
             return (
               <div key={m.id} className={cn("max-w-[85%] space-y-1.5 rounded-2xl p-3 text-sm", fromDev ? "bg-info-soft/60 ring-1 ring-info/30" : "ml-auto bg-muted")}>
-                <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"><b className="text-foreground">{who(m.by)?.nickname}</b>{fromDev && <RoleChip role="developer" />}<span>{fmtDate(toDateStr(new Date(m.at)))} {timeOf(m.at)} น.</span>{m.status && <Pill tone={STATUS_TONE[m.status]}>→ {DEV_STATUS_LABEL[m.status]}</Pill>}</p>
+                <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"><b className="text-foreground">{nm(who(m.by)?.nickname)}</b>{fromDev && <RoleChip role="developer" />}<span>{fmtDate(toDateStr(new Date(m.at)))} {timeOf(m.at)} น.</span>{m.status && <Pill tone={STATUS_TONE[m.status]}>→ {DEV_STATUS_LABEL[m.status]}</Pill>}</p>
                 {m.text && <p className="whitespace-pre-line">{m.text}</p>}
                 <ImageGallery images={m.images} size="sm" />
               </div>

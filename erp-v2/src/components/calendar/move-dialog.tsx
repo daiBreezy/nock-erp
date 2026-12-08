@@ -12,6 +12,7 @@ import { report } from "@/lib/feedback"
 import { useBranch, useLookup, useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 /** Asked after every drag & drop: this session only, or this and all following sessions of the class. */
 export function MoveDialog({ sessionId, target, onClose }: { sessionId: string; target: MoveTarget; onClose: () => void }) {
@@ -43,7 +44,7 @@ export function MoveDialog({ sessionId, target, onClose }: { sessionId: string; 
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-lg">
         <DialogHeader>
-          <DialogTitle>ย้าย {klass?.name ?? s.subject}</DialogTitle>
+          <DialogTitle>ย้าย {nm(klass?.name ?? s.subject)}</DialogTitle>
           <DialogDescription>ตรวจสอบการเปลี่ยนแปลง แล้วเลือกว่าจะใช้กับคาบไหน</DialogDescription>
         </DialogHeader>
 

@@ -10,6 +10,7 @@ import { report } from "@/lib/feedback"
 import { useBranch, useNow } from "@/lib/hooks"
 import { useStore } from "@/store/store"
 import { ClassPicker } from "./student-form"
+import { nm } from "@/lib/i18n"
 
 /**
  * Row 25 (owner 2026-11-02): put an EXISTING student into classes from their panel — the same picker as the
@@ -41,7 +42,7 @@ export function AddToClassDialog({ stu, onClose }: { stu: Student; onClose: () =
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-md">
-        <DialogHeader><DialogTitle>{`เพิ่ม ${stu.nickname} เข้าคลาส`}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{`เพิ่ม ${nm(stu.nickname)} เข้าคลาส`}</DialogTitle></DialogHeader>
         <p className="text-sm text-muted-foreground">เลือกคลาสที่จะเข้า — เริ่มจากคาบถัดไป ขึ้นปฏิทินทันที · ยังไม่จ่ายเงินระบบจะเตือนในคาบให้ออกใบแจ้งหนี้</p>
         <ClassPicker classes={pool} grade={stu.grade} picked={classIds} joined={joined}
           onToggle={(id) => setClassIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]))}

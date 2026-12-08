@@ -34,7 +34,7 @@ import { can } from "@/domain/rules/permissions"
 import { removedWithClass, sessionState, subjectsOf } from "@/domain/rules/scheduling"
 import type { Entitlement, ID, Invoice, Session, Student, StudentLeave, Assessment } from "@/domain/types"
 import { report } from "@/lib/feedback"
-import { tx } from "@/lib/i18n"
+import { tx, nm, sj } from "@/lib/i18n"
 import { useEntitlements, useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
@@ -164,7 +164,7 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
           {back && <Button variant="ghost" size="icon" className="-ml-2 shrink-0 text-muted-foreground" aria-label={`ย้อนกลับ · ${back.label}`} title={`ย้อนกลับ · ${back.label}`} onClick={back.onBack}><ChevronLeftIcon /></Button>}
           <PhotoCell person={stu} size="size-11" disabled={!can(me, "student.manage")} onSave={(photo, msg) => report(saveStudent({ ...stu, photo }), msg)} />
           <div className="min-w-0">
-            <SheetTitle className="truncate text-lg">{stu.nickname} <span className="font-normal text-muted-foreground">{stu.name}</span></SheetTitle>
+            <SheetTitle className="truncate text-lg">{nm(stu.nickname)} <span className="font-normal text-muted-foreground">{nm(stu.name)}</span></SheetTitle>
             <SheetDescription className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
               {/* owner 2026-11-20: like the Inbox chat header — the type is a quiet grey word in the line under the name, not a pill */}
               <span className="inline-flex items-center gap-1"><GraduationCapIcon className="size-3" /> Student</span>
@@ -209,7 +209,7 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="outline" />}><ReceiptIcon /> ออกใบแจ้งหนี้ <ChevronDownIcon /></DropdownMenuTrigger>
               <DropdownMenuContent align="end" side="top">
-                <DropdownMenuItem onClick={() => setInvoice("new")}>{stu.nickname} · {stu.grade}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setInvoice("new")}>{nm(stu.nickname)} · {stu.grade}</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => { const r = startFamilySet({ familyId: stu.familyId! }); if (report(r, "สร้างชุดครอบครัวแล้ว — เติมคอร์สให้ลูกแต่ละคน")) setInvoice(r.value.firstId) }}><UsersRoundIcon /> ทั้งครอบครัว ({siblings.length + 1} คน)</DropdownMenuItem>
               </DropdownMenuContent>
@@ -276,7 +276,7 @@ const rawTo = useStore((s) => s.entitlements.find((x) => x.id === e.id)?.to)
     <li className={cn("py-2", expired && "opacity-50")}>
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 font-medium"><span className="truncate">{c?.name ?? "คอร์ส"}</span>{e.credit && !e.invoiceId && <CreditTag className="shrink-0" />}</p>
+          <p className="flex items-center gap-1.5 font-medium"><span className="truncate">{nm(c?.name ?? "คอร์ส")}</span>{e.credit && !e.invoiceId && <CreditTag className="shrink-0" />}</p>
           {/* owner 2026-11-20: three facts, clearly — what is left (sessions · hours) · the end date · how many days that is */}
           <p className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-sm">
             {expired ? <span className="text-muted-foreground">{tx("หมดแล้ว")} {fmtDate(e.to, { year: true })}</span> : (
@@ -360,7 +360,7 @@ function StudentInfoSeg({ stu, onFamily, onOpenStudent }: { stu: Student; onFami
             <span aria-hidden>·</span>พี่น้อง
             {siblings.map((x) => (
               <Button key={x.id} variant="ghost" size="inline" type="button" onClick={() => onOpenStudent(x.id)} className={cn("gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground hover:bg-muted/70", x.archived && "opacity-60")}>
-                {x.nickname}<span className={cn("rounded px-1 text-2xs", gradeTone(x.grade))}>{x.grade}</span>
+                {nm(x.nickname)}<span className={cn("rounded px-1 text-2xs", gradeTone(x.grade))}>{x.grade}</span>
               </Button>
             ))}
           </>}
@@ -462,7 +462,7 @@ function CourseHistory({ kids, ents }: { kids: Student[]; ents: Entitlement[] })
         for (const e of mine) months.set(e.to.slice(0, 7), [...(months.get(e.to.slice(0, 7)) ?? []), e])
         return (
           <section key={k.id} className="space-y-2">
-            <h3 className="text-sm font-semibold">{k.nickname} <span className="font-normal text-muted-foreground">· {k.grade}</span></h3>
+            <h3 className="text-sm font-semibold">{nm(k.nickname)} <span className="font-normal text-muted-foreground">· {k.grade}</span></h3>
             {[...months.entries()].map(([m, list]) => (
               <div key={m}>
                 <p className="px-1 text-xs font-semibold text-muted-foreground">{fmtMonth(`${m}-01`)}</p>
@@ -530,7 +530,7 @@ function SessionList({ kids, ents }: { kids: Student[]; ents: Entitlement[] }) {
   // hidden until the admin turns it on (and editable here) · status on the right · ⋯ only on row hover.
   // "1%" = shrink to content, so the spare width goes to the subject column instead of spreading everywhere.
   const columns: Column<Row>[] = [
-    ...(many ? [{ id: "student", label: "นักเรียน", width: "1%", cell: (r: Row) => <span className="font-medium">{r.k.nickname}</span> } as Column<Row>] : []),
+    ...(many ? [{ id: "student", label: "นักเรียน", width: "1%", cell: (r: Row) => <span className="font-medium">{nm(r.k.nickname)}</span> } as Column<Row>] : []),
     { id: "day", label: "วัน", width: "1%", cell: ({ s }) => <span className={cn(s.date === today && "font-medium text-primary")}>{weekdayShort(new Date(`${s.date}T00:00:00`).getDay())}</span> },
     { id: "date", label: "วันที่", required: true, width: "1%", cell: ({ s }) => <span className={cn(s.date === today && "font-medium text-primary")}>{fmtDate(s.date, { year: true })}</span> },
     { id: "time", label: "เวลา", width: "1%", cell: ({ s, k }) => <span className="flex flex-col leading-tight tabular-nums">{s.start}–{endTime(s.start, s.minutes)}<span className="text-xs text-muted-foreground">{(() => { const seat = Seats.seatOf(s, k.id, classes.find((k) => k.id === s.classId)); return Seats.isPartial(seat, s.minutes) ? `เรียน ${Seats.seatTime(s.start, seat)}` : `${s.minutes} นาที` })()}</span></span> },
@@ -567,7 +567,7 @@ function SessionList({ kids, ents }: { kids: Student[]; ents: Entitlement[] }) {
               return (
                 <li key={e.id} className="space-y-1.5 py-3 first:pt-1">
                   <div className="flex items-baseline gap-3">
-                    <p className="min-w-0 flex-1 text-sm font-semibold">{many && owner ? `${owner.nickname} · ` : ""}{course?.name ?? "—"}</p>
+                    <p className="min-w-0 flex-1 text-sm font-semibold">{many && owner ? `${nm(owner.nickname)} · ` : ""}{nm(course?.name ?? "—")}</p>
                     <span className="shrink-0 text-2xl leading-none font-light tabular-nums">{marks.length}/{total}</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -799,7 +799,7 @@ export function StudentNotes({ kids, filter }: { kids: Student[]; /** the family
             {rows.map(({ se, k }) => (
               <li key={`${se.id}:${k.id}`} className="flex gap-3 px-4 py-2.5">
                 {/* owner 2026-11-20: the date · subject at the left opens THAT session */}
-                <Button variant="ghost" size="inline" type="button" title="เปิดคาบนี้" onClick={() => setOpenSession(se.id)} className="block h-auto w-28 shrink-0 justify-start p-0 text-left text-xs font-normal tabular-nums whitespace-normal text-muted-foreground hover:bg-transparent hover:text-primary hover:underline dark:hover:bg-transparent">{many && <b className="block font-medium text-foreground">{k.nickname}</b>}{fmtDate(se.date, { weekday: true })} {se.start}<br />{subjectsOf(se).join(" + ")}</Button>
+                <Button variant="ghost" size="inline" type="button" title="เปิดคาบนี้" onClick={() => setOpenSession(se.id)} className="block h-auto w-28 shrink-0 justify-start p-0 text-left text-xs font-normal tabular-nums whitespace-normal text-muted-foreground hover:bg-transparent hover:text-primary hover:underline dark:hover:bg-transparent">{many && <b className="block font-medium text-foreground">{nm(k.nickname)}</b>}{fmtDate(se.date, { weekday: true })} {se.start}<br />{subjectsOf(se).join(" + ")}</Button>
                 <div className="min-w-0 flex-1"><CalendarNotes s={se} studentId={k.id} canEdit={canNote(se)} /></div>
               </li>
             ))}
@@ -815,10 +815,10 @@ export function StudentNotes({ kids, filter }: { kids: Student[]; /** the family
             <div key={n.id} className={cn("flex items-end gap-2", mineN && "flex-row-reverse")}>
               <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold", avatarTone(n.by))}>{initial(by?.nickname ?? "?")}</span>
               <div className={cn("max-w-[80%] rounded-2xl p-3 text-sm", mineN ? "bg-primary/10" : "bg-muted")}>
-                <p className="mb-1 flex gap-3 text-2xs text-muted-foreground"><span>{by?.nickname ?? "?"}{many && <b className="ml-1.5 font-medium text-foreground">→ {nameOf(n.studentId)}</b>}</span><span className="ml-auto">{fmtDateTime(n.at)}</span></p>
+                <p className="mb-1 flex gap-3 text-2xs text-muted-foreground"><span>{nm(by?.nickname ?? "?")}{many && <b className="ml-1.5 font-medium text-foreground">→ {nameOf(n.studentId)}</b>}</span><span className="ml-auto">{fmtDateTime(n.at)}</span></p>
                 <p className="whitespace-pre-wrap">{n.text}</p>
                 {/* written on a class in the calendar board (owner 2026-10-12) */}
-                {n.sessionId && (() => { const se = sessions.find((x) => x.id === n.sessionId); return se ? <p className="mt-1 text-2xs text-muted-foreground">จากคาบ {se.subject} · {fmtDate(se.date)} {se.start}</p> : null })()}
+                {n.sessionId && (() => { const se = sessions.find((x) => x.id === n.sessionId); return se ? <p className="mt-1 text-2xs text-muted-foreground">จากคาบ {sj(se.subject)} · {fmtDate(se.date)} {se.start}</p> : null })()}
               </div>
             </div>
           )
@@ -834,7 +834,7 @@ export function StudentNotes({ kids, filter }: { kids: Student[]; /** the family
                 <Button variant="row" size="inline" type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => choose(k)}
                   className={cn("flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-sm", i === pick % choices.length && "bg-accent")}>
                   <PersonAvatar person={k} className="size-6 text-xs" />
-                  <span className="font-medium">{k.nickname}</span><span className="text-xs text-muted-foreground">{k.grade}</span>
+                  <span className="font-medium">{nm(k.nickname)}</span><span className="text-xs text-muted-foreground">{k.grade}</span>
                 </Button>
               </li>
             ))}

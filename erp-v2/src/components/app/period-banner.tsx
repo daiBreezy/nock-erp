@@ -3,6 +3,7 @@ import { fmtDate } from "@/domain/dates"
 import type { OpenHours, SpecialPeriod, Weekday } from "@/domain/types"
 import { cn } from "@/lib/utils"
 import { HUE } from "./tags"
+import { nm } from "@/lib/i18n"
 
 const ORDER: Weekday[] = [1, 2, 3, 4, 5, 6, 0]
 const fmt = (h: OpenHours | null) => (h ? `${h.open}–${h.close}` : "ปิด")
@@ -19,7 +20,7 @@ export function PeriodBanner({ period, className }: { period: SpecialPeriod; cla
   return (
     <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-xl px-3 py-1.5 text-xs", HUE.teal.chip, className)}>
       <SunIcon className="size-3.5 shrink-0" />
-      <b>ช่วง {period.name}</b>
+      <b>ช่วง {nm(period.name)}</b>
       <span>{fmtDate(period.from, { year: true })} – {fmtDate(period.to, { year: true })}</span>
       <span className="opacity-80">· เวลาเปิด {periodHours(period)}</span>
     </div>

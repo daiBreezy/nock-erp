@@ -38,6 +38,7 @@ import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { report } from "@/lib/feedback"
 import type { Invoice, Student } from "@/domain/types"
+import { nm } from "@/lib/i18n"
 
 type BillSort = "number" | "created" | "due" | "student" | "grade" | "total" | "status"
 type DateBasis = "created" | "paid"
@@ -346,7 +347,7 @@ function BundleChip({ inv, members, students }: { inv: Invoice; members: Invoice
       <HoverCardTrigger render={<span className={cn("inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-2xs font-semibold", bundleTone(inv.bundleId!))} aria-label="เชื่อมกับใบอื่น" />}><Link2Icon className="size-3" />{members.length}</HoverCardTrigger>
       <HoverCardContent side="right" className="w-auto max-w-72 text-xs">
         <p className="mb-1 font-medium">เชื่อมไว้ — ส่งผู้ปกครองทีเดียวกับ</p>
-        {others.map((x) => <p key={x.id} className="flex gap-2"><span className="font-mono">{x.number ?? "ร่าง"}</span><span>{students.find((s) => s.id === x.studentId)?.nickname}</span><span className="text-muted-foreground">{Bill.INVOICE_STATUS_LABEL[x.status]}</span></p>)}
+        {others.map((x) => <p key={x.id} className="flex gap-2"><span className="font-mono">{x.number ?? "ร่าง"}</span><span>{nm(students.find((s) => s.id === x.studentId)?.nickname)}</span><span className="text-muted-foreground">{Bill.INVOICE_STATUS_LABEL[x.status]}</span></p>)}
       </HoverCardContent>
     </HoverCard>
   )

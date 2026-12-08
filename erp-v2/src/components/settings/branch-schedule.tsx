@@ -29,7 +29,7 @@ import { PeriodImpactPanel, usePeriodImpact } from "@/components/settings/period
 import { periodHours } from "@/components/app/period-banner"
 import { SaveRow, SettingsCard, useBranchDraft } from "./common"
 import { HolidayPlanner } from "./holiday-planner"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { NativeSelect } from "@/components/app/native-select"
 import { Empty } from "@/components/app/empty"
 import { SpanTip } from "@/components/app/span-tip"
@@ -69,8 +69,8 @@ function OperatingHours({ branch }: { branch: Branch }) {
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <Input type="date" className="w-44" value={preview} onChange={(e) => setPreview(e.target.value || today)} />
           <span>{fmtDate(preview, { weekday: true, year: true })}</span>
-          {phHoliday ? <Pill tone="red">{tx("วันหยุด:")} {phHoliday.name}</Pill> : ph ? <Pill tone="green">{tx("เปิด")} {ph.open}–{ph.close}</Pill> : <Pill>{tx("ปิด")}</Pill>}
-          {phSpecial && !phHoliday && <Pill tone="special">{tx("ช่วงพิเศษ:")} {phSpecial.name}</Pill>}
+          {phHoliday ? <Pill tone="red">{tx("วันหยุด:")} {nm(phHoliday.name)}</Pill> : ph ? <Pill tone="green">{tx("เปิด")} {ph.open}–{ph.close}</Pill> : <Pill>{tx("ปิด")}</Pill>}
+          {phSpecial && !phHoliday && <Pill tone="special">{tx("ช่วงพิเศษ:")} {nm(phSpecial.name)}</Pill>}
         </div>
       </SettingsCard>
 
@@ -159,7 +159,7 @@ function SpecialPeriodsCard({ branch }: { branch: Branch }) {
       <AlertDialog open={!!ask} onOpenChange={(o) => !o && setAsk(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{ask?.kind === "off" ? tx("ปิดใช้งาน") : tx("ลบ")}{tx("ช่วง")} {ask?.p.name}?</AlertDialogTitle>
+            <AlertDialogTitle>{ask?.kind === "off" ? tx("ปิดใช้งาน") : tx("ลบ")}{tx("ช่วง")} {nm(ask?.p.name)}?</AlertDialogTitle>
             <AlertDialogDescription>
               
               {tx("ช่วงนี้มีคลาสพิเศษ")} {ask?.n}  {tx("คลาสที่ยังมีนักเรียน")} {ask?.students}  {tx("คน — คาบของคลาสพิเศษจะถูกพักไว้ (ไม่แสดงในปฏิทิน) และวันในช่วงนี้กลับไปใช้เวลา/ช่วงคลาสปกติ")}

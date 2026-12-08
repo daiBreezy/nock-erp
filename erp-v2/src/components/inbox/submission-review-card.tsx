@@ -16,7 +16,7 @@ import type { Assessment, FormOfferSlot, FormSubmission } from "@/domain/types"
 import { AssessmentResult } from "@/components/app/assessment-note"
 import { approveSubmission, editSubmissionSlot, rejectSubmission } from "@/lib/forms"
 import { report } from "@/lib/feedback"
-import { tx } from "@/lib/i18n"
+import { tx, sj } from "@/lib/i18n"
 import { useBranch, useNow } from "@/lib/hooks"
 import { can } from "@/domain/rules/permissions"
 import { useStore } from "@/store/store"
@@ -167,7 +167,7 @@ export function SubmissionReviewCard({ submission: sub, onChanged, groupMates, r
         <div className="mt-1.5 space-y-1.5 rounded-lg border border-warning/40 bg-warning-soft/60 p-2 text-2xs text-warning-ink">
           <p className="flex items-center gap-1 font-semibold"><TriangleAlertIcon className="size-3.5" /> Lead นี้เคย Trial วิชานี้ไปแล้ว</p>
           <ul className="space-y-0.5">
-            {repeats.map((r) => <li key={r.subject}><b>{r.subject}</b> · {r.prior.map((a) => fmtDate(a.date)).join(", ")}</li>)}
+            {repeats.map((r) => <li key={r.subject}><b>{sj(r.subject)}</b> · {r.prior.map((a) => fmtDate(a.date)).join(", ")}</li>)}
           </ul>
           <p>ถ้าจะให้ Trial อีกครั้ง ต้องใส่เหตุผล (บันทึกไว้กับคาบ Trial)</p>
           <Textarea value={retrialReason} onChange={(e) => setRetrialReason(e.target.value)} rows={2} placeholder="เหตุผลที่ให้ Trial ซ้ำ" aria-label="เหตุผลที่ให้ Trial ซ้ำ" className="bg-background text-xs text-foreground" />
@@ -258,7 +258,7 @@ export function SubmissionReviewCard({ submission: sub, onChanged, groupMates, r
         <div className="space-y-2 border-t px-3.5 py-2.5">
           {results.assessments.map((a) => (
             <div key={a.id} className="space-y-1">
-              {results.assessments.length > 1 && <p className="text-xs text-muted-foreground">{a.subject} · {fmtDate(a.date, { weekday: true })} {a.start}</p>}
+              {results.assessments.length > 1 && <p className="text-xs text-muted-foreground">{sj(a.subject)} · {fmtDate(a.date, { weekday: true })} {a.start}</p>}
               <AssessmentResult a={a} editable={results.editable} />
             </div>
           ))}

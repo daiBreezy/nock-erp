@@ -11,7 +11,7 @@ import { defaultLeaveQuota, durationsOf, GRADE_GROUPS, LEAVE_EVERY_SESSIONS, HOU
 import type { Branch, PriceUnit } from "@/domain/types"
 import { useStore } from "@/store/store"
 import { SaveRow, SettingsCard, useBranchDraft } from "./common"
-import { durationText, tx } from "@/lib/i18n"
+import { durationText, tx, nm } from "@/lib/i18n"
 import { Empty } from "@/components/app/empty"
 
 function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) {
@@ -72,7 +72,7 @@ export function PackagesTab({ branch }: { branch: Branch }) {
   const [newDur, setNewDur] = useState("")
   const durations = durationsOf(b, unit)
   const grades = sortGrades(b.grades)
-  const groups = GRADE_GROUPS.map((g) => ({ name: g.name, grades: grades.filter((x) => g.grades.includes(x)) })).filter((g) => g.grades.length)
+  const groups = GRADE_GROUPS.map((g) => ({ name: nm(g.name), grades: grades.filter((x) => g.grades.includes(x)) })).filter((g) => g.grades.length)
 
   const addDuration = () => {
     const d = Number(newDur)

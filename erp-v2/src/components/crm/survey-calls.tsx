@@ -13,6 +13,7 @@ import { pullSurveyResponses } from "@/lib/forms"
 import { useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 
 /**
@@ -38,7 +39,7 @@ export function SurveyCalls({ branchId }: { branchId: ID }) {
           return (
             <li key={r.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-background px-3 py-2 text-sm">
               <span className="font-medium">{fam ? familyDisplay(fam.name) : "ครอบครัว"}</span>
-              {parent && <a href={`tel:${parent.phone.replace(/\D/g, "")}`} className="text-xs text-info hover:underline">{parent.name} · {parent.phone}</a>}
+              {parent && <a href={`tel:${parent.phone.replace(/\D/g, "")}`} className="text-xs text-info hover:underline">{nm(parent.name)} · {parent.phone}</a>}
               <span className="text-xs text-danger">แนะนำเพื่อน {r.answers.nps ?? "—"}/10</span>
               {r.answers.improve && <span className="text-xs text-muted-foreground">อยากให้ปรับปรุง: {r.answers.improve === "other" ? r.answers.improveOther : Survey.IMPROVE_LABEL[r.answers.improve]}</span>}
               {r.answers.message && <span className="text-xs text-muted-foreground">“{r.answers.message}”</span>}

@@ -1050,8 +1050,9 @@ export function newStudentForecast(perMonth: number, today: DateStr): (number | 
 // ---------- why students leave (exit form, owner 2026-10-05) ----------
 
 /** Exits closed in the period: reasons (main + other), the parents' scores, come-back intent, recommend score. */
-export function exitSummary(students: Pick<Student, "exit">[], r: Range) {
-  const xs = students.map((s) => s.exit).filter((e): e is NonNullable<Student["exit"]> => !!e && e.status === "closed" && !!e.closedAt && inRange(e.closedAt.slice(0, 10), r))
+export function exitSummary(students: (Pick<Student, "exit"> & Partial<Pick<Student, "id" | "familyId" | "nickname">>)[], r: Range) {
+  const closed = students.filter((s) => !!s.exit && s.exit.status === "closed" && !!s.exit.closedAt && inRange(s.exit.closedAt.slice(0, 10), r))
+  const xs = closed.map((s) => s.exit!)
   const answered = xs.filter((e) => e.answers).map((e) => e.answers!)
   const reasons = new Map<string, { main: number; other: number }>()
   for (const e of xs) {
@@ -1069,8 +1070,15 @@ export function exitSummary(students: Pick<Student, "exit">[], r: Range) {
     },
     comeBack: { yes: answered.filter((a) => a.comeBack === "yes").length, maybe: answered.filter((a) => a.comeBack === "maybe").length, no: answered.filter((a) => a.comeBack === "no").length },
     // NPS = % promoters (9–10) − % detractors (0–6)
+    /** how the NPS is made (owner 2026-12-08): promoters 9–10 · passives 7–8 (no weight, but in the total) · detractors 0–6 */
+    npsCount: { pro: npsVals.filter((x) => x >= 9).length, pas: npsVals.filter((x) => x >= 7 && x <= 8).length, det: npsVals.filter((x) => x <= 6).length, n: npsVals.length },
     nps: npsVals.length ? Math.round(((npsVals.filter((x) => x >= 9).length - npsVals.filter((x) => x <= 6).length) / npsVals.length) * 100) : null,
     comments: xs.filter((e) => e.answers?.comment).map((e) => ({ text: e.answers!.comment, at: e.closedAt!, reasonId: e.reasonId })).sort((a, b) => b.at.localeCompare(a.at)),
+    /** one row per family answer (owner 2026-12-08): who left, the reason they picked (+ others), how they rated, what they wrote */
+    replies: closed.filter((s) => s.exit!.answers).map((s) => {
+      const e = s.exit!, a = e.answers!
+      return { studentId: s.id, familyId: s.familyId ?? null, nickname: s.nickname ?? "", at: e.closedAt!, reasonId: e.reasonId, otherReasonIds: e.otherReasonIds ?? [], nps: a.nps, comeBack: a.comeBack, comeBackMonth: a.comeBackMonth, scores: a.scores, comment: a.comment }
+    }).sort((x, y) => y.at.localeCompare(x.at)),
   }
 }
 

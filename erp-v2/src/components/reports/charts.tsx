@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { ArrowDownIcon, ArrowUpIcon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpIcon, ChartColumnIcon, ChartLineIcon } from "lucide-react"
+import { Segmented } from "@/components/app/page-layout"
 import { cn } from "@/lib/utils"
 import { tx } from "@/lib/i18n"
 import { monthShort } from "@/domain/dates"
@@ -68,7 +69,7 @@ import { Button } from "@/components/ui/button"
 
 export function Panel({ title, sub, hint, action, children, className, center, fill }: { title: string
   /** owner 2026-10-22: a short note on the title's line (e.g. "รวม 23") instead of a line of its own */
-  sub?: ReactNode; hint?: string; action?: ReactNode; children: ReactNode; className?: string; center?: boolean; fill?: boolean }) {
+  sub?: ReactNode; hint?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; center?: boolean; fill?: boolean }) {
   return (
     <section className={cn("flex min-w-0 flex-col rounded-3xl bg-card p-4 shadow-sm ring-1 ring-foreground/10 sm:p-5", className)}>
       {/* owner 2026-11-18: every card header is at least one control tall (h-9) — a card with a switch in its header and a
@@ -90,11 +91,19 @@ export function Empty({ children = tx("ยังไม่มีข้อมู�
   return <SharedEmpty>{children}</SharedEmpty>
 }
 
+export type ChartView = "bars" | "lines"
+/** bars ⇄ lines for a month chart: the state, and the switch to put in the card header (Panel `action`) — default bars */
+export function useChartView(): [ChartView, ReactNode] {
+  const [view, setView] = useState<ChartView>("bars")
+  return [view, <Segmented key="view" value={view} onChange={setView} iconOnly label={tx("รูปแบบกราฟ")}
+    options={[{ value: "bars", label: tx("แท่ง"), icon: ChartColumnIcon }, { value: "lines", label: tx("เส้น"), icon: ChartLineIcon }]} />]
+}
+
 const TH_MONTH_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."]
 
 /** Jan…Dec bars: this year (solid) next to last year (light). Months not reached yet stay empty. Hovering a month
  *  shows a card with both years and the change (owner ref 2026-10-01). */
-export function MonthBars({ thisYear, lastYear, current, unit = "", currentLastYearToDate, todayLabel, forecast, height = "h-48", thisLabel, lastLabel }: {
+export function MonthBars({ thisYear, lastYear, current, unit = "", currentLastYearToDate, todayLabel, forecast, height = "h-48", thisLabel, lastLabel, view }: {
   thisYear: (number | null)[]; lastYear: (number | null)[]; current: number; unit?: string
   /** the legend names — the years when the page picked them; `lastLabel` null = nothing is compared (no second series, no note) */
   thisLabel?: string; lastLabel?: string | null
@@ -104,25 +113,56 @@ export function MonthBars({ thisYear, lastYear, current, unit = "", currentLastY
   currentLastYearToDate?: number; todayLabel?: string
   /** expected for the rest of the month in progress and the months ahead — drawn striped (on top of this month's actual) */
   forecast?: (number | null)[]
+  /** bars ⇄ lines — the page owns the state (useChartView) so the switch sits in the card's header */
+  view?: ChartView
 }) {
   const [hover, setHover] = useState<number | null>(null)
+  const lines = view === "lines"
   const fc = (m: number) => (forecast?.[m] ?? 0)
   const max = Math.max(1, ...thisYear.map((x, m) => (x ?? 0) + fc(m)), ...lastYear.map((x) => x ?? 0))
   const hasLast = lastYear.some((x) => !!x)
+  // line view: x = middle of each month's column (no gaps, so the line and the hover columns line up), y = share of max
+  const X = (m: number) => ((m + 0.5) / 12) * 100
+  const Y = (v: number) => 100 - (v / max) * 100
+  const path = (pts: { m: number; v: number }[]) => pts.map((q, i) => `${i ? "L" : "M"}${X(q.m)},${Y(q.v)}`).join(" ")
+  const actual = thisYear.flatMap((v, m) => (v === null ? [] : [{ m, v }]))
+  const prev = lastYear.flatMap((v, m) => (v === null ? [] : [{ m, v }]))
+  // forecast: from the last actual month through every month that still expects something (the month in progress = actual + rest)
+  const ahead = thisYear.flatMap((v, m) => (fc(m) > 0 ? [{ m, v: (v ?? 0) + fc(m) }] : []))
+  // the month in progress is not finished, so the solid line stops at the last complete month and the dashed one carries on
+  // from there to what is expected — the half-done month only gets its own dot (no plunge towards zero)
+  const done = current >= 0 ? actual.filter((q) => q.m < current) : actual
+  const lastDone = done.at(-1)
+  const dashed = ahead.length ? (lastDone && lastDone.m < ahead[0].m ? [lastDone, ...ahead] : ahead) : []
   return (
     <div>
-      <div className={cn("relative flex items-end gap-1.5 border-b sm:gap-2.5", height)} onMouseLeave={() => setHover(null)}>
+      <div className={cn("relative flex items-end border-b", lines ? "gap-0" : "gap-1.5 sm:gap-2.5", height)} onMouseLeave={() => setHover(null)}>
+        {lines && (
+          <svg className="pointer-events-none absolute inset-0 size-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {[25, 50, 75].map((y) => <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="currentColor" strokeOpacity="0.07" vectorEffect="non-scaling-stroke" />)}
+            {hasLast && <path d={path(prev)} fill="none" stroke="var(--color-primary)" strokeOpacity="0.3" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
+            {dashed.length > 1 && <path d={path(dashed)} fill="none" stroke="var(--color-primary)" strokeOpacity="0.55" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />}
+            <path d={path(done)} fill="none" stroke="var(--color-primary)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+        )}
         {thisYear.map((v, m) => {
           const l = lastYear[m]
           const on = hover === m
           return (
             <div key={m} onMouseEnter={() => setHover(m)}
               className={cn("relative flex h-full flex-1 items-end justify-center gap-0.5 rounded-t-lg transition-colors", (on || (hover === null && m === current)) && "bg-muted/70")}>
-              <div className={cn("flex h-full w-1/2 max-w-4 flex-col justify-end", hover !== null && !on && "opacity-50")}>
+              {lines && (
+                <>
+                  {hasLast && l !== null && <span className="pointer-events-none absolute size-2 -translate-x-1/2 translate-y-1/2 rounded-full bg-primary/30" style={{ left: "50%", bottom: `${(l / max) * 100}%` }} />}
+                  {v !== null && (current < 0 || m <= current) && <span className={cn("pointer-events-none absolute -translate-x-1/2 translate-y-1/2 rounded-full bg-primary ring-2 ring-card", on ? "size-3" : "size-2")} style={{ left: "50%", bottom: `${(v / max) * 100}%` }} />}
+                  {fc(m) > 0 && <span className="pointer-events-none absolute size-2 -translate-x-1/2 translate-y-1/2 rounded-full bg-card ring-2 ring-primary/60" style={{ left: "50%", bottom: `${(((v ?? 0) + fc(m)) / max) * 100}%` }} />}
+                </>
+              )}
+              {!lines && <div className={cn("flex h-full w-1/2 max-w-4 flex-col justify-end", hover !== null && !on && "opacity-50")}>
                 {fc(m) > 0 && <div className={cn("w-full bg-primary/15", !v && "rounded-t")} style={{ height: `${(fc(m) / max) * 100}%`, backgroundImage: STRIPES }} />}
                 <div className={cn("w-full bg-primary transition-all", !fc(m) && "rounded-t")} style={{ height: `${((v ?? 0) / max) * 100}%` }} />
-              </div>
-              {hasLast && <div className={cn("w-1/2 max-w-4 rounded-t bg-primary/25", hover !== null && !on && "opacity-50")} style={{ height: `${((l ?? 0) / max) * 100}%` }} />}
+              </div>}
+              {hasLast && !lines && <div className={cn("w-1/2 max-w-4 rounded-t bg-primary/25", hover !== null && !on && "opacity-50")} style={{ height: `${((l ?? 0) / max) * 100}%` }} />}
               {on && (v !== null || l || fc(m) > 0) && <MonthTip month={m} thisYear={v} lastYear={hasLast ? l : null} fmt={fmtNum} unit={unit} forecast={fc(m) > 0 ? (v ?? 0) + fc(m) : undefined}
                 toDate={m === current && currentLastYearToDate !== undefined ? { value: currentLastYearToDate, label: todayLabel ?? "" } : undefined}
                 side={m > 7 ? "left" : "right"} top={Math.min(55, 100 - (Math.max((v ?? 0) + fc(m), l ?? 0) / max) * 100)} />}
@@ -130,10 +170,10 @@ export function MonthBars({ thisYear, lastYear, current, unit = "", currentLastY
           )
         })}
       </div>
-      <div className="mt-1 flex gap-1.5 text-center text-2xs text-muted-foreground sm:gap-2.5">
+      <div className={cn("mt-1 flex text-center text-2xs text-muted-foreground", lines ? "gap-0" : "gap-1.5 sm:gap-2.5")}>
         {TH_MONTH_SHORT.map((m, i) => <span key={m} className={cn("flex-1", (hover === i || (hover === null && i === current)) && "font-semibold text-foreground")}>{monthShort(i)}</span>)}
       </div>
-      <div className="mt-2 flex gap-3 text-xs text-muted-foreground">
+      <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
         <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-primary" />{thisLabel ?? tx("ปีนี้")}</span>
         {lastLabel === null ? null : hasLast ? <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-primary/25" />{lastLabel ?? tx("ปีที่แล้ว")}</span> : <span>{lastLabel ? tx("ยังไม่มีข้อมูล {0}", [lastLabel]) : tx("ยังไม่มีข้อมูลปีที่แล้ว (ไม่ได้ Import)")}</span>}
         {forecast && <span className="flex items-center gap-1"><span className="size-2 rounded-full bg-primary/15" style={{ backgroundImage: STRIPES }} />{tx("คาดการณ์")}</span>}

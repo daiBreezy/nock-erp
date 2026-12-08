@@ -33,6 +33,7 @@ import { useLookup, useNow, useQueryState } from "@/lib/hooks"
 import { useStore } from "@/store/store"
 import { Empty } from "@/components/app/empty"
 import { SpanTip } from "@/components/app/span-tip"
+import { nm } from "@/lib/i18n"
 
 // owner 2026-10-13: six statuses, in the order the work moves — "not written" and "draft" are no longer one pile
 type Bucket = "to_write" | "draft" | "submitted" | "approved" | "sent" | "changes"
@@ -165,7 +166,7 @@ function SessionSummaryTab({ head }: { head: Head }) {
         <FilterMenu checks={[sentCheck]} fields={[
           { id: "subject", label: "วิชา", value: subject, onChange: setSubject, placeholder: "ทุกวิชา", options: branch.subjects.map((x) => ({ value: x, label: x })) },
           statusField,
-          { id: "teacher", label: "ครู", hidden: mineOnly, value: teacher, onChange: setTeacher, placeholder: "ครูทุกคน", options: staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, label: t.nickname })) },
+          { id: "teacher", label: "ครู", hidden: mineOnly, value: teacher, onChange: setTeacher, placeholder: "ครูทุกคน", options: staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, label: nm(t.nickname) })) },
         ]} />
         {mineOnly && <span className="text-xs text-muted-foreground">เฉพาะคาบของฉัน</span>}
       </>}>
@@ -187,7 +188,7 @@ function SessionSummaryTab({ head }: { head: Head }) {
               // nothing doubles up or shifts around as the stage changes
               return (
                 <SessionLine key={s.id + studentId} s={s} focus={FOCUS_OF[b]} onOpen={() => setOpenId(s.id)}
-                  title={<>{stu?.nickname} <span className="text-xs font-normal text-muted-foreground">{stu?.grade}</span> · {classes.find((c) => c.id === s.classId)?.name ?? s.subject}{scope.multi && <span className="ml-1.5 align-middle"><BranchCode code={scope.code(s.branchId)} /></span>}</>}
+                  title={<>{nm(stu?.nickname)} <span className="text-xs font-normal text-muted-foreground">{stu?.grade}</span> · {nm(classes.find((c) => c.id === s.classId)?.name ?? s.subject)}{scope.multi && <span className="ml-1.5 align-middle"><BranchCode code={scope.code(s.branchId)} /></span>}</>}
                   sub={<>ครู {L.teacher(sm?.authorId ?? s.teacherId).label}</>}
                   status={(() => {
                     const canApproveNow = b === "submitted" && sm && approveCheck?.ok
@@ -284,10 +285,10 @@ function CourseSummaryTab({ head }: { head: Head }) {
     .sort((a, b) => a.to.localeCompare(b.to))
 
   const columns: Column<Sum.EntitlementRound>[] = [
-    { id: "student", label: "นักเรียน", required: true, cell: (r) => <span className="font-medium">{L.student(r.studentId)?.nickname}{scope.multi && <span className="ml-1.5 align-middle"><BranchCode code={scope.code(L.student(r.studentId)?.branchId ?? "")} /></span>}</span> },
+    { id: "student", label: "นักเรียน", required: true, cell: (r) => <span className="font-medium">{nm(L.student(r.studentId)?.nickname)}{scope.multi && <span className="ml-1.5 align-middle"><BranchCode code={scope.code(L.student(r.studentId)?.branchId ?? "")} /></span>}</span> },
     // owner 2026-10-14: grade + course type as their own columns
     { id: "grade", label: "ชั้น", cell: (r) => { const g = L.student(r.studentId)?.grade; return g ? <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", gradeTone(g))}>{g}</span> : "—" } },
-    { id: "course", label: "คอร์ส", cell: (r) => <span className="truncate">{courses.find((x) => x.id === r.courseId)?.name ?? "คอร์ส"}</span> },
+    { id: "course", label: "คอร์ส", cell: (r) => <span className="truncate">{nm(courses.find((x) => x.id === r.courseId)?.name ?? "คอร์ส")}</span> },
     { id: "type", label: "ประเภทคอร์ส", cell: (r) => courses.find((x) => x.id === r.courseId)?.kind === "bundle"
       ? <Pill tone="special"><LayersIcon className="size-3" /> Bundle</Pill> : <Pill>Single</Pill> },
     { id: "subjects", label: "วิชา", cell: (r) => <ChipOverflow items={courses.find((x) => x.id === r.courseId)?.subjects ?? []} label={(x) => x} render={(x) => <SubjectChip subject={x} />} /> },
@@ -313,7 +314,7 @@ function CourseSummaryTab({ head }: { head: Head }) {
         <FilterMenu checks={[sentCheck]} fields={[
           { id: "subject", label: "วิชา", value: subject, onChange: setSubject, placeholder: "ทุกวิชา", options: branch.subjects.map((x) => ({ value: x, label: x })) },
           statusField,
-          { id: "teacher", label: "ครู", hidden: mineOnly, value: teacher, onChange: setTeacher, placeholder: "ครูทุกคน", options: staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, label: t.nickname })) },
+          { id: "teacher", label: "ครู", hidden: mineOnly, value: teacher, onChange: setTeacher, placeholder: "ครูทุกคน", options: staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, label: nm(t.nickname) })) },
         ]} />
         <ColumnsMenu id="course-summaries" columns={columns} />
         <InfoTip text={`แพ็กเกจใกล้หมด (ภายใน ${renewalDays} วัน) หรือหมดแล้ว · กดแถวเพื่อดู / เขียน / อนุมัติ`} />

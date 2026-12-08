@@ -1,6 +1,6 @@
 "use client"
 
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { useState } from "react"
 import { AlertTriangleIcon, CheckIcon, ChevronDownIcon, LayersIcon, MapPinIcon, StarIcon, TagIcon, UserIcon, UsersIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
@@ -72,7 +72,7 @@ export function CourseDialog({ branch, initial, onClose, onSaved }: { branch: Br
         <div className="rounded-2xl bg-muted/40 p-3 text-sm">
           <div className="flex flex-wrap items-center gap-2">
             <MapPinIcon className="size-4 text-primary" />
-            <span className="font-medium">สาขา{branch.name}</span>
+            <span className="font-medium">สาขา{nm(branch.name)}</span>
             <InfoTip text="คอร์ส คลาส และคาบเรียนจะอยู่ในสาขานี้" />
             <Button variant="outline" size="inline" type="button" onClick={() => setShowPlans(!showPlans)} className="ml-auto flex items-center gap-1 rounded-full border bg-background px-2.5 py-1 text-xs">
               <TagIcon className="size-3.5 text-primary" />
@@ -145,7 +145,7 @@ export function CourseDialog({ branch, initial, onClose, onSaved }: { branch: Br
               {GRADE_GROUPS.map((g) => ({ ...g, grades: g.grades.filter((x) => allGrades.includes(x)) })).filter((g) => g.grades.length).map((g) => (
                 <div key={g.name}>
                   <div className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
-                    {g.name}
+                    {nm(g.name)}
                     {(() => {
                       const all = g.grades.every((x) => c.grades.includes(x))
                       return <Button variant="ghost" size="xs" type="button" className={cn("-my-1", all ? "text-muted-foreground" : "text-primary")} onClick={() => set({ grades: all ? c.grades.filter((x) => !g.grades.includes(x)) : sortGrades([...new Set([...c.grades, ...g.grades])]) })}>{all ? tx("ล้างทั้งหมด") : tx("เลือกทั้งหมด")}</Button>
@@ -239,7 +239,7 @@ export function CourseDialog({ branch, initial, onClose, onSaved }: { branch: Br
           {branch.specialPeriods.length > 0 && (
             <Field label="คอร์สของช่วงเวลาพิเศษ" hint="ไม่บังคับ · ใบแจ้งหนี้ + ใบเสร็จของคอร์สนี้จะใช้ Memo ของช่วงนั้น (ตั้งที่ Settings › เวลาเปิด-ปิด › ช่วงเวลาพิเศษ)">
               <NativeSelect value={c.periodId ?? ""} onChange={(e) => setC({ ...c, periodId: e.target.value || undefined })} placeholder="ไม่ใช่ — คอร์สปกติ"
-                options={branch.specialPeriods.map((p) => ({ value: p.id, label: `${p.name} · ${fmtDate(p.from)} – ${fmtDate(p.to, { year: true })}` }))} />
+                options={branch.specialPeriods.map((p) => ({ value: p.id, label: `${nm(p.name)} · ${fmtDate(p.from)} – ${fmtDate(p.to, { year: true })}` }))} />
             </Field>
           )}
         </div>

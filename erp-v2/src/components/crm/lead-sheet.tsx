@@ -1,6 +1,6 @@
 "use client"
 
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { PanelForm } from "@/components/app/form-shell"
 import { CoursePicker } from "@/components/billing/course-picker"
@@ -247,7 +247,7 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
         <div className="flex items-center gap-3 pr-10">
           <span className={cn("grid size-12 shrink-0 place-items-center rounded-full text-lg font-semibold", avatarTone(lead.id))}>{initial(lead.name)}</span>
           <div className="min-w-0 flex-1">
-            <SheetTitle className="truncate text-lg">{lead.name} {lead.childGrade && <span className={cn("ml-1 rounded px-1.5 py-0.5 align-middle text-xs", gradeTone(lead.childGrade))}>{lead.childGrade}</span>}</SheetTitle>
+            <SheetTitle className="truncate text-lg">{nm(lead.name)} {lead.childGrade && <span className={cn("ml-1 rounded px-1.5 py-0.5 align-middle text-xs", gradeTone(lead.childGrade))}>{lead.childGrade}</span>}</SheetTitle>
             <SheetDescription className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs">
               <span className="inline-flex items-center gap-1"><TargetIcon className="size-3" /> Lead</span>
               <span aria-hidden>·</span>
@@ -281,7 +281,7 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
             onChange={(e) => report(assignLead(lead.id, e.target.value || null), e.target.value ? "มอบหมายแล้ว" : "ยกเลิกมอบหมายแล้ว")}
             options={[
               { value: "", label: "ยังไม่มอบหมาย" },
-              ...staff.filter((x) => (x.active && x.branchIds.includes(lead.branchId) && can(x, "lead.manage")) || x.id === lead.assigneeId).map((x) => ({ value: x.id, label: x.nickname })),
+              ...staff.filter((x) => (x.active && x.branchIds.includes(lead.branchId) && can(x, "lead.manage")) || x.id === lead.assigneeId).map((x) => ({ value: x.id, label: nm(x.nickname) })),
             ]}
           />
         </div>
@@ -314,10 +314,10 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
           </div>
           {linkedFamily && (
             <div className="space-y-1.5 rounded-xl bg-muted/50 p-3">
-              <p className="text-xs font-medium">{linkedFamily.name}</p>
+              <p className="text-xs font-medium">{nm(linkedFamily.name)}</p>
               {linkedFamily.parents.map((p) => (
                 <div key={p.name} className="flex flex-wrap items-center gap-1.5 text-xs">
-                  <a href={`tel:${p.phone.replace(/\D/g, "")}`} className="text-info hover:underline">{p.name} · {p.phone}</a>
+                  <a href={`tel:${p.phone.replace(/\D/g, "")}`} className="text-info hover:underline">{nm(p.name)} · {p.phone}</a>
                   <Pill tone={p.lineLinked ? "green" : "amber"}>{p.lineLinked ? "LINE แล้ว" : "ยังไม่ผูก LINE"}</Pill>
                 </div>
               ))}
@@ -332,7 +332,7 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
           <Section title={`ลูก (${familyChildren.length})`}>
             <div className="flex flex-wrap items-center gap-1.5">
               {familyChildren.map((c) => (
-                <Button variant="outline" size="inline" key={c.id} type="button" onClick={() => setOpenStudentId(c.id)} className="rounded-full border bg-background px-2 py-0.5 text-xs hover:bg-muted">{c.nickname} · {c.grade}</Button>
+                <Button variant="outline" size="inline" key={c.id} type="button" onClick={() => setOpenStudentId(c.id)} className="rounded-full border bg-background px-2 py-0.5 text-xs hover:bg-muted">{nm(c.nickname)} · {c.grade}</Button>
               ))}
             </div>
           </Section>
@@ -378,7 +378,7 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
                           <div className="min-w-0 flex-1">
                             {x.kind === "fu" && <span className={cn("mr-1.5 font-medium", REACHED.includes(x.f.result) ? "text-success" : "text-danger")}>{CHANNEL_LABEL[x.f.channel]} · {RESULT_LABEL[x.f.result]}</span>}
                             {x.text && <span>{x.text}</span>}
-                            <p className="text-xs text-muted-foreground">{staff.find((st) => st.id === x.by)?.nickname ?? "—"} · {fmtDateTime(x.at)}</p>
+                            <p className="text-xs text-muted-foreground">{nm(staff.find((st) => st.id === x.by)?.nickname ?? "—")} · {fmtDateTime(x.at)}</p>
                           </div>
                         </li>
                       ))}
@@ -444,7 +444,7 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
       {followingUp && (
         <Dialog open onOpenChange={(o) => !o && setFollowingUp(false)}>
           <DialogContent className="max-h-[85vh] overflow-y-auto lg:max-w-lg">
-            <DialogHeader><DialogTitle>บันทึกการติดตาม · {lead.name}</DialogTitle><DialogDescription>โทร / ทัก LINE แล้วได้ผลยังไง — ใช้ตัดสินใจว่าควรปิด Lead ไหม</DialogDescription></DialogHeader>
+            <DialogHeader><DialogTitle>บันทึกการติดตาม · {nm(lead.name)}</DialogTitle><DialogDescription>โทร / ทัก LINE แล้วได้ผลยังไง — ใช้ตัดสินใจว่าควรปิด Lead ไหม</DialogDescription></DialogHeader>
             <FollowUpSection lead={lead} canManage={canManage} onClose={() => { setFollowingUp(false); setArchiving(true) }} />
           </DialogContent>
         </Dialog>
@@ -452,7 +452,7 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
       {enrolling && (
         <Dialog open onOpenChange={(o) => !o && setEnrolling(false)}>
           <DialogContent className="lg:max-w-md">
-            <DialogHeader><DialogTitle>ส่งใบสมัครเรียน · {lead.name}</DialogTitle><DialogDescription>สมัครทันที ไม่ต้องสอบ / ทดลองเรียน</DialogDescription></DialogHeader>
+            <DialogHeader><DialogTitle>ส่งใบสมัครเรียน · {nm(lead.name)}</DialogTitle><DialogDescription>สมัครทันที ไม่ต้องสอบ / ทดลองเรียน</DialogDescription></DialogHeader>
             <EnrollLinkButton lead={lead} />
           </DialogContent>
         </Dialog>
@@ -547,7 +547,7 @@ function ClosingSummary({ closing, onOpenInvoice, menu, canAct, history }: { clo
         {rows.map((r) => (
           <li key={r.key} className="rounded-xl bg-muted/40 px-2.5 py-2">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
-              <span className="font-semibold">{r.nickname}</span>
+              <span className="font-semibold">{nm(r.nickname)}</span>
               {r.grade && <span className="text-xs text-muted-foreground">{r.grade}</span>}
               <span className="ml-auto text-xs">
                 {r.invoice
@@ -555,7 +555,7 @@ function ClosingSummary({ closing, onOpenInvoice, menu, canAct, history }: { clo
                   : <span className="text-muted-foreground">{tx("ยังไม่ออกใบแจ้งหนี้")}</span>}
               </span>
             </div>
-            {r.link && <p className="text-2xs text-muted-foreground">{r.link.combined ? tx("ส่งพร้อม {0} (ลิงก์เดียวกัน)", [r.link.mates.join(", ")]) : tx("ส่งเฉพาะ {0}", [r.nickname])}</p>}
+            {r.link && <p className="text-2xs text-muted-foreground">{r.link.combined ? tx("ส่งพร้อม {0} (ลิงก์เดียวกัน)", [r.link.mates.join(", ")]) : tx("ส่งเฉพาะ {0}", [nm(r.nickname)])}</p>}
             {r.setWith.length > 0 && r.invoice && !r.paid && <p className="text-2xs text-muted-foreground">{tx("ชุดครอบครัวเดียวกับ {0} — ยอดชำระรวมกัน", [r.setWith.join(", ")])}</p>}
           </li>
         ))}
@@ -813,7 +813,7 @@ function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, o
 type InterestRow = { key: string; courseId: ID | null; title: string; sub: string; grades: string[]; trial: boolean; at: string; manual: boolean }
 /** a child's courses of interest: the ones staff added to THIS child — plus, when the family has just one child, what the parent tapped in the catalog (it can only be theirs) */
 function kidInterestRows(kid: LeadKid, kids: LeadKid[], interests: ReturnType<typeof catalogInterests>, courses: { id: ID; name: string }[]): InterestRow[] {
-  const manual: InterestRow[] = kid.courseIds.map((cid) => ({ key: `m_${cid}`, courseId: cid, title: courses.find((x) => x.id === cid)?.name ?? "—", sub: "", grades: [], trial: false, at: "", manual: true }))
+  const manual: InterestRow[] = kid.courseIds.map((cid) => ({ key: `m_${cid}`, courseId: cid, title: nm(courses.find((x) => x.id === cid)?.name ?? "—"), sub: "", grades: [], trial: false, at: "", manual: true }))
   return kids.length === 1 ? [...catalogRowsOf(kids, interests), ...manual] : manual
 }
 /** catalog taps no child has been given yet */
@@ -911,7 +911,7 @@ function LeadKids({ lead, canManage, kids, interests, onOpenFamily }: { lead: Le
         <section key={k.id} className="space-y-1.5 rounded-xl bg-muted/40 p-2.5">
           <div className="flex items-center gap-2">
             <span className="w-4 shrink-0 text-center text-xs font-semibold text-muted-foreground" title={tx("ลูกคนที่ {0}", [i + 1])}>{i + 1}</span>
-            <Input key={`${k.id}-${k.name}`} className="h-8 min-w-0 flex-1" defaultValue={k.name} disabled={!canManage} placeholder={tx("ชื่อลูกคนที่ {0}", [i + 1])} aria-label={tx("ชื่อลูกคนที่ {0}", [i + 1])}
+            <Input key={`${k.id}-${nm(k.name)}`} className="h-8 min-w-0 flex-1" defaultValue={k.name} disabled={!canManage} placeholder={tx("ชื่อลูกคนที่ {0}", [i + 1])} aria-label={tx("ชื่อลูกคนที่ {0}", [i + 1])}
               onBlur={(e) => { const v = e.target.value.trim(); if (v !== k.name) patch(k.id, { name: v }) }} />
             <NativeSelect className="h-8 w-28 shrink-0" aria-label={tx("ชั้นของลูกคนที่ {0}", [i + 1])} disabled={!canManage} value={k.grade} placeholder="ชั้น"
               onChange={(e) => patch(k.id, { grade: e.target.value })} options={branch.grades.map((x) => ({ value: x, label: x }))} />

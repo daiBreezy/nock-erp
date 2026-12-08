@@ -17,6 +17,7 @@ import { fetchEnrollSubmissions, markEnrollReviewed } from "@/lib/forms"
 import { useStore } from "@/store/store"
 import { FamilyMatchChoice } from "@/components/app/family-match-choice"
 import { ReferrerPicker } from "@/components/inbox/referrer-picker"
+import { nm } from "@/lib/i18n"
 
 const PKG = { month: "รายเดือน", hour: "แพ็กชั่วโมง", week: "รายสัปดาห์", session: "Session", unsure: "ยังไม่แน่ใจ" } as const
 const DAYS = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"]
@@ -63,7 +64,7 @@ export function EnrollInbox({ branchId }: { branchId: ID }) {
           return (
             <li key={x.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-background px-3 py-2 text-sm">
               <span className="font-medium">{x.children.map((c) => `${c.nickname || c.name} (${c.grade})`).join(", ")}</span>
-              <span className="text-muted-foreground">· {p?.name} {p?.phone}</span>
+              <span className="text-muted-foreground">· {nm(p?.name)} {p?.phone}</span>
               <span className="text-xs text-muted-foreground">· {x.leadId ? "Admin ส่งลิงก์" : "จาก Rich Menu"} · {fmtDateTime(x.submittedAt)}</span>
               <Button size="xs" className="ml-auto" onClick={() => setOpen(x)}>สร้างนักเรียน + ใบแจ้งหนี้</Button>
             </li>
@@ -174,7 +175,7 @@ function ApproveDialog({ sub, onClose, onDone }: { sub: EnrollSubmission; onClos
         </DialogHeader>
         <section className="space-y-1 rounded-2xl border p-3 text-sm">
           <p className="font-medium">ผู้ปกครอง</p>
-          {sub.parents.map((p, i) => <p key={i}>{p.name} · {p.phone}{p.relationship ? ` · ${p.relationship}` : ""}{p.primary ? " · ผู้ติดต่อหลัก" : ""}</p>)}
+          {sub.parents.map((p, i) => <p key={i}>{nm(p.name)} · {p.phone}{p.relationship ? ` · ${p.relationship}` : ""}{p.primary ? " · ผู้ติดต่อหลัก" : ""}</p>)}
           {sub.familyAddress && <p className="text-muted-foreground">{[sub.familyAddress, sub.familyProvince, sub.familyPostcode].filter(Boolean).join(" ")}</p>}
           {sub.taxInfo?.taxId && <p className="text-muted-foreground">ใบกำกับภาษี: {sub.taxInfo.customerName} · {sub.taxInfo.taxId}</p>}
           {matched ? <FamilyMatchChoice familyName={matched.name} reason="LINE หรือเบอร์ตรงกัน" newFamily={newFamily} onChange={setNewFamily} /> : <p className="text-xs text-muted-foreground">ครอบครัวใหม่</p>}
@@ -206,7 +207,7 @@ function ApproveDialog({ sub, onClose, onDone }: { sub: EnrollSubmission; onClos
         )}
         {sub.children.map((c, i) => (
           <section key={i} className="space-y-1 rounded-2xl border p-3 text-sm">
-            <p className="font-medium">{c.name}{c.nickname ? ` (${c.nickname})` : ""} · {c.grade}{c.school ? ` · ${c.school}` : ""}</p>
+            <p className="font-medium">{nm(c.name)}{c.nickname ? ` (${nm(c.nickname)})` : ""} · {c.grade}{c.school ? ` · ${c.school}` : ""}</p>
             <div className="grid gap-1 text-xs text-muted-foreground">
               {/* older forms asked the parent for these — still shown when they're there */}
               {c.classIds?.length ? <p>เลือกคลาส: <span className="text-foreground">{c.classIds.map((id) => { const k = s.classes.find((x) => x.id === id); return k ? `${k.name} · ${DAYS[k.weekday]} ${k.start}` : "คลาสที่ปิดไปแล้ว" }).join(" / ")}</span></p> : null}

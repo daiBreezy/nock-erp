@@ -4,7 +4,7 @@ import { ChevronDownIcon, PencilIcon, PlusIcon, StarIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import type { Family, ID, Student } from "@/domain/types"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 
 /** owner 2026-11-25: "แก้ไข" asks WHO first — the family's own details, one guardian, a new guardian, or one child — and opens just that. */
 export type EditTarget = { kind: "family" } | { kind: "parent"; index: number } | { kind: "newParent" } | { kind: "student"; id: ID } | { kind: "newStudent" }
@@ -20,7 +20,7 @@ export function FamilyEditItems({ family, kids, onPick }: { family: Pick<Family,
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuLabel>{tx("ผู้ปกครอง")}</DropdownMenuLabel>
-          {family.parents.map((p, i) => <DropdownMenuItem key={i} onClick={() => onPick({ kind: "parent", index: i })}>{p.name}{(p as { primary?: boolean }).primary && <StarIcon className="size-3 text-muted-foreground" />}</DropdownMenuItem>)}
+          {family.parents.map((p, i) => <DropdownMenuItem key={i} onClick={() => onPick({ kind: "parent", index: i })}>{nm(p.name)}{(p as { primary?: boolean }).primary && <StarIcon className="size-3 text-muted-foreground" />}</DropdownMenuItem>)}
           <DropdownMenuItem onClick={() => onPick({ kind: "newParent" })}><PlusIcon /> {tx("เพิ่มผู้ปกครอง")}</DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

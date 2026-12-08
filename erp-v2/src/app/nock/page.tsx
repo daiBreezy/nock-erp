@@ -33,6 +33,7 @@ import { useQueryState } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { ChipOverflow } from "@/components/app/chip-overflow"
+import { nm } from "@/lib/i18n"
 
 const STATUS_TONE: Record<NockStatus, Tone> = { ai: STATUS.waiting, unanswered: STATUS.todo, answered: STATUS.done }
 const STATUS_SHORT: Record<NockStatus, string> = { ai: "Nock ตอบแล้ว", unanswered: "ยังไม่มีคำตอบ", answered: "คลังความรู้" }
@@ -184,7 +185,7 @@ function AnswerCard({ q, a, used, onEdit }: { q: NockQuestion; a: NockAnswer; us
   return (
     <section className={cn("space-y-2 rounded-2xl p-3 ring-1", used ? "bg-success-soft/50 ring-success/30" : "bg-card ring-foreground/10")}>
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="font-medium">{staff.find((s) => s.id === a.by)?.nickname ?? "—"}{mine && " (คุณ)"}</span>
+        <span className="font-medium">{nm(staff.find((s) => s.id === a.by)?.nickname ?? "—")}{mine && " (คุณ)"}</span>
         <span className="text-muted-foreground">{fmtDate(toDateStr(new Date(a.at)))} {timeOf(a.at)} น.</span>
         {used && <Pill tone="green"><StarIcon className="size-3" /> Nock ใช้คำตอบนี้</Pill>}
         <span className="ml-auto text-muted-foreground">บอก: {a.audience.length ? a.audience.map((r) => ROLE_LABEL[r]).join(", ") : "ทุกคน"}</span>

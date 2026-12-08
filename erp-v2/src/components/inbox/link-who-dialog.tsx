@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input"
 import { PARENT_RELATIONS, parentIndexOfAccount, familyDisplay } from "@/domain/rules/people"
 import type { Conversation, Family, LinkWho } from "@/domain/types"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 /**
@@ -36,7 +36,7 @@ export function LinkWhoDialog({ conversation, family, onConfirm, onClose }: { co
           {family.parents.map((p, i) => (
             <Button key={i} type="button" variant="outline" aria-pressed={pick === i} onClick={() => setPick(i)} className="h-auto justify-start gap-2 py-2 text-left">
               {pick === i ? <CheckIcon className="size-4 text-primary" /> : <span className="size-4" />}
-              <span className="min-w-0 flex-1 truncate">{p.name}{p.relationship && <span className="text-muted-foreground"> · {p.relationship}</span>}</span>
+              <span className="min-w-0 flex-1 truncate">{nm(p.name)}{p.relationship && <span className="text-muted-foreground"> · {p.relationship}</span>}</span>
               {p.primary && <StarIcon className="size-3.5 shrink-0 fill-muted-foreground/40 text-muted-foreground/60" />}
               {taken(i) && i !== current && <span className="shrink-0 text-xs text-muted-foreground">{tx("มี LINE แล้ว")}</span>}
             </Button>

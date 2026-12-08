@@ -4,6 +4,7 @@
 import qrcode from "qrcode-generator"
 import type { CompanyInfo } from "@/domain/types"
 import * as Doc from "@/domain/rules/documents"
+import { nm } from "@/lib/i18n"
 
 export type Kind = "invoice" | "receipt" | "credit-note"
 
@@ -87,7 +88,7 @@ export function DocumentPaper({ kind, embed = false, lang, company, titlePrimary
 
       <section className="mt-4 grid grid-cols-[1fr_auto] items-start gap-4">
         <div className="space-y-1.5 text-xs">
-          <p><span>{L.customerName} / Customer Name</span><span className="ml-6 font-semibold text-[#3f6bb5]">{customer.name}</span></p>
+          <p><span>{L.customerName} / Customer Name</span><span className="ml-6 font-semibold text-[#3f6bb5]">{nm(customer.name)}</span></p>
           <p><span>{L.address} / Address</span>{customer.address ? <span className="ml-6">{customer.address}</span> : null}</p>
           <p><span>{L.taxId} / Tax ID Number</span>{customer.taxId ? <span className="ml-6">{customer.taxId}</span> : null}</p>
         </div>
@@ -144,7 +145,7 @@ export function DocumentPaper({ kind, embed = false, lang, company, titlePrimary
               <div className="flex min-h-[26mm] flex-col justify-between">
                 {bank.number && (
                   <p className="whitespace-pre-line text-2xs">
-                    {L.bank}：{bank.bank}{"\n"}{bank.branchName ? `${bank.branchName}\n` : ""}{L.accountNo}：{bank.number}{"\n"}{L.accountName}：{bank.name}
+                    {L.bank}：{bank.bank}{"\n"}{bank.branchName ? `${bank.branchName}\n` : ""}{L.accountNo}：{bank.number}{"\n"}{L.accountName}：{nm(bank.name)}
                   </p>
                 )}
                 {(payQr || qrImg) && (

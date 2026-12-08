@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { CourseDialog } from "./course-dialog"
 import { Empty } from "@/components/app/empty"
+import { nm, sj } from "@/lib/i18n"
 
 export type CourseStats = { students: number; revenue: number; classes: number }
 
@@ -83,8 +84,8 @@ function CourseView({ c, st, onEdit, onClose }: { c: Course; st?: CourseStats; o
         <div className="flex items-center gap-3">
           <CourseThumb course={c} className="size-11" />
           <div className="min-w-0">
-            <SheetTitle className="text-lg">{c.name}</SheetTitle>
-            <SheetDescription className="truncate">{c.subjects.join(" + ")} · {br?.name}</SheetDescription>
+            <SheetTitle className="text-lg">{nm(c.name)}</SheetTitle>
+            <SheetDescription className="truncate">{c.subjects.join(" + ")} · {nm(br?.name)}</SheetDescription>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1">
@@ -105,7 +106,7 @@ function CourseView({ c, st, onEdit, onClose }: { c: Course; st?: CourseStats; o
           {c.priceReason && <Row label="เหตุผลราคา">{c.priceReason}</Row>}
           <Row label="เรียนแบบ">{c.format === "single" ? "เรียนเดี่ยว" : "กลุ่ม"}</Row>
           <Row label="Max Student">{c.maxStudents ? <span className={cn((st?.students ?? 0) >= c.maxStudents && "font-medium text-danger")}>{st?.students ?? 0}/{c.maxStudents} คน{(st?.students ?? 0) >= c.maxStudents && " · เต็ม"}</span> : <span className="text-muted-foreground">ไม่จำกัด</span>}</Row>
-          {c.periodId && <Row label="ช่วงเวลาพิเศษ">{br?.specialPeriods.find((p) => p.id === c.periodId)?.name ?? "—"} <InfoTip text="ใบแจ้งหนี้ / ใบเสร็จของคอร์สนี้ใช้ Memo ของช่วงนี้" /></Row>}
+          {c.periodId && <Row label="ช่วงเวลาพิเศษ">{nm(br?.specialPeriods.find((p) => p.id === c.periodId)?.name ?? "—")} <InfoTip text="ใบแจ้งหนี้ / ใบเสร็จของคอร์สนี้ใช้ Memo ของช่วงนี้" /></Row>}
           <Row label="ช่วงเปิดขาย">{c.from || c.to ? `${c.from ? fmtDate(c.from, { year: true }) : "…"} – ${c.to ? fmtDate(c.to, { year: true }) : "…"}` : "เปิดตลอด"}</Row>
         </section>
         <section className="space-y-2">
@@ -114,10 +115,10 @@ function CourseView({ c, st, onEdit, onClose }: { c: Course; st?: CourseStats; o
             <ul className="divide-y rounded-2xl border">
               {linked.map((k) => (
                 <li key={k.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-2.5 text-sm">
-                  <span className={cn("rounded-full px-2 py-0.5 text-xs", subjectColor(k.subject).chip)}>{k.subject}</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs", subjectColor(k.subject).chip)}>{sj(k.subject)}</span>
                   <span className="flex items-center gap-1 text-xs"><CalendarIcon className="size-3.5 text-muted-foreground" />{TH_DAYS_FULL[k.weekday]}</span>
                   <span className="flex items-center gap-1 text-xs tabular-nums"><ClockIcon className="size-3.5 text-muted-foreground" />{k.start}–{endTime(k.start, k.minutes)}</span>
-                  <span className="flex items-center gap-1 text-xs"><DoorOpenIcon className="size-3.5 text-muted-foreground" />{br?.rooms.find((r) => r.id === k.roomId)?.name ?? "—"}</span>
+                  <span className="flex items-center gap-1 text-xs"><DoorOpenIcon className="size-3.5 text-muted-foreground" />{nm(br?.rooms.find((r) => r.id === k.roomId)?.name ?? "—")}</span>
                   <span className="text-xs text-muted-foreground">{L.teacher(k.teacherId).label} · {k.studentIds.length} คน</span>
                   {!k.active && <Pill className="ml-auto">Inactive</Pill>}
                 </li>
@@ -137,8 +138,8 @@ function CourseView({ c, st, onEdit, onClose }: { c: Course; st?: CourseStats; o
             // sheet row 22: ลบคอร์สที่เพิ่มผิด — เปิดได้เฉพาะคอร์สที่ไม่เคยมีใครซื้อ/ไม่อยู่ในใบแจ้งหนี้/ไม่มีคลาสผูก · ผ่านด่านเลข
             { label: "ลบถาวร", icon: Trash2Icon, destructive: true, disabled: !!delBlock, title: delBlock ?? undefined, onClick: () => setDeleting(true) },
           ]} />
-          <ReasonDialog open={archiving} title={`เก็บคอร์ส “${c.name}” เข้าคลัง`} description="คอร์สจะหายจากลิสต์ปกติแต่ประวัติยังอยู่ — เอากลับมาได้" onConfirm={(r) => report(archive(c.id, r), "เก็บคอร์สเข้าคลังแล้ว")} onClose={() => setArchiving(false)} />
-          <MathGate open={deleting} title={`ลบคอร์ส “${c.name}”`} warning="การลบนี้ย้อนกลับไม่ได้ — คอร์สนี้ยังไม่เคยมีใครซื้อ" onConfirm={() => { if (report(del(c.id), "ลบคอร์สแล้ว")) onClose() }} onClose={() => setDeleting(false)} />
+          <ReasonDialog open={archiving} title={`เก็บคอร์ส “${nm(c.name)}” เข้าคลัง`} description="คอร์สจะหายจากลิสต์ปกติแต่ประวัติยังอยู่ — เอากลับมาได้" onConfirm={(r) => report(archive(c.id, r), "เก็บคอร์สเข้าคลังแล้ว")} onClose={() => setArchiving(false)} />
+          <MathGate open={deleting} title={`ลบคอร์ส “${nm(c.name)}”`} warning="การลบนี้ย้อนกลับไม่ได้ — คอร์สนี้ยังไม่เคยมีใครซื้อ" onConfirm={() => { if (report(del(c.id), "ลบคอร์สแล้ว")) onClose() }} onClose={() => setDeleting(false)} />
           <Button variant="outline" className="ml-auto" onClick={() => report(duplicate(c.id), "ทำสำเนาคอร์สแล้ว — แก้ชื่อ/ระดับชั้นต่อได้")}><CopyIcon /> ทำสำเนา</Button>
           <Button variant="outline" onClick={onEdit}><PencilIcon /> แก้ไข</Button>
         </PanelFooter>

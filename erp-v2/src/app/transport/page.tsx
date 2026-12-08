@@ -146,9 +146,9 @@ export default function TransportPage() {
             search={<SearchBox value={q} onChange={setQ} placeholder="ค้นหาชื่อเด็ก / คนขับ / ชั้น / รถ" />}
             view={view === "week" ? <Segmented label="มุมมอง" value={mode} onChange={setMode} options={[{ value: "table", label: "ตาราง", icon: TableIcon }, { value: "calendar", label: "ปฏิทิน", icon: CalendarDaysIcon }]} /> : undefined}>
             <FilterMenu fields={[
-              { id: "zone", label: "โซน", hidden: zonesAll.length === 0, value: fZone, onChange: setFZone, placeholder: "ทุกโซน", options: zonesAll.map(({ z }) => ({ value: z.id, label: z.name })) },
+              { id: "zone", label: "โซน", hidden: zonesAll.length === 0, value: fZone, onChange: setFZone, placeholder: "ทุกโซน", options: zonesAll.map(({ z }) => ({ value: z.id, label: nm(z.name) })) },
               { id: "type", label: "ประเภทเที่ยว", value: fType, onChange: setFType, placeholder: "ทุกประเภทเที่ยว", options: (["pickup", "dropoff", "both"] as const).map((x) => ({ value: x, label: KIND_LABEL[x] })) },
-              { id: "bus", label: "รถ", value: fBus, onChange: setFBus, placeholder: "ทุกคัน", options: vansAll.map(({ v, b }) => ({ value: v.id, label: scope.length > 1 ? `${v.name} · ${nm(b.name)}` : v.name })) },
+              { id: "bus", label: "รถ", value: fBus, onChange: setFBus, placeholder: "ทุกคัน", options: vansAll.map(({ v, b }) => ({ value: v.id, label: scope.length > 1 ? `${nm(v.name)} · ${nm(b.name)}` : v.name })) },
             ]} />
           </ListBar>
 
@@ -175,9 +175,9 @@ export default function TransportPage() {
                         <p className="flex items-center gap-1.5 font-medium text-warning-ink"><AlertTriangleIcon className="size-4" />{`ต้องตัดสินใจ ${issues.length}`}</p>
                         {issues.map((x, j) => x.type === "u" ? (
                           <div key={`u${j}`} className="flex flex-wrap items-center gap-2 rounded-xl bg-background px-3 py-1.5">
-                            <span className="min-w-0 flex-1"><span className="font-medium">{x.u.rider.nickname}</span><span className="text-muted-foreground">{` · ${x.u.kind === "pickup" ? "รับ" : "ส่ง"} · ${x.u.reason}`}</span></span>
+                            <span className="min-w-0 flex-1"><span className="font-medium">{nm(x.u.rider.nickname)}</span><span className="text-muted-foreground">{` · ${x.u.kind === "pickup" ? "รับ" : "ส่ง"} · ${x.u.reason}`}</span></span>
                             <NativeSelect className="h-8 w-auto min-w-44" value="" placeholder="ใส่เข้าเที่ยว…" onChange={(e) => e.target.value && report(moveRider(d, x.u.rider.studentId, e.target.value), "ใส่เข้าเที่ยวแล้ว")}
-                              options={x.plan.trips.filter((t) => (t.round.kind === x.u.kind || t.round.kind === "both") && t.status !== "cancelled").map((t) => ({ value: t.round.id, label: `${t.round.time} · ${t.vehicle?.name ?? ""} · ${t.used}/${t.seats}` }))} />
+                              options={x.plan.trips.filter((t) => (t.round.kind === x.u.kind || t.round.kind === "both") && t.status !== "cancelled").map((t) => ({ value: t.round.id, label: `${t.round.time} · ${nm(t.vehicle?.name ?? "")} · ${t.used}/${t.seats}` }))} />
                           </div>
                         ) : (
                           <div key={`r${j}`} className="flex flex-wrap items-center gap-2 rounded-xl bg-background px-3 py-1.5">

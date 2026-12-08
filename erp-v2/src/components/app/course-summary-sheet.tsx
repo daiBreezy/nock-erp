@@ -33,6 +33,7 @@ import { useStore } from "@/store/store"
 import { toast } from "@/lib/toast"
 import { Empty } from "@/components/app/empty"
 import { SpanTip } from "@/components/app/span-tip"
+import { nm } from "@/lib/i18n"
 
 const FIELD_MAX = 250
 type Draft = { overallProgress: string; toImprove: string; strengths: string }
@@ -139,10 +140,10 @@ function Body({ round }: { round: Sum.EntitlementRound }) {
           <PersonAvatar person={student} className="size-11" />
           <div className="min-w-0 flex-1">
             <SheetTitle className="flex items-center gap-1.5 text-lg">
-              <span className="truncate">{student.nickname}</span>
+              <span className="truncate">{nm(student.nickname)}</span>
               <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", gradeTone(student.grade))}>{student.grade}</span>
             </SheetTitle>
-            <p className="truncate text-sm text-muted-foreground">{mode === "edit" ? "เขียน Course Summary · " : "Course Summary · "}{course?.name ?? "คอร์ส"}</p>
+            <p className="truncate text-sm text-muted-foreground">{mode === "edit" ? "เขียน Course Summary · " : "Course Summary · "}{nm(course?.name ?? "คอร์ส")}</p>
           </div>
           <Pill tone={status === "sent" ? "green" : status === "approved" ? "blue" : status === "submitted" ? "amber" : status === "draft" ? "special" : "red"}>
             {status ? SUMMARY_STATUS_LABEL[status] : "ยังไม่เขียน"}
@@ -152,9 +153,9 @@ function Body({ round }: { round: Sum.EntitlementRound }) {
 
       <PanelBody>
         <MetaGrid rows={[
-          ["นักเรียน", <>{student.name}{family && <Link href="/families" className="text-xs text-primary underline">{familyDisplay(family.name)}</Link>}</>],
-          ["คอร์ส", <>{course?.name}{bundle && <Pill tone="special"><LayersIcon className="size-3" /> Bundle</Pill>}{course?.subjects.map((x) => <span key={x} className={cn("rounded-full px-1.5 py-0.5 text-2xs", subjectColor(x).chip)}>{x}</span>)}</>],
-          ["ช่วงเรียน", <>{fmtDate(round.from)} – {fmtDate(round.to, { year: true })}{round.entitlementIds.length > 1 && <span className="text-muted-foreground">({round.entitlementIds.length} รอบต่อเนื่อง)</span>}<span className="text-muted-foreground">· {branch?.name}</span></>],
+          ["นักเรียน", <>{nm(student.name)}{family && <Link href="/families" className="text-xs text-primary underline">{familyDisplay(family.name)}</Link>}</>],
+          ["คอร์ส", <>{nm(course?.name)}{bundle && <Pill tone="special"><LayersIcon className="size-3" /> Bundle</Pill>}{course?.subjects.map((x) => <span key={x} className={cn("rounded-full px-1.5 py-0.5 text-2xs", subjectColor(x).chip)}>{x}</span>)}</>],
+          ["ช่วงเรียน", <>{fmtDate(round.from)} – {fmtDate(round.to, { year: true })}{round.entitlementIds.length > 1 && <span className="text-muted-foreground">({round.entitlementIds.length} รอบต่อเนื่อง)</span>}<span className="text-muted-foreground">· {nm(branch?.name)}</span></>],
           ...(status === "sent" ? [] : [["กำหนดส่ง", <span key="d" className={cn(due.overdue || due.daysLeft <= 2 ? "font-medium text-danger" : "")}>{fmtDate(due.deadline, { weekday: true })} · {due.overdue ? <SpanTip days={-due.daysLeft} phrase="เลย {0}" /> : <SpanTip days={due.daysLeft} phrase="อีก {0}" />}</span>] as [string, React.ReactNode]]),
           ...(cs ? [["เขียนโดย", L.teacher(cs.authorId).label] as [string, React.ReactNode]] : []),
           ...(approved ? [["อนุมัติโดย", `${L.teacher(approved.by).label} · ${fmtDateTime(approved.at)}`] as [string, React.ReactNode]] : []),

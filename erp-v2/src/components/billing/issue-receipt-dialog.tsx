@@ -10,6 +10,7 @@ import * as Bill from "@/domain/rules/billing"
 import type { Invoice } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 /**
  * Issue the receipt(s) (owner 2026-11-05): confirming the slip already put the student in class — the receipt is made
@@ -38,7 +39,7 @@ export function IssueReceiptDialog({ invoices: base, more = [], onClose }: { inv
         <div className="divide-y rounded-lg border text-sm">
           {invoices.map((i) => (
             <div key={i.id} className="flex items-center gap-2 p-2.5">
-              <span className="font-medium">{students.find((s) => s.id === i.studentId)?.nickname}</span>
+              <span className="font-medium">{nm(students.find((s) => s.id === i.studentId)?.nickname)}</span>
               <span className="font-mono text-xs text-muted-foreground">{i.number}</span>
               <span className="ml-auto tabular-nums">{fmtMoney(total(i))}</span>
             </div>
@@ -50,7 +51,7 @@ export function IssueReceiptDialog({ invoices: base, more = [], onClose }: { inv
             {more.map((x) => (
               <label key={x.id} className="flex items-center gap-2 text-xs">
                 <Checkbox checked={extra.includes(x.id)} onCheckedChange={() => setExtra((e) => (e.includes(x.id) ? e.filter((y) => y !== x.id) : [...e, x.id]))} />
-                <span className="font-medium">{students.find((s) => s.id === x.studentId)?.nickname}</span>
+                <span className="font-medium">{nm(students.find((s) => s.id === x.studentId)?.nickname)}</span>
                 <span className="font-mono text-muted-foreground">{x.number}</span>
                 <span className="text-muted-foreground">{fmtMonth(x.createdAt.slice(0, 7) + "-01")}</span>
                 <span className="ml-auto tabular-nums">{fmtMoney(total(x))}</span>

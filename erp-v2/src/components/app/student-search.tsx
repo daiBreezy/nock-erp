@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { gradeTone } from "./subject-color"
 import { SearchBox } from "./page-layout"
 import { Button } from "@/components/ui/button"
+import { nm } from "@/lib/i18n"
 
 /**
  * Search-as-you-type student picker. Only ever renders a handful of matches, so it stays usable with
@@ -35,8 +36,8 @@ export function StudentSearch({
         <div className="flex flex-wrap gap-1.5">
           {selected.map((s) => (
             <span key={s.id} className="flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pr-1 pl-2.5 text-xs text-primary">
-              {s.nickname} · {s.grade}
-              {onRemove && <Button variant="ghost" size="inline" type="button" aria-label={`เอา ${s.nickname} ออก`} onClick={() => onRemove(s)} className="rounded-full p-0.5 hover:bg-primary/20"><XIcon className="size-3" /></Button>}
+              {nm(s.nickname)} · {s.grade}
+              {onRemove && <Button variant="ghost" size="inline" type="button" aria-label={`เอา ${nm(s.nickname)} ออก`} onClick={() => onRemove(s)} className="rounded-full p-0.5 hover:bg-primary/20"><XIcon className="size-3" /></Button>}
             </span>
           ))}
         </div>
@@ -47,9 +48,9 @@ export function StudentSearch({
           {items.map((s) => (
             <li key={s.id}>
               <Button variant="row" size="inline" type="button" onClick={() => { onPick(s); setQ("") }} className="flex w-full items-center gap-2 px-3 py-1.5 text-left hover:bg-muted/60">
-                <span className="text-sm font-medium">{s.nickname}</span>
+                <span className="text-sm font-medium">{nm(s.nickname)}</span>
                 <span className={cn("rounded px-1 text-2xs font-semibold", gradeTone(s.grade))}>{s.grade}</span>
-                <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{s.name}{s.school ? ` · ${s.school}` : ""}</span>
+                <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{nm(s.name)}{s.school ? ` · ${s.school}` : ""}</span>
                 {renderMeta?.(s)}
               </Button>
             </li>

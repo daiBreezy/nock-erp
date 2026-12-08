@@ -29,6 +29,7 @@ import { addressPartsOf, composeAddress } from "@/domain/rules/address"
 import { joinName, splitName } from "@/domain/rules/people"
 import type { AddressParts, TargetSchool, BusUse, FormParentInput, Gender, LeadSource, PdpaChoice } from "@/domain/types"
 import { cn } from "@/lib/utils"
+import { nm } from "@/lib/i18n"
 
 export type FieldsDict = (typeof DICT)["th"]
 type Errors = Partial<Record<string, string | false | undefined>>
@@ -308,7 +309,7 @@ export function StudentFields({ t, value: s, onChange, grades, gradeLabel = (g) 
         <F label={`${t.firstName} *`} error={errors.name}><Input value={s.first} onChange={(e) => onChange({ first: e.target.value })} /></F>
         {!s.sf && <F label={t.lastName}><Input value={s.last} placeholder={lastPh} onChange={(e) => onChange({ last: e.target.value })} /></F>}
         {/* owner 2026-11-19: Japanese children have no nickname — Liclass asks for none (the given name stands in) */}
-        {!s.sf && <F label={t.nickname} error={errors.nickname}><Input value={s.nickname} placeholder={s.first} onChange={(e) => onChange({ nickname: e.target.value })} /></F>}
+        {!s.sf && <F label={nm(t.nickname)} error={errors.nickname}><Input value={s.nickname} placeholder={s.first} onChange={(e) => onChange({ nickname: e.target.value })} /></F>}
       </Group>
       {!s.sf && <Group>{nameEns}</Group>}
       <Group title={t.grpBasic}>
@@ -379,8 +380,8 @@ export function AddressFields({ t, value: f, onChange, errors = {}, title, sub, 
         <>
           <div className={pairs ? "grid grid-cols-2 gap-x-3 gap-y-2.5" : "contents"}>
           <F className={pairs ? "order-1" : undefined} label={t.province}><NativeSelect value={province} placeholder={t.pickProvince} disabled={provinces === null} onChange={(e) => pickProvince(e.target.value)} options={provinceOptions} /></F>
-          <F className={pairs ? "order-3" : undefined} label={bkk ? t.districtBkk : t.district}><NativeSelect value={district} placeholder={t.pickDistrict} disabled={!province || !districts.length} onChange={(e) => pickDistrict(e.target.value)} options={districts.map((d) => ({ value: d.name, label: d.name }))} /></F>
-          <F className={pairs ? "order-4" : undefined} label={bkk ? t.subdistrictBkk : t.subdistrict}><NativeSelect value={subdistrict} placeholder={t.pickDistrict} disabled={!district} onChange={(e) => pickSub(e.target.value)} options={subs.map((x) => ({ value: x.name, label: x.name }))} /></F>
+          <F className={pairs ? "order-3" : undefined} label={bkk ? t.districtBkk : t.district}><NativeSelect value={district} placeholder={t.pickDistrict} disabled={!province || !districts.length} onChange={(e) => pickDistrict(e.target.value)} options={districts.map((d) => ({ value: d.name, label: nm(d.name) }))} /></F>
+          <F className={pairs ? "order-4" : undefined} label={bkk ? t.subdistrictBkk : t.subdistrict}><NativeSelect value={subdistrict} placeholder={t.pickDistrict} disabled={!district} onChange={(e) => pickSub(e.target.value)} options={subs.map((x) => ({ value: x.name, label: nm(x.name) }))} /></F>
           <F className={pairs ? "order-2" : undefined} label={t.postcode} error={errors.postcode}>
             {zips.length > 1
               ? <NativeSelect value={f.postcode} placeholder={t.pickZip} onChange={(e) => onChange({ postcode: e.target.value })} options={zips.map((z) => ({ value: z, label: z }))} />

@@ -23,7 +23,7 @@ import { report } from "@/lib/feedback"
 import { useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { Textarea } from "@/components/ui/textarea"
 import { broadcastText, broadcastTexts, familyChatsOf, holidayParentText } from "@/lib/forms"
 import { toast } from "@/lib/toast"
@@ -144,19 +144,19 @@ export function HolidayPlanner({ branch }: { branch?: Branch }) {
                     className={cn("group/row flex cursor-pointer items-center gap-2.5 rounded-xl py-1.5 pr-2 pl-2 transition-colors hover:bg-muted/50", !isClosed && "opacity-50", h.date < today && "opacity-50")}>
                     <span className={cn("h-8 w-1 shrink-0 rounded-full", HOLIDAY_TONE[sc].bar)} />
                     <span className="w-12 shrink-0 text-xs text-muted-foreground tabular-nums"><span className="block">{weekdayShort(weekdayOf(h.date))}</span><span className="block text-sm font-semibold text-foreground">{d.getDate()}</span></span>
-                    <span className={cn("min-w-0 flex-1 truncate text-sm font-medium", !isClosed && "line-through")} title={h.name}>{h.name}{h.seriesId && <RepeatIcon className="ml-1 inline size-3 text-muted-foreground" aria-label={tx("ทุกปี")} />}</span>
+                    <span className={cn("min-w-0 flex-1 truncate text-sm font-medium", !isClosed && "line-through")} title={nm(h.name)}>{nm(h.name)}{h.seriesId && <RepeatIcon className="ml-1 inline size-3 text-muted-foreground" aria-label={tx("ทุกปี")} />}</span>
                     {brandsOf(h).length > 0 && <span className="flex shrink-0 gap-1">{brandsOf(h).map((b) => <span key={b} className={cn("rounded px-1.5 py-0.5 text-2xs font-semibold", BRAND_CHIP[b])}>{BRAND_LABEL[b]}</span>)}</span>}
                     {isBranch && h.branchId === null ? (
                       manageBranch ? (
                         <span className="flex shrink-0 items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                           <Switch checked={isClosed} aria-label={tx("สาขานี้หยุดวันนี้")} title={isClosed ? tx("หยุด") : tx("เปิดทำการ")}
-                            onCheckedChange={(v) => (v ? setClosing(h) : report(act.setOpen(h.id, branch.id, true, false), tx("{0}เปิดทำการวัน{1} — คาบที่ยกเลิกไปแล้วไม่ถูกคืนอัตโนมัติ", [branch.name, h.name])))} />
+                            onCheckedChange={(v) => (v ? setClosing(h) : report(act.setOpen(h.id, branch.id, true, false), tx("{0}เปิดทำการวัน{1} — คาบที่ยกเลิกไปแล้วไม่ถูกคืนอัตโนมัติ", [nm(branch.name), nm(h.name)])))} />
                         </span>
                       ) : null
                     ) : canEdit(h) && (
                       // owner 2026-11-09: the edit / delete icons show only on hover
                       <span className="flex shrink-0 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100" onClick={(e) => e.stopPropagation()}>
-                        <Button size="icon-sm" variant="ghost" aria-label={tx("แก้")} onClick={() => setDraft({ id: h.id, name: h.name, date: h.date, category: h.category, brand: h.brand, seriesId: h.seriesId, repeat: 0, scope: "one" })}><PencilIcon /></Button>
+                        <Button size="icon-sm" variant="ghost" aria-label={tx("แก้")} onClick={() => setDraft({ id: h.id, name: nm(h.name), date: h.date, category: h.category, brand: h.brand, seriesId: h.seriesId, repeat: 0, scope: "one" })}><PencilIcon /></Button>
                         <Button size="icon-sm" variant="ghost" aria-label={tx("ลบ")} onClick={() => (h.seriesId ? setRemoving(h) : report(act.remove(h.id), tx("ลบวันหยุดแล้ว (คาบที่ยกเลิกไปแล้วไม่ถูกคืนอัตโนมัติ)")))}><TrashIcon /></Button>
                       </span>
                     )}
@@ -202,9 +202,9 @@ export function HolidayPlanner({ branch }: { branch?: Branch }) {
                   <span className={cn("text-xs", shut && cn("font-semibold", HOLIDAY_TONE[sc].text))}>{parseDate(d).getDate()}</span>
                   {n > 0 && inMonth && <span className="text-2xs text-muted-foreground">{n}  {tx("คาบ")}</span>}
                 </div>
-                {sp && inMonth && (d === sp.from || parseDate(d).getDate() === 1 || weekdayOf(d) === 1) && <p className="truncate text-2xs font-medium text-warning">☀ {sp.name}</p>}
+                {sp && inMonth && (d === sp.from || parseDate(d).getDate() === 1 || weekdayOf(d) === 1) && <p className="truncate text-2xs font-medium text-warning">☀ {nm(sp.name)}</p>}
                 {hs.map((h) => (
-                  <p key={h.id} className={cn("mt-0.5 truncate text-2xs", closed(h) ? HOLIDAY_TONE[scopeOf(h)].text : "text-muted-foreground line-through")} title={`${h.name} · ${tx(HOLIDAY_CATEGORY_LABEL[h.category])}`}>{h.name}</p>
+                  <p key={h.id} className={cn("mt-0.5 truncate text-2xs", closed(h) ? HOLIDAY_TONE[scopeOf(h)].text : "text-muted-foreground line-through")} title={`${nm(h.name)} · ${tx(HOLIDAY_CATEGORY_LABEL[h.category])}`}>{nm(h.name)}</p>
                 ))}
                 {canAdd && (
                   <Button variant="dashed" size="inline" onClick={() => openAdd(d)} className="absolute inset-x-1.5 bottom-1.5 hidden items-center justify-center gap-1 rounded-lg border border-dashed border-primary/40 py-0.5 text-2xs text-primary group-hover:flex">
@@ -232,8 +232,8 @@ export function HolidayPlanner({ branch }: { branch?: Branch }) {
         <HolidayDialog draft={draft} branch={branch} onClose={() => setDraft(null)}
           onSave={(d, cancel) => {
             const ok = d.id
-              ? report(act.update(d.id, { name: d.name, date: d.date, category: d.category, brand: d.brand }, d.scope), tx("แก้วันหยุดแล้ว"))
-              : report(act.add({ name: d.name, date: d.date, category: d.category, branchId: branch?.id ?? null, ...(d.brand && !branch ? { brand: d.brand } : {}) }, cancel, d.repeat),
+              ? report(act.update(d.id, { name: nm(d.name), date: d.date, category: d.category, brand: d.brand }, d.scope), tx("แก้วันหยุดแล้ว"))
+              : report(act.add({ name: nm(d.name), date: d.date, category: d.category, branchId: branch?.id ?? null, ...(d.brand && !branch ? { brand: d.brand } : {}) }, cancel, d.repeat),
                 (v) => tx("เพิ่มวันหยุดแล้ว{0}", [(v.created > 1 ? tx(" · ตั้งไว้ {0} ปี", [v.created]) : "") + (v.affected ? tx(" · {0} {1} คาบ", [cancel ? tx("ยกเลิก") : tx("กระทบ"), v.affected]) : "")]))
             if (ok) setDraft(null)
             return ok
@@ -243,7 +243,7 @@ export function HolidayPlanner({ branch }: { branch?: Branch }) {
         <Dialog open onOpenChange={(o) => !o && setRemoving(null)}>
           <DialogContent className="lg:max-w-sm">
             <DialogHeader>
-              <DialogTitle>{tx("ลบวันหยุด {0}", [removing.name])}</DialogTitle>
+              <DialogTitle>{tx("ลบวันหยุด {0}", [nm(removing.name)])}</DialogTitle>
               <DialogDescription>{tx("เป็นวันหยุดประจำปี — ตั้งไว้หลายปี เลือกว่าจะลบแค่ปีนี้หรือทุกปีต่อจากนี้")}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -256,7 +256,7 @@ export function HolidayPlanner({ branch }: { branch?: Branch }) {
       )}
       {closing && branch && (
         <CloseDayDialog holiday={closing} branch={branch} affected={holidayImpact(closing.date, branch.id, sessions)} onClose={() => setClosing(null)}
-          onConfirm={(cancel) => { const ok = report(act.setOpen(closing.id, branch.id, false, cancel), tx("{0}หยุดวัน{1}แล้ว", [branch.name, closing.name])); if (ok) setClosing(null); return ok }} />
+          onConfirm={(cancel) => { const ok = report(act.setOpen(closing.id, branch.id, false, cancel), tx("{0}หยุดวัน{1}แล้ว", [nm(branch.name), nm(closing.name)])); if (ok) setClosing(null); return ok }} />
       )}
     </div>
   )
@@ -301,7 +301,7 @@ function HolidayDialog({ draft, branch, onClose, onSave }: { draft: Draft; branc
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-md">
         <DialogHeader>
-          <DialogTitle>{d.id ? tx("แก้วันหยุด") : branch ? tx("เพิ่มวันหยุดของสาขา{0}", [branch.name]) : tx("เพิ่มวันหยุดบริษัท")}</DialogTitle>
+          <DialogTitle>{d.id ? tx("แก้วันหยุด") : branch ? tx("เพิ่มวันหยุดของสาขา{0}", [nm(branch.name)]) : tx("เพิ่มวันหยุดบริษัท")}</DialogTitle>
           <DialogDescription>{branch ? tx("มีผลเฉพาะสาขานี้") : tx("มีผลกับทุกสาขา — สาขาเลือกเปิดทำการเองได้ที่หน้าสาขา")}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -360,7 +360,7 @@ function CloseDayDialog({ holiday, branch, affected: list, onClose, onConfirm }:
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-md">
         <DialogHeader>
-          <DialogTitle>{tx("สาขา")}{branch.name}{tx("หยุดวัน")}{holiday.name}?</DialogTitle>
+          <DialogTitle>{tx("สาขา")}{nm(branch.name)}{tx("หยุดวัน")}{nm(holiday.name)}?</DialogTitle>
           <DialogDescription>{fmtDate(holiday.date, { weekday: true, year: true })}</DialogDescription>
         </DialogHeader>
         {affected > 0 ? (

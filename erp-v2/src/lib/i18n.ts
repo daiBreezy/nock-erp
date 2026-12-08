@@ -80,16 +80,23 @@ export function nm(name: string | null | undefined): string {
 const JAPANESE = /[\u3040-\u30ff\u4e00-\u9fff]/
 
 /** typed name → its English name (students, staff, families, parents) — rebuilt only when that data changes */
-let namesCache: { key: unknown[]; map: Map<string, string> } | null = null
+let namesCache: { key: unknown[]; map: Map<string, string>; natives: Set<string> } | null = null
 function englishNames(): Map<string, string> {
   const { students, staff, families } = useStore.getState()
   if (namesCache && namesCache.key[0] === students && namesCache.key[1] === staff && namesCache.key[2] === families) return namesCache.map
-  const map = new Map<string, string>()
-  const put = (native: string | undefined, en: string | undefined) => { if (native && en?.trim() && !map.has(native)) map.set(native, en.trim()) }
+  const map = new Map<string, string>(), natives = new Set<string>()
+  const put = (native: string | undefined, en: string | undefined) => { if (native) natives.add(native); if (native && en?.trim() && !map.has(native)) map.set(native, en.trim()) }
   for (const x of [...students, ...staff]) { put(x.name, x.nameEn); put(x.nickname, x.nicknameEn) }
   for (const f of families) { put(f.name, f.nameEn); f.parents.forEach((p) => put(p.name, p.nameEn)) }
-  namesCache = { key: [students, staff, families], map }
+  namesCache = { key: [students, staff, families], map, natives }
   return map
+}
+
+/** the English name typed for a person / family in the data (students, staff, parents), if there is one — for the screen translator */
+export const englishNameOf = (native: string): string | undefined => {
+  const own = englishNames().get(native)
+  if (own) return own
+  return namesCache?.natives.has(native) ? romanizeName(native) : undefined
 }
 
 /** a branch with its province code, e.g. "ทองหล่อ · BKK" → "Thonglor · BKK" */

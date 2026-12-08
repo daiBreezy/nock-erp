@@ -8,7 +8,7 @@ import { isNewcomer } from "@/domain/rules/form-hub"
 import type { Family, ID } from "@/domain/types"
 import { pullCustomFormResponses, sendCustomForm, sendEnrollToChat } from "@/lib/forms"
 import { report } from "@/lib/feedback"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 import { FormCard, type FormActions } from "./form-card"
 import { useFormItems } from "./use-form-items"
@@ -34,7 +34,7 @@ export function FamilyForms({ family, actions }: { family: Family; actions?: For
     const r = await sendCustomForm(form, { id: family.id, branchId, conversationId: conv?.id }, offers)
     setSending(false)
     if (r.ok && !r.value.sent) navigator.clipboard?.writeText(r.value.url).catch(() => undefined)
-    report(r, (v) => (v.sent ? tx("ส่ง “{0}” ทาง LINE แล้ว", [form.name]) : tx("คัดลอกลิงก์ “{0}” แล้ว — ส่งให้ผู้ปกครองเอง", [form.name])))
+    report(r, (v) => (v.sent ? tx("ส่ง “{0}” ทาง LINE แล้ว", [nm(form.name)]) : tx("คัดลอกลิงก์ “{0}” แล้ว — ส่งให้ผู้ปกครองเอง", [nm(form.name)])))
   })
   const sendEnrollOnly = async () => {
     if (!conv) return
@@ -56,7 +56,7 @@ export function FamilyForms({ family, actions }: { family: Family; actions?: For
               {sendable.length > 0 && (
                 <DropdownMenuGroup>
                   <DropdownMenuLabel>{conv?.id.startsWith("line_") ? tx("ส่งทาง LINE ถึงครอบครัวนี้") : tx("ยังไม่มีแชท LINE — จะคัดลอกลิงก์ให้")}</DropdownMenuLabel>
-                  {sendable.map((f) => <DropdownMenuItem key={f.id} onClick={() => sender.start(f)}><ClipboardListIcon />{f.name}</DropdownMenuItem>)}
+                  {sendable.map((f) => <DropdownMenuItem key={f.id} onClick={() => sender.start(f)}><ClipboardListIcon />{nm(f.name)}</DropdownMenuItem>)}
                 </DropdownMenuGroup>
               )}
               {sendable.length > 0 && newcomer && <DropdownMenuSeparator />}

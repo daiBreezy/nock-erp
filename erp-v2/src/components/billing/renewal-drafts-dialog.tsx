@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { SearchBox } from "@/components/app/page-layout"
 import { SpanTip } from "@/components/app/span-tip"
+import { nm } from "@/lib/i18n"
 
 /**
  * Renewal for many students at once (owner 2026-11-05): the admin talks to the parents in the Inbox; for everyone who
@@ -67,7 +68,7 @@ export function RenewalDraftsDialog({ branchIds, onClose, onCreated }: { branchI
             return (
               <label key={inv.id} className={cn("flex cursor-pointer items-center gap-3 p-2.5 text-sm hover:bg-muted/40", err && "bg-danger-soft/50")}>
                 <Checkbox checked={picked.includes(inv.id)} onCheckedChange={() => toggle(inv.id)} />
-                <span className="w-20 shrink-0 font-medium">{s?.nickname}</span>
+                <span className="w-20 shrink-0 font-medium">{nm(s?.nickname)}</span>
                 {s && <GradeCell grade={s.grade} tone={gradeTone(s.grade)} />}
                 <span className="min-w-0 flex-1 truncate text-muted-foreground">{inv.lines.map((l) => courses.find((c) => c.id === l.courseId)?.name).filter(Boolean).join(", ")}{err && <span className="block text-xs text-danger">{err}</span>}</span>
                 <span className={cn("shrink-0 text-xs tabular-nums", left < 0 ? "text-danger" : left <= 14 ? "text-warning" : "text-muted-foreground")}>

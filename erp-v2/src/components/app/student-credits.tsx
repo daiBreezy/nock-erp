@@ -10,7 +10,7 @@ import { can } from "@/domain/rules/permissions"
 import { creditTotal, makeupReady } from "@/domain/rules/session-credit"
 import type { CreditSettle, ID, SessionCredit, Student } from "@/domain/types"
 import { report } from "@/lib/feedback"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 import { MakeupDialog } from "./makeup-dialog"
 import { Pill } from "./badges"
@@ -55,7 +55,7 @@ export function SessionCreditsCard({ kids }: { kids: Student[] }) {
         {mine.map((c) => (
           <li key={c.id} className="flex items-center gap-2 px-2.5 py-1.5">
             {makeupReady(c) && canAct && <Checkbox checked={pick.has(c.id)} onCheckedChange={() => toggle(c.id)} aria-label={tx("เลือก Credit นี้")} />}
-            <span className="min-w-0 flex-1 truncate">{kidName(c)}{courses.find((x) => x.id === c.courseId)?.name ?? "—"}<span className="ml-1.5 text-xs text-muted-foreground">{fmtDate(c.date, { weekday: true })}</span></span>
+            <span className="min-w-0 flex-1 truncate">{kidName(c)}{nm(courses.find((x) => x.id === c.courseId)?.name ?? "—")}<span className="ml-1.5 text-xs text-muted-foreground">{fmtDate(c.date, { weekday: true })}</span></span>
             <span className="tabular-nums">{fmtMoney(c.value)}</span>
             {c.status === "settled" && makeupReady(c) && canAct && <Button size="xs" variant="outline" onClick={() => setMakeup([c.id])}>{tx("จองคาบ")}</Button>}
             {c.status === "settled" && <Pill tone="green">{tx(SETTLE_LABEL[c.settle!.mode])}{c.settle!.creditNoteId && ` · ${notes.find((n) => n.id === c.settle!.creditNoteId)?.number ?? ""}`}</Pill>}

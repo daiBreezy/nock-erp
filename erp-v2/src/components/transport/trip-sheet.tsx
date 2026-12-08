@@ -41,10 +41,10 @@ export function TripSheet({ t, branch, onClose }: { t: TripPlan; branch: Branch;
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[92vh] overflow-y-auto lg:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="flex flex-wrap items-center gap-2">{`${KIND_LABEL[t.round.kind]} ${t.round.time}${t.round.name ? ` · ${t.round.name}` : ""}`} <TripStatus t={t} /></DialogTitle>
-          <DialogDescription>{`${fmtDate(t.date, { weekday: true, year: true })} · ${t.vehicle ? `${t.vehicle.name} (${t.vehicle.plate})` : "ยังไม่ได้เลือกรถ"} · ${t.driver ? `${t.driver.nickname} ${t.driver.phone}` : "ยังไม่มีคนขับ"} · ที่นั่ง ${t.used}/${t.seats}`}</DialogDescription>
+          <DialogTitle className="flex flex-wrap items-center gap-2">{`${KIND_LABEL[t.round.kind]} ${t.round.time}${t.round.name ? ` · ${nm(t.round.name)}` : ""}`} <TripStatus t={t} /></DialogTitle>
+          <DialogDescription>{`${fmtDate(t.date, { weekday: true, year: true })} · ${t.vehicle ? `${nm(t.vehicle.name)} (${t.vehicle.plate})` : "ยังไม่ได้เลือกรถ"} · ${t.driver ? `${nm(t.driver.nickname)} ${t.driver.phone}` : "ยังไม่มีคนขับ"} · ที่นั่ง ${t.used}/${t.seats}`}</DialogDescription>
         </DialogHeader>
-        {branch.location && <TripMap branch={branch.location} kind={t.round.kind === "pickup" ? "pickup" : "dropoff"} stops={t.stops.map((s) => ({ loc: s.rider.loc, label: s.rider.nickname }))} className="h-72 overflow-hidden rounded-2xl" />}
+        {branch.location && <TripMap branch={branch.location} kind={t.round.kind === "pickup" ? "pickup" : "dropoff"} stops={t.stops.map((s) => ({ loc: s.rider.loc, label: nm(s.rider.nickname) }))} className="h-72 overflow-hidden rounded-2xl" />}
         <ol className="divide-y rounded-2xl border text-sm">
           {t.round.kind !== "pickup" && <li className="px-3 py-2 text-xs text-muted-foreground">{`${t.depart} ออกจากสาขา${nm(branch.name)}`}</li>}
           {t.stops.map((s, i) => (
@@ -53,7 +53,7 @@ export function TripSheet({ t, branch, onClose }: { t: TripPlan; branch: Branch;
               <span className="w-11 shrink-0 font-medium tabular-nums">{s.eta ?? "—"}</span>
                             <span className={cn("shrink-0 rounded-full px-1.5 text-2xs", tagChip("busLeg", s.rider.leg === "pickup" ? "pickup" : "dropoff"))}>{s.rider.leg === "pickup" ? "รับ" : "ส่ง"}</span>
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5 font-medium">{s.rider.nickname} <span className="text-xs font-normal text-muted-foreground">{s.rider.grade}</span>{s.rider.adult && <span className={cn("flex items-center gap-0.5 rounded-full px-1.5 text-2xs", tagChip("busLeg", "adult"))}><UserIcon className="size-3" />ผู้ปกครองไปด้วย</span>}</span>
+                <span className="flex items-center gap-1.5 font-medium">{nm(s.rider.nickname)} <span className="text-xs font-normal text-muted-foreground">{s.rider.grade}</span>{s.rider.adult && <span className={cn("flex items-center gap-0.5 rounded-full px-1.5 text-2xs", tagChip("busLeg", "adult"))}><UserIcon className="size-3" />ผู้ปกครองไปด้วย</span>}</span>
                 <span className="block text-xs text-muted-foreground">{[s.rider.phone, s.rider.addressNote, s.rider.address].filter(Boolean).join(" · ") || "ยังไม่มีที่อยู่"}</span>
               </span>
               {s.rider.loc && <a className="shrink-0 text-xs text-primary underline" href={`https://www.google.com/maps/dir/?api=1&destination=${s.rider.loc.lat},${s.rider.loc.lng}`} target="_blank" rel="noreferrer">นำทาง</a>}

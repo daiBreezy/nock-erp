@@ -9,7 +9,7 @@ import { fmtMoney, fmtMonth } from "@/domain/dates"
 import * as Bill from "@/domain/rules/billing"
 import type { Invoice } from "@/domain/types"
 import { report } from "@/lib/feedback"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 
 /**
@@ -39,7 +39,7 @@ export function AddToReceiptDialog({ receiptNumber, candidates, onClose }: { rec
           {candidates.map((x) => (
             <label key={x.id} className="flex items-center gap-2 p-2.5">
               <Checkbox checked={picked.includes(x.id)} onCheckedChange={() => setPicked((p) => (p.includes(x.id) ? p.filter((y) => y !== x.id) : [...p, x.id]))} />
-              <span className="font-medium">{students.find((s) => s.id === x.studentId)?.nickname}</span>
+              <span className="font-medium">{nm(students.find((s) => s.id === x.studentId)?.nickname)}</span>
               <span className="font-mono text-xs text-muted-foreground">{x.number}</span>
               <span className="text-xs text-muted-foreground">{fmtMonth((x.lines[0]?.startDate ?? x.createdAt).slice(0, 7) + "-01")}</span>
               <span className="ml-auto tabular-nums">{fmtMoney(total(x))}</span>

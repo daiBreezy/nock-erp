@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import type { ID } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { sendEnrollToChat } from "@/lib/forms"
+import { nm } from "@/lib/i18n"
 
 const ASKS = ["ข้อมูลผู้ปกครอง (ชื่อ · เบอร์ · ที่อยู่ · ใบกำกับภาษี)", "ข้อมูลนักเรียน (ชื่อ · ชั้น · โรงเรียน · วันเกิด)", "อยากเริ่มเรียนวันไหน · ขอใช้รถรับส่งไหม"]
 
@@ -61,7 +62,7 @@ export function SendEnrollDialog({ conversationId, onClose, onInvoice, preferNew
                 className={cn("flex w-full items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm", on ? "border-primary bg-primary/10" : "hover:bg-muted")}>
                 <span className={cn("grid size-4 shrink-0 place-items-center rounded border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3" />}</span>
                 {c.kind === "set" && <UsersIcon className="size-4 shrink-0 text-muted-foreground" />}
-                <span className="min-w-0 flex-1 truncate">{c.kind === "set" ? `ชุดครอบครัว · ${c.studentIds.map((id) => students.find((x) => x.id === id)?.nickname).join(" + ")}` : `${c.numbers[0]} · ${students.find((x) => x.id === c.studentIds[0])?.nickname}`}</span>
+                <span className="min-w-0 flex-1 truncate">{c.kind === "set" ? `ชุดครอบครัว · ${c.studentIds.map((id) => students.find((x) => x.id === id)?.nickname).join(" + ")}` : `${c.numbers[0]} · ${nm(students.find((x) => x.id === c.studentIds[0])?.nickname)}`}</span>
                 <span className="shrink-0 tabular-nums">{fmtMoney(owedOf(c.invoiceIds))}</span>
               </Button>
             ) })}

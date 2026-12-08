@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { StringList } from "@/components/settings/branch-basic"
 import { SaveRow, useBranchDraft } from "@/components/settings/common"
 import type { Branch, FormLang } from "@/domain/types"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 
 // Every parent form in one place (owner 2026-10-05: "อยากเห็น Form ได้ทันที ไม่ต้องส่งก่อน") — open each one right
@@ -121,14 +121,14 @@ export default function FormsPage() {
             <Tabs value={tab} onChange={setTab} options={[{ value: "forms", label: "ฟอร์ม", icon: FileTextIcon }, { value: "line", label: "LINE OA Preview", icon: MessageCircleIcon }, { value: "cards", label: "การ์ดในแชท", icon: LayoutTemplateIcon }, { value: "linemsg", label: "ข้อความ LINE ที่ระบบส่ง", icon: SendIcon }]} />
       {tab === "cards" || tab === "linemsg" ? <CardsPreview view={tab === "cards" ? "cards" : "line"} /> : tab === "line" ? <LinePreview /> : (
         <PreviewLayout onRestart={() => setReload((n) => n + 1)}
-          picker={<Segmented value={key} onChange={setKey} label="ฟอร์ม" options={FORMS.map((x) => ({ value: x.key, label: x.name }))} />}
+          picker={<Segmented value={key} onChange={setKey} label="ฟอร์ม" options={FORMS.map((x) => ({ value: x.key, label: nm(x.name) }))} />}
           controls={<>
             <NativeSelect className="w-[4.5rem]" aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value as FormLang)} options={[{ value: "th", label: "TH" }, { value: "en", label: "EN" }, { value: "ja", label: "JP" }]} />
             {f.brandMatters && <NativeSelect className="w-[4.75rem]" aria-label="Brand" value={brand} onChange={(e) => setBrand(e.target.value as "nockacademy" | "liclass")} options={[{ value: "nockacademy", label: "NAS" }, { value: "liclass", label: "LIS" }]} />}
             {f.brandMatters && brandBranches.length > 0 && <NativeSelect className="w-[4.5rem]" aria-label="Branch" value={branch?.id ?? ""} onChange={(e) => setBranchId(e.target.value)} options={brandBranches.map((b) => ({ value: b.id, label: b.code }))} />}
             <Button size="icon" variant="ghost" aria-label="เปิดในแท็บใหม่" nativeButton={false} render={<a href={url} target="_blank" rel="noreferrer" />}><ExternalLinkIcon /></Button>
           </>}
-          phone={<iframe key={`${url}-${reload}`} src={url} title={f.name} className="h-full w-full rounded-[1.9rem] bg-white" />}
+          phone={<iframe key={`${url}-${reload}`} src={url} title={nm(f.name)} className="h-full w-full rounded-[1.9rem] bg-white" />}
           info={<>
             <div><h2 className="text-base font-semibold">{FULL[f.key] ?? f.name}</h2><p className="text-sm text-muted-foreground">{f.short}</p></div>
             <p className="text-xs text-muted-foreground">เปิดดูทุกฟอร์มได้ทันที (โหมดตัวอย่าง — กดส่งได้ แต่ไม่มีข้อมูลไปจริง) · ดูว่าแต่ละฟอร์มถามอะไร และข้อมูลไปลงตรงไหนในระบบ</p>
@@ -164,7 +164,7 @@ function SourceListCard({ branch }: { branch: Branch }) {
   const { b, setB, dirty, reset, save } = useBranchDraft(branch, ["sourceOptions"])
   return (
     <div className="space-y-2 rounded-2xl border p-3">
-      <p className="text-sm font-medium">{tx("ช่องทางที่รู้จักเรา")} · {branch.name}</p>
+      <p className="text-sm font-medium">{tx("ช่องทางที่รู้จักเรา")} · {nm(branch.name)}</p>
       <p className="text-xs text-muted-foreground">{tx("รายการให้ผู้ปกครองเลือกในช่อง \"รู้จักเราจากช่องทางไหน\" — แต่ละสาขามีของตัวเอง · ว่าง = ฟอร์มใช้ 7 ช่องทางมาตรฐาน · บันทึกแล้วกดเริ่มใหม่ที่ตัวอย่างเพื่อดู")}</p>
       <StringList values={b.sourceOptions ?? []} onChange={(sourceOptions) => setB({ ...b, sourceOptions })} placeholder={tx("เช่น ป้ายหน้าโรงเรียน")} addLabel={tx("เพิ่มช่องทาง")} />
       <SaveRow dirty={dirty} onSave={() => save()} onReset={reset} />

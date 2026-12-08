@@ -15,7 +15,7 @@ import { invoiceStateFor } from "@/domain/rules/session-credit"
 import type { ID, SpecialPeriod } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { useEntitlements, useNow } from "@/lib/hooks"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 
 /**
@@ -50,7 +50,7 @@ export function PeriodMessagesDialog({ period, impact, branchId, onClose }: { pe
       const kind = sub ? "subscription" : "sessions"
       const mine = credits.filter((c) => c.periodId === period.id && c.studentId === sid && c.status !== "revoked")
       const kid: MsgKid = {
-        name: stu.nickname, group: groupOf(kind, invoiceStateFor(sid, pkg.courseId, invoices)), dates: r.sessions.map((x) => x.date),
+        name: nm(stu.nickname), group: groupOf(kind, invoiceStateFor(sid, pkg.courseId, invoices)), dates: r.sessions.map((x) => x.date),
         newEnd: kind === "sessions" ? ents.find((e) => e.id === pkg.entitlementId)?.to : undefined, credits: kind === "subscription" ? (mine.length || r.sessions.length) : undefined,
       }
       byFamily.set(stu.familyId, [...(byFamily.get(stu.familyId) ?? []), kid])
@@ -65,12 +65,12 @@ export function PeriodMessagesDialog({ period, impact, branchId, onClose }: { pe
   const textOf = (r: (typeof rows)[number]) => edits[r.familyId] ?? r.text
   const sentAt = (id: ID) => sent[`${period.id}|${id}`]
   const todo = rows.filter((r) => r.hasLine && !sentAt(r.familyId))
-  const sendOne = (r: (typeof rows)[number]) => report(send(period.id, r.familyId, textOf(r)), tx("ส่งข้อความถึง {0} แล้ว", [r.name]))
+  const sendOne = (r: (typeof rows)[number]) => report(send(period.id, r.familyId, textOf(r)), tx("ส่งข้อความถึง {0} แล้ว", [nm(r.name)]))
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[88vh] overflow-y-auto lg:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{tx("ข้อความถึงผู้ปกครอง")} · {period.name}</DialogTitle>
+          <DialogTitle>{tx("ข้อความถึงผู้ปกครอง")} · {nm(period.name)}</DialogTitle>
           <DialogDescription>{tx("1 ข้อความต่อ 1 ครอบครัว (รวมลูกทุกคนที่กระทบ) · ตรวจและแก้ได้ก่อนส่ง · ไม่ส่งอัตโนมัติ")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
@@ -81,7 +81,7 @@ export function PeriodMessagesDialog({ period, impact, branchId, onClose }: { pe
             {rows.map((r) => (
               <li key={r.familyId} className="space-y-1.5 p-2.5">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="min-w-0 flex-1"><b>{r.name}</b><span className="ml-1.5 text-xs text-muted-foreground">{r.kids.map((k) => k.name).join(", ")}</span></span>
+                  <span className="min-w-0 flex-1"><b>{nm(r.name)}</b><span className="ml-1.5 text-xs text-muted-foreground">{r.kids.map((k) => k.name).join(", ")}</span></span>
                   {sentAt(r.familyId) ? <Pill tone="green">{tx("ส่งแล้ว")}</Pill> : !r.hasLine ? <Pill tone="amber">{tx("ไม่มี LINE — แจ้งทางอื่น")}</Pill> : <Pill tone="gray">{tx("ยังไม่ส่ง")}</Pill>}
                   <Button size="xs" variant="ghost" onClick={() => setOpen(open === r.familyId ? null : r.familyId)}>{open === r.familyId ? tx("ซ่อน") : tx("ดู / แก้")}</Button>
                   <Button size="xs" variant="outline" disabled={!r.hasLine} onClick={() => sendOne(r)}><SendIcon /> {sentAt(r.familyId) ? tx("ส่งซ้ำ") : tx("ส่ง")}</Button>

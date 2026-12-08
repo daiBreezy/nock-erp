@@ -45,6 +45,7 @@ import { Section } from "./section"
 import { CreditTag } from "@/components/app/credit-tag"
 import { creditAgeDays, creditsAvailable } from "@/domain/rules/credit"
 import { familyDisplay } from "@/domain/rules/people"
+import { nm } from "@/lib/i18n"
 
 const PAPER_INSET = { x: 16, top: 64, bottom: 16 }
 // eslint-disable-next-line no-restricted-syntax -- ds-exception: the printed paper sits on a paper-grey backdrop (same grey as ZoomPaper)
@@ -350,7 +351,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
           className={`group/divider absolute z-10 hidden w-3 ${inPanel ? "-bottom-4 -left-1.5 -top-4" : "inset-y-0 -left-2.5"} cursor-col-resize touch-none ${paperHidden ? "" : "@[48rem]:block"}`}><span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-transparent transition-colors group-hover/divider:bg-primary/40 group-active/divider:bg-primary" /></div>
         {workspace?.top}
 
-        <Section n={1} open={openSec === 1} onToggle={() => setOpenSec(openSec === 1 ? 0 : 1)} summary={student ? `${student.nickname} · ${student.grade}` : "ยังไม่ได้เลือก"} title="Student">
+        <Section n={1} open={openSec === 1} onToggle={() => setOpenSec(openSec === 1 ? 0 : 1)} summary={student ? `${nm(student.nickname)} · ${student.grade}` : "ยังไม่ได้เลือก"} title="Student">
         <div className="space-y-1">
           <Label className="text-xs">นักเรียน *</Label>
           {student ? (
@@ -358,7 +359,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
             <div role={invoice ? undefined : "button"} tabIndex={invoice ? undefined : 0} title={invoice ? undefined : "กดเพื่อเลือกนักเรียนใหม่"}
               onClick={invoice ? undefined : () => setPicking(true)} onKeyDown={invoice ? undefined : (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPicking(true) } }}
               className={cn("rounded-2xl border p-2.5 text-sm", !invoice && "cursor-pointer hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none")}>
-              <CustomerItem id={student.id} short={student.nickname} title={`${student.name} (${student.nickname})`}
+              <CustomerItem id={student.id} short={student.nickname} title={`${nm(student.name)} (${nm(student.nickname)})`}
                 sub={family ? familyDisplay(family.name) : "ยังไม่ผูกครอบครัว"}
                 noLine={!!family && !family.parents.some((p) => p.lineLinked)} grade={student.grade}
                 trailing={<>
@@ -395,7 +396,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
         {totals.lines.some((l) => l.promotion > 0 || l.bonusMinutes > 0) && (
           <ul className="space-y-0.5 text-sm text-success">
             {totals.lines.filter((l) => l.promotion > 0 || l.bonusMinutes > 0).map((l) => (
-              <li key={l.line.id} className="flex justify-between gap-2"><span>{l.course?.name} · {l.promotionName ?? l.bonusName}{l.bonusMinutes > 0 && l.promotion === 0 ? ` — แถม ${l.bonusMinutes / 60} ชม.` : ""}</span>{l.promotion > 0 && <span className="tabular-nums">−{fmtMoney(l.promotion)}</span>}</li>
+              <li key={l.line.id} className="flex justify-between gap-2"><span>{nm(l.course?.name)} · {l.promotionName ?? l.bonusName}{l.bonusMinutes > 0 && l.promotion === 0 ? ` — แถม ${l.bonusMinutes / 60} ชม.` : ""}</span>{l.promotion > 0 && <span className="tabular-nums">−{fmtMoney(l.promotion)}</span>}</li>
             ))}
           </ul>
         )}
@@ -408,9 +409,9 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
               const last = lastPaidInvoice(b.id, invoices)
               return (
                 <div key={b.id} className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-medium">{b.nickname}</span><span className="text-muted-foreground">{b.grade}</span>
+                  <span className="font-medium">{nm(b.nickname)}</span><span className="text-muted-foreground">{b.grade}</span>
                   {has ? <span className="ml-auto text-success">มีใบวันนี้แล้ว ✓</span>
-                    : last ? <Button size="xs" variant="outline" className="ml-auto" onClick={() => report(duplicate(last.id), (v) => `สร้าง Draft ให้ ${b.nickname} แล้ว · ${v.number}`)}>สร้าง Draft ให้ {b.nickname} จากใบเดิม</Button>
+                    : last ? <Button size="xs" variant="outline" className="ml-auto" onClick={() => report(duplicate(last.id), (v) => `สร้าง Draft ให้ ${b.nickname} แล้ว · ${v.number}`)}>สร้าง Draft ให้ {nm(b.nickname)} จากใบเดิม</Button>
                       : <span className="ml-auto text-muted-foreground">ยังไม่มีใบเดิม — สร้างใบใหม่เอง</span>}
                 </div>
               )
@@ -460,7 +461,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
               return (
                 <label key={cid} className="flex items-center gap-2 text-sm">
                   <Checkbox checked={on} onCheckedChange={(v) => setCreditSkip(v ? creditSkip.filter((x) => x !== cid) : [...creditSkip, cid])} />
-                  {courses.find((c) => c.id === cid)?.name}
+                  {nm(courses.find((c) => c.id === cid)?.name)}
                   <span className="ml-auto tabular-nums text-special-ink">−{fmtMoney(amount)}</span>
                 </label>
               )
@@ -494,7 +495,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
                   return (
                     <Button variant="ghost" size="inline" key={e.id} type="button" onClick={() => renewPackage(e)}
                       className={cn("rounded-full border px-2.5 py-1 text-xs", on ? "border-primary bg-primary/10 text-primary" : "hover:bg-muted")}>
-                      {c?.name ?? "คอร์ส"} · {classes.filter((k) => e.classIds.includes(k.id)).map((k) => k.name).join(" + ") || "—"} · {e.to < today ? "หมด" : "ถึง"} {fmtDate(e.to)}
+                      {nm(c?.name ?? "คอร์ส")} · {classes.filter((k) => e.classIds.includes(k.id)).map((k) => k.name).join(" + ") || "—"} · {e.to < today ? "หมด" : "ถึง"} {fmtDate(e.to)}
                     </Button>
                   )
                 })}
@@ -511,7 +512,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
               <p className="flex flex-wrap items-center gap-2 text-xs font-semibold"><CreditTag /> เรียนไปแล้ว ยังไม่ได้เก็บเงิน — เอามาออกใบนี้ได้</p>
               {creditsOpen.filter((e) => !lines.some((l) => l.creditId === e.id)).map((e) => (
                 <div key={e.id} className="flex items-center gap-2 text-sm">
-                  <span className="min-w-0 flex-1 truncate">{courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"} <span className="text-xs text-muted-foreground">· {fmtDate(e.from)} – {fmtDate(e.to)} · ค้าง {fmtMoney(e.credit!.amount)} · {creditAgeDays(e, today)} วัน</span></span>
+                  <span className="min-w-0 flex-1 truncate">{nm(courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส")} <span className="text-xs text-muted-foreground">· {fmtDate(e.from)} – {fmtDate(e.to)} · ค้าง {fmtMoney(e.credit!.amount)} · {creditAgeDays(e, today)} วัน</span></span>
                   <Button size="xs" variant="outline" onClick={() => addCredit(e)}><PlusIcon /> ใส่ในใบนี้</Button>
                 </div>
               ))}
@@ -543,9 +544,9 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
                 const paidBefore = f.kind === "entry" && waiver
                 return (
                   <Button variant="ghost" size="inline" key={f.id} type="button" aria-pressed={on}
-                    onClick={() => setAdvancePicked(on ? advance.filter((a) => a.feeId !== f.id) : [...advance, { feeId: f.id, name: f.name, amount: f.price }])}
+                    onClick={() => setAdvancePicked(on ? advance.filter((a) => a.feeId !== f.id) : [...advance, { feeId: f.id, name: nm(f.name), amount: f.price }])}
                     className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs", on ? "border-primary bg-primary/10 text-primary" : "hover:bg-muted")}>
-                    {on && <CheckIcon className="size-3" />}{f.name} · {fmtMoney(advance.find((a) => a.feeId === f.id)?.amount ?? f.price)}
+                    {on && <CheckIcon className="size-3" />}{nm(f.name)} · {fmtMoney(advance.find((a) => a.feeId === f.id)?.amount ?? f.price)}
                     {paidBefore && <span className="text-muted-foreground">({waiver.reason === "imported" ? "นักเรียนเก่า" : "เคยจ่ายแล้ว"})</span>}
                   </Button>
                 )
@@ -576,7 +577,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
         {busDates.length > 0 && (
           <details className="rounded-lg border" open={legs.some((l) => l.pickup || l.dropoff)}>
             <summary className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm">
-              <BusIcon className="size-4" /> ค่ารถ ({busFees.find((f) => f.id === feeId)?.name ?? "ค่ารถ"} {fmtMoney(rate)}/เที่ยว)
+              <BusIcon className="size-4" /> ค่ารถ ({nm(busFees.find((f) => f.id === feeId)?.name ?? "ค่ารถ")} {fmtMoney(rate)}/เที่ยว)
               <InfoTip text={`${student?.usesBus ? "นักเรียนใช้รถ — ติ๊กให้ตามรอบเรียนแล้ว" : "นักเรียนไม่ได้ใช้รถ — ติ๊กเฉพาะรอบที่ต้องการ"} · วันที่มีหลายคอร์สนับเป็นรอบเดียว`} />
               <span className="ml-auto font-medium tabular-nums">{fmtMoney(busTotal(legs, rate))}</span>
             </summary>
@@ -586,7 +587,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
                   <Label className="text-xs">ประเภทค่ารถ</Label>
                   <NativeSelect value={feeId} onChange={(e) => setBusFeeId(e.target.value)}
                     placeholder={busFees.length ? undefined : `ค่าตั้งต้นของสาขา ${fmtMoney(branch.busFeePerLeg)}/เที่ยว`}
-                    options={busFees.map((f) => ({ value: f.id, label: `${f.name} · ${fmtMoney(f.price)}/เที่ยว` }))} />
+                    options={busFees.map((f) => ({ value: f.id, label: `${nm(f.name)} · ${fmtMoney(f.price)}/เที่ยว` }))} />
                 </div>
                 <BusDistance km={homeKm} zone={zone} feeId={feeId} onUse={setBusFeeId} />
               </div>
@@ -692,7 +693,7 @@ function CreditLineCard({ index, quote, entitlement, onRemove }: { index: number
       <div className="flex items-start gap-2">
         <span className="grid size-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">{index + 1}</span>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2 font-medium">{course.name} <PackageBadge course={course} /> <CreditTag /></div>
+          <div className="flex flex-wrap items-center gap-2 font-medium">{nm(course.name)} <PackageBadge course={course} /> <CreditTag /></div>
           <p className="text-xs text-muted-foreground">{names || "—"}{q && ` · ${fmtDate(q.from)} – ${fmtDate(q.to)} · ${q.sessions.length} คาบ`} · {quote!.line.periods} งวด</p>
           {entitlement?.credit && <p className="text-xs text-muted-foreground">เพิ่มเมื่อ {fmtDate(entitlement.credit.at.slice(0, 10))} · เหตุผล: {entitlement.credit.reason} · เรียนไปแล้ว แก้คลาส/วันที่ไม่ได้ (เอาออกถ้าไม่ใช้)</p>}
         </div>
@@ -734,7 +735,7 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
       <div className="flex items-start gap-2">
         <span className="grid size-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">{index + 1}</span>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2 font-medium">{course.name} <PackageBadge course={course} /></div>
+          <div className="flex flex-wrap items-center gap-2 font-medium">{nm(course.name)} <PackageBadge course={course} /></div>
           <p className="truncate text-xs text-muted-foreground">
             {fmtMoney(course.price)} {priceUnitSuffix(course)}
             {course.courseFee > 0 && ` · Course fee ${fmtMoney(course.courseFee)}`} · {course.kind === "bundle" ? "Bundle" : "Single"} · เรียน{COURSE_FORMAT_LABEL[course.format]}
@@ -774,8 +775,8 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
                 <Button variant="row" size="inline" type="button" onClick={() => toggleClass(k.id)} aria-pressed={on}
                   className={cn("flex min-h-9 w-full items-center gap-2 rounded-xl border px-3 py-1.5 text-left text-sm", on ? "border-primary bg-primary/5" : "hover:bg-muted/50", warnings.length > 0 && !on && "border-dashed")}>
                   <span className={cn("grid size-4 shrink-0 place-items-center rounded border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3" />}</span>
-                  <span className="min-w-0 flex-1 truncate"><span className="font-medium">{WEEKDAY_SHORT[k.weekday]} {k.start}</span> · {k.name}</span>
-                  <span className="hidden shrink-0 text-xs text-muted-foreground @md:inline @3xl:hidden @4xl:inline">{t?.active ? `ครู${t.nickname}` : "ยังไม่มีครู"} · {k.minutes} นาที · {k.studentIds.length} คน</span>
+                  <span className="min-w-0 flex-1 truncate"><span className="font-medium">{WEEKDAY_SHORT[k.weekday]} {k.start}</span> · {nm(k.name)}</span>
+                  <span className="hidden shrink-0 text-xs text-muted-foreground @md:inline @3xl:hidden @4xl:inline">{t?.active ? `ครู${nm(t.nickname)}` : "ยังไม่มีครู"} · {k.minutes} นาที · {k.studentIds.length} คน</span>
                   {/* the icon slot is ALWAYS there (empty when no warning) so the meta text ends at the same x in every row */}
                   <span className="grid size-4 shrink-0 place-items-center text-warning">
                     {notes.length > 0 && (
@@ -932,7 +933,7 @@ function BusDistance({ km, zone, feeId, onUse }: { km: number | null; zone: Retu
   return (
     <p className={cn("flex flex-wrap items-center gap-1.5 self-end rounded-lg p-2 text-xs", other ? "bg-warning-soft/60 text-warning-ink" : "bg-success-soft/60 text-success-ink")}>
       <MapPinIcon className="size-3.5 shrink-0" />
-      <span>{`${dist} (เส้นตรง) → ${zone.fee.name} (ไม่เกิน ${zone.fee.maxKm} กม.)`}</span>
+      <span>{`${dist} (เส้นตรง) → ${nm(zone.fee.name)} (ไม่เกิน ${zone.fee.maxKm} กม.)`}</span>
       {other && <Button size="xs" variant="outline" className="ml-auto" onClick={() => onUse(zone.fee!.id)}>ใช้ประเภทนี้</Button>}
     </p>
   )
@@ -943,5 +944,5 @@ function RoundChip({ check, on }: { check: RoundCheck; on: boolean }) {
   if (!check.round) return <span className={cn("rounded-full px-1.5 py-0.5 text-2xs", on ? "bg-danger-soft font-medium text-danger-ink" : "bg-muted text-muted-foreground")}>ไม่มีรอบ</span>
   const r = check.round
   const label = check.full ? `${r.time} เต็ม ${check.taken}/${r.seats}` : `${r.time} · ${check.taken}/${r.seats}`
-  return <span title={r.name} className={cn("rounded-full px-1.5 py-0.5 text-2xs whitespace-nowrap tabular-nums", check.full ? (on ? "bg-danger-soft font-medium text-danger-ink" : "bg-danger-soft/50 text-danger") : "bg-success-soft/60 text-success-ink")}>{label}</span>
+  return <span title={nm(r.name)} className={cn("rounded-full px-1.5 py-0.5 text-2xs whitespace-nowrap tabular-nums", check.full ? (on ? "bg-danger-soft font-medium text-danger-ink" : "bg-danger-soft/50 text-danger") : "bg-success-soft/60 text-success-ink")}>{label}</span>
 }

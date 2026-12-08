@@ -46,6 +46,7 @@ import { useBranch, useNow, useQueryState, useToday } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { Textarea } from "@/components/ui/textarea"
+import { nm } from "@/lib/i18n"
 
 const LIST_DEFAULT = 288
 const clampWidth = (w: number) => Math.min(480, Math.max(240, Math.round(w)))
@@ -87,7 +88,7 @@ export default function InboxPage() {
     { key: "all", label: "ทุกคน", count: conversations.length },
     { key: "me", label: "ของฉัน", count: conversations.filter((c) => c.assigneeId === userId).length },
     { key: "none", label: "ยังไม่มอบหมาย", count: conversations.filter((c) => !c.assigneeId).length },
-    ...assignees.map((id) => ({ key: id, label: staff.find((x) => x.id === id)?.nickname ?? "—", count: conversations.filter((c) => c.assigneeId === id).length })),
+    ...assignees.map((id) => ({ key: id, label: nm(staff.find((x) => x.id === id)?.nickname ?? "—"), count: conversations.filter((c) => c.assigneeId === id).length })),
   ]
   // list width: dragged on the divider, remembered on this device only
   const [listWidth, setListWidth] = useState(LIST_DEFAULT)
@@ -339,12 +340,12 @@ export default function InboxPage() {
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex min-w-0 items-center gap-1.5">
-                      <span className={cn("truncate text-sm", c.unread ? "font-semibold" : "font-medium")}>{c.name}</span>
+                      <span className={cn("truncate text-sm", c.unread ? "font-semibold" : "font-medium")}>{nm(c.name)}</span>
                       {c.followUp && <span role="img" aria-label="Follow-up" title="Follow-up" className={cn("inline-grid size-4.5 shrink-0 place-items-center rounded-full", FOLLOW_UP_SOFT)}><FlagIcon className="size-2.5 fill-current" /></span>}
                     </span>
                     <span className="shrink-0 text-2xs text-muted-foreground">{lm ? chatListTime(lm.at, now) : ""}</span>
                   </div>
-                  <div className={cn("truncate text-xs", c.unread ? "font-medium text-foreground" : "text-muted-foreground")}>{lm ? `${c.group && lm.sender ? `${lm.sender.name}: ` : ""}${lm.text}` : "—"}</div>
+                  <div className={cn("truncate text-xs", c.unread ? "font-medium text-foreground" : "text-muted-foreground")}>{lm ? `${c.group && lm.sender ? `${nm(lm.sender.name)}: ` : ""}${lm.text}` : "—"}</div>
                   {/* owner 2026-11-12: chips were too busy → one quiet grey line, icon + word, separated by centre dots (no boxes). Type slot is fixed width so rows line up; empty ones are fainter */}
                   <div className="flex items-center gap-1.5 pt-0.5 text-2xs text-muted-foreground">
                     <TypeMark type={conversationType(c, leads)} />
@@ -383,7 +384,7 @@ export default function InboxPage() {
             <div className="flex items-center gap-3 px-4 py-3">
               <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(selected.id))}>{initial(selected.name)}</span>
               <div className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">{selected.name}</span>
+                <span className="block truncate text-sm font-semibold">{nm(selected.name)}</span>
                 {/* owner 2026-11-12: no chips in the header either — one quiet grey line like the list: channel · group · family · type */}
                 <div className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
                   <TypeMark type={conversationType(selected, leads)} />
@@ -411,7 +412,7 @@ export default function InboxPage() {
                 <DropdownMenuContent align="end" className="w-48">
                   {staff.filter((s) => s.active && s.branchIds.includes(branch.id) && can(s, "inbox.manage")).map((s) => (
                     <DropdownMenuItem key={s.id} onClick={() => report(assign(selected.id, s.id), "มอบหมายแล้ว")}>
-                      {s.nickname} <CheckIcon className={cn("ml-auto", selected.assigneeId === s.id ? "opacity-100" : "opacity-0")} />
+                      {nm(s.nickname)} <CheckIcon className={cn("ml-auto", selected.assigneeId === s.id ? "opacity-100" : "opacity-0")} />
                     </DropdownMenuItem>
                   ))}
                   {selected.assigneeId && <><DropdownMenuSeparator /><DropdownMenuItem onClick={() => report(assign(selected.id, null), "ยกเลิกมอบหมายแล้ว")}>ยกเลิกมอบหมาย</DropdownMenuItem></>}
@@ -483,7 +484,7 @@ export default function InboxPage() {
                               <DropdownMenuSubContent>
                                 <DropdownMenuGroup>
                                   <DropdownMenuLabel>ลูกคนไหน</DropdownMenuLabel>
-                                  {kids.map((k) => <DropdownMenuItem key={k.id} onClick={() => setExitStudent(k)}>{k.nickname} · {k.grade}<Sent at={k.exit?.sentAt} /></DropdownMenuItem>)}
+                                  {kids.map((k) => <DropdownMenuItem key={k.id} onClick={() => setExitStudent(k)}>{nm(k.nickname)} · {k.grade}<Sent at={k.exit?.sentAt} /></DropdownMenuItem>)}
                                 </DropdownMenuGroup>
                               </DropdownMenuSubContent>
                             </DropdownMenuSub>
@@ -497,7 +498,7 @@ export default function InboxPage() {
                               <DropdownMenuLabel>ฟอร์มที่สร้างเอง</DropdownMenuLabel>
                               {customForms.map((f) => (
                                 <DropdownMenuItem key={f.id} disabled={!family} onClick={() => viaGroup(() => formSender.start(f))}>
-                                  <ClipboardListIcon /><span className="truncate">{f.name}</span>{!family ? <Hint>เฉพาะลูกค้า</Hint> : <Sent at={lastAt(thread.filter((m) => m.author === "staff" && m.text.includes("token=pc_") && m.text.includes(`“${f.name}”`)).map((m) => m.at))} />}
+                                  <ClipboardListIcon /><span className="truncate">{nm(f.name)}</span>{!family ? <Hint>เฉพาะลูกค้า</Hint> : <Sent at={lastAt(thread.filter((m) => m.author === "staff" && m.text.includes("token=pc_") && m.text.includes(`“${f.name}”`)).map((m) => m.at))} />}
                                 </DropdownMenuItem>
                               ))}
                             </DropdownMenuGroup>
@@ -513,7 +514,7 @@ export default function InboxPage() {
                               <DropdownMenuItem onClick={openFamilySet}><UsersRoundIcon /> ทั้งครอบครัว ({Math.max(kids.length, leadKidCount)} คน)</DropdownMenuItem>
                               <DropdownMenuSeparator />
                               <DropdownMenuLabel>หรือใบเดียว — ลูกคนไหน</DropdownMenuLabel>
-                              {kids.length > 1 ? kids.map((k) => <DropdownMenuItem key={k.id} onClick={() => openInvoice(k.id)}>{k.nickname} · {k.grade}</DropdownMenuItem>) : <DropdownMenuItem onClick={() => openInvoice()}>ลูกคนแรก</DropdownMenuItem>}
+                              {kids.length > 1 ? kids.map((k) => <DropdownMenuItem key={k.id} onClick={() => openInvoice(k.id)}>{nm(k.nickname)} · {k.grade}</DropdownMenuItem>) : <DropdownMenuItem onClick={() => openInvoice()}>ลูกคนแรก</DropdownMenuItem>}
                             </DropdownMenuGroup>
                           </DropdownMenuSubContent>
                         </DropdownMenuSub>
@@ -570,7 +571,7 @@ export default function InboxPage() {
           <DialogContent className="lg:max-w-sm">
             <DialogHeader>
               <DialogTitle>ส่งเข้ากลุ่มนี้?</DialogTitle>
-              <DialogDescription>ทุกคนในกลุ่ม “{selected?.name}” จะเห็นลิงก์นี้ รวมถึงญาติที่ไม่ได้เป็นสมาชิกครอบครัว — ส่งเฉพาะเรื่องที่ไม่เป็นส่วนตัว</DialogDescription>
+              <DialogDescription>ทุกคนในกลุ่ม “{nm(selected?.name)}” จะเห็นลิงก์นี้ รวมถึงญาติที่ไม่ได้เป็นสมาชิกครอบครัว — ส่งเฉพาะเรื่องที่ไม่เป็นส่วนตัว</DialogDescription>
             </DialogHeader>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setConfirmGroupSend(null)}>ยกเลิก</Button>
@@ -611,7 +612,7 @@ export default function InboxPage() {
       {creatingFamily && selected && (
         <FamilyForm
           initialName={`ครอบครัว${selected.name.replace(/^(คุณแม่|คุณพ่อ|คุณ)\s*/, "").split(/\s+/).pop() ?? ""}`}
-          initialParent={{ name: selected.name }}
+          initialParent={{ name: nm(selected.name) }}
           onClose={() => setCreatingFamily(false)}
           onSaved={(newFamily) => report(linkFamily(selected.id, newFamily.id), `สร้างและผูก "${newFamily.name}" แล้ว — เพิ่มลูกได้ที่หน้าครอบครัว`)}
         />

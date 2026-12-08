@@ -3,6 +3,7 @@
 import type { ID, Staff } from "@/domain/types"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { nm } from "@/lib/i18n"
 
 export interface TeacherSelection {
   ids: ID[]
@@ -25,7 +26,7 @@ export function TeacherPicker({ teachers, subject, value, onChange }: { teachers
           return (
             <span key={t.id} className={cn("inline-flex items-center overflow-hidden rounded-full border text-xs", on ? "border-primary bg-primary/10" : "hover:bg-muted")}>
               <Button variant="ghost" size="inline" type="button" onClick={toggle} className="px-2.5 py-1">
-                {t.nickname}
+                {nm(t.nickname)}
                 {subject && !t.subjects.includes(subject) && <span className="text-muted-foreground"> · ไม่ได้สอน{subject}</span>}
               </Button>
               {on && (

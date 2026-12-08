@@ -39,26 +39,75 @@ function compile(): Pattern[] {
 
 const cache = new Map<string, string | null>()
 
+/** typed name → its English name (students, staff, families, parents), set by the app shell — keeps this file free of the store */
+let nameOf: ((native: string) => string | undefined) | null = null
+export const setNameResolver = (f: ((native: string) => string | undefined) | null) => { nameOf = f }
+
+/** "ป.4–6" → "G4–6" / "小4–6", "ม.1–3" → "G7–9" / "中1–3" (a run of grades on a chip) */
+function gradeRun(core: string, lang: Exclude<UiLang, "th">): string | null {
+  const m = /^(อ|ป|ม)\.(\d+)–(\d+)$/.exec(core)
+  if (!m) return null
+  const a = Number(m[2]), b = Number(m[3])
+  if (m[1] === "อ") return lang === "en" ? `K${a}–${b}` : `年少–年長`
+  if (m[1] === "ป") return lang === "en" ? `G${a}–${b}` : `小${a}–${b}`
+  return lang === "en" ? `G${a + 6}–${b + 6}` : a <= 3 && b <= 3 ? `中${a}–${b}` : `中${a}–高${b - 3}`
+}
+
+/** "แก้วงาม Family" — the family's own English name if the data has one, else the name spelled in Latin letters */
+function familyName(core: string, lang: Exclude<UiLang, "th">): string | null {
+  const m = /^(.+?)\s+Family$/.exec(core)
+  if (!m || !THAI.test(m[1])) return null
+  const own = nameOf?.(core)
+  if (own) return own
+  const base = nameOf?.(m[1]) ?? romanizeName(m[1])
+  return lang === "en" ? `${base} Family` : `${base} Family`
+}
+
+/** the first pattern that fits `core`; `minShare` = how much of the text the pattern's own words must cover (a pattern made
+ *  of a couple of loose words must not win over a whole-phrase entry) */
+function byPattern(core: string, lang: Exclude<UiLang, "th">, depth: number, minShare: number): string | null {
+  for (const p of compile() as (Pattern & { order: number[] })[]) {
+    if (p.weight < core.length * minShare) continue
+    const m = core.match(p.re)
+    if (!m) continue
+    const vals: string[] = []
+    // an unknown Thai piece in a name pattern is a name ("ครู{0}" → "T. Mint") — spelled in Latin letters
+    const isName = NAME_PATTERNS.has(p.key)
+    let loose = false
+    p.order.forEach((n, i) => {
+      const v = m[i + 1]
+      const t = THAI.test(v) ? phrase(v.trim(), lang, depth + 1) : null
+      // a pattern of one or two loose letters ("{0}ว" = days) must not eat a Thai word that happens to end the same way
+      // ("ต้นข้าว" → "ต้นข้าd"): an unknown Thai piece there means it is not that pattern
+      if (THAI.test(v) && t === null && !isName && p.weight < 4) loose = true
+      vals[n] = THAI.test(v) ? t ?? (isName ? romanizeName(v.trim()) : v) : v
+    })
+    if (loose) continue
+    return (lang === "en" ? p.en : p.ja).replace(/\{(\d+)\}/g, (x, i) => vals[Number(i)] ?? x)
+  }
+  return null
+}
+
 /** the phrase in `lang`, or null when we don't know it */
 function phrase(core: string, lang: Exclude<UiLang, "th">, depth = 0): string | null {
   const entry = DICTIONARY[core]
   if (entry) return entry[lang]
   if (depth > 3) return null
+  // a whole-phrase template ("สร้าง {0} คลาสแล้ว · รวม {1} คาบ") before the pieces: its own words cover most of the text
+  const whole = byPattern(core, lang, depth, 0.55)
+  if (whole !== null) return whole
   // "A · B" — pieces translated one by one (a date or number piece passes through) when every Thai piece is known
   for (const sep of [" · ", " — ", ": ", " / "]) {
     if (!core.includes(sep)) continue
     const bits = core.split(sep).map((b) => (THAI.test(b) ? phrase(b.trim(), lang, depth + 1) : b))
     if (bits.every((b) => b !== null)) return bits.join(sep)
   }
-  for (const p of compile() as (Pattern & { order: number[] })[]) {
-    const m = core.match(p.re)
-    if (!m) continue
-    const vals: string[] = []
-    // an unknown Thai piece in a name pattern is a name ("ครู{0}" → "T. Mint") — spelled in Latin letters
-    const isName = NAME_PATTERNS.has(p.key)
-    p.order.forEach((n, i) => { const v = m[i + 1]; vals[n] = THAI.test(v) ? phrase(v.trim(), lang, depth + 1) ?? (isName ? romanizeName(v.trim()) : v) : v })
-    return (lang === "en" ? p.en : p.ja).replace(/\{(\d+)\}/g, (x, i) => vals[Number(i)] ?? x)
-  }
+  const rest = byPattern(core, lang, depth, 0)
+  if (rest !== null) return rest
+  const grades = gradeRun(core, lang)
+  if (grades) return grades
+  const family = familyName(core, lang)
+  if (family) return family
   // trailing ":" / "*" / "?" kept as is
   const tail = core.match(/^(.*?)([:：*?！!…]+)$/)
   if (tail && tail[1]) { const t = phrase(tail[1].trim(), lang, depth + 1); if (t) return t + tail[2] }
@@ -74,7 +123,10 @@ export function translateScreenText(text: string, lang: UiLang): string {
   const out = t === null ? null : lead + t + trail
   if (cache.size > 20000) cache.clear()
   cache.set(key, out)
-  return out ?? text
+  if (out !== null) return out
+  // not a phrase: if it is exactly a person's name in the data, show their English name (never cached — names can change)
+  const own = nameOf?.(text.trim())
+  return own ? lead + own + trail : text
 }
 
 const ATTRS = ["placeholder", "title", "aria-label"] as const

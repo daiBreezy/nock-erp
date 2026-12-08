@@ -9,7 +9,7 @@ import { Empty } from "@/components/reports/charts"
 import { FormBuilder, FormResponses } from "@/components/forms/form-builder"
 import { can } from "@/domain/rules/permissions"
 import { useQueryState } from "@/lib/hooks"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 
 /** Settings › System › ฟอร์ม › one form (owner 2026-10-22): design it · read its answers */
@@ -24,7 +24,7 @@ export default function FormPage() {
   const custom = form.kind === "custom"
   return (
     <Page className="space-y-4">
-      <title>{`${form.name} · NockERP`}</title>
+      <title>{`${nm(form.name)} · NockERP`}</title>
       <Link href="/settings?view=system&sys=forms" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ChevronLeftIcon className="size-4" />{tx("ฟอร์มทั้งหมด")}</Link>
       <PageHeader title={<span className="inline-flex flex-wrap items-center gap-2">{form.name || tx("ฟอร์มใหม่")}{custom ? <Pill tone="special">{tx("สร้างเอง")}</Pill> : <Pill tone="blue"><LockIcon className="size-3" />{tx("ระบบ")}</Pill>}</span>}
         description={form.description || undefined} />

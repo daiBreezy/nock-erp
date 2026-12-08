@@ -9,6 +9,7 @@ import * as Exam from "@/domain/rules/exams"
 import type { Branch } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 /** Which subjects the Exam Result page asks for at this branch (owner 2026-11-23): the default five, plus whatever the admin adds. */
 export function ExamSubjectsDialog({ branch, onClose }: { branch: Branch; onClose: () => void }) {
@@ -24,7 +25,7 @@ export function ExamSubjectsDialog({ branch, onClose }: { branch: Branch; onClos
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-md">
         <DialogHeader>
-          <DialogTitle>วิชาในผลสอบโรงเรียน · {branch.name}</DialogTitle>
+          <DialogTitle>วิชาในผลสอบโรงเรียน · {nm(branch.name)}</DialogTitle>
           <DialogDescription>วิชาที่ครู/แอดมินกรอกได้ — เริ่มต้น 5 วิชา เพิ่มวิชาอื่นได้ (วิชาที่เคยกรอกแล้วไม่หายถ้าเอาออกภายหลัง)</DialogDescription>
         </DialogHeader>
         <div className="flex flex-wrap gap-1.5">

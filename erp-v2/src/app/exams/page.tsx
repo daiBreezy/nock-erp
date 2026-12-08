@@ -20,7 +20,7 @@ import * as Exam from "@/domain/rules/exams"
 import { can } from "@/domain/rules/permissions"
 import type { ExamTerm, ID } from "@/domain/types"
 import { useBranch, useLeadSets, useNow, useQueryState } from "@/lib/hooks"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { subjectAbbr } from "@/domain/rules/settings"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
@@ -103,7 +103,7 @@ export default function ExamsPage() {
 
   const subjectNames = useStore((s) => s.system.subjectNames)
   const columns: Column<Row>[] = [
-    { id: "nickname", label: "ชื่อเล่น", width: "100px", min: "80px", grow: 1, sort: "nickname", required: true, cell: ({ s }) => <span className="font-medium">{s.nickname}</span> },
+    { id: "nickname", label: "ชื่อเล่น", width: "100px", min: "80px", grow: 1, sort: "nickname", required: true, cell: ({ s }) => <span className="font-medium">{nm(s.nickname)}</span> },
     ...(scope.many ? [{ id: "branch", label: "สาขา", width: "64px", grow: 0, cell: ({ s }) => <BranchCode code={scope.code(s.branchId)} /> } as Column<Row>] : []),
     { id: "name", label: "ชื่อ-นามสกุล", width: "170px", defaultHidden: true, className: "text-muted-foreground", cell: ({ s }) => s.name },
     { id: "grade", label: "ชั้น", width: "68px", grow: 0, sort: "grade", cell: ({ s }) => <GradeCell grade={s.grade} tone={gradeTone(s.grade)} /> },

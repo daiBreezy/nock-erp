@@ -14,7 +14,7 @@ import { MathGate } from "@/components/app/math-gate"
 import { SaveRow, useBranchDraft } from "@/components/settings/common"
 import { formEnabled, sourceUsage, STANDARD_SOURCES, usedCount } from "@/domain/rules/forms"
 import type { Branch, FormLang } from "@/domain/types"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 
 /** Base form templates (owner 2026-12-08). Each branch picks which ones it uses; the "how did you hear about us" list is the branch's own. */
@@ -48,16 +48,16 @@ export function FormsTab({ branch }: { branch: Branch }) {
   const url = previewUrl(f, b, lang)
   return (
     <PreviewLayout onRestart={() => setReload((n) => n + 1)}
-      picker={<h2 className="mr-auto text-sm font-semibold">{tx("ตัวอย่างฟอร์ม")} · {f.name}</h2>}
+      picker={<h2 className="mr-auto text-sm font-semibold">{tx("ตัวอย่างฟอร์ม")} · {nm(f.name)}</h2>}
       controls={<>
         <NativeSelect className="w-[4.5rem]" aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value as FormLang)} options={[{ value: "th", label: "TH" }, { value: "en", label: "EN" }, { value: "ja", label: "JP" }]} />
         <Button size="icon" variant="ghost" aria-label={tx("เปิดตัวอย่าง")} nativeButton={false} render={<a href={url} target="_blank" rel="noreferrer" />}><ExternalLinkIcon /></Button>
       </>}
       panel={{
-        title: <div className="min-w-0"><h2 className="text-base font-semibold">{tx("ตั้งค่าฟอร์มของสาขา")}</h2><p className="truncate text-xs text-muted-foreground">{branch.name}</p></div>,
+        title: <div className="min-w-0"><h2 className="text-base font-semibold">{tx("ตั้งค่าฟอร์มของสาขา")}</h2><p className="truncate text-xs text-muted-foreground">{nm(branch.name)}</p></div>,
         footer: <SaveRow dirty={dirty} onSave={() => save()} onReset={reset} />,
       }}
-      phone={<iframe key={`${url}-${reload}`} src={url} title={f.name} className="h-full w-full rounded-[1.9rem] bg-white" />}
+      phone={<iframe key={`${url}-${reload}`} src={url} title={nm(f.name)} className="h-full w-full rounded-[1.9rem] bg-white" />}
       info={<>
         <section className="space-y-2">
           <h2 className="text-sm font-semibold">{tx("เทมเพลตฟอร์ม")}</h2>
@@ -66,12 +66,12 @@ export function FormsTab({ branch }: { branch: Branch }) {
             {FORM_TEMPLATES.map((x) => (
               <li key={x.key} className={cn("flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors", key === x.key ? "bg-primary/10" : "hover:bg-muted/50")}>
                 <Button type="button" variant="ghost" size="inline" onClick={() => setKey(x.key)} className="h-auto min-w-0 flex-1 flex-col items-start justify-start gap-0 rounded-none px-0 py-0 text-left font-normal hover:bg-transparent" aria-pressed={key === x.key}>
-                  <p className="text-sm font-medium">{x.name}</p>
+                  <p className="text-sm font-medium">{nm(x.name)}</p>
                   <p className="max-w-full truncate text-xs text-muted-foreground">{tx(x.short)}</p>
                 </Button>
                 {!isFormOn(b, x.key) && <Pill tone="gray">{tx("ปิดอยู่")}</Pill>}
                 <DropdownMenu>
-                  <DropdownMenuTrigger render={<Button size="icon" variant="ghost" className="rounded-full" aria-label={`${x.name} · ${tx("เพิ่มเติม")}`} />}><EllipsisIcon /></DropdownMenuTrigger>
+                  <DropdownMenuTrigger render={<Button size="icon" variant="ghost" className="rounded-full" aria-label={`${nm(x.name)} · ${tx("เพิ่มเติม")}`} />}><EllipsisIcon /></DropdownMenuTrigger>
                   <DropdownMenuContent align="end" side="bottom" className="w-max min-w-40">
                     <DropdownMenuCheckboxItem checked={isFormOn(b, x.key)} onCheckedChange={(on) => toggle(x.key, !!on)}>Active</DropdownMenuCheckboxItem>
                     <DropdownMenuItem onClick={() => setKey(x.key)}><PencilIcon /> Edit</DropdownMenuItem>

@@ -16,6 +16,7 @@ import { Segmented } from "./page-layout"
 import { PeriodNote } from "@/components/app/period-note"
 import { MinusIcon, PlusIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { sj } from "@/lib/i18n"
 
 /** Create / edit a student-level, date-range "ลาพักยาว ไม่หักโควตา" record — editable any time, always re-notifies. */
 export function LeaveDialog({ studentId, leave, onClose }: { studentId: ID; leave?: StudentLeave; onClose: () => void }) {
@@ -139,7 +140,7 @@ function SessionList({ sessions, more, empty }: { sessions: Session[]; more?: st
     <div className="rounded-xl bg-muted/40 p-2 text-xs">
       <p className="mb-1 font-medium">หยุด {sessions.length} คาบ · {fmtDate(sessions[0].date, { weekday: true })} – {fmtDate(sessions.at(-1)!.date, { weekday: true, year: true })}</p>
       <ul className="max-h-40 space-y-1 overflow-y-auto">
-        {sessions.map((x) => <li key={x.id} className="flex justify-between"><span>{fmtDate(x.date, { weekday: true })} {x.start}–{endTime(x.start, x.minutes)} · {x.subject}</span><span className="text-success">ยืดวันจบ</span></li>)}
+        {sessions.map((x) => <li key={x.id} className="flex justify-between"><span>{fmtDate(x.date, { weekday: true })} {x.start}–{endTime(x.start, x.minutes)} · {sj(x.subject)}</span><span className="text-success">ยืดวันจบ</span></li>)}
         {more && <li className="text-muted-foreground">{more}</li>}
       </ul>
     </div>

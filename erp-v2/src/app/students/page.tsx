@@ -37,6 +37,7 @@ import { useStore } from "@/store/store"
 import { toast } from "@/lib/toast"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { SpanTip } from "@/components/app/span-tip"
+import { nm, tx } from "@/lib/i18n"
 
 export default function StudentsPage() {
   const branch = useBranch()
@@ -174,7 +175,7 @@ export default function StudentsPage() {
     { id: "photo", label: "รูป", width: "72px", media: true, cell: ({ s }) => <PhotoCell person={s} size="size-12" disabled={!manage} onSave={(photo, msg) => report(saveStudent({ ...s, photo }), msg)} /> },
     { id: "nickname", label: "ชื่อเล่น", width: "130px", min: "90px", grow: 1, sort: "nickname", required: true, cell: ({ s }) => (
       <div className="flex min-w-0 items-center gap-2">
-        <EditCell value={s.nickname} display={<span className="inline-flex items-center gap-1">{s.nickname}<GenderIcon gender={s.gender} /></span>} disabled={!manage} className="flex-1 font-medium" onSave={(v) => edit(s, { nickname: v })} />
+        <EditCell value={s.nickname} display={<span className="inline-flex items-center gap-1">{nm(s.nickname)}<GenderIcon gender={s.gender} /></span>} disabled={!manage} className="flex-1 font-medium" onSave={(v) => edit(s, { nickname: v })} />
       </div>
     ) },
     // owner 2026-10-15: every list shows which branch each row comes from
@@ -187,7 +188,7 @@ export default function StudentsPage() {
     { id: "course", label: "Course", width: "180px", min: "140px", grow: 2, sort: "course", cell: (r) => (
       r.mainCourse ? (
         <span className={cn("flex items-center gap-1.5", ended(r) && "text-muted-foreground")} title={r.packs.map((p) => p.c?.name).filter(Boolean).join(", ") || r.mainCourse.name}>
-          {r.mainCourse.name}
+          {nm(r.mainCourse.name)}
           {r.packs.length > 1 && <span className="text-xs text-muted-foreground">+{r.packs.length - 1}</span>}
         </span>
       ) : <span className="text-muted-foreground">—</span>
@@ -250,7 +251,7 @@ export default function StudentsPage() {
             <DropdownMenuTrigger render={<Button />}><PlusIcon /> เพิ่ม / ส่งออก <ChevronDownIcon /></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-auto min-w-48">
               {can(me, "student.manage") && <DropdownMenuItem onClick={() => setOpenId("new")}><PlusIcon /> เพิ่มนักเรียน</DropdownMenuItem>}
-              {rollovers.filter((n) => n.due && !n.auto).map((n) => <DropdownMenuItem key={n.branchId} onClick={() => setRolloverOpen(n.branchId)}><GraduationCapIcon /> เลื่อนชั้นประจำปี {n.count} คน{rollovers.length > 1 ? ` · ${branchList.find((b) => b.id === n.branchId)?.name ?? ""}` : ""}</DropdownMenuItem>)}
+              {rollovers.filter((n) => n.due && !n.auto).map((n) => <DropdownMenuItem key={n.branchId} onClick={() => setRolloverOpen(n.branchId)}><GraduationCapIcon /> เลื่อนชั้นประจำปี {n.count} คน{rollovers.length > 1 ? ` · ${nm(branchList.find((b) => b.id === n.branchId)?.name ?? "")}` : ""}</DropdownMenuItem>)}
               {can(me, "student.export") && <DropdownMenuItem onClick={exportCsv}><DownloadIcon /> ส่งออก</DropdownMenuItem>}
             </DropdownMenuContent>
           </DropdownMenu>
@@ -261,7 +262,7 @@ export default function StudentsPage() {
         <Kpi icon={SparklesIcon} label="นักเรียนใหม่เดือนนี้" value={kpi.fresh} tone="sky" />
         <Kpi icon={TriangleAlertIcon} label="ต้องตามเรื่อง" value={kpi.attention} tone="amber" emphasis={!!kpi.attention || rollCount > 0}
           // owner 2026-11-25: the yearly grade change lives here (it was a banner above the page) — the approval is in the "เพิ่ม / ส่งออก" menu
-          info={rollovers.length > 0 ? rollovers.map((n) => `${typeof n.title === "string" ? n.title : ""} ${n.sub}`.trim()).join(" · ") : undefined}
+          info={rollovers.length > 0 ? rollovers.map((n) => `${typeof n.title === "string" ? tx(n.title) : ""} ${tx(n.sub)}`.trim()).join(" · ") : undefined}
           sub={<>แจ้งออก {kpi.exiting}{" · "}ไม่ผูกครอบครัว {kpi.noFamily}{rollCount > 0 && <>{" · "}{dueRoll ? <span role="link" tabIndex={0} className="font-medium text-primary underline underline-offset-2" title="กดเพื่อตรวจสอบและอนุมัติเลื่อนชั้น" onClick={(e) => { e.stopPropagation(); setRolloverOpen(dueRoll.branchId) }} onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); setRolloverOpen(dueRoll.branchId) } }}>เลื่อนชั้น {rollCount} ›</span> : <>เลื่อนชั้น {rollCount}</>}</>}</>}
           onClick={() => { setStatus(""); setNoFamily(noFamily === "attention" ? "" : "attention") }} active={noFamily === "attention"} />
       </>}

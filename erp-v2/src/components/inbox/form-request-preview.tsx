@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { endTime, fmtDate } from "@/domain/dates"
 import { FORM_TYPE_LABEL } from "@/domain/rules/forms"
 import type { FormSubjectOffer, FormType } from "@/domain/types"
-import { tx } from "@/lib/i18n"
+import { tx, sj } from "@/lib/i18n"
 
 /**
  * owner 2026-11-20: "Preview Form" on a form we SENT — what the parent was offered: the form's type, and for each subject every time they can pick
@@ -57,7 +57,7 @@ function OfferDays({ offer }: { offer: FormSubjectOffer }) {
   }, [offer.slots])
   return (
     <section className="space-y-1.5 border-t pt-3 first:border-t-0 first:pt-0">
-      <h3 className="text-sm font-semibold">{offer.subject} <span className="text-xs font-normal text-muted-foreground">{tx("{0} เวลาให้เลือก", [offer.slots.length])}</span></h3>
+      <h3 className="text-sm font-semibold">{sj(offer.subject)} <span className="text-xs font-normal text-muted-foreground">{tx("{0} เวลาให้เลือก", [offer.slots.length])}</span></h3>
       {days.length === 0 && <p className="text-xs text-muted-foreground">ไม่มีเวลาให้เลือก</p>}
       <dl className="grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1.5">
         {days.map(([date, list]) => (

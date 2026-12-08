@@ -13,6 +13,7 @@ import { report } from "@/lib/feedback"
 import { useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 type Choice = "extend" | "pause" | "writeoff"
 
@@ -53,8 +54,8 @@ export function CreditDecisionDialog({ ent, onClose }: { ent: Entitlement; onClo
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[92vh] overflow-y-auto lg:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><CreditTag /> ตัดสิน CC · {stu?.nickname}</DialogTitle>
-          <DialogDescription>{course?.name} · ค้าง {fmtMoney(ent.credit?.amount ?? 0)} · {info.text}{ent.credit?.reason ? ` · นัดจ่าย: ${ent.credit.reason}` : ""}</DialogDescription>
+          <DialogTitle className="flex items-center gap-2"><CreditTag /> ตัดสิน CC · {nm(stu?.nickname)}</DialogTitle>
+          <DialogDescription>{nm(course?.name)} · ค้าง {fmtMoney(ent.credit?.amount ?? 0)} · {info.text}{ent.credit?.reason ? ` · นัดจ่าย: ${ent.credit.reason}` : ""}</DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
           {OPTIONS.map((o) => (

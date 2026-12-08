@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { CoursePicker } from "./course-picker"
 import { LineCard, type LineDraft } from "./invoice-editor"
+import { nm } from "@/lib/i18n"
 
 /**
  * Add a course straight to a student, before any invoice (owner 2026-11-19): the student studies now, the invoice is made
@@ -89,7 +90,7 @@ export function CreditCourseDialog({ studentId, onClose, preset }: { studentId: 
         <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>
         <Button onClick={submit} disabled={touched && errors.length > 0}>เพิ่มคอร์ส · ค้าง {fmtMoney(owed)}</Button>
       </>}>
-      <p className="text-sm"><span className="font-semibold">{stu.nickname}</span> <span className="text-muted-foreground">{stu.name}</span></p>
+      <p className="text-sm"><span className="font-semibold">{nm(stu.nickname)}</span> <span className="text-muted-foreground">{nm(stu.name)}</span></p>
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <Label className="text-xs">คอร์ส {lines.length > 0 && `(${lines.length})`}</Label>

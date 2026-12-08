@@ -10,6 +10,7 @@ import { DateRangePicker } from "../app/date-range-picker"
 import { NativeSelect } from "../app/native-select"
 import { Label } from "../ui/label"
 import { Button } from "@/components/ui/button"
+import { nm } from "@/lib/i18n"
 
 /**
  * One subject + date-range + candidate-slot list. Agnostic to single vs multi select — the
@@ -79,7 +80,7 @@ export function SlotPicker({
                     {slot.start}
                     {slot.source === "class" ? (
                       <Pill tone={slot.teacherId ? "special" : "amber"} className="px-1.5 py-0 text-2xs">
-                        {classes.find((k) => k.id === slot.classId)?.name ?? "คลาสเดิม"} · {staff.find((t) => t.id === slot.teacherId)?.nickname ?? "ยังไม่มีครู"}
+                        {nm(classes.find((k) => k.id === slot.classId)?.name ?? "คลาสเดิม")} · {nm(staff.find((t) => t.id === slot.teacherId)?.nickname ?? "ยังไม่มีครู")}
                       </Pill>
                     ) : (
                       <Pill tone="gray" className="px-1.5 py-0 text-2xs" title={slot.fits2h === false ? "ต่อเป็น 2 ชม. ไม่ได้ (ครู/ห้องไม่ว่างชั่วโมงถัดไป หรือใกล้เวลาปิด) — ใช้ได้เฉพาะวิชาเดียว" : undefined}>

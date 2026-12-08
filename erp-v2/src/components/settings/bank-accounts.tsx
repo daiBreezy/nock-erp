@@ -17,7 +17,7 @@ import type { BankAccountEntry, Brand } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { slipDataUrl } from "@/lib/image"
 import { toast } from "@/lib/toast"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { SettingsCard } from "./common"
@@ -52,7 +52,7 @@ export function BankAccounts() {
               <QrThumb entry={e} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{e.label}</p>
-                <p className="truncate text-xs text-muted-foreground">{[e.account.bank, e.account.branchName].filter(Boolean).join(" · ")} · {e.account.number} · {e.account.name}</p>
+                <p className="truncate text-xs text-muted-foreground">{[e.account.bank, e.account.branchName].filter(Boolean).join(" · ")} · {e.account.number} · {nm(e.account.name)}</p>
                 <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
                   <Pill tone="blue">{tx(bankScopeLabel(e, branches))}</Pill>
                   {e.account.qrImage ? <span className="text-muted-foreground">{tx("QR ที่อัปโหลด")}</span> : e.account.promptPayId ? <span className="text-muted-foreground">{tx("QR จาก PromptPay ID")}</span> : <span className="text-muted-foreground">{tx("ไม่มี QR บนใบแจ้งหนี้")}</span>}
@@ -167,7 +167,7 @@ function BankForm({ entry, others, onClose, onSave }: { entry: BankAccountEntry;
               {branches.map((b) => (
                 <label key={b.id} className="flex items-center gap-2 text-sm">
                   <Checkbox checked={picked.includes(b.id)} onCheckedChange={() => toggleBranch(b.id)} />
-                  <span className="truncate">{b.name}</span>
+                  <span className="truncate">{nm(b.name)}</span>
                   <span className="text-2xs text-muted-foreground">{BRAND_LABEL[b.brand]}</span>
                 </label>
               ))}
@@ -201,7 +201,7 @@ function DeleteBankDialog({ entry, entries, onClose, onConfirm }: { entry: BankA
             <ul className="space-y-1.5">
               {impact.map((i) => (
                 <li key={i.branch.id} className="rounded-xl border p-2.5">
-                  <p className="flex items-center gap-2 font-medium">{i.branch.name}
+                  <p className="flex items-center gap-2 font-medium">{nm(i.branch.name)}
                     {i.lost ? <Pill tone="red">{tx("ไม่มีบัญชีรับเงิน")}</Pill> : <Pill tone="blue">{tx("ใช้ต่อ: {0}", [i.replacement!.label])}</Pill>}
                   </p>
                   <p className="text-xs text-muted-foreground">

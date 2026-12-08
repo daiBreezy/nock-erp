@@ -5,7 +5,7 @@ import { ArrowDownIcon, ArrowUpIcon, SchoolIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { EntityPanel, PanelBody, PanelFooter } from "@/components/app/form-shell"
 import { Kpi } from "@/components/app/kpi"
@@ -116,11 +116,11 @@ export function ExamSheet({ studentId, initial, onClose }: { studentId: ID | nul
         <>
           <SheetHeader className="shrink-0 border-b pb-3">
             <div className="flex items-center gap-2 pr-8">
-              <SheetTitle className="min-w-0 flex-1 truncate text-lg">ผลสอบโรงเรียน · {stu.nickname}</SheetTitle>
+              <SheetTitle className="min-w-0 flex-1 truncate text-lg">ผลสอบโรงเรียน · {nm(stu.nickname)}</SheetTitle>
               <InfoTip text="กรอกคะแนนที่ได้และคะแนนเต็มของแต่ละวิชา (เว้นวิชาที่ไม่ได้สอบไว้ว่าง) — ระบบคิดเป็น % ให้ เทียบกับครั้งก่อนอัตโนมัติ" />
             </div>
             <SheetDescription className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <span>{stu.name} · {stu.grade}</span>
+              <span>{nm(stu.name)} · {stu.grade}</span>
               {stu.school && <span className="inline-flex items-center gap-1"><SchoolIcon className="size-3.5" />{stu.school}</span>}
             </SheetDescription>
           </SheetHeader>

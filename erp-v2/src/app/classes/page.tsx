@@ -2,7 +2,7 @@
 
 import { FitChips } from "@/components/app/chip-overflow"
 import { SubjectChip } from "@/components/app/subject-chip"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { ListPage, SearchBox } from "@/components/app/page-layout"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { useState } from "react"
@@ -12,7 +12,7 @@ import { Pager, usePage, useSort } from "@/components/app/data-table"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { Kpi } from "@/components/app/kpi"
 import { FilterMenu } from "@/components/app/filter-menu"
-import { avatarTone, initial } from "@/components/app/subject-color"
+import { PersonAvatar } from "@/components/app/photo-cell"
 import { Button } from "@/components/ui/button"
 import { endTime, fmtDate, TH_DAYS_FULL, toDateStr } from "@/domain/dates"
 import { CAPACITY, subjectsOf } from "@/domain/rules/scheduling"
@@ -94,7 +94,7 @@ export default function ClassesPage() {
   const columns: Column<Row>[] = [
     { id: "subject", label: "วิชา", width: "120px", sort: "subject", cell: (c) => <FitChips items={subjectsOf(c)} label={(x) => tx(x)} render={(x) => <SubjectChip subject={x} />} /> },
     // owner Row 16 (2026-10-28): when a class is linked to a course, show the course name under the class name
-    { id: "name", label: "ชื่อคลาส", width: "180px", sort: "name", required: true, className: "font-medium", cell: (c) => { const co = courseOf(c); const pid = c.periodId ?? co?.periodId; return <div className="leading-tight"><span className="inline-flex items-center gap-1.5">{c.name}{pid && <PeriodTag periodId={pid} />}</span>{co && <div className="text-xs font-normal text-muted-foreground">{co.name}</div>}</div> } },
+    { id: "name", label: "ชื่อคลาส", width: "180px", sort: "name", required: true, className: "font-medium", cell: (c) => { const co = courseOf(c); const pid = c.periodId ?? co?.periodId; return <div className="leading-tight"><span className="inline-flex items-center gap-1.5">{nm(c.name)}{pid && <PeriodTag periodId={pid} />}</span>{co && <div className="text-xs font-normal text-muted-foreground">{nm(co.name)}</div>}</div> } },
     { id: "day", label: "วัน", width: "110px", sort: "day", cell: (c) => c.kind === "learning" ? TH_DAYS_FULL[c.weekday] : fmtDate(c.startDate, { weekday: true }) },
     { id: "time", label: "เวลา", width: "130px", sort: "time", className: "tabular-nums", cell: (c) => `${c.start}–${endTime(c.start, c.minutes)}` },
     { id: "students", label: "นักเรียน", width: "90px", sort: "students", align: "center", className: "tabular-nums", cell: (c) => {
@@ -108,9 +108,10 @@ export default function ClassesPage() {
       return (
         <div className="flex items-center gap-2">
           <span className="flex shrink-0 -space-x-2">
-            {people.map((id, i) => { const p = id ? teacherOf(id) : null; return (
-              <span key={id ?? i} style={{ zIndex: people.length - i }} className={cn("grid size-6 shrink-0 place-items-center rounded-full text-2xs font-semibold ring-2 ring-background", p ? avatarTone(p.id) : "bg-muted text-muted-foreground")}>{p ? initial(p.nickname) : "?"}</span>
-            ) })}
+            {people.map((id, i) => { const p = id ? teacherOf(id) : null; return p
+              ? <span key={id} style={{ zIndex: people.length - i }} className="shrink-0 rounded-full ring-2 ring-background"><PersonAvatar person={p} className="size-6" /></span>
+              : <span key={i} style={{ zIndex: people.length - i }} className="grid size-6 shrink-0 place-items-center rounded-full bg-muted text-2xs font-semibold text-muted-foreground ring-2 ring-background">?</span>
+            })}
           </span>
           <span className={cn("text-sm", L.teacher(c.teacherId).missing && "text-warning")}>{L.teacher(c.teacherId).label}</span>
           {co.length > 0 && <span className="text-xs text-muted-foreground" title={`ครูร่วม: ${co.join(", ")}`}>+{co.length}</span>}

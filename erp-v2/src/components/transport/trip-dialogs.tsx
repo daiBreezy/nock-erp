@@ -18,6 +18,7 @@ import { report } from "@/lib/feedback"
 import { useStore } from "@/store/store"
 import { KIND_LABEL } from "./labels"
 import { SearchBox } from "@/components/app/page-layout"
+import { nm } from "@/lib/i18n"
 
 const REASONS = ["รถเสีย", "วันหยุด / ปิดเรียน", "คนขับลา", "ไม่มีเด็กนั่ง"]
 
@@ -93,7 +94,7 @@ export function AddRiderDialog({ t, branch, onClose }: { t: TripPlan; branch: Br
         <ul className="max-h-60 divide-y overflow-y-auto rounded-2xl border text-sm">
           {list.map((s) => (
             <li key={s.id}><Button variant="row" size="inline" type="button" onClick={() => setPick(s.id)} className={pick === s.id ? "flex w-full items-center gap-2 bg-primary/10 px-3 py-2 text-left" : "flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-muted/50"}>
-              <span className="font-medium">{s.nickname}</span><span className="text-xs text-muted-foreground">{`${s.grade} · ${s.name}`}</span>
+              <span className="font-medium">{nm(s.nickname)}</span><span className="text-xs text-muted-foreground">{`${s.grade} · ${nm(s.name)}`}</span>
             </Button></li>
           ))}
           {list.length === 0 && <li className="px-3 py-4 text-center text-xs text-muted-foreground">ไม่พบนักเรียน</li>}
@@ -129,7 +130,7 @@ export function ExtraTripDialog({ branch, date, trip, onClose }: { branch: Branc
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1"><Label className="text-xs">ประเภท</Label><NativeSelect className="h-9" value={d.kind} onChange={(e) => setD({ ...d, kind: e.target.value as "pickup" | "dropoff" | "both" })} options={[{ value: "pickup", label: "รอบรับ (P)" }, { value: "dropoff", label: "รอบส่ง (D)" }, { value: "both", label: "รับ-ส่ง (Both)" }]} /></div>
           <div className="space-y-1"><Label className="text-xs">{d.kind === "pickup" ? "ถึงสาขาก่อน" : "ออกจากสาขา"}</Label><Input type="time" value={d.time} onChange={(e) => setD({ ...d, time: e.target.value })} /></div>
-          <div className="space-y-1"><Label className="text-xs">รถ</Label><NativeSelect className="h-9" value={d.vehicleId ?? ""} placeholder="เลือกรถ" onChange={(e) => setD({ ...d, vehicleId: e.target.value || undefined })} options={vans.map((v) => ({ value: v.id, label: `${v.name} · ${v.driverName}` }))} /></div>
+          <div className="space-y-1"><Label className="text-xs">รถ</Label><NativeSelect className="h-9" value={d.vehicleId ?? ""} placeholder="เลือกรถ" onChange={(e) => setD({ ...d, vehicleId: e.target.value || undefined })} options={vans.map((v) => ({ value: v.id, label: `${nm(v.name)} · ${v.driverName}` }))} /></div>
           <div className="space-y-1"><Label className="text-xs">ที่นั่ง</Label><Input type="number" min={1} value={d.seats} onChange={(e) => setD({ ...d, seats: Number(e.target.value) })} /></div>
           <div className="col-span-2 space-y-1"><Label className="text-xs">ชื่อเที่ยว (ไม่บังคับ)</Label><Input value={d.name ?? ""} onChange={(e) => setD({ ...d, name: e.target.value })} placeholder="เช่น ทัศนศึกษา" /></div>
         </div>
@@ -165,8 +166,8 @@ export function DayCrewDialog({ t, branch, onClose }: { t: TripPlan; branch: Bra
           <DialogTitle>เปลี่ยนรถ / คนขับวันนี้</DialogTitle>
           <DialogDescription>{`${KIND_LABEL[t.round.kind]} ${t.round.time} · ${fmtDate(t.date, { weekday: true })} เท่านั้น — รอบประจำไม่เปลี่ยน`}</DialogDescription>
         </DialogHeader>
-        <div className="space-y-1"><Label className="text-xs">รถ</Label><NativeSelect className="h-9" value={van} onChange={(e) => setVan(e.target.value)} options={vans.map((v) => ({ value: v.id, label: `${v.name} · ${v.plate}` }))} /></div>
-        <div className="space-y-1"><Label className="text-xs">คนขับ</Label><NativeSelect className="h-9" value={drv} placeholder="คนขับประจำรถ" onChange={(e) => setDrv(e.target.value)} options={drivers.map((d) => ({ value: d.id, label: `${d.nickname} · ${d.name}${d.vendor ? " (Outsource)" : ""}` }))} /></div>
+        <div className="space-y-1"><Label className="text-xs">รถ</Label><NativeSelect className="h-9" value={van} onChange={(e) => setVan(e.target.value)} options={vans.map((v) => ({ value: v.id, label: `${nm(v.name)} · ${v.plate}` }))} /></div>
+        <div className="space-y-1"><Label className="text-xs">คนขับ</Label><NativeSelect className="h-9" value={drv} placeholder="คนขับประจำรถ" onChange={(e) => setDrv(e.target.value)} options={drivers.map((d) => ({ value: d.id, label: `${nm(d.nickname)} · ${nm(d.name)}${d.vendor ? " (Outsource)" : ""}` }))} /></div>
         <p className="text-xs text-muted-foreground">คนขับ Outsource เพิ่มได้ที่แท็บ รถ & คนขับ</p>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>

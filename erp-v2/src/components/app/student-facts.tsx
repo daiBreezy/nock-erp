@@ -7,7 +7,7 @@ import { BUS_USE_LABEL, busUseOf } from "@/domain/rules/people"
 import { branchHasBus } from "@/domain/rules/settings"
 import type { Student } from "@/domain/types"
 import { useEntitlements, useNow } from "@/lib/hooks"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 
@@ -34,7 +34,7 @@ export function StudentFacts({ student: k, className }: { student: Student; clas
     { icon: CakeIcon, label: tx("วันเกิด"), value: k.birthDate ? <>{fmtDate(k.birthDate, { year: true })}<span className="text-muted-foreground"> · {tx("อายุ {0} ปี", [age ?? 0])}</span></> : <NotSet what="วันเกิด" /> },
     { icon: GraduationCapIcon, label: tx("โรงเรียน"), value: k.school || <NotSet what="โรงเรียน" /> },
     ...(k.targetSchools?.length ? [{ icon: TargetIcon, label: tx("โรงเรียนที่อยากสอบเข้า"), value: k.targetSchools.map((t, i) => `${i + 1}. ${t.school}`).join(" · ") }] : []),
-    { icon: StoreIcon, label: tx("สาขาที่สร้าง"), value: tx("สร้างที่สาขา{0}", [created?.name ?? "—"]) },
+    { icon: StoreIcon, label: tx("สาขาที่สร้าง"), value: tx("สร้างที่สาขา{0}", [nm(created?.name ?? "—")]) },
     { icon: CalendarDaysIcon, label: tx("วันที่สร้าง"), value: tx("สร้างเมื่อ {0}", [fmtDate(k.createdAt.slice(0, 10), { year: true })]) },
     ...(k.usesBus && branchHasBus(branches.find((b) => b.id === k.branchId)) ? [{ icon: BusIcon, label: tx("รถรับส่ง"), value: `${tx("รถรับส่ง")}: ${BUS_USE_LABEL[busUseOf(k)]}` }] : []),
   ]

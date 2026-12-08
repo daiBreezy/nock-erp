@@ -23,6 +23,7 @@ import { gradeTone, subjectColor } from "./subject-color"
 import { InfoTip } from "@/components/app/info-tip"
 import { PeriodNote } from "@/components/app/period-note"
 import { activePeriodOn } from "@/domain/rules/period-impact"
+import { nm } from "@/lib/i18n"
 
 export interface ClassPrefill {
   date?: DateStr
@@ -139,7 +140,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
   }
 
   return (
-    <FormShell className="max-h-[92vh] sm:max-w-2xl" onClose={onClose} title={`สร้างคลาส · สาขา${branch.name}`}
+    <FormShell className="max-h-[92vh] sm:max-w-2xl" onClose={onClose} title={`สร้างคลาส · สาขา${nm(branch.name)}`}
       description="ตั้งวิชา ครู ระดับชั้นครั้งเดียว แล้วเพิ่มได้หลายวัน/เวลา — ได้ 1 คลาสต่อ 1 แถว · ระบบเช็คชนให้ทุกแถวก่อนสร้าง"
       footer={<>
         {!ok && <span className="mr-auto text-xs text-danger">{blocked ? "แก้รายการสีแดงก่อน" : "ใส่เหตุผลเพื่อยืนยัน"}</span>}
@@ -165,12 +166,12 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
               <InfoTip text={course ? `${course.subjects.join(" + ")} · ${packageLabel(course)} — คาบของคลาสนี้หักจากแพ็กเกจของคอร์สนี้` : "ผูกเพื่อให้รู้ว่าคาบนี้หักจากแพ็กเกจไหน และขึ้นในหน้าคอร์ส"} /></p>
           </div>
           <NativeSelect className="h-9 w-full sm:w-64" value={courseId} onChange={(e) => pickCourse(e.target.value)} placeholder="ไม่ผูกคอร์ส"
-            options={courses.map((c) => ({ value: c.id, label: c.name }))} />
+            options={courses.map((c) => ({ value: c.id, label: nm(c.name) }))} />
         </div>
 
         </>}
         <Field label="ชื่อคลาส" hint={layout === "teacher" ? "เว้นว่าง = ตั้งจากครู + วัน + เวลา" : "เว้นว่าง = ตั้งจากวิชา + ระดับชั้น"}>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={layout === "teacher" ? `ครู${teacher?.nickname ?? "…"} · พ. 17:00` : `${subjects.join(" + ")} ${grades.join(", ")}`.trim()} />
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={layout === "teacher" ? `ครู${nm(teacher?.nickname ?? "…")} · พ. 17:00` : `${subjects.join(" + ")} ${grades.join(", ")}`.trim()} />
         </Field>
         {layout === "subject" && <>
 
@@ -192,11 +193,11 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={layout === "teacher" ? "ครู *" : "ครู"} hint={layout === "teacher" ? (teacher ? `สอน: ${classSubjects.join(", ") || "—"}` : "วิชาของคลาสมาจากครู") : "แสดงครูที่สอนวิชาที่เลือกก่อน"}>
             <NativeSelect value={teacherId} onChange={(e) => setTeacherId(e.target.value)} placeholder="ยังไม่เลือกครู"
-              options={[...teachers.filter(teaches), ...teachers.filter((t) => !teaches(t))].map((t) => ({ value: t.id, label: teaches(t) ? t.nickname : `${t.nickname} (ไม่ได้สอนวิชานี้)` }))} />
+              options={[...teachers.filter(teaches), ...teachers.filter((t) => !teaches(t))].map((t) => ({ value: t.id, label: teaches(t) ? t.nickname : `${nm(t.nickname)} (ไม่ได้สอนวิชานี้)` }))} />
           </Field>
           <Field label="Support Teacher" hint="ไม่บังคับ · เลือกครูคนไหนก็ได้">
             <NativeSelect value={supportId} onChange={(e) => setSupportId(e.target.value)} placeholder="ไม่มี"
-              options={teachers.filter((t) => t.id !== teacherId).map((t) => ({ value: t.id, label: t.nickname }))} />
+              options={teachers.filter((t) => t.id !== teacherId).map((t) => ({ value: t.id, label: nm(t.nickname) }))} />
           </Field>
         </div>
 
@@ -225,7 +226,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
             <NativeSelect value={type} onChange={(e) => setType(e.target.value as ClassType)} options={[{ value: "group", label: `ปกติ (แนะนำไม่เกิน ${CAPACITY.group} คน)` }, { value: "single", label: `ป้ายเรียนเดี่ยว (แนะนำไม่เกิน ${CAPACITY.single} คน)` }]} />
           </Field>
           <Field label="ห้อง">
-            <NativeSelect value={roomId} onChange={(e) => setRoomId(e.target.value)} placeholder="ยังไม่ระบุห้อง" options={branch.rooms.map((r) => ({ value: r.id, label: r.name }))} />
+            <NativeSelect value={roomId} onChange={(e) => setRoomId(e.target.value)} placeholder="ยังไม่ระบุห้อง" options={branch.rooms.map((r) => ({ value: r.id, label: nm(r.name) }))} />
           </Field>
         </div>
 
@@ -236,7 +237,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
             {periods.length > 0 && (
               <Field label="ช่วงเวลาพิเศษ" className="ml-auto">
                 <NativeSelect className="h-8 w-48" value={periodId} onChange={(e) => pickPeriod(e.target.value)} placeholder="คลาสปกติ (ไม่ใช่ช่วงพิเศษ)"
-                  options={periods.map((p) => ({ value: p.id, label: `${p.name} · ${fmtDate(p.from)}–${fmtDate(p.to)}` }))} />
+                  options={periods.map((p) => ({ value: p.id, label: `${nm(p.name)} · ${fmtDate(p.from)}–${fmtDate(p.to)}` }))} />
               </Field>
             )}
             <Field label="เริ่มตั้งแต่" className={periods.length ? "" : "ml-auto"}><Input className="h-8 w-40" type="date" value={startDate} min={period?.from} max={period?.to} onChange={(e) => setStartDate(e.target.value)} />{!period && <PeriodNote date={startDate} branchId={branch.id} block />}</Field>
@@ -294,8 +295,8 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
                   // F8 (owner 2026-10-09): no grade warning when putting students into a class — the admin decides
                   return (
                     <span key={id} className="flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pr-1 pl-2.5 text-xs text-primary">
-                      {s.nickname} · {s.grade}
-                      <Button variant="ghost" size="inline" type="button" aria-label={`เอา ${s.nickname} ออก`} onClick={() => setStudentIds((x) => x.filter((y) => y !== id))} className="rounded-full p-0.5 hover:bg-black/10 dark:hover:bg-white/10"><XIcon className="size-3" /></Button>
+                      {nm(s.nickname)} · {s.grade}
+                      <Button variant="ghost" size="inline" type="button" aria-label={`เอา ${nm(s.nickname)} ออก`} onClick={() => setStudentIds((x) => x.filter((y) => y !== id))} className="rounded-full p-0.5 hover:bg-black/10 dark:hover:bg-white/10"><XIcon className="size-3" /></Button>
                     </span>
                   )
                 })}
@@ -315,7 +316,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
 
         <div className="rounded-lg bg-muted/50 p-3 text-sm">
           <b>จะสร้าง {rows.length} คลาส · รวม {totalSessions} คาบ</b>
-          <span className="text-muted-foreground"> · {rows.map((r) => `${TH_DAYS_FULL[r.weekday]} ${r.start}–${r.end}`).join(" · ")} · เริ่ม {fmtDate(startDate, { weekday: true })}{period ? ` ถึง ${fmtDate(period.to, { weekday: true })} (คลาสพิเศษช่วง ${period.name} — ปิดช่วงแล้วคลาสนี้หายจากปฏิทิน)` : ""}</span>
+          <span className="text-muted-foreground"> · {rows.map((r) => `${TH_DAYS_FULL[r.weekday]} ${r.start}–${r.end}`).join(" · ")} · เริ่ม {fmtDate(startDate, { weekday: true })}{period ? ` ถึง ${fmtDate(period.to, { weekday: true })} (คลาสพิเศษช่วง ${nm(period.name)} — ปิดช่วงแล้วคลาสนี้หายจากปฏิทิน)` : ""}</span>
         </div>
 
         {shared.length > 0 && (

@@ -15,6 +15,7 @@ import { useNow } from "@/lib/hooks"
 import { useStore } from "@/store/store"
 import { Checkbox } from "@/components/ui/checkbox"
 import { InfoTip } from "@/components/app/info-tip"
+import { nm } from "@/lib/i18n"
 
 export interface PayableSibling { id: ID; number: string; nickname: string; owed: number }
 
@@ -65,7 +66,7 @@ export function PaySlipDialog({ inv, owed, siblings, initialSlip, allTicked, onC
             {siblings.map((x) => (
               <label key={x.id} className="flex cursor-pointer items-center gap-2 text-xs">
                 <Checkbox checked={withIds.includes(x.id)} onCheckedChange={() => toggle(x.id)} />
-                <span className="font-mono">{x.number}</span><span>{x.nickname}</span>
+                <span className="font-mono">{x.number}</span><span>{nm(x.nickname)}</span>
                 <span className="ml-auto tabular-nums text-muted-foreground">ค้าง {fmtMoney(x.owed)}</span>
               </label>
             ))}

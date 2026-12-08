@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils"
 import { HEAD } from "@/components/app/data-table"
 import { useStore } from "@/store/store"
 import { SearchBox } from "@/components/app/page-layout"
+import { nm } from "@/lib/i18n"
 
 const PAGE = 24
 
@@ -111,7 +112,7 @@ export function CoursePicker({ branch, today, studentGrade, studentId, onInvoice
                         <span className="flex items-center gap-2">
                           <span className={cn("grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold", subjectColor(c.subjects[0]).chip)}>{c.kind === "bundle" ? <LayersIcon className="size-3.5" /> : initial(c.subjects[0])}</span>
                           <span className="min-w-0">
-                            <span className="flex items-center gap-1.5"><span className="truncate font-medium">{c.name}</span>
+                            <span className="flex items-center gap-1.5"><span className="truncate font-medium">{nm(c.name)}</span>
                               {asked.has(c.id) && <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-2xs font-medium", tagChip("interest", "catalog"))}><BookOpenIcon className="size-2.5" /> ผู้ปกครองสนใจ</span>}
                             </span>
                             {already ? <span className="block text-xs text-muted-foreground">{forForm ? "เลือกไว้แล้ว" : "อยู่ในใบแล้ว"}</span>
@@ -147,7 +148,7 @@ export function CoursePicker({ branch, today, studentGrade, studentId, onInvoice
               return off.length > 0 && (
                 <p className="mr-auto flex items-center gap-1.5 text-xs text-warning">
                   <AlertTriangleIcon className="size-3.5 shrink-0" />
-                  {off.length === 1 ? `คอร์ส ${off[0]!.name}` : `${off.length} คอร์สที่เลือก`} อาจไม่ตรงกับชั้น {studentGrade} ของนักเรียน
+                  {off.length === 1 ? `คอร์ส ${nm(off[0]!.name)}` : `${off.length} คอร์สที่เลือก`} อาจไม่ตรงกับชั้น {studentGrade} ของนักเรียน
                 </p>
               )
             })()}

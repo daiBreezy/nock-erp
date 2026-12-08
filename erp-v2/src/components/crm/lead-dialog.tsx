@@ -14,6 +14,7 @@ import { report } from "@/lib/feedback"
 import { useBranch, useNow } from "@/lib/hooks"
 import { useStore } from "@/store/store"
 import { NativeSelect } from "../app/native-select"
+import { nm } from "@/lib/i18n"
 
 const SOURCES: Lead["source"][] = ["line", "walkin", "phone", "website", "referral", "other"]
 
@@ -56,8 +57,8 @@ export function LeadDialog({ onClose, initialName, initial, onSaved, lead: editi
   }
 
   return (
-    <FormShell className="sm:max-w-md" onClose={onClose} title={editing ? `แก้ไข ${editing.name}` : "เพิ่ม Lead ใหม่"}
-      description={editing ? undefined : <>สาขา{branch.name} — เข้าไปป์ไลน์ที่คอลัมน์ &quot;ลูกค้าใหม่&quot;</>}
+    <FormShell className="sm:max-w-md" onClose={onClose} title={editing ? `แก้ไข ${nm(editing.name)}` : "เพิ่ม Lead ใหม่"}
+      description={editing ? undefined : <>สาขา{nm(branch.name)} — เข้าไปป์ไลน์ที่คอลัมน์ &quot;ลูกค้าใหม่&quot;</>}
       footer={<><Button variant="ghost" onClick={onClose}>ยกเลิก</Button><Button disabled={!name.trim() || (!chat && !editing?.lineUserId && !phone.trim() && !lineId.trim())} onClick={submit}>{editing ? "บันทึก" : "เพิ่ม Lead"}</Button></>}>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="ชื่อผู้ปกครอง/ผู้ติดต่อ *" className="sm:col-span-2">
@@ -83,7 +84,7 @@ export function LeadDialog({ onClose, initialName, initial, onSaved, lead: editi
             <NativeSelect value={source} onChange={(e) => setSource(e.target.value as Lead["source"])} options={SOURCES.map((s) => ({ value: s, label: LEAD_SOURCE_LABEL[s] }))} />
           </Field>
           <Field label="ผู้ดูแล">
-            <NativeSelect value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} placeholder="ยังไม่มอบหมาย" options={assignable.map((s) => ({ value: s.id, label: s.nickname }))} />
+            <NativeSelect value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} placeholder="ยังไม่มอบหมาย" options={assignable.map((s) => ({ value: s.id, label: nm(s.nickname) }))} />
           </Field>
           <Field label="เบอร์โทร">
             <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0812345678" />

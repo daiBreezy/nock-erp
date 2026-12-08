@@ -34,7 +34,7 @@ export function mockTeacher(t: Staff, today: string): PerfRow {
   const enrolled = Math.min(tests, Math.round(tests * (0.3 + hash(t.id, 4) * 0.5)))
   const students = between(t.id, 5, 8, 42)
   return {
-    id: t.id, name: t.nickname, since: d.toISOString().slice(0, 10), tenureDays, leads, tests, enrolled,
+    id: t.id, name: nm(t.nickname), since: d.toISOString().slice(0, 10), tenureDays, leads, tests, enrolled,
     students, courses: Math.max(1, Math.round(students / between(t.id, 6, 3, 6))),
     churned: between(t.id, 7, 0, Math.max(1, Math.round(students * 0.2))), referrals: between(t.id, 8, 0, 6),
     aci: Math.round((6.4 + hash(t.id, 9) * 3.4) * 10) / 10, aciN: between(t.id, 10, 3, 24),

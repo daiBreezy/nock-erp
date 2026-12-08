@@ -9,7 +9,7 @@ import { can } from "@/domain/rules/permissions"
 import { parentHasLine, parentIndexOfAccount } from "@/domain/rules/people"
 import type { Family, ID, Student } from "@/domain/types"
 import { report } from "@/lib/feedback"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 
@@ -43,7 +43,7 @@ export function FamilyInfoTab({ f, kids, onOpenStudent, onAddParent, onGoBilling
                     {f.parents.map((p, i) => (
                       <div key={i} className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2 text-sm">
-                          <span className="font-medium">{p.name}{p.nameEn && <span className="ml-1.5 font-normal text-muted-foreground">({p.nameEn})</span>}</span>{p.primary && <StarIcon className="size-3.5 fill-muted-foreground/40 text-muted-foreground/60" aria-label={tx("ผู้ปกครองหลัก")}><title>{tx("ผู้ปกครองหลัก")}</title></StarIcon>}
+                          <span className="font-medium">{nm(p.name)}{p.nameEn && <span className="ml-1.5 font-normal text-muted-foreground">({p.nameEn})</span>}</span>{p.primary && <StarIcon className="size-3.5 fill-muted-foreground/40 text-muted-foreground/60" aria-label={tx("ผู้ปกครองหลัก")}><title>{tx("ผู้ปกครองหลัก")}</title></StarIcon>}
                         </div>
                         <InfoGrid rows={[
                           { icon: UsersIcon, label: tx("ความสัมพันธ์"), value: p.relationship || <NotSet what="ความสัมพันธ์" /> },

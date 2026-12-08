@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils"
 import { tagChip, type TAG_HUE } from "@/components/app/tags"
 import { useStore } from "@/store/store"
 import { Empty } from "@/components/app/empty"
+import { nm } from "@/lib/i18n"
 
 type ViewMode = "kanban" | "table"
 type LeadSort = "name" | "grade" | "subject" | "source" | "stage" | "assignee" | "created"
@@ -89,7 +90,7 @@ export default function CrmPage() {
   const saveLead = useStore((s) => s.saveLead)
   // inline edit (owner 2026-10-07, back 2026-10-12): one field at a time, same rules as the lead form; only some cells — the rest open the side panel
   const edit = (l: Lead, patch: Partial<Lead>) => report(saveLead({ ...l, ...patch }), "บันทึกแล้ว")
-  const staffOptions = [{ value: "", label: "ยังไม่มอบหมาย" }, ...staff.filter((s) => s.active && s.branchIds.includes(branch.id)).map((s) => ({ value: s.id, label: s.nickname }))]
+  const staffOptions = [{ value: "", label: "ยังไม่มอบหมาย" }, ...staff.filter((s) => s.active && s.branchIds.includes(branch.id)).map((s) => ({ value: s.id, label: nm(s.nickname) }))]
 
   // finished leads stay out of both views by default (owner 2026-10-05: once paid and a student, the card leaves the
   // board) — archived ones and ones that became students; the switch below brings them back
@@ -167,7 +168,7 @@ export default function CrmPage() {
             { key: "archived", label: "Archived", on: showArchived, count: leads.filter((l) => l.stage === "archived").length, onChange: setShowArchived },
           ]}
           fields={[{ id: "assignee", label: "ผู้ดูแล", value: assigneeFilter === "all" ? "" : assigneeFilter, onChange: (v) => setAssigneeFilter(v || "all"), placeholder: `ผู้ดูแลทั้งหมด (${assigneeScope.length})`,
-            options: assignees.map((x) => ({ value: x.id, label: `${x.nickname} (${assigneeScope.filter((l) => l.assigneeId === x.id).length})` })) }]} />
+            options: assignees.map((x) => ({ value: x.id, label: `${nm(x.nickname)} (${assigneeScope.filter((l) => l.assigneeId === x.id).length})` })) }]} />
 
         <div className="flex items-center gap-2">
           {/* owner 2026-10-12: the toolbar keeps one line when switching view — the count lives in the pager below */}
@@ -268,7 +269,7 @@ function LeadCard({ lead, now, staff, draggable, onOpen, onRestore, branchCode }
       <div className="flex items-start justify-between gap-2">
         <span className="flex min-w-0 items-center gap-1.5">
           <span className={cn("grid size-6 shrink-0 place-items-center rounded-full text-2xs font-semibold", avatarTone(lead.id))}>{initial(lead.name)}</span>
-          <span className="truncate text-sm font-medium">{lead.name}</span>
+          <span className="truncate text-sm font-medium">{nm(lead.name)}</span>
           {branchCode && <BranchCode code={branchCode} />}
         </span>
         <span className={cn("shrink-0 rounded px-1.5 py-0.5 text-2xs font-semibold", gradeTone(lead.childGrade))}>{lead.childGrade}</span>
@@ -290,7 +291,7 @@ function LeadCard({ lead, now, staff, draggable, onOpen, onRestore, branchCode }
       <div className="mt-2 flex items-center justify-between gap-2 border-t pt-1.5">
         <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
           <span className={cn("grid size-5 shrink-0 place-items-center rounded-full text-2xs font-semibold", assignee ? avatarTone(assignee.id) : "bg-muted")}>{assignee ? initial(assignee.nickname) : "?"}</span>
-          <span className="truncate">{assignee?.nickname ?? "ยังไม่มอบหมาย"}</span>
+          <span className="truncate">{nm(assignee?.nickname ?? "ยังไม่มอบหมาย")}</span>
         </span>
         {lead.stage === "archived" && onRestore ? (
           <Button variant="link" size="inline" type="button" onClick={(e) => { e.stopPropagation(); onRestore() }} className="flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline">

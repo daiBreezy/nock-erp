@@ -17,7 +17,7 @@ import { creditTotal, invoiceStateFor } from "@/domain/rules/session-credit"
 import { daysUntilPeriod, PERIOD_NOTICE_DAYS, periodImpact, shortNotice, type ImpactStudent } from "@/domain/rules/period-impact"
 import type { ID, SpecialPeriod } from "@/domain/types"
 import { useEntitlements, useNow } from "@/lib/hooks"
-import { tx } from "@/lib/i18n"
+import { tx, nm, sj } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { SpanTip } from "@/components/app/span-tip"
@@ -73,7 +73,7 @@ export function PeriodImpactPanel({ period, branchId, open, onClose }: { period:
       <li key={`${unit}-${r.studentId}`}>
         <Button variant="row" size="inline" type="button" onClick={() => setStudentOpen(r.studentId)} className="flex w-full items-center gap-2 px-2.5 py-2 text-left text-sm hover:bg-muted/40">
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-medium">{st?.nickname ?? "—"}{st?.grade && <span className="ml-1.5 text-xs font-normal text-muted-foreground">{st.grade}</span>}</span>
+            <span className="block truncate font-medium">{nm(st?.nickname ?? "—")}{st?.grade && <span className="ml-1.5 text-xs font-normal text-muted-foreground">{st.grade}</span>}</span>
             <span className="block truncate text-xs text-muted-foreground">{r.packages.map((p) => courses.find((c) => c.id === p.courseId)?.name ?? "คอร์ส").join(" · ") || tx("ไม่มีแพ็กเกจรองรับคาบนี้")}</span>
           </span>
           {unit === "subscription" && <MoneyPills studentId={r.studentId} courseId={r.packages[0]?.courseId} />}
@@ -97,7 +97,7 @@ export function PeriodImpactPanel({ period, branchId, open, onClose }: { period:
         <SheetHeader className="shrink-0 border-b pb-3">
           <div className="flex items-center gap-2 pr-8">
             <SunIcon className="size-4 shrink-0 text-muted-foreground" />
-            <SheetTitle className="min-w-0 flex-1 truncate text-lg">{tx("ผลกระทบ")} · {period.name}</SheetTitle>
+            <SheetTitle className="min-w-0 flex-1 truncate text-lg">{tx("ผลกระทบ")} · {nm(period.name)}</SheetTitle>
           </div>
           <SheetDescription className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span>{fmtDate(period.from, { year: true })} – {fmtDate(period.to, { year: true })}</span>
@@ -136,7 +136,7 @@ export function PeriodImpactPanel({ period, branchId, open, onClose }: { period:
               <ul className="divide-y rounded-xl bg-muted/40">
                 {impact.bookings.map((b) => (
                   <li key={b.id} className="flex items-center gap-2 px-2.5 py-2 text-sm">
-                    <span className="min-w-0 flex-1 truncate">{b.subject}</span>
+                    <span className="min-w-0 flex-1 truncate">{sj(b.subject)}</span>
                     <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{fmtDate(b.date, { weekday: true })} {b.start}</span>
                   </li>
                 ))}
@@ -150,7 +150,7 @@ export function PeriodImpactPanel({ period, branchId, open, onClose }: { period:
                 {busRows.map((b) => (
                   <li key={b.studentId}>
                     <Button variant="row" size="inline" type="button" onClick={() => setStudentOpen(b.studentId)} className="flex w-full items-center gap-2 px-2.5 py-2 text-left text-sm hover:bg-muted/40">
-                      <span className="min-w-0 flex-1 truncate font-medium">{who(b.studentId)?.nickname ?? "—"}</span>
+                      <span className="min-w-0 flex-1 truncate font-medium">{nm(who(b.studentId)?.nickname ?? "—")}</span>
                       <Pill tone="amber">{tx("{0} เที่ยว", [b.lost])}</Pill>
                       {b.paidLost > 0 && <Pill tone="blue">{tx("จ่ายแล้ว {0} เที่ยว", [b.paidLost])}</Pill>}
                       <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />

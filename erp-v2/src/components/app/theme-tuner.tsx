@@ -8,6 +8,7 @@ import { CheckIcon, CopyIcon, PaletteIcon, RotateCcwIcon, XIcon } from "lucide-r
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
+import { nm } from "@/lib/i18n"
 
 export interface ThemeSettings {
   pageBg: string
@@ -144,7 +145,7 @@ export function ThemeTuner() {
       <div className="flex flex-wrap gap-1.5">
         {PRESETS.map((p) => (
           <Button variant="ghost" size="inline" key={p.name} type="button" onClick={() => p.name === "ปกติ" ? reset() : set({ ...DEFAULTS, ...p.t })} className="flex items-center gap-1.5 rounded-full border bg-background py-1 pr-2.5 pl-1 text-xs hover:bg-muted">
-            <span className="size-4 rounded-full ring-1 ring-foreground/10" style={{ background: p.swatch }} />{p.name}
+            <span className="size-4 rounded-full ring-1 ring-foreground/10" style={{ background: p.swatch }} />{nm(p.name)}
           </Button>
         ))}
       </div>

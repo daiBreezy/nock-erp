@@ -15,6 +15,7 @@ import type { Staff } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { useBranch, useNow } from "@/lib/hooks"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 export function TransferDialog({ s, onClose }: { s: Staff; onClose: () => void }) {
   const branch = useBranch()
@@ -38,8 +39,8 @@ export function TransferDialog({ s, onClose }: { s: Staff; onClose: () => void }
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-md">
         <DialogHeader>
-          <DialogTitle>โอนงานของ {s.nickname}</DialogTitle>
-          <DialogDescription>โอนทั้งหมด: คาบตั้งแต่วันที่มีผล · คลาสที่รับผิดชอบ · Lead ที่ยังติดตามอยู่ — ไปครูที่เลือก คาบที่ผ่านมาแล้วยังเป็นของ {s.nickname}</DialogDescription>
+          <DialogTitle>โอนงานของ {nm(s.nickname)}</DialogTitle>
+          <DialogDescription>โอนทั้งหมด: คาบตั้งแต่วันที่มีผล · คลาสที่รับผิดชอบ · Lead ที่ยังติดตามอยู่ — ไปครูที่เลือก คาบที่ผ่านมาแล้วยังเป็นของ {nm(s.nickname)}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3 text-sm">
           <div className="space-y-1">

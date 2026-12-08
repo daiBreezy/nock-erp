@@ -9,7 +9,7 @@ import { sessionState } from "@/domain/rules/scheduling"
 import { CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { DashCard } from "./box"
 import { addDays, fmtDate } from "@/domain/dates"
-import { tx } from "@/lib/i18n"
+import { tx, sj } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { Session } from "@/domain/types"
 
@@ -42,7 +42,7 @@ export function WeekSessions({ sessions, weekStart, today, now, bare }: { sessio
                 ) : (
                   <>
                     <div className="flex flex-1 flex-col gap-1">
-                      {of.slice(0, 6).map((s) => <span key={s.id} className="h-1.5 rounded-full bg-primary/30" title={`${s.start} ${s.subject}`} />)}
+                      {of.slice(0, 6).map((s) => <span key={s.id} className="h-1.5 rounded-full bg-primary/30" title={`${s.start} ${sj(s.subject)}`} />)}
                     </div>
                     <div className={cn("mt-1.5 text-center text-base font-semibold tabular-nums", isToday ? "text-danger" : "text-foreground")}>{of.length}</div>
                   </>

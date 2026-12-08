@@ -32,38 +32,38 @@ export const BAND_OPACITY = {
 /** owner 2026-10-22: the light running along a hovered band (left → right), after the ref's flame button (no white centre) — tweak here */
 export const BAND_FLOW = {
   /** seconds for the light to cross one column of bands */
-  seconds: 0.80,
+  seconds: 1.40,
   /** length of the light, as a share of one column of bands */
-  length: 10,
+  length: 180,
   /** how soft the light's top / bottom edge is (blur across the band, capped at a quarter of its thickness) */
-  blur: 20,
+  blur: 80,
   /** how strong the light is (0 = invisible, 1 = full) */
-  opacity: 0.50,
+  opacity: 0.90,
   /** owner 2026-10-22: the bright centre of the light (at its brightest point) — its colour and strength (0 = no centre) */
   core: "#ffffff",
-  coreOpacity: 0.2,
+  coreOpacity: 0.04,
   /** owner 2026-10-22: white glowing sparkles inside the light, thickest where the light is brightest — at most this many per band (0 = none) */
   sparks: 200,
   /** sparkle size (radius) */
-  sparkSize: 0.24,
+  sparkSize: 0.06,
   /** how many sparkles per unit of band thickness (a thick band gets more) */
-  sparkDensity: 1.5,
+  sparkDensity: 0.06,
   /** how soft the sparkles' glow is */
-  sparkGlow: 0.6,
+  sparkGlow: 0.2,
   /** how far a sparkle wanders around its spot (share of the band's thickness) */
-  sparkWander: 4.35,
+  sparkWander: 14.35,
 }
 
 /** where the light is brightest along its window (0 = tail end, 1 = head) — a long tail behind, a short head in front */
-const PEAK = 0.86
+export const PEAK = 0.86
 /** the light's opacity along its window, tail → head: a long soft tail, a short bright head */
-const WINDOW: [number, number][] = [[0, 0], [0.12, 0.02], [0.28, 0.08], [0.44, 0.2], [0.58, 0.42], [0.7, 0.68], [0.8, 0.92], [PEAK, 1], [0.92, 0.6], [0.97, 0.15], [1, 0]]
+export const WINDOW: [number, number][] = [[0, 0], [0.12, 0.02], [0.28, 0.08], [0.44, 0.2], [0.58, 0.42], [0.7, 0.68], [0.8, 0.92], [PEAK, 1], [0.92, 0.6], [0.97, 0.15], [1, 0]]
 /** a steady pseudo-random number in 0…1 for a seed (sparkles look scattered but don't jump between renders) */
-const rand = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
+export const rand = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
 /** the light's opacity at a point of its window (0 = tail end, 1 = head) */
-const windowAt = (u: number) => { const i = WINDOW.findIndex(([o]) => o >= u); if (i <= 0) return WINDOW[0][1]; const [a, va] = WINDOW[i - 1], [b, vb] = WINDOW[i]; return va + ((vb - va) * (u - a)) / (b - a) }
+export const windowAt = (u: number) => { const i = WINDOW.findIndex(([o]) => o >= u); if (i <= 0) return WINDOW[0][1]; const [a, va] = WINDOW[i - 1], [b, vb] = WINDOW[i]; return va + ((vb - va) * (u - a)) / (b - a) }
 /** spots along the window for n sparkles, more where the light is brighter (few → many → few, like the light) */
-const sparkSpots = (seed: number, n: number) => {
+export const sparkSpots = (seed: number, n: number) => {
   const out: number[] = []
   for (let k = 0; out.length < n && k < n * 40; k++) { const u = 0.03 + rand(seed + k * 2) * 0.94; if (rand(seed + k * 2 + 1) < windowAt(u)) out.push(u) }
   return out

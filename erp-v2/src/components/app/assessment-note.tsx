@@ -12,6 +12,7 @@ import { report } from "@/lib/feedback"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { Pill } from "./badges"
+import { sj } from "@/lib/i18n"
 
 /**
  * The result of a Test / Trial with the teacher's optional note — kept as data (owner 2026-09-28). Two states (owner 2026-11-19): nothing saved yet =
@@ -75,7 +76,7 @@ export function AssessmentNote({ a, editable, showWhen = false, compact = false,
         <ClipboardCheckIcon className="size-3.5 text-special-ink" />
         <Pill tone="special">{FORM_TYPE_LABEL[a.type]}</Pill>
         {child && <b className="font-semibold">{child}</b>}
-        <span className="text-muted-foreground">{a.subject}{showWhen && ` · ${fmtDate(a.date, { weekday: true })} ${a.start}`}</span>
+        <span className="text-muted-foreground">{sj(a.subject)}{showWhen && ` · ${fmtDate(a.date, { weekday: true })} ${a.start}`}</span>
         {a.notedAt && !(a.result || a.note) && <span className="ml-auto text-muted-foreground">บันทึกโดย {who ?? "—"} · {fmtDateTime(a.notedAt)}</span>}
       </div>
       <AssessmentResult a={a} editable={editable} compact={compact} />

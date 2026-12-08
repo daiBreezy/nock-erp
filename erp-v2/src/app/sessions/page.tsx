@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { removedWithClass } from "@/domain/rules/scheduling"
 import { Empty } from "@/components/app/empty"
+import { nm } from "@/lib/i18n"
 
 
 /** Session list for daily operations: what needs attendance / summaries right now. */
@@ -79,7 +80,7 @@ export default function SessionsPage() {
           { id: "subject", label: "วิชา", value: subject, onChange: setSubject, placeholder: "ทุกวิชา", options: branch.subjects.map((x) => ({ value: x, label: x })) },
           { id: "teacher", label: "ครู", value: teacher, onChange: setTeacher, placeholder: "ครูทุกคน", options: [
             ...(me.roles.includes("teacher") ? [{ value: me.id, label: "เฉพาะคาบของฉัน" }] : []),
-            ...staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id) && t.id !== me.id).map((t) => ({ value: t.id, label: t.nickname })),
+            ...staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id) && t.id !== me.id).map((t) => ({ value: t.id, label: nm(t.nickname) })),
           ] },
           // every state, incl. the ones without a card (รอเริ่ม / กำลังเรียน / ยกเลิก)
           { id: "work", label: "สถานะ", value: work ?? "", onChange: (v) => setWork((v || null) as WorkState | null), placeholder: `ทุกสถานะ (${withState.length})`, options: WORK_ORDER.map((w) => ({ value: w, label: `${WORK_LABEL[w]} (${counts[w] ?? 0})` })) },
@@ -98,7 +99,7 @@ export default function SessionsPage() {
               return (
                 <SessionLine key={s.id} s={s} onOpen={() => setOpenId(s.id)}
                   className={cn(mine && "bg-primary/[0.04]")}
-                  title={<>{mine && <span className="mr-1.5 rounded-full bg-primary/15 px-1.5 py-px align-middle text-2xs font-semibold text-primary">ฉัน</span>}{classes.find((k) => k.id === s.classId)?.name ?? s.subject}<KindChip s={s} klass={classes.find((k) => k.id === s.classId)} className="ml-2" />{scope.multi && <span className="ml-2 align-middle"><BranchCode code={scope.code(s.branchId)} /></span>}</>}
+                  title={<>{mine && <span className="mr-1.5 rounded-full bg-primary/15 px-1.5 py-px align-middle text-2xs font-semibold text-primary">ฉัน</span>}{nm(classes.find((k) => k.id === s.classId)?.name ?? s.subject)}<KindChip s={s} klass={classes.find((k) => k.id === s.classId)} className="ml-2" />{scope.multi && <span className="ml-2 align-middle"><BranchCode code={scope.code(s.branchId)} /></span>}</>}
                   sub={<><span className={cn(mine ? "font-medium text-primary" : t.missing && "text-warning")}>{t.label}</span> · {L.room(s.roomId)} · {s.studentIds.length} คน</>}
                   status={<WorkChip w={w} students={s.studentIds.length} />} />
               )

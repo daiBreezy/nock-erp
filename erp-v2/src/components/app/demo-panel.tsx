@@ -15,6 +15,7 @@ import { ROLE_LABEL } from "@/domain/rules/permissions"
 import { useNow } from "@/lib/hooks"
 import { useStore } from "@/store/store"
 import { NativeSelect } from "./native-select"
+import { nm } from "@/lib/i18n"
 
 const H = 3_600_000
 
@@ -61,7 +62,7 @@ export function DemoPanel() {
               const u = staff.find((s) => s.id === e.target.value)!
               toast.info(`สลับเป็น ${u.nickname} (${u.roles.map((r) => ROLE_LABEL[r]).join(", ")})`)
             }}
-            options={staff.filter((s) => s.active && s.canLogin).map((s) => ({ value: s.id, label: `${s.nickname} · ${s.roles.map((r) => ROLE_LABEL[r]).join(", ")}` }))}
+            options={staff.filter((s) => s.active && s.canLogin).map((s) => ({ value: s.id, label: `${nm(s.nickname)} · ${s.roles.map((r) => ROLE_LABEL[r]).join(", ")}` }))}
           />
         </div>
         <div>
@@ -89,7 +90,7 @@ export function DemoPanel() {
               {liveChats.map((c) => (
                 <div key={c.id} className="flex items-center gap-2 rounded-lg bg-muted px-2.5 py-1.5 text-sm">
                   <UserRoundIcon className="size-3.5 shrink-0 text-muted-foreground" />
-                  <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                  <span className="min-w-0 flex-1 truncate">{nm(c.name)}</span>
                   <span className="shrink-0 text-2xs text-muted-foreground">{{ contact: "Visitor", lead: "Lead", customer: "Cust" }[conversationType(c, allLeads)] ?? ""}</span>
                   <Button size="xs" variant="outline" disabled={busy === c.id} onClick={() => startOver(c.id)}>เริ่มใหม่</Button>
                 </div>

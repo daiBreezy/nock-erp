@@ -27,7 +27,7 @@ import { packageLabel } from "@/domain/rules/course"
 import { can } from "@/domain/rules/permissions"
 import { branchHasBus } from "@/domain/rules/settings"
 import type { Entitlement, ID } from "@/domain/types"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { report } from "@/lib/feedback"
 import { slipDataUrl } from "@/lib/image"
 import { useBranch } from "@/lib/hooks"
@@ -124,7 +124,7 @@ function Panel({ id, slipMediaId, defaultStudentId, renewEntitlementId, defaultC
   // owner 2026-11-20: the family set's tabs are the SAME Tabs as every other panel (a plain underline tab) — they were ghost Buttons, which carry a border on all four sides
   const tabs = isBundle && (
     <Tabs className="shrink-0 px-3" value={tab} onChange={(v) => setTab(v as "all" | ID)}
-      options={[{ value: "all", label: `รวม (${members.length})` }, ...members.map((m) => ({ value: m.id as string, label: students.find((x) => x.id === m.studentId)?.nickname ?? "—" }))]} />
+      options={[{ value: "all", label: `รวม (${members.length})` }, ...members.map((m) => ({ value: m.id as string, label: nm(students.find((x) => x.id === m.studentId)?.nickname ?? "—") }))]} />
   )
   // owner 2026-11-24: after a delete the panel moves on — to what is left of the set (a lone one is a single invoice now), or closes
   const afterDelete = (remaining: ID[]) => { if (!remaining.length) onClose(); else { setDupId(remaining[0]); setTab("all") } }
@@ -386,7 +386,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
         : inv.delivery === "no_line" ? <span className="inline-flex items-start gap-1.5"><UnlinkIcon role="img" aria-label="ไม่มี LINE" className="mt-0.5 size-3.5 shrink-0 text-warning"><title>ไม่มีผู้ปกครองที่ผูก LINE — ส่งใบแจ้งหนี้/สรุปทาง LINE ไม่ได้</title></UnlinkIcon><span>ผู้ปกครองไม่มี LINE — ดาวน์โหลด / พิมพ์ใบ แล้วส่งทางอื่น (อีเมล หรือให้ด้วยตัวเอง) · รอรับเงินต่อได้เลย</span></span> : "—",
       extra: inv.sentAt && fam && inv.delivery !== "no_line" ? (
         <div className="mt-1 flex items-center gap-2 text-xs">
-          <span className="min-w-0 truncate text-muted-foreground">ส่งให้ <span className="font-medium text-foreground">{familyDisplay(fam.name)}</span>{fam.parents.find((p) => p.primary) ? ` · ${fam.parents.find((p) => p.primary)!.name}` : ""}</span>
+          <span className="min-w-0 truncate text-muted-foreground">ส่งให้ <span className="font-medium text-foreground">{familyDisplay(fam.name)}</span>{fam.parents.find((p) => p.primary) ? ` · ${nm(fam.parents.find((p) => p.primary)!.name)}` : ""}</span>
           <Button size="icon-sm" variant="outline" className="rounded-full" disabled={!conv} aria-label="เปิดแชท LINE ในหน้า Inbox" title={conv ? "เปิดแชท LINE กับผู้ปกครองใน Inbox" : "ครอบครัวนี้ยังไม่มีแชท LINE ใน Inbox"} nativeButton={!conv} render={conv ? <Link href={`/inbox?conversation=${conv.id}`} /> : undefined}><MessagesSquareIcon /></Button>
         </div>
       ) : undefined,
@@ -443,7 +443,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
           <Pill tone={invoiceTone(inv)}>{Bill.invoiceStatusLabel(inv)}</Pill>
         </div>
         <SheetDescription>
-          {stu?.nickname} ({stu?.grade}) · {fam ? familyDisplay(fam.name) : "ยังไม่ผูกครอบครัว"}
+          {nm(stu?.nickname)} ({stu?.grade}) · {fam ? familyDisplay(fam.name) : "ยังไม่ผูกครอบครัว"}
         </SheetDescription>
       </SheetHeader>
       {tabs}
@@ -460,8 +460,8 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
             <Label className="text-xs">ข้อความถึงผู้ปกครอง{canSendNote ? " *" : ""}
               <InfoTip text={<>
                 <span className="block">ใส่ข้อความถึงผู้ปกครองที่จะไปพร้อมใบแจ้งหนี้ — บันทึกให้อัตโนมัติเมื่อพิมพ์เสร็จ แก้ได้จนกว่าใบจะชำระแล้ว</span>
-                <span className="mt-1 block">ข้อความของ{stu?.nickname}ในครั้งก่อนจะขึ้นมาให้เสมอ แก้หรือลบได้ก่อนส่ง</span>
-                {canSendNote && <span className="mt-1 block">กด “ส่งผู้ปกครอง” ที่ปุ่มด้านล่าง — ยอด รายการ และเลขบัญชีจะอยู่ในข้อความ{fam?.lineUserId ? ` (ส่งเข้าแชท LINE ของ${fam.name}จริง)` : ""}</span>}
+                <span className="mt-1 block">ข้อความของ{nm(stu?.nickname)}ในครั้งก่อนจะขึ้นมาให้เสมอ แก้หรือลบได้ก่อนส่ง</span>
+                {canSendNote && <span className="mt-1 block">กด “ส่งผู้ปกครอง” ที่ปุ่มด้านล่าง — ยอด รายการ และเลขบัญชีจะอยู่ในข้อความ{fam?.lineUserId ? ` (ส่งเข้าแชท LINE ของ${nm(fam.name)}จริง)` : ""}</span>}
                 {canSendNote && noLine && <span className="mt-1 block text-muted-foreground">ผู้ปกครองยังไม่ผูก LINE — กดส่งแล้วดาวน์โหลดใบไปส่งเองทางช่องทางอื่น</span>}
               </>} />
             </Label>
@@ -489,8 +489,8 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
               </tbody></table>
               <div className="space-y-4 border-t pt-3">
           <Block title="Student">
-            <p className="text-sm"><span className="font-medium">{stu?.nickname}</span> <span className="text-muted-foreground">{stu?.name} · {stu?.grade}</span></p>
-            <p className="text-xs text-muted-foreground">{fam ? `${familyDisplay(fam.name)} · ${fam.parents.find((p) => p.primary)?.name ?? ""}` : "ยังไม่ผูกครอบครัว"}</p>
+            <p className="text-sm"><span className="font-medium">{nm(stu?.nickname)}</span> <span className="text-muted-foreground">{nm(stu?.name)} · {stu?.grade}</span></p>
+            <p className="text-xs text-muted-foreground">{fam ? `${familyDisplay(fam.name)} · ${nm(fam.parents.find((p) => p.primary)?.name ?? "")}` : "ยังไม่ผูกครอบครัว"}</p>
             {memo.memo && (
               <p className="rounded-lg bg-muted/50 p-3 text-xs whitespace-pre-line text-muted-foreground">
                 <span className="font-medium text-foreground">Memo บนใบแจ้งหนี้ + ใบเสร็จ{memo.periods.length ? ` · จากช่วง ${memo.periods.map((p) => p.name).join(", ")}` : " · ของแบรนด์"}</span>{"\n"}{memo.memo}
@@ -499,8 +499,8 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
           </Block>
           <Block title="Promotion" hint="ส่วนลด / โปรโมชัน">
             <table className="w-full text-sm tabular-nums"><tbody className="divide-y">
-              {totals.lines.filter((l) => l.promotion > 0).map((l) => <tr key={l.line.id} className="text-success"><td className="py-1">{l.course?.name} · {l.promotionName}</td><td className="py-1 text-right">−{fmtMoney(l.promotion)}</td></tr>)}
-              {totals.lines.filter((l) => l.bonusMinutes > 0).map((l) => <tr key={`b${l.line.id}`} className="text-success"><td className="py-1" colSpan={2}>{l.course?.name} · {l.bonusName} — แถมเวลาเรียนเพิ่ม {l.bonusMinutes / 60} ชม. (ไม่เพิ่มราคา)</td></tr>)}
+              {totals.lines.filter((l) => l.promotion > 0).map((l) => <tr key={l.line.id} className="text-success"><td className="py-1">{nm(l.course?.name)} · {l.promotionName}</td><td className="py-1 text-right">−{fmtMoney(l.promotion)}</td></tr>)}
+              {totals.lines.filter((l) => l.bonusMinutes > 0).map((l) => <tr key={`b${l.line.id}`} className="text-success"><td className="py-1" colSpan={2}>{nm(l.course?.name)} · {l.bonusName} — แถมเวลาเรียนเพิ่ม {l.bonusMinutes / 60} ชม. (ไม่เพิ่มราคา)</td></tr>)}
               {totals.credit > 0 && <tr className="text-special-ink"><td className="py-1">หักเครดิตคอร์ส</td><td className="py-1 text-right">−{fmtMoney(totals.credit)}</td></tr>}
               {totals.concession > 0 && <tr className="text-success"><td className="py-1">ส่วนลดพิเศษ · {inv.concession?.remark}</td><td className="py-1 text-right">−{fmtMoney(totals.concession)}</td></tr>}
             </tbody></table>
@@ -513,7 +513,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
                 <Fragment key={line.id}>
                   <tr>
                     <td className="py-2" colSpan={2}>
-                      <div className="font-medium">{course.name}</div>
+                      <div className="font-medium">{nm(course.name)}</div>
                       <div className="text-xs text-muted-foreground">
                         {klasses.map((k) => k.name).join(" + ")} · {fmtDate(quote.from)} → {fmtDate(quote.to, { year: true })} · {quote.sessions.length} คาบ · {quote.hours} ชม.
                         {quote.skipped.length > 0 && ` · ข้ามวันหยุด ${quote.skipped.map((d) => fmtDate(d)).join(", ")}`}
@@ -533,7 +533,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
           </Block>
           <Block title="Advance" hint="ไม่บังคับ">
             <table className="w-full text-sm tabular-nums"><tbody className="divide-y">
-              {inv.advance.map((a) => <tr key={a.feeId}><td className="py-1">{a.name}</td><td className="py-1 text-right">{fmtMoney(a.amount)}</td></tr>)}
+              {inv.advance.map((a) => <tr key={a.feeId}><td className="py-1">{nm(a.name)}</td><td className="py-1 text-right">{fmtMoney(a.amount)}</td></tr>)}
               {totals.book > 0 && <tr><td className="py-1">ค่าหนังสือ</td><td className="py-1 text-right">{fmtMoney(totals.book)}</td></tr>}
             </tbody></table>
             {totals.advance + totals.book === 0 && <p className="text-xs text-muted-foreground">ไม่มีค่าแรกเข้า / ค่าสอบ / ค่าหนังสือ</p>}
@@ -541,7 +541,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
           {branchHasBus(branch) && (
           <Block title="Bus" hint="ไม่บังคับ">
             <table className="w-full text-sm tabular-nums"><tbody className="divide-y">
-              {totals.bus > 0 && <tr><td className="py-1">ค่ารถ {branch.fees.find((f) => f.id === inv.busFeeId)?.name ?? ""} ({inv.bus.reduce((a, l) => a + +l.pickup + +l.dropoff, 0)} เที่ยว)</td><td className="py-1 text-right">{fmtMoney(totals.bus)}</td></tr>}
+              {totals.bus > 0 && <tr><td className="py-1">ค่ารถ {nm(branch.fees.find((f) => f.id === inv.busFeeId)?.name ?? "")} ({inv.bus.reduce((a, l) => a + +l.pickup + +l.dropoff, 0)} เที่ยว)</td><td className="py-1 text-right">{fmtMoney(totals.bus)}</td></tr>}
               {totals.busExtra > 0 && <tr><td className="py-1">ค่ารถเพิ่ม (รอบก่อน) · {(inv.busExtras ?? []).map((x) => fmtDate(x.date)).join(", ")}</td><td className="py-1 text-right">{fmtMoney(totals.busExtra)}</td></tr>}
             </tbody></table>
             {totals.bus + totals.busExtra === 0 && <p className="text-xs text-muted-foreground">ไม่ได้ใช้รถรับส่ง</p>}

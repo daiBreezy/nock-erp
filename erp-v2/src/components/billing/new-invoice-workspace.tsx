@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import type { ID, Invoice } from "@/domain/types"
 import { EyeIcon } from "lucide-react"
 import { report } from "@/lib/feedback"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 import { InvoiceEditor, type EditorApi, type EditorStatus } from "./invoice-editor"
 
@@ -58,7 +58,7 @@ export function NewInvoiceWorkspace({ defaultStudentId, renewEntitlementId, defa
     const left = tabs.filter((t) => t.key !== key)
     if (!left.length) { onDone(created.current, false); return }
     setTabs(left); setActive(left[0].key)
-    report({ ok: true, value: undefined }, tx("สร้างใบของ {0} แล้ว — ทำของ {1} ต่อ", [students.find((x) => x.id === v.studentId)?.nickname ?? "", nameOf(left[0])]))
+    report({ ok: true, value: undefined }, tx("สร้างใบของ {0} แล้ว — ทำของ {1} ต่อ", [nm(students.find((x) => x.id === v.studentId)?.nickname ?? ""), nameOf(left[0])]))
   }
 
   // ---- set mode: ONE button for every tab — all must be ready; the invoices are made in turn, then joined into one set
@@ -108,7 +108,7 @@ export function NewInvoiceWorkspace({ defaultStudentId, renewEntitlementId, defa
         <div className="space-y-1.5 rounded-xl border border-info/40 bg-info-soft/40 p-3 text-sm">
           <p className="font-medium">{tx("ครอบครัวนี้มีลูกอีก {0} คน — สร้างใบแจ้งหนี้พร้อมกันไหม?", [brothers.length])}</p>
           <div className="flex flex-wrap items-center gap-2">
-            {brothers.map((b) => <Button key={b.id} size="sm" variant="outline" type="button" onClick={() => addTab(b.id)}><PlusIcon /> {b.nickname} · {b.grade}</Button>)}
+            {brothers.map((b) => <Button key={b.id} size="sm" variant="outline" type="button" onClick={() => addTab(b.id)}><PlusIcon /> {nm(b.nickname)} · {b.grade}</Button>)}
             <Button size="sm" variant="ghost" type="button" onClick={() => setDismissed(true)}>{tx("ไม่ต้อง")}</Button>
           </div>
         </div>
@@ -118,7 +118,7 @@ export function NewInvoiceWorkspace({ defaultStudentId, renewEntitlementId, defa
           <div className="flex flex-wrap items-center gap-2">
             <Tabs className="min-w-0 flex-1" value={active} onChange={setActive}
               options={tabs.map((t) => ({ value: t.key, label: <>{nameOf(t)}{(status[t.key]?.errors.length ?? 1) === 0 && <CheckIcon className="size-3.5 text-success" />}</> as unknown as string }))} />
-            {!editing && brothers.map((b) => <Button key={b.id} size="xs" variant="outline" type="button" onClick={() => addTab(b.id)}><PlusIcon /> {b.nickname}</Button>)}
+            {!editing && brothers.map((b) => <Button key={b.id} size="xs" variant="outline" type="button" onClick={() => addTab(b.id)}><PlusIcon /> {nm(b.nickname)}</Button>)}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Segmented<"set" | "split"> value={mode} onChange={setMode} label={tx("รวมหรือแยกใบ")} options={[{ value: "set", label: tx("รวมเป็นชุด") }, { value: "split", label: tx("แยกเป็นใบๆ") }]} />

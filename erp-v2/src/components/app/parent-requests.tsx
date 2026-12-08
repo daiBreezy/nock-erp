@@ -28,6 +28,7 @@ import { useStore } from "@/store/store"
 import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
 import { familyDisplay } from "@/domain/rules/people"
+import { nm } from "@/lib/i18n"
 
 // the home-pin card's map — Leaflet only loads when one is on screen
 const ZoneMap = dynamic(() => import("@/components/transport/zone-map").then((m) => m.ZoneMap), { ssr: false, loading: () => <div className="h-48 animate-pulse rounded-xl bg-muted" /> })
@@ -172,7 +173,7 @@ export function RequestCard({ r, preview }: { r: ParentRequest; preview?: boolea
   return (
     <Confirmation state={state} className="max-w-none">
       <ConfirmationHeader state={state} icon={<Icon />} label={open ? "รอดำเนินการ" : r.status === "done" ? "ดำเนินการแล้ว" : "ไม่ดำเนินการ"}
-        title={<>{title} · {L.student(r.studentId)?.nickname ?? r.studentNickname} <span className="block text-xs font-normal text-muted-foreground">{familyDisplay(r.familyName)} · {fmtDateTime(r.createdAt)}</span></>} />
+        title={<>{title} · {nm(L.student(r.studentId)?.nickname ?? r.studentNickname)} <span className="block text-xs font-normal text-muted-foreground">{familyDisplay(r.familyName)} · {fmtDateTime(r.createdAt)}</span></>} />
       <ConfirmationBody className="space-y-1">
         {r.kind === "leave" ? (
           <ul className="flex flex-wrap gap-1.5 text-xs">
@@ -226,7 +227,7 @@ export function RequestCard({ r, preview }: { r: ParentRequest; preview?: boolea
           <div className="space-y-1.5 text-xs">
             <p>
               {branch?.location ? `${Math.round(distanceKm(branch.location, r.home) * 10) / 10} กม. จากสาขา · ${zoneName(compassDeg(branch.location, r.home)).replace(/^สาย/, "ทิศ")}` : "ยังไม่ได้ปักหมุดสาขา"}
-              {homeZone ? <> · เข้า<b>{` โซน ${homeZone.name}`}</b></> : (branch?.busZones ?? []).length ? " · ยังไม่อยู่ในโซนไหน" : ""}
+              {homeZone ? <> · เข้า<b>{` โซน ${nm(homeZone.name)}`}</b></> : (branch?.busZones ?? []).length ? " · ยังไม่อยู่ในโซนไหน" : ""}
               {fam?.location ? ` · ห่างจากหมุดเดิม ${Math.round(distanceKm(fam.location, r.home) * 1000)} ม.` : " · ครอบครัวนี้ยังไม่มีหมุดบ้าน"}
             </p>
             {r.home.addressNote && <p>{`จุดสังเกต: ${r.home.addressNote}`}</p>}

@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { nm } from "@/lib/i18n"
 
 const PAGE_TOPICS: [string, string[]][] = [
   ["/billing", ["invoice_create", "invoice_approve", "invoice_memo"]],
@@ -181,7 +182,7 @@ function NockPanel({ onClose, corner }: { onClose: () => void; corner: Corner })
     let ai: { answer: string; confident: boolean; links: { label: string; href: string }[] } | null = null
     if (model) {
       try {
-        const system = Nock.nockSystemPrompt({ name: me.nickname, roles: me.roles, branch: branch?.name ?? "", locations, knowledge: all, question })
+        const system = Nock.nockSystemPrompt({ name: nm(me.nickname), roles: me.roles, branch: branch?.name ?? "", locations, knowledge: all, question })
         const history = mine.slice(-3).flatMap((q) => [{ role: "user" as const, text: q.question }, ...(Nock.bestAnswer(q, me.roles)?.text || q.aiAnswer ? [{ role: "assistant" as const, text: Nock.bestAnswer(q, me.roles)?.text ?? q.aiAnswer! }] : [])])
         const r = await fetch("/api/nock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ system, question, history }) })
         const j = await r.json()
@@ -225,7 +226,7 @@ function NockPanel({ onClose, corner }: { onClose: () => void; corner: Corner })
           <div className="flex h-full flex-col justify-end gap-4 pb-1">
             <div className="flex flex-col items-start gap-2">
               <AiAvatar size="md" followMouse />
-              <p className="text-lg font-semibold">สวัสดีครับ {me.nickname}</p>
+              <p className="text-lg font-semibold">สวัสดีครับ {nm(me.nickname)}</p>
               <p className="text-sm text-muted-foreground">ถามเรื่องการใช้ระบบได้เลย — Nock ตอบตามสิทธิ์ของคุณ ถ้ายังไม่รู้ จะส่งให้ทีมตอบ แล้วคำตอบจะกลับมาที่นี่</p>
             </div>
             <div className="flex flex-col gap-1.5">
@@ -295,7 +296,7 @@ function DevTicketForm({ from, onDone, onLink }: { from?: NockQuestion | null; o
       <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="หัวเรื่องสั้นๆ" className="h-9 w-full rounded-2xl bg-muted/60 px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/20" />
       <Textarea value={detail} onChange={(e) => setDetail(e.target.value)} rows={5} placeholder={kind === "bug" ? "ทำอะไรอยู่ แล้วเกิดอะไรขึ้น (ควรเป็นอย่างไร)" : kind === "idea" ? "อยากให้ระบบมีอะไร ช่วยงานแบบไหน" : "เล่ารายละเอียด"} className="w-full resize-none rounded-2xl bg-muted/60 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/20" />
       <LocationPicker value={locs} onChange={setLocs} placeholder="เลือก Part ของระบบ (จำเป็น)" />
-      <p className="text-2xs text-muted-foreground">แนบให้อัตโนมัติ: หน้า {pageUrl} · สาขา{branch?.name} · {me.roles.map((r) => ROLE_LABEL[r]).join(", ")}</p>
+      <p className="text-2xs text-muted-foreground">แนบให้อัตโนมัติ: หน้า {pageUrl} · สาขา{nm(branch?.name)} · {me.roles.map((r) => ROLE_LABEL[r]).join(", ")}</p>
       <div className="flex justify-end gap-2">
         <Button size="sm" variant="ghost" onClick={onDone}>ยกเลิก</Button>
         <Button size="sm" disabled={!title.trim() || !detail.trim() || !locs.length} onClick={() => { const r = send({ kind, title, detail, locations: locs, pageUrl }); if (r.ok) setSent(r.value.number); else toast.error(r.error) }}><SendIcon /> ส่งถึง Dev</Button>
@@ -403,7 +404,7 @@ function Exchange({ q, onRate, onLink, onDev }: { q: NockQuestion; onRate: (help
       {inBank && q.status === "unanswered" && <p className="pl-8 text-xs text-warning">อยู่ในคลังคำถามแล้ว · รอผู้รู้ตอบ — คำตอบจะกลับมาที่นี่</p>}
       {q.status === "answered" && best && (
         <Bubble from="team">
-          <span className="mb-0.5 block text-xs font-medium text-success">ตอบโดย {staff.find((s) => s.id === best.by)?.nickname ?? "ทีม"}{(q.answers?.length ?? 0) > 1 && ` · คำตอบที่โหวตดีที่สุดจาก ${q.answers!.length} คำตอบ`}</span>
+          <span className="mb-0.5 block text-xs font-medium text-success">ตอบโดย {nm(staff.find((s) => s.id === best.by)?.nickname ?? "ทีม")}{(q.answers?.length ?? 0) > 1 && ` · คำตอบที่โหวตดีที่สุดจาก ${q.answers!.length} คำตอบ`}</span>
           {best.text}
         </Bubble>
       )}

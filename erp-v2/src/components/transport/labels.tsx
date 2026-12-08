@@ -8,6 +8,7 @@ import type { StopStatus, TripPlan, DriverInfo } from "@/domain/rules/transport"
 import type { BusRound, BusZone } from "@/domain/types"
 import { cn } from "@/lib/utils"
 import { ZONE_DOT } from "./zone-map"
+import { nm } from "@/lib/i18n"
 
 export const KIND_LABEL: Record<BusRound["kind"], string> = { pickup: "รอบรับ", dropoff: "รอบส่ง", both: "รอบรับ-ส่ง" }
 
@@ -64,7 +65,7 @@ export const vanTone = (index: number) => cycleChip(index)
 /** zone as its letter (A, B …) in the zone colour — the full name on hover */
 export function ZoneChip({ zone, index }: { zone?: BusZone; index: number }) {
   if (!zone) return <span className="text-xs text-muted-foreground">—</span>
-  return <span title={zone.name} className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium"><span className={cn("size-2 rounded-full", ZONE_DOT[zone.color] ?? "bg-muted-foreground/60")} />{String.fromCharCode(65 + index)}</span>
+  return <span title={nm(zone.name)} className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium"><span className={cn("size-2 rounded-full", ZONE_DOT[zone.color] ?? "bg-muted-foreground/60")} />{String.fromCharCode(65 + index)}</span>
 }
 
 export function DriverCell({ d, changed }: { d: DriverInfo | null; changed?: boolean }) {
@@ -74,8 +75,8 @@ export function DriverCell({ d, changed }: { d: DriverInfo | null; changed?: boo
       {d.photo ? // eslint-disable-next-line @next/next/no-img-element -- ds-exception: driver photo is a stored data URL
         <img src={d.photo} alt="" className="size-8 shrink-0 rounded-full object-cover" /> : <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">{d.nickname.replace(/^(พี่|น้า|ลุง)/, "").slice(0, 1)}</span>}
       <span className="min-w-0">
-        <span className="flex items-center gap-1 truncate text-sm font-medium">{d.nickname}{d.vendor && <span className="rounded-full bg-muted px-1.5 text-2xs font-normal text-muted-foreground">Outsource</span>}{changed && <span className="rounded-full bg-warning-soft px-1.5 text-2xs font-normal text-warning-ink">แทนวันนี้</span>}</span>
-        <span className="block truncate text-xs text-muted-foreground">{d.name}</span>
+        <span className="flex items-center gap-1 truncate text-sm font-medium">{nm(d.nickname)}{d.vendor && <span className="rounded-full bg-muted px-1.5 text-2xs font-normal text-muted-foreground">Outsource</span>}{changed && <span className="rounded-full bg-warning-soft px-1.5 text-2xs font-normal text-warning-ink">แทนวันนี้</span>}</span>
+        <span className="block truncate text-xs text-muted-foreground">{nm(d.name)}</span>
       </span>
     </span>
   )

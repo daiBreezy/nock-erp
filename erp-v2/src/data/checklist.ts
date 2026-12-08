@@ -100,6 +100,13 @@ export const CHECKLIST: CheckItem[] = [
   { id: "o-plan-defs", area: "Reports", title: "นิยามการ์ด \"คาบที่ได้เรียน\": ลา = บันทึกลา · ย้าย = ย้ายไปคาบอื่น · เลื่อน = คาบถูกย้ายวัน/เวลา · ยกเลิก = คาบถูกยกเลิก (ลา+ยกเลิก = ไม่ได้เรียน) — ยืนยันไหม", status: "decide", waiting: "คุณ", how: "Reports → การ์ดที่ 4 (ข้อมูลตัวอย่างยังมีแต่ \"ลา\" ส่วนย้าย/เลื่อน/ยกเลิกเป็น 0)", href: "/reports", date: "2026-11-27" },
   { id: "o-vs-blank", area: "Reports", title: "ข้อความ \"— vs ปี 68\" ใต้การ์ดนักเรียนตอนเทียบไม่ได้ เป็นขีดเปล่า ควรซ่อนไหม", status: "decide", waiting: "คุณ", how: "Reports → การ์ดนักเรียน Active", href: "/reports", date: "2026-11-27" },
   { id: "o-stale-unmarked", area: "ระบบ & ทั่วไป", title: "ตัดหัวข้อ \"คาบรอเช็คชื่อ\" (unmarked) ที่ล้าสมัยออกจาก Need Attention / Dashboard — ระบบ Auto Present แล้ว", status: "done", how: "domain/rules/reports.ts needsAttention + HERO", href: "/reports", date: "2026-12-08" },
+  { id: "d-branch-settings", area: "ระบบ & ทั่วไป", title: "ตั้งค่าสาขา: 7 แท็บ · แท็บฟอร์ม (เปิด-ปิดเทมเพลตต่อสาขา) · หน้าข้อมูลสาขา (คัดลอก/Maps/ช่วงพิเศษ)", status: "done", how: "Settings › สาขา", href: "/settings", date: "2026-12-08", round: "ตั้งค่าสาขา & ตาราง (ธ.ค.)" },
+  { id: "d-table-fit", area: "ระบบ & ทั่วไป", title: "ตาราง: FitChips +N · คอลัมน์ไอคอนแคบ-กว้าง · คอลัมน์สาขาตามสิทธิ์ · กฎตาราง TABLE-RULES.md", status: "done", how: "Tables", href: "/courses", date: "2026-12-08", round: "ตั้งค่าสาขา & ตาราง (ธ.ค.)" },
+  { id: "d-logs-page", area: "ระบบ & ทั่วไป", title: "หน้า Logs & Timeline รวม 3 แหล่ง + view กลางใช้ทุกที่", status: "done", how: "Logs", href: "/logs", date: "2026-12-08", round: "ตั้งค่าสาขา & ตาราง (ธ.ค.)" },
+  { id: "o-forms-gate", area: "นักเรียน & ฟอร์ม", title: "Enroll/NPS ยังไม่ถูกกั้นตาม enabledForms ของสาขา (Test/Trial/Quit กั้นแล้ว)", status: "todo", waiting: "ผม (Claude)", how: "ตั้งค่า › สาขา › ฟอร์ม · ปิดเทมเพลต Enroll/NPS แล้วลองส่ง", href: "/settings", date: "2026-12-08" },
+  { id: "o-forms-custom", area: "นักเรียน & ฟอร์ม", title: "ฟอร์ม custom ของระบบยังไม่มีให้ดึงเข้าสาขา", status: "todo", waiting: "ผม (Claude)", href: "/settings", date: "2026-12-08" },
+  { id: "o-line-oa", area: "LINE & แอปผู้ปกครอง", title: "การ์ด LINE ในข้อมูลสาขายังไม่ดึงสถานะ OA กลางจาก /api/line/status", status: "todo", waiting: "ผม (Claude)", href: "/settings", date: "2026-12-08" },
+  { id: "o-branch-col", area: "ระบบ & ทั่วไป", title: "คอลัมน์ สาขา ตามสิทธิ์ ยังไม่ทำที่ บุคลากร / ครอบครัว / รถ / Nock", status: "todo", waiting: "ผม (Claude)", href: "/staff", date: "2026-12-08" },
 ]
 
 export const checklistOpen = () => CHECKLIST.filter((i) => i.status !== "done").length

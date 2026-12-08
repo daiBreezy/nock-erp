@@ -17,7 +17,7 @@ import type { Branch, Fee, FeeKind, PriceUnit, Promotion } from "@/domain/types"
 import { uid } from "@/data/seed"
 import { report } from "@/lib/feedback"
 import { SaveRow, SettingsCard, useBranchDraft } from "./common"
-import { durationText, tx } from "@/lib/i18n"
+import { durationText, tx, nm } from "@/lib/i18n"
 
 const FEE_ICON: Record<FeeKind, typeof BusIcon> = { bus: BusIcon, entry: TicketIcon, mock: ClipboardCheckIcon }
 
@@ -97,7 +97,7 @@ export function PromotionsTab({ branch }: { branch: Branch }) {
         {b.promotions.map((p) => (
           <div key={p.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
             <TagIcon className="size-4 text-muted-foreground" />
-            <span className="font-medium">{p.name}</span>
+            <span className="font-medium">{nm(p.name)}</span>
             <Pill tone="special">{p.type === "bonus_hours" ? `${tx("แถม")} ${p.value} ${tx("ชม.")}` : <>{tx("ลด")} {p.type === "pct" ? `${p.value}%` : fmtMoney(p.value)}</>}</Pill>
             <span className="text-xs text-muted-foreground">{tx(PRICE_UNIT_LABEL[p.unit])}  {tx("· ขั้นต่ำ")} {durationText(p.unit, p.minDuration)}{p.from || p.to ? ` · ${p.from ? fmtDate(p.from) : "…"} → ${p.to ? fmtDate(p.to) : tx("ไม่มีวันสิ้นสุด")}` : ""}</span>
             <span className="ml-auto flex items-center gap-2">

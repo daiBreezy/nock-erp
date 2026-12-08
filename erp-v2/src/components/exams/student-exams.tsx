@@ -9,7 +9,7 @@ import { toDateStr } from "@/domain/dates"
 import * as Exam from "@/domain/rules/exams"
 import type { ExamTerm, ID, Student } from "@/domain/types"
 import { useNow } from "@/lib/hooks"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 
 /**
@@ -42,7 +42,7 @@ export function StudentExams({ students }: { students: Student[] }) {
         return (
           <section key={stu.id} className="space-y-2 rounded-xl bg-muted/40 p-2.5">
             <div className="flex items-center gap-2">
-              <p className="min-w-0 flex-1 truncate text-sm font-semibold">{stu.nickname}{stu.grade && <span className="ml-1.5 text-xs font-normal text-muted-foreground">{stu.grade}</span>}</p>
+              <p className="min-w-0 flex-1 truncate text-sm font-semibold">{nm(stu.nickname)}{stu.grade && <span className="ml-1.5 text-xs font-normal text-muted-foreground">{stu.grade}</span>}</p>
               {avg !== null && <PctChange pct={avg} change={Exam.examChangeAt(results, stu.id, year, term)} />}
               {canEdit && <Button size="xs" variant="ghost" type="button" onClick={() => setEditing(stu.id)}><PencilIcon /> {entered ? tx("แก้ผลสอบ") : tx("กรอกผลสอบ")}</Button>}
             </div>

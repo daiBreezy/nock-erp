@@ -4,7 +4,7 @@ import { CourseKindTag } from "@/components/app/course-kind"
 import { FitChips } from "@/components/app/chip-overflow"
 import { CourseThumb } from "@/components/app/course-thumb"
 import { SubjectChip } from "@/components/app/subject-chip"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { ListPage, ShowChip, SearchBox } from "@/components/app/page-layout"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { Pager, usePage, useSort } from "@/components/app/data-table"
@@ -115,7 +115,7 @@ export default function CoursesPage() {
     { id: "subject", label: "วิชา", width: "170px", min: "84px", grow: 0, sort: "subject", cell: (c) => <FitChips items={c.subjects} label={(x) => tx(x)} render={(x) => <SubjectChip subject={x} />} /> },
     { id: "name", label: "ชื่อคอร์ส", width: "220px", min: "160px", grow: 2, sort: "name", required: true, cell: (c) => (
       <span className="flex min-w-0 flex-col leading-tight">
-        <span className="flex items-center gap-1.5"><span className="font-medium">{c.name}</span>{c.archived && <Pill tone="gray">เก็บเข้าคลัง</Pill>}</span>
+        <span className="flex items-center gap-1.5"><span className="font-medium">{nm(c.name)}</span>{c.archived && <Pill tone="gray">เก็บเข้าคลัง</Pill>}</span>
         {(() => {
           // a Special Period course runs the period's own dates unless it has its own (owner 2026-12-03: every special period has a start and an end)
           const per = c.periodId ? allPeriods.find((x) => x.id === c.periodId) : undefined

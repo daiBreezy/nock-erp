@@ -217,14 +217,14 @@ export function BranchInfoTab({ branch, onJump }: { branch: Branch; onJump: (tab
             ...(headPeriod ? [{ icon: SunIcon, label: tx("ช่วงเวลาพิเศษ ({0})", [b.specialPeriods.length]), value: (
               <span className="flex items-center justify-between gap-3">
                 <span className="min-w-0 truncate">
-                  <span>{headPeriod.name}</span>
+                  <span>{nm(headPeriod.name)}</span>
                   {restPeriods.length > 0 && (
                     <HoverCard>
                       <HoverCardTrigger render={<span className="ml-2 cursor-default text-muted-foreground underline decoration-dotted underline-offset-4" />}>{tx("+อีก {0} ช่วง", [restPeriods.length])}</HoverCardTrigger>
                       <HoverCardContent align="start" className="grid w-max max-w-[min(34rem,90vw)] grid-cols-[minmax(7rem,auto)_auto_auto_auto_auto_3.5rem] items-center gap-x-2.5 gap-y-1.5 px-4 py-3 text-sm">
                         {sortedPeriods.map((p) => (
                           <span key={p.id} className="col-span-6 grid grid-cols-subgrid items-center">
-                            <span className="mr-2.5 truncate font-medium">{p.name}</span>
+                            <span className="mr-2.5 truncate font-medium">{nm(p.name)}</span>
                             <span className="text-right tabular-nums">{fmtDate(p.from, { year: true })}</span>
                             <span className="text-center">–</span>
                             <span className="text-right tabular-nums">{fmtDate(p.to, { year: true })}</span>
@@ -253,7 +253,7 @@ export function BranchInfoTab({ branch, onJump }: { branch: Branch; onJump: (tab
         </SettingsCard>
         <SettingsCard title={tx("ค่าธรรมเนียม & โปรโมชัน")} action={edit("fees")}>
           <InfoGrid lg one rows={[
-            ...b.fees.map((f) => ({ icon: WalletIcon, label: tx("ค่าธรรมเนียม"), value: <span className="flex justify-between gap-3"><span>{f.name}</span><span className="tabular-nums">{fmtMoney(f.price)}</span></span> })),
+            ...b.fees.map((f) => ({ icon: WalletIcon, label: tx("ค่าธรรมเนียม"), value: <span className="flex justify-between gap-3"><span>{nm(f.name)}</span><span className="tabular-nums">{fmtMoney(f.price)}</span></span> })),
             ...(b.fees.length ? [] : [{ icon: WalletIcon, label: tx("ค่าธรรมเนียม"), value: <NotSet what="ค่าธรรมเนียม" /> }]),
             { icon: TagIcon, label: tx("โปรโมชันที่เปิดอยู่"), value: <span className="whitespace-normal">{b.promotions.filter((p) => p.active).map((p) => `${p.name} · ${p.type === "pct" ? `${p.value}%` : p.type === "bonus_hours" ? `+${p.value} ${tx("ชม.")}` : fmtMoney(p.value)}`).join(", ") || <NotSet what="โปรโมชัน" />}</span> },
           ]} />

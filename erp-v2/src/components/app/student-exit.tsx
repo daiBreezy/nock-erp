@@ -18,7 +18,7 @@ import { useEntitlements, useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { InfoTip } from "./info-tip"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { PeriodNote } from "@/components/app/period-note"
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -64,7 +64,7 @@ export function ExitRequestDialog({ stu, onClose, onCloseNow }: { stu: Student; 
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><DoorOpenIcon className="size-5" /> แจ้งออก · {stu.nickname}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><DoorOpenIcon className="size-5" /> แจ้งออก · {nm(stu.nickname)}</DialogTitle>
           <DialogDescription>ส่งแบบฟอร์มให้ผู้ปกครองบอกเหตุผล ให้คะแนน และบอกว่าจะกลับมาไหม (ไทย / English / 日本語) · ได้คำตอบแล้วค่อยกดปิดการออก</DialogDescription>
         </DialogHeader>
         {!link ? (
@@ -79,13 +79,13 @@ export function ExitRequestDialog({ stu, onClose, onCloseNow }: { stu: Student; 
               <div className="space-y-1.5">
                 <Label>{tx("ออกกี่คน?")}</Label>
                 <div className="flex flex-wrap gap-1.5">
-                  <Chip on={scope === "one"} onClick={() => setScope("one")}>{tx("เฉพาะ {0}", [stu.nickname])}</Chip>
+                  <Chip on={scope === "one"} onClick={() => setScope("one")}>{tx("เฉพาะ {0}", [nm(stu.nickname)])}</Chip>
                   <Chip on={scope === "all"} onClick={() => setScope("all")}>{tx("ทั้งครอบครัว ({0} คน)", [siblings.length + 1])}</Chip>
                   {siblings.length > 1 && <Chip on={scope === "some"} onClick={() => setScope("some")}>{tx("เลือกเอง")}</Chip>}
                 </div>
                 {scope === "all" && <p className="text-xs text-muted-foreground">{[stu, ...siblings].map((x) => x.nickname).join(" + ")} · {tx("ฟอร์มเดียวกัน")}</p>}
                 {scope === "some" && siblings.map((x) => (
-                  <label key={x.id} className="flex items-center gap-2 text-sm"><Checkbox checked={withIds.includes(x.id)} onCheckedChange={(v) => setWithIds((w) => (v ? [...w, x.id] : w.filter((y) => y !== x.id)))} />{x.nickname} · {x.grade}</label>
+                  <label key={x.id} className="flex items-center gap-2 text-sm"><Checkbox checked={withIds.includes(x.id)} onCheckedChange={(v) => setWithIds((w) => (v ? [...w, x.id] : w.filter((y) => y !== x.id)))} />{nm(x.nickname)} · {x.grade}</label>
                 ))}
                 {scope === "one" && <p className="text-xs text-muted-foreground">{tx("คนอื่นในครอบครัวยังเรียนต่อตามปกติ")}</p>}
               </div>
@@ -256,7 +256,7 @@ export function CloseExitDialog({ stu, response, onClose }: { stu: Student; resp
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto lg:max-w-lg">
         <DialogHeader>
-          <DialogTitle>ปิดการออก · {stu.nickname}</DialogTitle>
+          <DialogTitle>ปิดการออก · {nm(stu.nickname)}</DialogTitle>
           <DialogDescription>{a ? "ใช้คำตอบของผู้ปกครอง (แก้เหตุผลได้ถ้าคุยแล้วได้ข้อมูลเพิ่ม)" : "ผู้ปกครองยังไม่ได้ตอบ — เลือกเหตุผลที่รู้จากที่คุยกัน"} · เอาออกจากคลาส หลังวันเรียนวันสุดท้าย · ประวัติยังอยู่ครบ กด “กลับมาเรียน” ได้ภายหลัง</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-[8rem_1fr] items-center gap-2 text-sm">

@@ -1,6 +1,6 @@
 "use client"
 
-import { tx } from "@/lib/i18n"
+import { tx, nm, sj } from "@/lib/i18n"
 import { SeatHours } from "@/components/app/seat-hours"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { staffAt } from "@/domain/rules/permissions"
@@ -197,7 +197,7 @@ function Body({ id, onClose, onOpenStudent }: { id: ID; onClose: () => void; onO
           <div className="min-w-0 flex-1 space-y-2">
             {/* title, then time + date only — room / teacher / grade / status become chips below */}
             <div className="space-y-0.5">
-              <SheetTitle className="text-lg leading-tight">{klass?.name ?? `${subjectsOf(s).join(" + ")} (คาบเดี่ยว)`}</SheetTitle>
+              <SheetTitle className="text-lg leading-tight">{nm(klass?.name ?? `${subjectsOf(s).join(" + ")} (คาบเดี่ยว)`)}</SheetTitle>
               <SheetDescription>{s.start}–{endTime(s.start, s.minutes)} · {fmtDate(s.date, { weekday: true, year: true })}</SheetDescription>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -321,7 +321,7 @@ function Body({ id, onClose, onOpenStudent }: { id: ID; onClose: () => void; onO
                   <Row icon={<Clock3Icon className="size-4" />} label="เวลา">{s.start}–{endTime(s.start, s.minutes)} ({s.minutes} นาที)</Row>
                   <Row icon={<DoorOpenIcon className="size-4" />} label="ห้อง">{L.room(s.roomId)}</Row>
                   <Row icon={<span className={cn("size-2.5 rounded-full", subjectColor(s.subject).bar)} />} label="วิชา">{subjectsOf(s).join(" + ")}</Row>
-                  {klass && <Row icon={klass.type === "single" ? <UserIcon className="size-4" /> : <UsersIcon className="size-4" />} label="คลาส">{klass.name} · {klass.type === "single" ? "เดี่ยว" : "กลุ่ม"} · {klass.grades.join(", ")}</Row>}
+                  {klass && <Row icon={klass.type === "single" ? <UserIcon className="size-4" /> : <UsersIcon className="size-4" />} label="คลาส">{nm(klass.name)} · {klass.type === "single" ? "เดี่ยว" : "กลุ่ม"} · {klass.grades.join(", ")}</Row>}
                   <Row icon={<UsersRoundIcon className="size-4" />} label="นักเรียน">{s.studentIds.length}/{cap} คน</Row>
                 </dl>
               )
@@ -462,14 +462,14 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
     <li className={cn("space-y-3", onLongLeave && "opacity-60")}>
       <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
         {/* mt-3.5 centres the box on the 44px avatar */}
-        {showCheck && <Checkbox className="mt-3.5" checked={selectable && picked} indeterminate={!selectable} disabled={!selectable} onCheckedChange={onPick} aria-label={`เลือก ${stu?.nickname}`} />}
+        {showCheck && <Checkbox className="mt-3.5" checked={selectable && picked} indeterminate={!selectable} disabled={!selectable} onCheckedChange={onPick} aria-label={`เลือก ${nm(stu?.nickname)}`} />}
         <span className="relative shrink-0">
           <span className={cn("grid size-11 place-items-center rounded-full bg-muted text-base font-semibold text-muted-foreground")}>{initial(stu?.nickname ?? "?")}</span>
           {movedFrom && <span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-muted text-muted-foreground ring-2 ring-background" title="ย้ายมาจากคาบอื่น"><CalendarClockIcon className="size-3" /></span>}
         </span>
         <div className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-1.5">
-            <Button variant="link" size="inline" type="button" onClick={() => onOpenStudent(sid)} className="truncate text-left text-base font-semibold text-foreground hover:text-foreground hover:underline">{stu?.nickname}</Button>
+            <Button variant="link" size="inline" type="button" onClick={() => onOpenStudent(sid)} className="truncate text-left text-base font-semibold text-foreground hover:text-foreground hover:underline">{nm(stu?.nickname)}</Button>
             {/* grade sits next to the name so the right side carries only the ⋮ (owner 2026-11-02) */}
             {stu?.grade && <span className={cn("shrink-0 rounded-full bg-muted px-1.5 py-px text-2xs font-semibold text-muted-foreground")}>{stu.grade}</span>}
             {csCount > 0 && <span className="inline-flex shrink-0 items-center gap-1"><CreditTag kind="cs" /><span className="text-xs tabular-nums text-muted-foreground">×{csCount}</span></span>}
@@ -492,7 +492,7 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
               : !ent ? <span className="text-warning">ยังไม่ได้จ่ายค่าเรียน{can(me, "billing.manage") && <Button variant="link" size="inline" type="button" onClick={() => setInvoice("new")} className="ml-1 underline">ออกใบแจ้งหนี้</Button>}{invoice && <InvoiceSheet id={invoice} defaultStudentId={sid} onClose={() => setInvoice(null)} />}</span>
               : (() => {
                 const course = courses.find((c) => c.id === ent.courseId)
-                return <span title={`${course?.name ?? ""} · ถึง ${fmtDate(ent.to, { year: true })}${progress?.of ? ` · คาบที่ ${progress.n} จาก ${progress.of}` : ""}`}>
+                return <span title={`${nm(course?.name ?? "")} · ถึง ${fmtDate(ent.to, { year: true })}${progress?.of ? ` · คาบที่ ${progress.n} จาก ${progress.of}` : ""}`}>
                   {course ? shortCourse(course) : "คอร์ส"} · ถึง {fmtDate(ent.to)}{progress && progress.of > 0 ? ` · คาบ ${progress.n}/${progress.of}` : ""}
                 </span>
               })()}
@@ -509,7 +509,7 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
             44px trigger on phones so it's easy to tap (owner 2026-11-02) */}
         {!movedTo && (canManage || mine) && !locked && !s.cancelled ? (
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button size="icon-sm" variant="ghost" className="size-9 shrink-0 self-start sm:size-8" aria-label={`จัดการ ${stu?.nickname}`} />}><EllipsisVerticalIcon /></DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button size="icon-sm" variant="ghost" className="size-9 shrink-0 self-start sm:size-8" aria-label={`จัดการ ${nm(stu?.nickname)}`} />}><EllipsisVerticalIcon /></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64">
               {/* owner 2026-11-26: grouped — what happens to this class (ลา · ย้ายคาบ · เวลาเรียน) / who (โปรไฟล์ · ประวัติสรุป) / remove */}
               {/* owner 2026-11-20: ย้ายวัน and ย้ายคาบ were the same action — it lives only here, in ⋮ (also for a Test / Trial) */}
@@ -525,7 +525,7 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
               )}
               {canManage && !isTest && (
                 <DropdownMenuItem onClick={() => setOpen("seat")}>
-                  <ClockFadingIcon /><span className="flex flex-col"><span>เวลาเรียนของ{stu?.nickname}</span><span className="text-xs text-muted-foreground">เรียนแค่บางชั่วโมง (คาบนี้ / ทุกคาบ)</span></span>
+                  <ClockFadingIcon /><span className="flex flex-col"><span>เวลาเรียนของ{nm(stu?.nickname)}</span><span className="text-xs text-muted-foreground">เรียนแค่บางชั่วโมง (คาบนี้ / ทุกคาบ)</span></span>
                 </DropdownMenuItem>
               )}
               {((!isTest && canMarkHere) || canMove || (canManage && !isTest)) && <DropdownMenuSeparator />}
@@ -578,13 +578,13 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
 
       {classMove && (
         <p className={cn(indent, "flex flex-wrap items-center gap-x-2 text-xs text-info")}>
-          ย้ายคลาสถาวรมาจาก {classes.find((k) => k.id === classMove.fromClassId)?.name ?? "คลาสเดิม"} · {fmtDateTime(classMove.at)}
+          ย้ายคลาสถาวรมาจาก {nm(classes.find((k) => k.id === classMove.fromClassId)?.name ?? "คลาสเดิม")} · {fmtDateTime(classMove.at)}
           {canMove && canUndoClassMove(classMove, attendance).ok && <Button variant="link" size="inline" type="button" className="underline" onClick={() => report(undoClassMove(classMove.id), "ย้อนกลับแล้ว — กลับไปคลาสเดิม")}>ย้อนกลับ</Button>}
         </p>
       )}
       {movedFrom && (
         <p className={cn(indent, "text-xs text-info")}>
-          ย้ายมาจาก <Button variant="link" size="inline" type="button" className="underline" onClick={() => setOtherSession(movedFrom.id)}>{fmtDate(movedFrom.date, { weekday: true })} {movedFrom.start}–{endTime(movedFrom.start, movedFrom.minutes)}{classes.find((k) => k.id === movedFrom.classId) ? ` · ${classes.find((k) => k.id === movedFrom.classId)!.name}` : ""}</Button>
+          ย้ายมาจาก <Button variant="link" size="inline" type="button" className="underline" onClick={() => setOtherSession(movedFrom.id)}>{fmtDate(movedFrom.date, { weekday: true })} {movedFrom.start}–{endTime(movedFrom.start, movedFrom.minutes)}{classes.find((k) => k.id === movedFrom.classId) ? ` · ${nm(classes.find((k) => k.id === movedFrom.classId)!.name)}` : ""}</Button>
         </p>
       )}
       {a?.status === "leave" && raw && (
@@ -608,14 +608,14 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
           className={cn("flex w-full flex-col gap-0 p-0", sidePanel ? "data-[side=right]:sm:max-w-lg" : "rounded-t-2xl")}>
           <SheetHeader className="border-b px-4 pb-3 pt-3 sm:px-5 sm:pt-5">
             <div className="mx-auto mb-1 h-1.5 w-10 shrink-0 rounded-full bg-muted sm:hidden" />
-            <SheetTitle>{`ประวัติสรุปของ ${stu?.nickname ?? ""}`}</SheetTitle>
+            <SheetTitle>{`ประวัติสรุปของ ${nm(stu?.nickname ?? "")}`}</SheetTitle>
             <SheetDescription>{`สรุปการเรียนที่ผ่านมาทั้งหมด ${pastSummaries.length} ครั้ง`}</SheetDescription>
           </SheetHeader>
           <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-4 py-4 sm:px-5">
             {pastSummaries.map(({ x, se }) => (
               <div key={x.id} className="rounded-xl border p-3 text-sm">
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
-                  {fmtDate(se.date, { weekday: true, year: true })} · {se.subject}
+                  {fmtDate(se.date, { weekday: true, year: true })} · {sj(se.subject)}
                   {x.level ? <Pill tone="blue">{`ความเข้าใจ ${x.level}/5`}</Pill> : null}
                   <span className="ml-auto text-xs font-normal text-muted-foreground">{SUMMARY_STATUS_LABEL[x.status]}</span>
                 </p>
@@ -643,7 +643,7 @@ function BusDialog({ studentId, date, onClose }: { studentId: ID; date: string; 
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><BusIcon className="size-5" /> รถรับส่ง · {stu.nickname}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><BusIcon className="size-5" /> รถรับส่ง · {nm(stu.nickname)}</DialogTitle>
           <DialogDescription>{fmtDate(date, { weekday: true, year: true })}</DialogDescription>
         </DialogHeader>
         <BusAddOns stu={stu} initialDate={date} autoStart />
@@ -719,7 +719,7 @@ function LeaveStudentInfo({ studentId, used, total, unlimited, hasPackage }: { s
           ? <img src={stu.photo} alt="" className="size-11 shrink-0 rounded-full object-cover" />
           : <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-base font-semibold text-muted-foreground">{initial(stu.nickname)}</span>}
         <div className="min-w-0 space-y-0.5">
-          <p className="flex min-w-0 items-center gap-2 text-sm"><span className="truncate font-semibold">{stu.nickname}</span>{stu.grade && <span className="shrink-0 rounded-full bg-muted px-1.5 py-px text-2xs font-semibold text-muted-foreground">{stu.grade}</span>}</p>
+          <p className="flex min-w-0 items-center gap-2 text-sm"><span className="truncate font-semibold">{nm(stu.nickname)}</span>{stu.grade && <span className="shrink-0 rounded-full bg-muted px-1.5 py-px text-2xs font-semibold text-muted-foreground">{stu.grade}</span>}</p>
           {more && <p className="truncate text-xs text-muted-foreground">{more}</p>}
         </div>
       </div>
@@ -816,7 +816,7 @@ function LeaveDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onC
             <DialogTitle>{group.length ? "แก้การลา" : "ลา"}</DialogTitle>
             <DialogDescription className="line-clamp-2">
               {group.length ? tx("ตอนนี้ลา {0} คาบ", [group.length]) : tx("เลือกประเภทการลาที่ต้องการ")}
-              <InfoTip className="ml-1 align-middle" text={`${L.student(studentId)?.nickname ?? ""} · ${tx("เริ่ม")} ${fmtDate(start.date, { weekday: true })} ${start.start} · ${group.length ? tx("ลดจำนวน = กลับมาเรียนก่อน, เพิ่ม = ลาต่อ") : tx("ไม่มา = ลา เลือกแบบตามดุลพินิจ")}`} />
+              <InfoTip className="ml-1 align-middle" text={`${nm(L.student(studentId)?.nickname ?? "")} · ${tx("เริ่ม")} ${fmtDate(start.date, { weekday: true })} ${start.start} · ${group.length ? tx("ลดจำนวน = กลับมาเรียนก่อน, เพิ่ม = ลาต่อ") : tx("ไม่มา = ลา เลือกแบบตามดุลพินิจ")}`} />
             </DialogDescription>
           </div>
           <DialogClose render={<Button variant="ghost" size="icon-sm" className="shrink-0 bg-secondary" aria-label="ปิด" />}><XIcon /></DialogClose>
@@ -866,7 +866,7 @@ function LeaveDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onC
                         <label className={cn("flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 hover:bg-muted/60", full && "cursor-not-allowed opacity-50")}>
                           <Checkbox checked={on} disabled={full || blocked || already} onCheckedChange={(v) => setPicked((cur) => { const n = new Set(cur); if (v) n.add(x.id); else n.delete(x.id); return n })} />
                           <span className="w-6 shrink-0 text-muted-foreground">#{i + 1}</span>
-                          <span className="min-w-0 flex-1 truncate">{fmtDate(x.date, { weekday: true })} {x.start} · {x.subject}</span>
+                          <span className="min-w-0 flex-1 truncate">{fmtDate(x.date, { weekday: true })} {x.start} · {sj(x.subject)}</span>
                           <span className={cn("shrink-0", on && !already ? "text-success" : "text-muted-foreground")}>{already ? tx("ลาแล้ว") : on ? (unlimited ? "ยืดวันจบ" : "ใช้โควตา · ยืดวันจบ") : ""}</span>
                         </label>
                       </li>
@@ -878,7 +878,7 @@ function LeaveDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onC
                   {run.length === 0 && <li className="text-muted-foreground">{ok ? "ไม่มีคาบให้ลา" : "ใส่จำนวนคาบ 1–60"}</li>}
                   {run.map((x, i) => (
                     <li key={x.id} className="flex justify-between">
-                      <span>{fmtDate(x.date, { weekday: true })} {x.start} · {x.subject}</span>
+                      <span>{fmtDate(x.date, { weekday: true })} {x.start} · {sj(x.subject)}</span>
                       <span className={i < left ? "text-success" : "text-muted-foreground"}>{i < left ? (unlimited ? "ยืดวันจบ" : "ใช้โควตา · ยืดวันจบ") : unlimited ? "ไม่ยืดแพ็กเกจ" : "เกินโควตา · ไม่ชดเชย"}</span>
                     </li>
                   ))}
@@ -912,7 +912,7 @@ function SeatDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onCl
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-md">
         <DialogHeader>
-          <DialogTitle>เวลาเรียนของ{L.student(studentId)?.nickname}</DialogTitle>
+          <DialogTitle>เวลาเรียนของ{nm(L.student(studentId)?.nickname)}</DialogTitle>
           <DialogDescription>คาบ {s.start}–{endTime(s.start, s.minutes)} · แพ็กชั่วโมงหักตามเวลาที่เรียนจริง ราคารายเดือนเท่าเดิม</DialogDescription>
         </DialogHeader>
         <div className="grid gap-1.5">
@@ -957,7 +957,7 @@ function MovedToBox({ s, studentId, toSessionId, canManage, className }: { s: Se
         <CalendarClockIcon className="size-4 shrink-0" />
         {to ? (
           <Button variant="link" size="inline" type="button" onClick={() => setOpen(true)} className="min-w-0 flex-1 justify-start text-left text-xs font-medium text-warning hover:underline" title="เปิดคาบที่ย้ายไป">
-            <span className="truncate">ย้ายไป {fmtDate(to.date, { weekday: true })} · {to.start}–{endTime(to.start, to.minutes)}{toClass ? ` · ${toClass.name}` : ""}</span>
+            <span className="truncate">ย้ายไป {fmtDate(to.date, { weekday: true })} · {to.start}–{endTime(to.start, to.minutes)}{toClass ? ` · ${nm(toClass.name)}` : ""}</span>
           </Button>
         ) : <span className="flex-1 text-xs font-medium">ย้ายไปคาบอื่น</span>}
         {canManage && (
@@ -1024,7 +1024,7 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
       {/* owner 2026-11-04: fixed height · Header (title + tabs) / Body (scrolls) / Bottom (count + CTA) — never bounces */}
       <DialogContent className="flex h-[88dvh] flex-col lg:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><CalendarClockIcon className="size-5" /> ย้ายวัน · {L.student(studentId)?.nickname}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><CalendarClockIcon className="size-5" /> ย้ายวัน · {nm(L.student(studentId)?.nickname)}</DialogTitle>
           <DialogDescription className="sr-only">ย้ายคาบนี้ครั้งเดียว หรือย้ายคลาสถาวร</DialogDescription>
         </DialogHeader>
         <div className="flex flex-wrap items-center gap-2">
@@ -1085,7 +1085,7 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
                     className={cn("flex w-full items-center gap-3 rounded-2xl p-3 text-left transition", pick === x.id ? "bg-primary/10 ring-2 ring-primary" : "bg-primary/5 hover:bg-primary/10", !check.ok && "cursor-not-allowed opacity-50")}>
                     <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border-2", pick === x.id ? "border-primary" : "border-muted-foreground/50")}>{pick === x.id && <span className="size-2.5 rounded-full bg-primary" />}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium">{k?.name ?? subjectsOf(x).join(" + ")}</span>
+                      <span className="block text-sm font-medium">{nm(k?.name ?? subjectsOf(x).join(" + "))}</span>
                       <span className="block text-xs text-muted-foreground">{x.start}–{endTime(x.start, x.minutes)} · {L.room(x.roomId)} · {x.studentIds.length}/{cap} คน{!check.ok ? ` · ${check.error}` : ""}</span>
                     </span>
                     <Pill tone={k?.type === "single" ? "gray" : "blue"}>{k?.type === "single" ? "เดี่ยว" : "กลุ่ม"}</Pill>
@@ -1105,8 +1105,8 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1"><Label className="text-xs">เวลาเริ่ม</Label><Input type="time" step={300} value={nStart} onChange={(e) => setNStart(e.target.value)} /></div>
                   <div className="space-y-1"><Label className="text-xs">ความยาว (นาที)</Label><Input type="number" min={5} step={5} value={nMinutes} onChange={(e) => setNMinutes(Number(e.target.value))} /></div>
-                  <div className="space-y-1"><Label className="text-xs">ครู</Label><NativeSelect value={nTeacher} onChange={(e) => setNTeacher(e.target.value)} placeholder="ยังไม่มีครู" options={teachers.map((t) => ({ value: t.id, label: t.nickname }))} /></div>
-                  <div className="space-y-1"><Label className="text-xs">ห้อง</Label><NativeSelect value={nRoom} onChange={(e) => setNRoom(e.target.value)} placeholder="ยังไม่ระบุ" options={branch.rooms.map((r) => ({ value: r.id, label: r.name }))} /></div>
+                  <div className="space-y-1"><Label className="text-xs">ครู</Label><NativeSelect value={nTeacher} onChange={(e) => setNTeacher(e.target.value)} placeholder="ยังไม่มีครู" options={teachers.map((t) => ({ value: t.id, label: nm(t.nickname) }))} /></div>
+                  <div className="space-y-1"><Label className="text-xs">ห้อง</Label><NativeSelect value={nRoom} onChange={(e) => setNRoom(e.target.value)} placeholder="ยังไม่ระบุ" options={branch.rooms.map((r) => ({ value: r.id, label: nm(r.name) }))} /></div>
                 </div>
                 <label className="flex items-start gap-2 text-xs"><Checkbox checked={agreed} onCheckedChange={(v) => setAgreed(!!v)} className="mt-0.5" /> ตกลงวัน/เวลากับครูและผู้ปกครองแล้ว <InfoTip text="ระบบตรวจครู/ห้องชน และวันหยุดให้ · คาบใหม่เป็นคาบเดี่ยว ใช้แพ็กเกจเดิมของนักเรียน" className="-mt-0.5" /></label>
               </div>
@@ -1164,7 +1164,7 @@ function ClassMovePicker({ from, studentId, value, onChange, entitlementTo }: { 
           <NativeSelect className="h-9" value={subjF} onChange={(e) => setSubjF(e.target.value)} placeholder="ทุกวิชา" options={subjOptions.map((x) => ({ value: x, label: x }))} />
           <NativeSelect className="h-9" value={teacherF} onChange={(e) => setTeacherF(e.target.value)} placeholder="ครูทุกคน" options={teacherOptions.map((t) => ({ value: t, label: L.teacher(t).label }))} />
         </div>
-        {current && <p className="text-xs text-muted-foreground">คลาสเดิม: <b className="text-foreground">{current.name}</b> · ทุก{TH_DAYS_FULL[current.weekday]} {current.start}–{endTime(current.start, current.minutes)}</p>}
+        {current && <p className="text-xs text-muted-foreground">คลาสเดิม: <b className="text-foreground">{nm(current.name)}</b> · ทุก{TH_DAYS_FULL[current.weekday]} {current.start}–{endTime(current.start, current.minutes)}</p>}
       </div>
       {/* px/py so a selected card's ring-2 isn't clipped by the scroll container */}
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-0.5 py-1">
@@ -1177,7 +1177,7 @@ function ClassMovePicker({ from, studentId, value, onChange, entitlementTo }: { 
             className={cn("flex w-full items-center gap-3 rounded-2xl p-3 text-left transition", value === k.id ? "bg-primary/10 ring-2 ring-primary" : "bg-primary/5 hover:bg-primary/10", !check.ok && "cursor-not-allowed opacity-50")}>
             <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border-2", value === k.id ? "border-primary" : "border-muted-foreground/50")}>{value === k.id && <span className="size-2.5 rounded-full bg-primary" />}</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium">{k.name}</span>
+              <span className="block text-sm font-medium">{nm(k.name)}</span>
               <span className="block text-xs text-muted-foreground">ทุก{TH_DAYS_FULL[k.weekday]} {k.start}–{endTime(k.start, k.minutes)} · {L.teacher(k.teacherId).label} · {k.studentIds.length}/{cap} คน{!check.ok ? ` · ${check.error}` : check.warnings?.length ? ` · ${check.warnings[0]}` : ""}</span>
             </span>
             {k.grades.slice(0, 2).map((g) => <span key={g} className={cn("rounded-full px-2 py-0.5 text-xs font-medium", gradeTone(g))}>{g}</span>)}
@@ -1186,7 +1186,7 @@ function ClassMovePicker({ from, studentId, value, onChange, entitlementTo }: { 
       })}
       {picked && (
         <p className="rounded-2xl bg-info-soft/60 p-3 text-sm text-info-ink">
-          มีผลตั้งแต่ <b>{fmtDate(from.date, { weekday: true })}</b> — ออกจากคาบที่ยังไม่เริ่มของคลาสเดิม แล้วเข้าทุกคาบของ <b>{picked.name}</b>
+          มีผลตั้งแต่ <b>{fmtDate(from.date, { weekday: true })}</b> — ออกจากคาบที่ยังไม่เริ่มของคลาสเดิม แล้วเข้าทุกคาบของ <b>{nm(picked.name)}</b>
           {entitlementTo ? <> · แพ็กเกจจบ <b>{fmtDate(entitlementTo, { year: true })}</b> เหมือนเดิม — คลาสใหม่มี <b>{ahead(picked.id)} คาบ</b> ก่อนวันจบ</> : null}
           <span className="mt-1 block text-xs opacity-80">บันทึกลง Log ทุกครั้ง: ใครย้าย · เมื่อไร · จากไหน ไปไหน</span>
         </p>
@@ -1273,7 +1273,7 @@ function DeleteDialog({ s, canCancel, onClose, onDone }: { s: Session; canCancel
           </Button>
           {klass?.active && (
             <Button variant="ghost" size="inline" type="button" onClick={() => setWhat("class")} className={cn("rounded-2xl border p-3 text-left text-sm", what === "class" && "border-danger bg-danger-soft/40 ring-1 ring-danger")}>
-              <b>ลบทั้งคลาส {klass.name}</b> · ยกเลิกทุกคาบที่ยังไม่เริ่ม
+              <b>ลบทั้งคลาส {nm(klass.name)}</b> · ยกเลิกทุกคาบที่ยังไม่เริ่ม
             </Button>
           )}
         </div>
@@ -1356,13 +1356,13 @@ function LinkPicker({ studentId, candidates, linked, setLinked, disabled, noteOf
       <DropdownMenuContent align="start" className="w-64">
         <DropdownMenuCheckboxItem checked={allOn} onCheckedChange={(v) => setLinked(new Set(v ? [studentId, ...open] : [studentId]))}>{tx("ทั้งหมด ({0})", [open.length + 1])}</DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />
-        <DropdownMenuCheckboxItem checked disabled>{L.student(studentId)?.nickname} · {tx("คนนี้")}</DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked disabled>{nm(L.student(studentId)?.nickname)} · {tx("คนนี้")}</DropdownMenuCheckboxItem>
         {candidates.map((sid) => {
           const why = blocked?.(sid)
           const note = noteOf?.(sid)
           return (
             <DropdownMenuCheckboxItem key={sid} checked={linked.has(sid)} disabled={!!why} onCheckedChange={() => toggle(sid)}>
-              <span className="flex flex-col"><span>{L.student(sid)?.nickname}</span>{(why || note) && <span className={cn("text-2xs font-normal", why ? "text-muted-foreground" : "text-warning")}>{why ?? note}</span>}</span>
+              <span className="flex flex-col"><span>{nm(L.student(sid)?.nickname)}</span>{(why || note) && <span className={cn("text-2xs font-normal", why ? "text-muted-foreground" : "text-warning")}>{why ?? note}</span>}</span>
             </DropdownMenuCheckboxItem>
           )
         })}
@@ -1414,7 +1414,7 @@ function LessonPart({ session, studentId, canEdit }: { session: Session; student
         // owner 2026-11-26: แก้ไข sits on the same line as the content, at the end
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-0.5 text-sm">
-            {(mine?.bookId || mine?.topicId) && <p className="flex items-center gap-1.5"><BookOpenIcon className="size-3.5 shrink-0 text-muted-foreground" />{books.find((b) => b.id === mine.bookId)?.name ?? "—"}{mine.topicId && ` · ${topics.find((t) => t.id === mine.topicId)?.name ?? ""}`}</p>}
+            {(mine?.bookId || mine?.topicId) && <p className="flex items-center gap-1.5"><BookOpenIcon className="size-3.5 shrink-0 text-muted-foreground" />{nm(books.find((b) => b.id === mine.bookId)?.name ?? "—")}{mine.topicId && ` · ${nm(topics.find((t) => t.id === mine.topicId)?.name ?? "")}`}</p>}
             {mine?.detail && <p className="text-muted-foreground">{mine.detail}</p>}
           </div>
           {canEdit && <Button variant="outline" type="button" className="h-8 shrink-0" onClick={() => setEditing(true)}><PencilIcon /> แก้ไข</Button>}
@@ -1606,7 +1606,7 @@ function TeacherLeaveDialog({ s, onClose }: { s: Session; onClose: () => void })
       <DialogContent className="lg:max-w-md">
         <DialogHeader>
           <DialogTitle>{L.teacher(s.teacherId).label} ลา</DialogTitle>
-          <DialogDescription>{s.subject} · {fmtDate(s.date, { weekday: true })} {s.start}–{endTime(s.start, s.minutes)} · นักเรียน {s.studentIds.length} คน</DialogDescription>
+          <DialogDescription>{sj(s.subject)} · {fmtDate(s.date, { weekday: true })} {s.start}–{endTime(s.start, s.minutes)} · นักเรียน {s.studentIds.length} คน</DialogDescription>
         </DialogHeader>
         <LeaveReasonPicker onChange={setReason} />
         <div className="grid gap-2">
@@ -1619,7 +1619,7 @@ function TeacherLeaveDialog({ s, onClose }: { s: Session; onClose: () => void })
         </div>
         {mode === "sub" && (
           <NativeSelect value={subId} onChange={(e) => setSubId(e.target.value)} placeholder="เลือกครูสอนแทน"
-            options={[...teachers.filter(teaches), ...teachers.filter((t) => !teaches(t))].map((t) => ({ value: t.id, label: `${t.nickname}${t.partTime ? " · Part-time" : ""}${teaches(t) ? "" : ` (ไม่ได้สอน${s.subject})`}` }))} />
+            options={[...teachers.filter(teaches), ...teachers.filter((t) => !teaches(t))].map((t) => ({ value: t.id, label: `${nm(t.nickname)}${t.partTime ? " · Part-time" : ""}${teaches(t) ? "" : ` (ไม่ได้สอน${sj(s.subject)})`}` }))} />
         )}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>
@@ -1654,11 +1654,11 @@ function EditSessionDialog({ id, onClose }: { id: ID; onClose: () => void }) {
           <div className="space-y-1">
             <Label>ครู</Label>
             <NativeSelect value={teacherId} onChange={(e) => setTeacherId(e.target.value)} placeholder="ยังไม่มีครู"
-              options={staff.map((t) => staffAt(t, branch.id)).filter((t) => t.active && t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, label: t.nickname }))} />
+              options={staff.map((t) => staffAt(t, branch.id)).filter((t) => t.active && t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, label: nm(t.nickname) }))} />
           </div>
           <div className="space-y-1">
             <Label>ห้อง</Label>
-            <NativeSelect value={roomId} onChange={(e) => setRoomId(e.target.value)} placeholder="ยังไม่ระบุ" options={branch.rooms.map((r) => ({ value: r.id, label: r.name }))} />
+            <NativeSelect value={roomId} onChange={(e) => setRoomId(e.target.value)} placeholder="ยังไม่ระบุ" options={branch.rooms.map((r) => ({ value: r.id, label: nm(r.name) }))} />
           </div>
         </div>
         <p className="text-xs text-muted-foreground">เดิม: {fmtDate(s.date, { weekday: true })} {s.start} → ใหม่: {fmtDate(date, { weekday: true })} {start}</p>
@@ -1736,7 +1736,7 @@ function AddStudentDialog({ id, onClose }: { id: ID; onClose: () => void }) {
         <Dialog open onOpenChange={(o) => !o && setAsk(null)}>
           <DialogContent className="lg:max-w-md">
             <DialogHeader>
-              <DialogTitle>{ask.nickname} ยังไม่ได้จ่ายค่าเรียนคลาสนี้</DialogTitle>
+              <DialogTitle>{nm(ask.nickname)} ยังไม่ได้จ่ายค่าเรียนคลาสนี้</DialogTitle>
               <DialogDescription>เพิ่มเข้าคลาสให้เรียนก่อนแล้วเก็บเงินทีหลังได้ — นักเรียนจะติดป้าย CC (Credit Course) ตามเก็บจาก Due date ของใบ</DialogDescription>
             </DialogHeader>
             <DialogFooter className="gap-2 sm:flex-col sm:items-stretch">
@@ -1755,7 +1755,7 @@ function AddStudentDialog({ id, onClose }: { id: ID; onClose: () => void }) {
       <DialogContent className="lg:max-w-lg">
         <DialogHeader>
           <DialogTitle>เพิ่มนักเรียน</DialogTitle>
-          <DialogDescription>ตอนนี้ {s.studentIds.length}/{cap} คน{klass ? ` · คลาส ${klass.name} (${klass.grades.join(", ")})` : ""}</DialogDescription>
+          <DialogDescription>ตอนนี้ {s.studentIds.length}/{cap} คน{klass ? ` · คลาส ${nm(klass.name)} (${klass.grades.join(", ")})` : ""}</DialogDescription>
         </DialogHeader>
         <ScopePick value={scope} onChange={setScope} hasClass={!!s.classId} one="เฉพาะคาบนี้ (ทดลอง / ชดเชย)" following="เข้าคลาสถาวร (คาบนี้และถัดไป)" />
         <StudentSearch

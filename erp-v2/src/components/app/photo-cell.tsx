@@ -9,6 +9,7 @@ import { slipDataUrl } from "@/lib/image"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { nm } from "@/lib/i18n"
 
 interface Person { id: string; nickname: string; photo?: string; gender?: "male" | "female" }
 
@@ -36,11 +37,11 @@ export function PhotoCell({ person, disabled, onSave, size }: { person: Person; 
   return (
     <div onClick={(e) => e.stopPropagation()}>
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger render={<Button variant="ghost" size="inline" type="button" aria-label={`รูปของ ${person.nickname}`} title="คลิกเพื่อเปลี่ยนรูป" className="rounded-full focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none hover:ring-2 hover:ring-primary/30" />}>
+        <PopoverTrigger render={<Button variant="ghost" size="inline" type="button" aria-label={`รูปของ ${nm(person.nickname)}`} title="คลิกเพื่อเปลี่ยนรูป" className="rounded-full focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none hover:ring-2 hover:ring-primary/30" />}>
           <PersonAvatar person={person} className={size} />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-44 gap-0 p-1">
-          <p className="px-2 pb-1 text-xs text-muted-foreground">รูปของ {person.nickname}</p>
+          <p className="px-2 pb-1 text-xs text-muted-foreground">รูปของ {nm(person.nickname)}</p>
           <Button variant="ghost" size="inline" type="button" className={item} onClick={() => file.current?.click()}>
             {person.photo ? <><RefreshCwIcon className="size-4" />เปลี่ยนรูป</> : <><ImagePlusIcon className="size-4" />อัปโหลดรูป</>}
           </Button>

@@ -7,6 +7,7 @@ import { searchSchools, type SchoolRef } from "@/domain/rules/schools"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { nm } from "@/lib/i18n"
 
 /** the national list (BKK + CBR in the prototype), fetched once per page load — ~350 KB, only when a picker opens */
 let cache: Promise<SchoolRef[]> | null = null
@@ -73,7 +74,7 @@ export function SchoolPicker({ value, schoolId, province, onChange, className }:
               <Button variant="row" size="inline" type="button" onMouseEnter={() => setActive(i)} onClick={() => pick(x)}
                 className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left", i === active && "bg-muted")}>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm">{x.name}</span>
+                  <span className="block truncate text-sm">{nm(x.name)}</span>
                   <span className="block truncate text-xs text-muted-foreground">{x.d} · {x.p === "BKK" ? "กรุงเทพฯ" : x.p === "CBR" ? "ชลบุรี" : x.p} · {x.a}</span>
                 </span>
                 {(current?.id ?? schoolId) === x.id && <CheckIcon className="size-4 shrink-0 text-primary" />}

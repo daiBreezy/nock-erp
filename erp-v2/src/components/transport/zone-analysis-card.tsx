@@ -9,6 +9,7 @@ import type { Hotspot, ZoneOption } from "@/domain/rules/zone-analysis"
 import { cn } from "@/lib/utils"
 import { ZONE_DOT } from "./zone-map"
 import { Empty } from "@/components/app/empty"
+import { nm } from "@/lib/i18n"
 
 export function ZoneAnalysisCard({ homes, kids, pinned, spots, options, current, onApply }: {
   homes: number; kids: number; pinned: number; spots: Hotspot[]; options: ZoneOption[]
@@ -57,7 +58,7 @@ export function ZoneAnalysisCard({ homes, kids, pinned, spots, options, current,
                 {o.zones.map((z, i) => (
                   <span key={i} className={cn("inline-flex items-center gap-1.5 rounded-full bg-background px-2 py-0.5 text-xs ring-1 ring-foreground/10", z.peak > o.seats && "text-danger ring-danger/40")}>
                     <span className={cn("size-2 rounded-full", ZONE_DOT[z.zone.color] ?? "bg-muted-foreground/60")} />
-                    {`${z.zone.name} · ${z.homes} บ้าน · ไกลสุด ${z.farthestKm} กม. · ~${z.minutes} นาที · ${z.peak}/${o.seats} ที่`}
+                    {`${nm(z.zone.name)} · ${z.homes} บ้าน · ไกลสุด ${z.farthestKm} กม. · ~${z.minutes} นาที · ${z.peak}/${o.seats} ที่`}
                   </span>
                 ))}
               </div>

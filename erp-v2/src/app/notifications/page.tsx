@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { renewHref, studentLabel } from "@/domain/rules/people"
 import { Empty } from "@/components/app/empty"
+import { nm } from "@/lib/i18n"
 
 /** filter chips (owner 2026-10-07): one topic per kind of notification, for both the to-do list and the history */
 type Topic = "requests" | "teaching" | "approval" | "renewal" | "schedule" | "forms" | "message" | "other"
@@ -209,7 +210,7 @@ function TeamMessage({ onClose }: { onClose: () => void }) {
       <div className="flex flex-wrap gap-2">
         <NativeSelect className="h-9 w-48" value={to} onChange={(e) => setTo(e.target.value)}
           options={[
-            { value: "branch", label: `ทุกคนในสาขา${branch.name}` },
+            { value: "branch", label: `ทุกคนในสาขา${nm(branch.name)}` },
             ...roles.map((r) => ({ value: r, label: `${ROLE_LABEL[r]} ทุกคน (สาขานี้)` })),
             { value: "people", label: "เลือกเป็นรายคน" },
           ]} />
@@ -220,7 +221,7 @@ function TeamMessage({ onClose }: { onClose: () => void }) {
           {colleagues.map((c) => (
             <label key={c.id} className="flex items-center gap-1.5 text-sm">
               <Checkbox checked={people.includes(c.id)} onCheckedChange={() => setPeople(people.includes(c.id) ? people.filter((x) => x !== c.id) : [...people, c.id])} />
-              {c.nickname}
+              {nm(c.nickname)}
             </label>
           ))}
         </div>

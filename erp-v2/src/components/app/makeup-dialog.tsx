@@ -15,7 +15,7 @@ import { makeupCandidates, makeupReady } from "@/domain/rules/session-credit"
 import type { ID } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { useNow } from "@/lib/hooks"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { NativeSelect } from "./native-select"
@@ -68,13 +68,13 @@ export function MakeupDialog({ creditIds, onClose }: { creditIds: ID[]; onClose:
     const r = addSession({ branchId: branch.id, classId: null, subject: course?.subjects[0] ?? "", date: mk.date, start: mk.start, minutes: branch.defaultSessionMinutes, teacherId: mk.teacherId || null, coTeacherIds: [], roomId: mk.roomId || null, studentIds: [], trial: false })
     if (report(r, tx("สร้างคาบชดเชยใหม่แล้ว"))) { setPicks((p) => (p.length < credits.length && r.ok ? [...p, r.value.id] : p)); setMk({ ...mk, date: "" }) }
   }
-  const submit = () => { if (report(book(credits.map((c) => c.id), picks, other), (v) => tx("จองคาบชดเชย {0} คาบให้ {1} แล้ว", [v.booked, stu?.nickname ?? ""]))) onClose() }
+  const submit = () => { if (report(book(credits.map((c) => c.id), picks, other), (v) => tx("จองคาบชดเชย {0} คาบให้ {1} แล้ว", [v.booked, nm(stu?.nickname ?? "")]))) onClose() }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[88vh] overflow-y-auto lg:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{tx("ชดเชยคาบ")} · {stu?.nickname}</DialogTitle>
-          <DialogDescription>{tx("Credit {0} คาบ · คอร์ส {1} — เลือกคาบที่มีอยู่แล้วและยังมีที่ว่าง (1 Credit = 1 คาบ)", [credits.length, course?.name ?? "—"])}</DialogDescription>
+          <DialogTitle>{tx("ชดเชยคาบ")} · {nm(stu?.nickname)}</DialogTitle>
+          <DialogDescription>{tx("Credit {0} คาบ · คอร์ส {1} — เลือกคาบที่มีอยู่แล้วและยังมีที่ว่าง (1 Credit = 1 คาบ)", [credits.length, nm(course?.name ?? "—")])}</DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
           <label className="flex items-center gap-1.5 text-xs text-muted-foreground"><Checkbox checked={other} onCheckedChange={(v) => { setOther(!!v); setPicks([]) }} /> {tx("อนุญาตให้ชดเชยในคอร์สอื่นได้ (ปกติชดเชยในคอร์สเดียวกัน)")}</label>
@@ -86,7 +86,7 @@ export function MakeupDialog({ creditIds, onClose }: { creditIds: ID[]; onClose:
                 <li key={x.id}>
                   <label className={cn("flex cursor-pointer items-center gap-2 px-2.5 py-2 text-sm", !on && picks.length >= credits.length && "opacity-50")}>
                     <Checkbox checked={on} onCheckedChange={() => toggle(x.id)} />
-                    <span className="min-w-0 flex-1 truncate">{fmtDate(x.date, { weekday: true })} {x.start}–{endTime(x.start, x.minutes)}<span className="ml-1.5 text-xs text-muted-foreground">{classes.find((k) => k.id === x.classId)?.name ?? x.subject}{teacher(x.teacherId) ? ` · ${teacher(x.teacherId)}` : ""}{room(x.roomId) ? ` · ${room(x.roomId)}` : ""}</span></span>
+                    <span className="min-w-0 flex-1 truncate">{fmtDate(x.date, { weekday: true })} {x.start}–{endTime(x.start, x.minutes)}<span className="ml-1.5 text-xs text-muted-foreground">{nm(classes.find((k) => k.id === x.classId)?.name ?? x.subject)}{teacher(x.teacherId) ? ` · ${teacher(x.teacherId)}` : ""}{room(x.roomId) ? ` · ${room(x.roomId)}` : ""}</span></span>
                     <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{x.studentIds.length} {tx("คน")}</span>
                   </label>
                 </li>
@@ -114,8 +114,8 @@ export function MakeupDialog({ creditIds, onClose }: { creditIds: ID[]; onClose:
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               <div className="space-y-1"><Label className="text-xs">{tx("วันที่")}</Label><Input type="date" min={toDateStr(now)} value={mk.date} onChange={(e) => setMk({ ...mk, date: e.target.value })} /><PeriodNote date={mk.date} branchId={branch.id} /></div>
               <div className="space-y-1"><Label className="text-xs">{tx("เวลาเริ่ม")}</Label><Input type="time" step={900} value={mk.start} onChange={(e) => setMk({ ...mk, start: e.target.value })} /></div>
-              <div className="space-y-1"><Label className="text-xs">{tx("ครู")}</Label><NativeSelect value={mk.teacherId} onChange={(e) => setMk({ ...mk, teacherId: e.target.value })} placeholder={tx("ยังไม่เลือก")} options={teachers.map((t) => ({ value: t.id, label: t.nickname }))} /></div>
-              <div className="space-y-1"><Label className="text-xs">{tx("ห้อง")}</Label><NativeSelect value={mk.roomId} onChange={(e) => setMk({ ...mk, roomId: e.target.value })} placeholder={tx("ยังไม่เลือก")} options={branch.rooms.map((r) => ({ value: r.id, label: r.name }))} /></div>
+              <div className="space-y-1"><Label className="text-xs">{tx("ครู")}</Label><NativeSelect value={mk.teacherId} onChange={(e) => setMk({ ...mk, teacherId: e.target.value })} placeholder={tx("ยังไม่เลือก")} options={teachers.map((t) => ({ value: t.id, label: nm(t.nickname) }))} /></div>
+              <div className="space-y-1"><Label className="text-xs">{tx("ห้อง")}</Label><NativeSelect value={mk.roomId} onChange={(e) => setMk({ ...mk, roomId: e.target.value })} placeholder={tx("ยังไม่เลือก")} options={branch.rooms.map((r) => ({ value: r.id, label: nm(r.name) }))} /></div>
             </div>
             <Button className="mt-2" size="xs" variant="outline" onClick={create}><PlusIcon /> {tx("สร้างคาบและเลือกเลย")}</Button>
           </details>

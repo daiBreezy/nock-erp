@@ -12,6 +12,7 @@ import { suggestReferrers } from "@/domain/rules/referral"
 import type { ID } from "@/domain/types"
 import { useLeadSets } from "@/lib/hooks"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 export function ReferrerPicker({ text, exceptFamilyId, value, onChange }: { text: string; exceptFamilyId?: ID; value: ID | null; onChange: (id: ID | null) => void }) {
   const allFamilies = useStore((s) => s.families)
@@ -26,7 +27,7 @@ export function ReferrerPicker({ text, exceptFamilyId, value, onChange }: { text
     <div className="space-y-1.5 rounded-lg border bg-background p-2 text-xs">
       <p><span className="text-muted-foreground">ใครแนะนำ (ผู้ปกครองพิมพ์):</span> <b>{text}</b></p>
       {referrer ? (
-        <p className="flex items-center gap-1.5"><CheckIcon className="size-3 text-success" /> ตรงกับ <b>{referrer.name}</b><Button variant="link" size="inline" type="button" onClick={() => onChange(null)}>เปลี่ยน</Button></p>
+        <p className="flex items-center gap-1.5"><CheckIcon className="size-3 text-success" /> ตรงกับ <b>{nm(referrer.name)}</b><Button variant="link" size="inline" type="button" onClick={() => onChange(null)}>เปลี่ยน</Button></p>
       ) : (
         <>
           <div className="flex flex-wrap gap-1.5">

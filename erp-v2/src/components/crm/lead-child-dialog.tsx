@@ -16,6 +16,7 @@ import { report } from "@/lib/feedback"
 import { useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 type Mode = "none" | FormType
 
@@ -93,7 +94,7 @@ export function LeadChildDialog({ lead, onClose }: { lead: Lead; onClose: () => 
   }
 
   return (
-    <FormShell className="sm:max-w-lg" onClose={onClose} title={child ? `นัดสอบ / ทดลองเรียน · ${child.nickname}` : `เพิ่มลูก · ${lead.name}`}
+    <FormShell className="sm:max-w-lg" onClose={onClose} title={child ? `นัดสอบ / ทดลองเรียน · ${nm(child.nickname)}` : `เพิ่มลูก · ${nm(lead.name)}`}
       description="กรอกเองในระบบได้เลย (Walk-in / โทร) — ผ่านกฎเดียวกับฟอร์มที่ผู้ปกครองกรอก แต่ไม่ต้องรออนุมัติ"
       footer={<><Button variant="ghost" onClick={onClose}>ยกเลิก</Button><Button disabled={busy || !childReady || !bookingReady || (!child && mode === "none" && !name.trim())} onClick={save}>{booking ? `บันทึก + นัด${FORM_TYPE_LABEL[mode as FormType]}` : "บันทึก"}</Button></>}>
       {!child && (

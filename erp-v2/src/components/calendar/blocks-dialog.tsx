@@ -12,6 +12,7 @@ import { useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { Input } from "@/components/ui/input"
+import { nm } from "@/lib/i18n"
 
 const DAY_FULL = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"]
 
@@ -71,11 +72,11 @@ export function BlocksDialog({ branch, date, onClose, scope: initialScope = "day
       <DialogContent className="max-h-[90vh] overflow-y-auto lg:max-w-lg">
         <DialogHeader>
           <DialogTitle>ตั้งช่วงเวลาคลาส</DialogTitle>
-          <DialogDescription>วัน{DAY_FULL[wd]} {fmtDate(date, { year: true })} · {branch.name} · แถวของตารางครูและช่วงที่เลือกได้ตอนสร้างคลาส</DialogDescription>
+          <DialogDescription>วัน{DAY_FULL[wd]} {fmtDate(date, { year: true })} · {nm(branch.name)} · แถวของตารางครูและช่วงที่เลือกได้ตอนสร้างคลาส</DialogDescription>
         </DialogHeader>
         {period && (
           <p className="flex items-center gap-1.5 rounded-xl bg-special-soft/50 p-2 text-xs text-special-ink">
-            <SparklesIcon className="size-4 shrink-0" /> วันนี้อยู่ในช่วงพิเศษ &quot;{period.name}&quot; ({fmtDate(period.from)}–{fmtDate(period.to)}) — แก้แล้วมีผลเฉพาะในช่วงนี้ วันปกติไม่เปลี่ยน
+            <SparklesIcon className="size-4 shrink-0" /> วันนี้อยู่ในช่วงพิเศษ &quot;{nm(period.name)}&quot; ({fmtDate(period.from)}–{fmtDate(period.to)}) — แก้แล้วมีผลเฉพาะในช่วงนี้ วันปกติไม่เปลี่ยน
           </p>
         )}
 
@@ -102,7 +103,7 @@ export function BlocksDialog({ branch, date, onClose, scope: initialScope = "day
           <p className="text-sm font-medium">ใช้กับ</p>
           <div className="grid gap-1.5 sm:grid-cols-2">
             <Choice on={scope === "day"} onClick={() => setScope("day")} title="เฉพาะวันนี้" detail={fmtDate(date, { weekday: true })} />
-            <Choice on={scope === "following"} onClick={() => setScope("following")} title="วันนี้และทุกสัปดาห์ต่อจากนี้" detail={period ? `จนจบช่วง ${period.name}` : "ตั้งแต่วันนี้ไป"} />
+            <Choice on={scope === "following"} onClick={() => setScope("following")} title="วันนี้และทุกสัปดาห์ต่อจากนี้" detail={period ? `จนจบช่วง ${nm(period.name)}` : "ตั้งแต่วันนี้ไป"} />
           </div>
           {scope === "following" && (
             <div className="flex flex-wrap gap-1.5">

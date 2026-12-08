@@ -16,6 +16,7 @@ import { report } from "@/lib/feedback"
 import { useNow } from "@/lib/hooks"
 import { useStore } from "@/store/store"
 import { SpanTip } from "@/components/app/span-tip"
+import { nm } from "@/lib/i18n"
 
 const MAX_LISTED = 200
 
@@ -100,7 +101,7 @@ export function RolloverDialog({ branchId, onClose }: { branchId: ID; onClose: (
         <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto rounded-2xl bg-muted/40 p-2 text-sm">
           {listed.map((c) => (
             <li key={c.student.id}><label className="flex items-center gap-2"><Checkbox checked={!skip.has(c.student.id)} onCheckedChange={() => toggle(c.student.id)} />
-              <span className="min-w-0 flex-1 truncate">{c.student.nickname}</span><span className="text-xs text-muted-foreground">{c.from} → {c.to === "graduated" ? "จบ" : c.to}</span></label></li>
+              <span className="min-w-0 flex-1 truncate">{nm(c.student.nickname)}</span><span className="text-xs text-muted-foreground">{c.from} → {c.to === "graduated" ? "จบ" : c.to}</span></label></li>
           ))}
           {plan.length > MAX_LISTED && !q.trim() && <li className="px-1 text-xs text-muted-foreground">แสดง {MAX_LISTED} คนแรก — พิมพ์ชื่อเพื่อค้นหาคนอื่น</li>}
         </ul>

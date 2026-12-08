@@ -20,6 +20,7 @@ import type { Conversation } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 /** `parent:2` · `student:<id>` · `follower` · "" (not said yet) */
 const roleValue = (conv: Conversation, userId: string, parentIdx: number) => {
@@ -45,7 +46,7 @@ export function GroupSheet({ conversationId, onClose }: { conversationId: string
 
   const options = [
     { value: "", label: "ยังไม่ระบุ" },
-    ...(family?.parents ?? []).map((p, i) => ({ value: `parent:${i}`, label: `ผู้ปกครอง · ${p.name}${p.relationship ? ` (${p.relationship})` : ""}`, group: "ในครอบครัว" })),
+    ...(family?.parents ?? []).map((p, i) => ({ value: `parent:${i}`, label: `ผู้ปกครอง · ${nm(p.name)}${p.relationship ? ` (${p.relationship})` : ""}`, group: "ในครอบครัว" })),
     ...kids.map((k) => ({ value: `student:${k.id}`, label: `นักเรียน · ${k.nickname || k.name}`, group: "ในครอบครัว" })),
     { value: "follower", label: "ผู้ติดตามข่าว (ญาติ — ไม่ใช่สมาชิก ERP)", group: "นอกครอบครัว" },
   ]
@@ -61,7 +62,7 @@ export function GroupSheet({ conversationId, onClose }: { conversationId: string
         <SheetHeader className="shrink-0 border-b pb-3">
           <div className="flex items-center gap-2">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><UsersIcon className="size-4" /></span>
-            <SheetTitle className="truncate text-lg">{conv.name}</SheetTitle>
+            <SheetTitle className="truncate text-lg">{nm(conv.name)}</SheetTitle>
             <Pill tone="gray">แชทกลุ่ม</Pill>
             {family && <Pill tone="green">{familyDisplay(family.name)}</Pill>}
           </div>
@@ -75,7 +76,7 @@ export function GroupSheet({ conversationId, onClose }: { conversationId: string
             {candidates.length > 1 && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-xs text-muted-foreground">คนในกลุ่มมาจากหลายครอบครัว — เลือก:</span>
-                {candidates.map((f) => <Button key={f!.id} size="xs" variant="outline" onClick={() => report(linkGroup(conversationId, f!.id), "ผูกกลุ่มกับครอบครัวแล้ว")}>{f!.name}</Button>)}
+                {candidates.map((f) => <Button key={f!.id} size="xs" variant="outline" onClick={() => report(linkGroup(conversationId, f!.id), "ผูกกลุ่มกับครอบครัวแล้ว")}>{nm(f!.name)}</Button>)}
               </div>
             )}
           </section>
@@ -91,10 +92,10 @@ export function GroupSheet({ conversationId, onClose }: { conversationId: string
                   <li key={s.userId} className="flex flex-wrap items-center gap-2 p-2.5">
                     <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold", avatarTone(s.userId))}>{initial(shown.name)}</span>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium">{shown.name}</div>
-                      <div className="truncate text-xs text-muted-foreground">{shown.name !== s.name ? `LINE: ${s.name}` : shown.role ? MEMBER_ROLE_LABEL[shown.role] : "ยังไม่ระบุ"}</div>
+                      <div className="truncate text-sm font-medium">{nm(shown.name)}</div>
+                      <div className="truncate text-xs text-muted-foreground">{shown.name !== s.name ? `LINE: ${nm(s.name)}` : shown.role ? MEMBER_ROLE_LABEL[shown.role] : "ยังไม่ระบุ"}</div>
                     </div>
-                    <NativeSelect aria-label={`ระบุว่า ${s.name} เป็นใคร`} className="w-full sm:w-56 sm:shrink-0" value={roleValue(conv, s.userId, parentIdx)} options={options} onChange={(e) => change(s.userId, e.target.value)} />
+                    <NativeSelect aria-label={`ระบุว่า ${nm(s.name)} เป็นใคร`} className="w-full sm:w-56 sm:shrink-0" value={roleValue(conv, s.userId, parentIdx)} options={options} onChange={(e) => change(s.userId, e.target.value)} />
                   </li>
                 )
               })}

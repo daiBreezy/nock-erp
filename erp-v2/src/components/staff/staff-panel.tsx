@@ -37,6 +37,7 @@ import { TransferDialog } from "./transfer-dialog"
 import { Tabs } from "@/components/app/page-layout"
 import { InfoTip } from "@/components/app/info-tip"
 import { Empty } from "@/components/app/empty"
+import { nm } from "@/lib/i18n"
 
 const WEEK: Weekday[] = [1, 2, 3, 4, 5, 6, 0]
 type Tab = "info" | "sessions" | "summaries" | "notes" | "log"
@@ -90,8 +91,8 @@ function StaffView({ s, onEdit }: { s: Staff; onEdit: () => void }) {
         <div className="flex items-center gap-3">
           <PhotoCell person={s} size="size-11" disabled={!manage || !s.active} onSave={(photo, msg) => report(saveStaff({ ...s, photo }), msg)} />
           <div className="min-w-0">
-            <SheetTitle className="text-lg">{s.nickname}{!s.active && <span className="ml-2 text-sm font-normal text-muted-foreground">(ปิดบัญชีแล้ว)</span>}</SheetTitle>
-            <SheetDescription className="truncate">{s.name}{s.nameEn ? ` · ${s.nameEn}` : ""}</SheetDescription>
+            <SheetTitle className="text-lg">{nm(s.nickname)}{!s.active && <span className="ml-2 text-sm font-normal text-muted-foreground">(ปิดบัญชีแล้ว)</span>}</SheetTitle>
+            <SheetDescription className="truncate">{nm(s.name)}{s.nameEn ? ` · ${s.nameEn}` : ""}</SheetDescription>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1">
@@ -215,7 +216,7 @@ function InfoTab({ s, week, onTab }: { s: Staff; week: string; onTab: (t: Tab) =
                   const end = ents.filter((e) => e.studentId === x.id && e.to >= today).map((e) => e.to).sort().at(-1)
                   return (
                     <li key={x.id} className="flex items-center gap-2 p-2.5 text-sm">
-                      <span className="font-medium">{x.nickname}</span><span className="text-xs text-muted-foreground">{x.grade}</span>
+                      <span className="font-medium">{nm(x.nickname)}</span><span className="text-xs text-muted-foreground">{x.grade}</span>
                       {end && <span className="ml-auto text-xs text-warning">แพ็กหมด {fmtDate(end)}</span>}
                     </li>
                   )
@@ -226,8 +227,8 @@ function InfoTab({ s, week, onTab }: { s: Staff; week: string; onTab: (t: Tab) =
         </>
       )}
       <section className="divide-y rounded-2xl border px-3">
-        <Row label="ชื่อ-นามสกุล">{s.name}{s.nameEn && <span className="text-muted-foreground"> · {s.nameEn}</span>}</Row>
-        <Row label="ชื่อที่แสดง">{s.nickname}{s.nicknameEn && <span className="text-muted-foreground"> · {s.nicknameEn}</span>}</Row>
+        <Row label="ชื่อ-นามสกุล">{nm(s.name)}{s.nameEn && <span className="text-muted-foreground"> · {s.nameEn}</span>}</Row>
+        <Row label="ชื่อที่แสดง">{nm(s.nickname)}{s.nicknameEn && <span className="text-muted-foreground"> · {s.nicknameEn}</span>}</Row>
         <Row label="อีเมล">{s.email || <span className="text-muted-foreground">—</span>}{!s.canLogin && <span className="text-xs text-muted-foreground"> · ไม่มีสิทธิ์เข้าระบบ</span>}</Row>
         <Row label="ประเภท">{s.partTime ? "Part-time (เป็นครูสอนแทนได้)" : "Full-time"}</Row>
         {allBranches(s) && <Row label="ดูแล">ทุกสาขา ({global.filter((r) => r !== "area_manager").map((r) => ROLE_LABEL[r]).join(", ")})</Row>}
@@ -241,7 +242,7 @@ function InfoTab({ s, week, onTab }: { s: Staff; week: string; onTab: (t: Tab) =
         {rows.map(({ b, a }) => (
           <div key={b.id} className="rounded-2xl border p-3 text-sm">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-medium">{b.name}</span>
+              <span className="font-medium">{nm(b.name)}</span>
               {a!.roles.map((r) => <Pill key={r} tone={r === "teacher" ? "blue" : "special"}>{ROLE_LABEL[r]}</Pill>)}
             </div>
             {a!.subjects.length > 0 && <p className="mt-1 text-muted-foreground">วิชา: {a!.subjects.join(", ")}</p>}
@@ -366,7 +367,7 @@ function NotesTab({ s, canAdd }: { s: Staff; canAdd: boolean }) {
         <ul className="divide-y rounded-2xl border">
           {s.notes.map((n) => (
             <li key={n.id} className="p-2.5 text-sm">
-              <p className="text-xs text-muted-foreground">{fmtDateTime(n.at)} · {staff.find((x) => x.id === n.by)?.nickname ?? "?"}</p>
+              <p className="text-xs text-muted-foreground">{fmtDateTime(n.at)} · {nm(staff.find((x) => x.id === n.by)?.nickname ?? "?")}</p>
               <p className="whitespace-pre-line">{n.text}</p>
             </li>
           ))}
@@ -413,7 +414,7 @@ function StaffEdit({ staff: initial, onCancel, onSaved }: { staff?: Staff; onCan
   return (
     <>
       <SheetHeader className="shrink-0 border-b pb-3">
-        <SheetTitle className="text-lg">{initial ? `แก้ไข ${initial.nickname}` : "เพิ่มบุคลากร"}</SheetTitle>
+        <SheetTitle className="text-lg">{initial ? `แก้ไข ${nm(initial.nickname)}` : "เพิ่มบุคลากร"}</SheetTitle>
         <SheetDescription>บทบาท วิชา และวันทำงาน แยกตามสาขา</SheetDescription>
       </SheetHeader>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pt-4 pb-4">
@@ -433,7 +434,7 @@ function StaffEdit({ staff: initial, onCancel, onSaved }: { staff?: Staff; onCan
         {/* owner 2026-10-09: an Area / Region Manager looks after chosen branches only */}
         {f.roles.includes("area_manager") && !allBranches(f) && (
           <div className={cn("space-y-1 rounded-2xl border p-3", err("area") && "border-danger/40")}>
-            <Chips label="สาขาที่ดูแล (Area Manager)" items={branches.filter((b) => b.active !== false).map((b) => ({ key: b.id, label: b.name }))}
+            <Chips label="สาขาที่ดูแล (Area Manager)" items={branches.filter((b) => b.active !== false).map((b) => ({ key: b.id, label: nm(b.name) }))}
               on={(k) => !!f.areaBranchIds?.includes(k)} toggle={(k) => setF({ ...f, areaBranchIds: toggle(f.areaBranchIds ?? [], k) })} />
             {err("area") && <p className="text-xs text-danger">{err("area")}</p>}
           </div>
@@ -445,7 +446,7 @@ function StaffEdit({ staff: initial, onCancel, onSaved }: { staff?: Staff; onCan
             {free.length > 0 && (
               <NativeSelect className="ml-auto h-8 w-48" value="" placeholder="+ เพิ่มสาขา"
                 onChange={(e) => e.target.value && setRows([...rows, { branchId: e.target.value, roles: ["teacher"], subjects: [], weekdays: [] }])}
-                options={free.map((b) => ({ value: b.id, label: b.name }))} />
+                options={free.map((b) => ({ value: b.id, label: nm(b.name) }))} />
             )}
           </div>
           {(err("roles") || err("branchIds")) && <p className="text-xs text-danger">{err("roles") || err("branchIds")}</p>}
@@ -455,7 +456,7 @@ function StaffEdit({ staff: initial, onCancel, onSaved }: { staff?: Staff; onCan
             return (
               <div key={r.branchId} className={cn("space-y-2 rounded-2xl border p-3", e && "border-danger/40")}>
                 <div className="flex items-center gap-2">
-                  <span className="font-medium">{b?.name ?? r.branchId}</span>
+                  <span className="font-medium">{nm(b?.name ?? r.branchId)}</span>
                   <Button size="icon-sm" variant="ghost" className="ml-auto" aria-label="เอาสาขานี้ออก" onClick={() => setRows(rows.filter((_, j) => j !== i))}><TrashIcon /></Button>
                 </div>
                 <Chips label="บทบาท" items={BRANCH_ROLES.map((x) => ({ key: x, label: ROLE_LABEL[x] }))} on={(k) => r.roles.includes(k as never)} toggle={(k) => setRow(i, { roles: toggle(r.roles, k as never) })} />

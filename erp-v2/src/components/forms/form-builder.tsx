@@ -65,7 +65,7 @@ export function FormsList() {
             const answers = f.kind === "custom" ? responses.filter((r) => r.formId === f.id).length : null
             return (
               <tr key={f.id} className={ROW} onClick={() => router.push(`/settings/forms/${f.id}`)}>
-                <td className="max-w-80"><p className="truncate font-medium">{f.name}</p>{f.description && <p className="truncate text-xs text-muted-foreground">{f.description}</p>}</td>
+                <td className="max-w-80"><p className="truncate font-medium">{nm(f.name)}</p>{f.description && <p className="truncate text-xs text-muted-foreground">{f.description}</p>}</td>
                 <td>{f.kind === "system" ? <Pill tone="blue"><LockIcon className="size-3" />{tx("ระบบ")}</Pill> : <Pill tone="special">{tx("สร้างเอง")}</Pill>}</td>
                 <td className="text-right tabular-nums">{n}</td>
                 <td className="text-right tabular-nums">{answers ?? <span className="text-muted-foreground">—</span>}</td>
@@ -174,7 +174,7 @@ export function FormBuilder({ form }: { form: FormDef }) {
             // NEGATIVE-ACTIONS.md §1: hard delete passes the math gate instead of a plain confirm()
             !sys && { label: tx("ลบถาวร"), icon: Trash2Icon, destructive: true, onClick: () => setDeleting(true) },
           ]} />
-          <MathGate open={deleting} title={tx("ลบฟอร์ม “{0}”", [d.name])} warning={tx("การลบนี้ย้อนกลับไม่ได้ — คำตอบที่เคยได้ยังดูได้ที่หน้าครอบครัว แต่ตัวฟอร์มจะหายถาวร")}
+          <MathGate open={deleting} title={tx("ลบฟอร์ม “{0}”", [nm(d.name)])} warning={tx("การลบนี้ย้อนกลับไม่ได้ — คำตอบที่เคยได้ยังดูได้ที่หน้าครอบครัว แต่ตัวฟอร์มจะหายถาวร")}
             onConfirm={() => { if (report(deleteForm(d.id), tx("ลบฟอร์มแล้ว"))) router.push("/settings?view=system&sys=forms") }} onClose={() => setDeleting(false)} />
           <p className={cn("text-sm", errs.length ? "text-danger" : "text-muted-foreground")}>
             {errs.length ? tx("ต้องแก้ {0} จุดก่อนบันทึก — {1}", [errs.length, tx(errs[0].message)]) : dirty ? tx("ยังไม่ได้บันทึก") : tx("บันทึกแล้ว")}
@@ -389,7 +389,7 @@ export function FormResponses({ form }: { form: FormDef }) {
       </SettingsCard>
       <EntityPanel open={!!open} onClose={() => setOpen(null)}>
         {open && <>
-          <div className="border-b px-4 py-3"><p className="font-semibold">{fam(open.familyId)}</p><p className="text-xs text-muted-foreground">{form.name} · {fmtDate(open.submittedAt.slice(0, 10))}</p></div>
+          <div className="border-b px-4 py-3"><p className="font-semibold">{fam(open.familyId)}</p><p className="text-xs text-muted-foreground">{nm(form.name)} · {fmtDate(open.submittedAt.slice(0, 10))}</p></div>
           <PanelBody><ResponseAnswers form={form} r={open} /></PanelBody>
           <PanelFooter><Button variant="outline" className="ml-auto" onClick={() => setOpen(null)}>{tx("ปิด")}</Button></PanelFooter>
         </>}

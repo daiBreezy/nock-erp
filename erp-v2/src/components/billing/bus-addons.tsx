@@ -17,6 +17,7 @@ import { report } from "@/lib/feedback"
 import { useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 type Day = { date: string; pickup: boolean; dropoff: boolean }
 
@@ -91,7 +92,7 @@ export function BusAddOns({ stu, initialDate, autoStart }: { stu: Student; /** o
             <div className="space-y-1">
               <Label className="text-xs">ประเภทค่ารถ</Label>
               <NativeSelect value={feeId} onChange={(e) => setFeeId(e.target.value)} placeholder={busFees.length ? undefined : `ค่าตั้งต้น ${fmtMoney(branch.busFeePerLeg)}/เที่ยว`}
-                options={busFees.map((f) => ({ value: f.id, label: `${f.name} · ${fmtMoney(f.price)}/เที่ยว` }))} />
+                options={busFees.map((f) => ({ value: f.id, label: `${nm(f.name)} · ${fmtMoney(f.price)}/เที่ยว` }))} />
             </div>
             <div className="space-y-1">
               <Label className="text-xs">หมายเหตุ</Label>

@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { Button } from "@/components/ui/button"
 import { Empty } from "@/components/app/empty"
+import { nm } from "@/lib/i18n"
 
 const fmtHours = (min: number) => `${Math.round((min / 60) * 10) / 10} ชม.`
 
@@ -56,7 +57,7 @@ export function SummaryPanel({ open, onClose, title, sessions, conflicts, now, o
       <SheetContent className="w-full overflow-y-auto data-[side=right]:sm:max-w-xl">
         <SheetHeader className="border-b pb-3">
           <SheetTitle className="text-lg">Summary</SheetTitle>
-          <SheetDescription>{title} · {branch.name}</SheetDescription>
+          <SheetDescription>{title} · {nm(branch.name)}</SheetDescription>
         </SheetHeader>
         {sum && (
           <div className="space-y-5 px-4 pt-4 pb-6">
@@ -110,7 +111,7 @@ export function SummaryPanel({ open, onClose, title, sessions, conflicts, now, o
                         {g.rows.map((r) => (
                           <tr key={r.key} className="align-top">
                             <td className="w-[38%] p-2">
-                              <p className="truncate font-medium" title={r.name}>{r.name}</p>
+                              <p className="truncate font-medium" title={nm(r.name)}>{nm(r.name)}</p>
                               <p className="truncate text-xs text-muted-foreground">{by === "teacher" ? r.subjects.join(", ") : r.teacherIds.map((t) => look.teacher(t).label).join(", ") || "ยังไม่มีครู"}</p>
                             </td>
                             <td className="p-2 text-xs text-muted-foreground">
@@ -161,7 +162,7 @@ function IssueItem({ issue, sessions, onOpenSession }: { issue: SummaryIssue; se
               <Button variant="row" size="inline" className="flex w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left text-xs hover:bg-background/60" onClick={() => onOpenSession(s.id)}>
                 <span className="w-24 shrink-0 tabular-nums">{fmtDate(s.date, { weekday: true })}</span>
                 <span className="w-20 shrink-0 tabular-nums">{s.start}–{endTime(s.start, s.minutes)}</span>
-                <span className="truncate font-medium">{classes.find((k) => k.id === s.classId)?.name ?? s.subject}</span>
+                <span className="truncate font-medium">{nm(classes.find((k) => k.id === s.classId)?.name ?? s.subject)}</span>
                 <span className="ml-auto shrink-0 opacity-80">{look.teacher(s.teacherId).label}</span>
               </Button>
             </li>

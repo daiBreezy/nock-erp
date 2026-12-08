@@ -30,6 +30,7 @@ import { toast } from "@/lib/toast"
 import { useBranch, useLookup, useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { unseenChange, useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 const DAY_FULL = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"]
 const dayTone = (date: DateStr, today: DateStr) => { const t = WEEKDAY_TONE[weekdayOf(date)]; return date === today ? t.strong : date < today ? t.faded : t.soft }
@@ -150,7 +151,7 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
               <div data-pan className={cn("flex items-center gap-2 px-4 py-2 text-sm font-semibold", dayTone(date, today))}>
                 {/* the band spans the whole table; the text sticks to the left edge so a sideways scroll never moves it */}
                 <span className="sticky left-4">{DAY_FULL[weekdayOf(date)]} {fmtDate(date, { year: true })}{date === today ? " · วันนี้" : date < today ? " · ผ่านไปแล้ว" : ""}{holiday ? " · วันหยุด" : closed ? " · สาขาปิด" : ""}</span>
-                {periodsOn(branch, date)[0] && <span className="rounded-full bg-special-soft px-2 py-0.5 text-2xs font-medium text-special-ink">ช่วง {periodsOn(branch, date)[0].name}</span>}
+                {periodsOn(branch, date)[0] && <span className="rounded-full bg-special-soft px-2 py-0.5 text-2xs font-medium text-special-ink">ช่วง {nm(periodsOn(branch, date)[0].name)}</span>}
                 {/* owner 2026-11-20: mouse users — step the table sideways with the arrows (also: drag or wheel on this band / the teacher names, or Shift + wheel) */}
                 {(sc.canLeft || sc.canRight) && (
                   <span className="sticky right-4 ml-auto flex gap-1">
@@ -327,7 +328,7 @@ function TeacherDayDialog({ mode, teacherId, date, onClose }: { mode: "substitut
         <LeaveReasonPicker onChange={setReason} />
         {mode === "substitute" ? (
           <NativeSelect value={subId} onChange={(e) => setSubId(e.target.value)} placeholder="เลือกครูสอนแทน"
-            options={[...teachers.filter(fits), ...teachers.filter((t) => !fits(t))].map((t) => ({ value: t.id, label: `${t.nickname}${t.partTime ? " · Part-time" : ""}${fits(t) ? "" : " (สอนไม่ครบทุกวิชาของวันนี้)"}` }))} />
+            options={[...teachers.filter(fits), ...teachers.filter((t) => !fits(t))].map((t) => ({ value: t.id, label: `${nm(t.nickname)}${t.partTime ? " · Part-time" : ""}${fits(t) ? "" : " (สอนไม่ครบทุกวิชาของวันนี้)"}` }))} />
         ) : (
           <p className="rounded-xl bg-danger-soft/60 p-2.5 text-xs text-danger-ink">ทุกคาบของ{L.teacher(teacherId).label}วันนี้จะถูกยกเลิก · วันเรียนจบของนักเรียนทุกคนเลื่อนออกไป 1 คาบ · แจ้งเตือนทีมแล้ว</p>
         )}
@@ -367,7 +368,7 @@ function MoveStudentDialog({ from, studentId, to, onClose }: { from: string; stu
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-md">
         <DialogHeader>
-          <DialogTitle>ย้าย{L.student(studentId)?.nickname}</DialogTitle>
+          <DialogTitle>ย้าย{nm(L.student(studentId)?.nickname)}</DialogTitle>
           <DialogDescription>จาก {label(a)}<br />ไป {label(b)}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
@@ -520,7 +521,7 @@ export function SessionBlock({ s, room, state, ended, dayDate, canEdit, onOpen, 
         const to = allSessions.find((x) => x.id === m.toSessionId)
         return (
           <Button variant="row" size="inline" key={`out-${m.studentId}`} type="button" onClick={() => to && onOpen(to.id)} className="flex w-full items-center gap-2 text-left text-xs text-muted-foreground">
-            <span className="line-through">{L.student(m.studentId)?.nickname}</span>
+            <span className="line-through">{nm(L.student(m.studentId)?.nickname)}</span>
             <span className="ml-auto shrink-0">→ {to ? `${dayDate(to.date)} ${to.start}` : "ย้ายแล้ว"}</span>
           </Button>
         )

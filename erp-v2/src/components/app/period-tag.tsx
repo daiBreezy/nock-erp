@@ -2,7 +2,7 @@
 
 import { CalendarRangeIcon, CloudRainIcon, CloudSnowIcon, DropletsIcon, LeafIcon, SnowflakeIcon, SunIcon, TargetIcon, TentIcon, type LucideIcon } from "lucide-react"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 import type { ID, SpecialPeriod } from "@/domain/types"
 
@@ -68,6 +68,6 @@ export function usePeriodFilterOptions(usedIds: (ID | undefined)[]) {
   return [
     { value: "regular", label: tx("ปกติ (ไม่ใช่ช่วงพิเศษ)") },
     { value: "special", label: tx("ช่วงพิเศษทั้งหมด") },
-    ...periods.filter((p) => used.has(p.id)).map((p) => ({ value: p.id, label: p.name })),
+    ...periods.filter((p) => used.has(p.id)).map((p) => ({ value: p.id, label: nm(p.name) })),
   ]
 }

@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { fromMinutes, toMinutes, weekdayShort } from "@/domain/dates"
 import { offerFields } from "@/domain/rules/form-builder"
 import type { FormDef, ID } from "@/domain/types"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 
 /**
@@ -36,7 +36,7 @@ function OfferDialog({ form, branchId, onClose, onSend }: { form: FormDef; branc
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{tx("ส่ง “{0}”", [form.name])}</DialogTitle>
+          <DialogTitle>{tx("ส่ง “{0}”", [nm(form.name)])}</DialogTitle>
           <DialogDescription>{tx("เลือกตัวเลือกที่จะเสนอให้ผู้ปกครองเลือก")}</DialogDescription>
         </DialogHeader>
         <div className="max-h-[60vh] space-y-4 overflow-y-auto">

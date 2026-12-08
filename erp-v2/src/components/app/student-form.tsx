@@ -24,6 +24,7 @@ import { DICT } from "@/app/liff/form/i18n"
 import { emptyStudentDraft, StudentFields, studentDraftOf, studentInputOf, type StudentDraft } from "@/components/people/person-fields"
 import { FormShell, useInPanel } from "./form-shell"
 import { InfoTip } from "./info-tip"
+import { nm } from "@/lib/i18n"
 
 /**
  * Create / edit a student. Errors show under each field while typing (S4).
@@ -91,7 +92,7 @@ export function StudentForm({ student, familyId, onClose, onSaved }: { student?:
   }
 
   return (
-    <FormShell className="sm:max-w-lg" onClose={onClose} title={student ? `แก้ข้อมูล ${student.nickname}` : "เพิ่มนักเรียน"}
+    <FormShell className="sm:max-w-lg" onClose={onClose} title={student ? `แก้ข้อมูล ${nm(student.nickname)}` : "เพิ่มนักเรียน"}
       description="ช่องเดียวกับฟอร์มที่ผู้ปกครองกรอกใน LINE — ข้อมูลเก็บที่เดียวกัน"
       footer={<>
         <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>
@@ -123,7 +124,7 @@ export function StudentForm({ student, familyId, onClose, onSaved }: { student?:
           )}
           <Field label="ครอบครัว">
             <div className="flex items-center gap-2 rounded-xl border bg-background px-3 py-1.5 text-sm">
-              <span className={staffOnly.familyId ? "font-medium" : "text-muted-foreground"}>{families.find((x) => x.id === staffOnly.familyId)?.name ?? "ยังไม่ผูกครอบครัว"}</span>
+              <span className={staffOnly.familyId ? "font-medium" : "text-muted-foreground"}>{nm(families.find((x) => x.id === staffOnly.familyId)?.name ?? "ยังไม่ผูกครอบครัว")}</span>
               <Button variant="link" size="inline" type="button" className="ml-auto text-xs text-primary underline" onClick={() => setPickingFamily(true)}>{staffOnly.familyId ? "เปลี่ยน" : "เลือกครอบครัว"}</Button>
               {staffOnly.familyId && <Button variant="link" size="inline" type="button" className="text-xs text-muted-foreground underline" onClick={() => setStaffOnly((x) => ({ ...x, familyId: null }))}>เอาออก</Button>}
             </div>
@@ -149,9 +150,9 @@ export function StudentForm({ student, familyId, onClose, onSaved }: { student?:
           onClose={() => setDupes(null)} onNew={() => { setDupes(null); saveNew(f) }} onMerge={(old) => { setDupes(null); mergeInto(old) }}
           render={(x) => (
             <span className="flex flex-wrap items-center gap-1.5">
-              <span className="font-medium">{x.nickname}</span><span className="text-muted-foreground">{x.name}</span>
+              <span className="font-medium">{nm(x.nickname)}</span><span className="text-muted-foreground">{nm(x.name)}</span>
               <span className={`rounded-md px-1.5 text-xs font-semibold ${gradeTone(x.grade)}`}>{x.grade}</span>
-              <span className="text-xs text-muted-foreground">{families.find((y) => y.id === x.familyId)?.name ?? "ไม่มีครอบครัว"}</span>
+              <span className="text-xs text-muted-foreground">{nm(families.find((y) => y.id === x.familyId)?.name ?? "ไม่มีครอบครัว")}</span>
               {x.archived && <span className="rounded-full bg-muted px-2 text-2xs text-muted-foreground">ออกไปแล้ว</span>}
             </span>
           )} />
@@ -189,7 +190,7 @@ export function ClassPicker({ classes, grade, picked, onToggle, teacherName, has
             <Button variant="row" size="inline" type="button" aria-pressed={on} disabled={disabled} onClick={() => onToggle(k.id)}
               className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm", on ? "bg-primary/10 ring-1 ring-primary ring-inset" : "hover:bg-muted", !fits(k) && !on && "opacity-60", disabled && "cursor-not-allowed opacity-40")}>
               <span className="flex gap-1">{subjectsOf(k).map((x) => <span key={x} className={cn("rounded-full px-1.5 text-2xs font-medium", subjectColor(x).chip)}>{x}</span>)}</span>
-              <span className="min-w-0 flex-1 truncate font-medium">{k.name}</span>
+              <span className="min-w-0 flex-1 truncate font-medium">{nm(k.name)}</span>
               {already && <span className="shrink-0 text-xs font-medium text-success">อยู่แล้ว</span>}
               <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{TH_DAYS_FULL[k.weekday]} {k.start}–{endTime(k.start, k.minutes)} · {teacherName(k.teacherId)} · {k.studentIds.length} คน</span>
             </Button>

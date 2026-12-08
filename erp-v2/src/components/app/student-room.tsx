@@ -16,7 +16,7 @@ import { sessionState } from "@/domain/rules/scheduling"
 import { creditTotal } from "@/domain/rules/session-credit"
 import type { Entitlement, ID, Session, Student } from "@/domain/types"
 import { useEntitlements, useNow } from "@/lib/hooks"
-import { tx } from "@/lib/i18n"
+import { tx, nm, sj } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { Pill } from "./badges"
@@ -168,7 +168,7 @@ export function NextClassBox({ kids, today, onOpen, onAll, className }: { kids: 
                   <span className={cn("size-2 rounded-full", subjectColor(s.subject).bar)} />
                   {/* owner 2026-12-03: two lines like the course list — left: day over time · right: subject over who (the kids in the family panel, the teacher in a child's room) */}
                   <span className="min-w-0"><span className="block truncate font-medium">{tx(TH_DAYS_FULL[weekdayOf(s.date)])}</span><span className="block text-xs tabular-nums text-muted-foreground">{s.start}–{endTime(s.start, s.minutes)}</span></span>
-                  <span className="min-w-0"><span className={cn("block truncate", s.id === nextId ? "font-semibold" : "font-medium")}>{s.subject}</span><span className="block truncate text-xs text-muted-foreground">{multi ? kids.filter((k) => s.studentIds.includes(k.id)).map((k) => k.nickname).join(", ") : [s.teacherId, ...s.coTeacherIds].map((id) => staff.find((x) => x.id === id)?.nickname).filter(Boolean).join(", ")}</span></span>
+                  <span className="min-w-0"><span className={cn("block truncate", s.id === nextId ? "font-semibold" : "font-medium")}>{sj(s.subject)}</span><span className="block truncate text-xs text-muted-foreground">{multi ? kids.filter((k) => s.studentIds.includes(k.id)).map((k) => k.nickname).join(", ") : [s.teacherId, ...s.coTeacherIds].map((id) => staff.find((x) => x.id === id)?.nickname).filter(Boolean).join(", ")}</span></span>
                   {/* the note icon sits in a fixed last slot (hover for the note) */}
                   <span className="grid place-items-center">
                     {notes.length > 0 && (
@@ -255,7 +255,7 @@ export function CoursesBox({ kids, ents, today, onAll, className }: { kids: Stud
                     ? <button type="button" disabled={!canRenew} onClick={() => setRenewing(e.id)} title={canRenew ? `Renewal — ${tx("ต่ออายุ")}` : "Renewal"} aria-label="Renewal" className="grid size-5 shrink-0 place-items-center rounded-full bg-warning-soft text-warning-ink outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-default disabled:hover:brightness-100"><RefreshCwIcon className="size-3" /></button>
                     : <span title={tx("กำลังเรียน")} aria-label={tx("กำลังเรียน")} role="img" className="grid size-5 shrink-0 place-items-center rounded-full bg-success-soft text-success-ink"><CircleCheckIcon className="size-3" /></span>}
                 </div>
-                <p className="text-xs tabular-nums text-muted-foreground">{multi && <>{stu.nickname} · </>}{used}/{covered.length} {tx("คาบ")} · <span className={daysLeftTone(daysLeft)}>{tx("อีก {0} วัน", [daysLeft])}</span></p>
+                <p className="text-xs tabular-nums text-muted-foreground">{multi && <>{nm(stu.nickname)} · </>}{used}/{covered.length} {tx("คาบ")} · <span className={daysLeftTone(daysLeft)}>{tx("อีก {0} วัน", [daysLeft])}</span></p>
               </HoverCardTrigger>
               <HoverCardContent side="bottom" align="start" className="max-w-72 leading-relaxed">
                 <TipFacts title={courseName} value={<>{used}/{covered.length} <span className="text-sm font-normal text-muted-foreground">{tx("คาบ")}</span></>}
@@ -304,8 +304,8 @@ export function NotesBox({ kids, onAll, className }: { kids: Student[]; classNam
   const nick = (id: ID) => kids.find((k) => k.id === id)?.nickname
   // owner 2026-12-03: the notes themselves, no big number — max 3 rows, "ดูเพิ่มเติม" for the rest
   const rows = [
-    ...kids.filter((k) => k.note).map((stu) => <li key={`pin-${stu.id}`} className="flex min-h-10 flex-col justify-center py-1"><p className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1.5 text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{multi && <b className="font-semibold">{stu.nickname}</b>}{stu.note}</p></li>),
-    ...all.map((n) => <li key={n.id} className="flex min-h-10 flex-col justify-center py-1"><p className="truncate">{n.text}</p><p className="text-xs text-muted-foreground">{multi && <>{nick(n.studentId)} · </>}{staff.find((p) => p.id === n.by)?.nickname ?? "—"} · {fmtDate(n.at.slice(0, 10))}</p></li>),
+    ...kids.filter((k) => k.note).map((stu) => <li key={`pin-${stu.id}`} className="flex min-h-10 flex-col justify-center py-1"><p className="flex items-start gap-1.5 rounded-lg bg-warning-soft/60 px-2 py-1.5 text-warning-ink"><StickyNoteIcon className="mt-0.5 size-3.5 shrink-0" />{multi && <b className="font-semibold">{nm(stu.nickname)}</b>}{stu.note}</p></li>),
+    ...all.map((n) => <li key={n.id} className="flex min-h-10 flex-col justify-center py-1"><p className="truncate">{n.text}</p><p className="text-xs text-muted-foreground">{multi && <>{nick(n.studentId)} · </>}{nm(staff.find((p) => p.id === n.by)?.nickname ?? "—")} · {fmtDate(n.at.slice(0, 10))}</p></li>),
   ]
   return (
     <Box icon={NotebookPenIcon} title="โน้ต" onAll={onAll} quiet className={className ?? "@lg:col-span-2 @lg:border-l-0! @lg:pr-0! @lg:pl-0!"}>

@@ -10,7 +10,7 @@ import { planBusMoney, type BusImpact } from "@/domain/rules/period-impact"
 import { busRate } from "@/domain/rules/settings"
 import type { CreditMode, ID } from "@/domain/types"
 import { report } from "@/lib/feedback"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 
 /**
@@ -32,7 +32,7 @@ export function BusMoneyDialog({ periodId, bus, onClose }: { periodId: ID; bus: 
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-md">
         <DialogHeader>
-          <DialogTitle>{tx("ค่ารถที่จ่ายแล้ว")} · {student?.nickname}</DialogTitle>
+          <DialogTitle>{tx("ค่ารถที่จ่ายแล้ว")} · {nm(student?.nickname)}</DialogTitle>
           <DialogDescription>{tx("เที่ยวรถที่จ่ายแล้วแต่โรงเรียนทำให้รถไม่ไป — คืนเป็นเงินผ่านใบลดหนี้ของใบแจ้งหนี้ที่จ่ายแล้ว")}</DialogDescription>
         </DialogHeader>
         {plans.length === 0 ? <p className="rounded-xl bg-muted/40 p-3 text-xs text-muted-foreground">{tx("ไม่มีค่ารถที่จ่ายแล้วให้คืน — เที่ยวที่ยังไม่จ่ายแก้ที่ใบแจ้งหนี้")}</p> : (

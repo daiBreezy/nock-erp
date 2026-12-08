@@ -14,6 +14,7 @@ import type { Family, Parent } from "@/domain/types"
 import { uid } from "@/data/seed"
 import { report } from "@/lib/feedback"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 const t = DICT.th
 
@@ -47,7 +48,7 @@ export function FamilyForm({ family, initialName, initialParent, only, onClose, 
   const [primaryIdx, setPrimaryIdx] = useState(() => Math.max(0, family?.parents.findIndex((p) => p.primary) ?? 0))
   const [fam, setFam] = useState<FamilyDraft>(() => family ? {
     ...emptyFamilyDraft(),
-    name: family.name, nameEn: family.nameEn ?? "", acquisitions: family.sources ?? [],
+    name: nm(family.name), nameEn: family.nameEn ?? "", acquisitions: family.sources ?? [],
     address: family.address ?? "", parts: addressPartsOf(family.address, family.addressParts), province: family.province ?? "", postcode: family.postcode ?? "", location: family.location, addressNote: family.addressNote ?? "",
     wantTax: !!family.taxInfo, tax: family.taxInfo ?? { customerName: "", taxId: "", address: "" },
     referral: family.referralText ?? "", pdpa: family.pdpa ?? "",
@@ -61,7 +62,7 @@ export function FamilyForm({ family, initialName, initialParent, only, onClose, 
     nameEn: fam.nameEn.trim() || undefined,
     parents: rows.map(({ draft, stored }, i) => {
       const p = parentInputOf(draft, i === primaryIdx)
-      return { ...stored, name: p.name, nameEn: p.nameEn, phone: p.phone, altPhones: p.altPhones?.length ? p.altPhones : undefined, email: p.email, relationship: p.relationship, birthDate: p.birthDate, primary: i === primaryIdx, lineLinked: stored?.lineLinked ?? false }
+      return { ...stored, name: nm(p.name), nameEn: p.nameEn, phone: p.phone, altPhones: p.altPhones?.length ? p.altPhones : undefined, email: p.email, relationship: p.relationship, birthDate: p.birthDate, primary: i === primaryIdx, lineLinked: stored?.lineLinked ?? false }
     }),
     sources: fam.acquisitions.length ? fam.acquisitions : undefined,
     address: fam.address.trim() || undefined, addressParts: fam.address.trim() ? fam.parts : undefined, province: fam.province.trim() || undefined, postcode: fam.postcode.trim() || undefined,

@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input"
 import { report } from "@/lib/feedback"
 import { cn } from "@/lib/utils"
 import { SettingsCard } from "./common"
+import { nm } from "@/lib/i18n"
 
 type Provider = "gemini" | "openai"
 interface Status { configured: boolean; source: "settings" | "env" | null; provider: Provider | null; model: string | null; maskedKey: string | null }
@@ -71,7 +72,7 @@ export function AiSettings() {
             <Button variant="row" size="inline" key={x.id} type="button" aria-pressed={provider === x.id} onClick={() => { setProvider(x.id); setModel("") }}
               className={cn("flex items-center gap-3 rounded-2xl border p-3 text-left", provider === x.id ? "border-primary bg-primary/5" : "hover:bg-muted/50")}>
               <span className={cn("grid size-9 place-items-center rounded-xl", provider === x.id ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")}><SparklesIcon className="size-4" /></span>
-              <span><span className="block text-sm font-medium">{x.name}</span><span className="block text-xs text-muted-foreground">{x.hint}</span></span>
+              <span><span className="block text-sm font-medium">{nm(x.name)}</span><span className="block text-xs text-muted-foreground">{x.hint}</span></span>
             </Button>
           ))}
         </div>

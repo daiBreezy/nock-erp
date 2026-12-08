@@ -14,7 +14,7 @@ import { Fragment, useEffect, useState, useSyncExternalStore, type ReactNode } f
 import { ArrowLeftRightIcon, BellIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, ChevronsUpDownIcon, GlobeIcon, LockIcon, MapPinIcon, MenuIcon, PanelLeftIcon, SearchIcon, SunIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { branchShort, nm, tx, UI_LANGS, useT, useUiLang } from "@/lib/i18n"
+import { branchShort, englishNameOf, nm, tx, UI_LANGS, useT, useUiLang } from "@/lib/i18n"
 import { BUSINESS_SHORT } from "@/domain/rules/reports"
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarSeparator,
@@ -42,7 +42,7 @@ import { DemoPanel } from "./demo-panel"
 import { NockWidget } from "@/components/nock/nock-widget"
 import { NotiToaster } from "@/components/app/noti"
 import { ExitAlert, NoteAlert, ParentRequestWatcher } from "@/components/app/exit-alert"
-import { startScreenTranslation } from "@/lib/screen-translate"
+import { setNameResolver, startScreenTranslation } from "@/lib/screen-translate"
 import { ThemeTuner } from "./theme-tuner"
 import { ThemeChip } from "./theme-settings"
 import { FocusHighlight } from "./focus-banner"
@@ -56,7 +56,7 @@ const noopSubscribe = () => () => {}
 /** owner 2026-10-14: every page follows the language chip — the screen is translated as it is shown */
 function ScreenTranslator() {
   const lang = useUiLang((s) => s.lang)
-  useEffect(() => startScreenTranslation(lang), [lang])
+  useEffect(() => { setNameResolver(englishNameOf); return startScreenTranslation(lang) }, [lang])
   return null
 }
 
@@ -317,7 +317,7 @@ function UserCard() {
   const t = useT()
   return (
     <div className="rounded-2xl border bg-background p-2.5 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0"
-      title={`${me.name} · ${me.roles.map((r) => ROLE_LABEL[r]).join(", ")} · สาขา${branch.name}`}>
+      title={`${nm(me.name)} · ${me.roles.map((r) => ROLE_LABEL[r]).join(", ")} · สาขา${nm(branch.name)}`}>
       {/* owner 2026-11-26: tap the person to switch role (the demo switch, one tap away — no need to open the demo panel) */}
       <Popover open={roleOpen} onOpenChange={setRoleOpen}>
         <PopoverTrigger render={<Button variant="row" size="inline" type="button" className="flex w-full items-center rounded-xl text-left group-data-[collapsible=icon]:justify-center" aria-label="สลับผู้ใช้งาน / บทบาท" title="สลับผู้ใช้งาน / บทบาท" />}>
@@ -402,9 +402,9 @@ function CurrentPeriodChip() {
   const t = useT()
   if (!p) return null
   return (
-    <Link href={`/settings/branches/${branch.id}`} title={`${p.name}: ${fmtDate(p.from)} – ${fmtDate(p.to, { year: true })} · ${periodHours(p)}`}
+    <Link href={`/settings/branches/${branch.id}`} title={`${nm(p.name)}: ${fmtDate(p.from)} – ${fmtDate(p.to, { year: true })} · ${periodHours(p)}`}
       className="hidden items-center gap-1 rounded-full bg-warning-soft/60 px-2.5 py-1 text-xs font-medium text-warning-ink ring-1 ring-warning/30 lg:flex">
-      <SunIcon className="size-3.5 text-warning" /> {t("ช่วง")} {p.name} · {t("ถึง")} {fmtDate(p.to)}
+      <SunIcon className="size-3.5 text-warning" /> {t("ช่วง")} {nm(p.name)} · {t("ถึง")} {fmtDate(p.to)}
     </Link>
   )
 }

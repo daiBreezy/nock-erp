@@ -10,6 +10,7 @@ import type { ID, Result } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 type Item = { id: ID; name: string }
 
@@ -40,7 +41,7 @@ export function CatalogCombo({ label, items, value, onChange, onCreate, disabled
   return (
     <div className="relative">
       {/* shadcn field look: the label is the placeholder, no floating caption (owner 2026-09-30) */}
-      <Button variant="row" size="inline" type="button" disabled={disabled} onClick={() => setOpen((o) => !o)} aria-label={label} title={current ? `${label}: ${current.name}` : undefined}
+      <Button variant="row" size="inline" type="button" disabled={disabled} onClick={() => setOpen((o) => !o)} aria-label={label} title={current ? `${label}: ${nm(current.name)}` : undefined}
         className="flex h-9 w-full items-center gap-2 rounded-3xl border border-transparent bg-input/50 px-3 text-left text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50">
         <span className={cn("flex-1 truncate", !current && "text-muted-foreground")}>{current?.name ?? placeholder ?? label}</span>
         <ChevronDownIcon className="size-4 text-muted-foreground" />
@@ -52,13 +53,13 @@ export function CatalogCombo({ label, items, value, onChange, onCreate, disabled
           <ul className="max-h-56 overflow-y-auto">
             {current && <li><Button variant="row" size="inline" type="button" className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-muted-foreground hover:bg-muted" onClick={() => pick(undefined)}>— ไม่ระบุ —</Button></li>}
             {list.map((x) => (
-              <li key={x.id}><Button variant="row" size="inline" type="button" onClick={() => pick(x.id)} className={cn("w-full rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted", x.id === value && "bg-primary/10 font-medium text-primary")}>{x.name}</Button></li>
+              <li key={x.id}><Button variant="row" size="inline" type="button" onClick={() => pick(x.id)} className={cn("w-full rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted", x.id === value && "bg-primary/10 font-medium text-primary")}>{nm(x.name)}</Button></li>
             ))}
             {!list.length && !q && <li className="px-2 py-1.5 text-xs text-muted-foreground">ยังไม่มีรายการ — พิมพ์ชื่อเพื่อสร้าง</li>}
           </ul>
           {similar.length > 0 && (
             <div className="rounded-lg bg-warning-soft/60 p-2 text-xs text-warning-ink">
-              ใช่อันนี้ไหม? {similar.map((x) => <Button variant="link" size="inline" key={x.id} type="button" className="mr-1 font-semibold underline" onClick={() => pick(x.id)}>{x.name}</Button>)}
+              ใช่อันนี้ไหม? {similar.map((x) => <Button variant="link" size="inline" key={x.id} type="button" className="mr-1 font-semibold underline" onClick={() => pick(x.id)}>{nm(x.name)}</Button>)}
             </div>
           )}
           {q.trim() && !same && (
@@ -98,17 +99,17 @@ export function CatalogManager({ kind, items, onClose }: { kind: "book" | "topic
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5">
-                  <span className="flex-1">{x.name}</span>
+                  <span className="flex-1">{nm(x.name)}</span>
                   <Button size="icon-xs" variant="ghost" aria-label="แก้ชื่อ" onClick={() => { setEditing(x.id); setName(x.name); setMerging(null) }}><PencilIcon /></Button>
                   {items.length > 1 && <Button size="xs" variant="ghost" onClick={() => setMerging(merging === x.id ? null : x.id)}><MergeIcon /> รวมเข้ากับ…</Button>}
                 </div>
               )}
               {merging === x.id && (
                 <div className="flex flex-wrap gap-1.5 rounded-lg bg-muted/50 p-2 text-xs">
-                  <span className="w-full text-muted-foreground">ย้ายทุกสรุปของ &quot;{x.name}&quot; ไปที่ แล้วลบอันนี้:</span>
+                  <span className="w-full text-muted-foreground">ย้ายทุกสรุปของ &quot;{nm(x.name)}&quot; ไปที่ แล้วลบอันนี้:</span>
                   {items.filter((y) => y.id !== x.id).map((y) => (
                     <Button variant="outline" size="inline" key={y.id} type="button" className="rounded-full border bg-background px-2.5 py-1 hover:border-primary"
-                      onClick={() => report(merge(kind, x.id, y.id), (v) => `รวมแล้ว · ย้าย ${v.moved} สรุป`) && setMerging(null)}>{y.name}</Button>
+                      onClick={() => report(merge(kind, x.id, y.id), (v) => `รวมแล้ว · ย้าย ${v.moved} สรุป`) && setMerging(null)}>{nm(y.name)}</Button>
                   ))}
                 </div>
               )}

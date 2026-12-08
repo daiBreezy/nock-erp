@@ -10,7 +10,7 @@ import { PeriodImpactPanel, usePeriodImpact } from "@/components/settings/period
 import { toDateStr } from "@/domain/dates"
 import { periodCountdown, type CountdownTone, type PeriodCountdown } from "@/domain/rules/period-impact"
 import { useNow } from "@/lib/hooks"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 
@@ -32,7 +32,7 @@ const TONE: Record<CountdownTone, { text: string; dot: string; chip: string }> =
 
 /** "Summer · เริ่มอีก 40 ว" — compact, the full words on hover */
 export function CountdownLabel({ c }: { c: PeriodCountdown }) {
-  return <>{c.period.name} · {c.running ? tx("กำลังอยู่ในช่วงนี้") : <SpanTip days={c.days} phrase="เริ่มอีก {0}" date={c.period.from} />}{c.opened ? "" : ` · ${tx("ยังไม่เปิด")}`}</>
+  return <>{nm(c.period.name)} · {c.running ? tx("กำลังอยู่ในช่วงนี้") : <SpanTip days={c.days} phrase="เริ่มอีก {0}" date={c.period.from} />}{c.opened ? "" : ` · ${tx("ยังไม่เปิด")}`}</>
 }
 
 /**

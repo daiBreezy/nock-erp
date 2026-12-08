@@ -11,6 +11,7 @@ import type { Staff } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { useBranch, useNow } from "@/lib/hooks"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 /** F2: before closing a teacher's account, hand over every upcoming session */
 export function DeactivateDialog({ s, onClose }: { s: Staff; onClose: () => void }) {
@@ -26,13 +27,13 @@ export function DeactivateDialog({ s, onClose }: { s: Staff; onClose: () => void
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-md">
         <DialogHeader>
-          <DialogTitle>ปิดบัญชี {s.nickname}?</DialogTitle>
-          <DialogDescription>ประวัติการสอนเดิมยังอยู่และแสดงชื่อเป็น &quot;{s.nickname} (ออกแล้ว)&quot;</DialogDescription>
+          <DialogTitle>ปิดบัญชี {nm(s.nickname)}?</DialogTitle>
+          <DialogDescription>ประวัติการสอนเดิมยังอยู่และแสดงชื่อเป็น &quot;{nm(s.nickname)} (ออกแล้ว)&quot;</DialogDescription>
         </DialogHeader>
         {future.length > 0 ? (
           <div className="space-y-2 text-sm">
-            <p>ยังมี <b>{future.length} คาบ</b> ตั้งแต่ {fmtDate(future.map((x) => x.date).sort()[0])} ที่ {s.nickname} สอนอยู่ — เลือกครูที่จะรับแทน</p>
-            <NativeSelect value={replacement} onChange={(e) => setReplacement(e.target.value)} placeholder="ยังไม่มีครู (ไปจัดทีหลัง)" options={candidates.map((t) => ({ value: t.id, label: `${t.nickname}${t.subjects.length ? ` · ${t.subjects.join(", ")}` : ""}` }))} />
+            <p>ยังมี <b>{future.length} คาบ</b> ตั้งแต่ {fmtDate(future.map((x) => x.date).sort()[0])} ที่ {nm(s.nickname)} สอนอยู่ — เลือกครูที่จะรับแทน</p>
+            <NativeSelect value={replacement} onChange={(e) => setReplacement(e.target.value)} placeholder="ยังไม่มีครู (ไปจัดทีหลัง)" options={candidates.map((t) => ({ value: t.id, label: `${nm(t.nickname)}${t.subjects.length ? ` · ${t.subjects.join(", ")}` : ""}` }))} />
             {!replacement && <p className="text-xs text-warning">คาบเหล่านี้จะไปอยู่ช่อง &quot;ยังไม่มีครู&quot; ในปฏิทิน</p>}
           </div>
         ) : <p className="text-sm text-muted-foreground">ไม่มีคาบในอนาคต</p>}

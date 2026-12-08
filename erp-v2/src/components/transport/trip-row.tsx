@@ -38,7 +38,7 @@ export function tripColumns(isOpen: (id: string) => boolean): Column<TripRowData
         <span className="block">
           <span className="block font-medium tabular-nums">{`${t.depart} → ${t.finish}`}{t.departFixed && <span className="ml-1 text-2xs font-normal text-primary">ตั้งเอง</span>}</span>
           {t.startedAt && <span className="block text-xs text-success tabular-nums">{`ออกจริง ${t.startedAt}${t.finishedAt ? ` · จบ ${t.finishedAt}` : ""}`}</span>}
-          <span className="block text-xs text-muted-foreground">{`${t.minutes} นาที`}{late && <span className="font-medium text-danger">{` +${late}`}</span>}{t.round.name ? ` · ${t.round.name}` : ""}{t.extra ? " · เที่ยวพิเศษ" : ""}{t.timeChanged ? " · เวลาเปลี่ยนวันนี้" : ""}</span>
+          <span className="block text-xs text-muted-foreground">{`${t.minutes} นาที`}{late && <span className="font-medium text-danger">{` +${late}`}</span>}{t.round.name ? ` · ${nm(t.round.name)}` : ""}{t.extra ? " · เที่ยวพิเศษ" : ""}{t.timeChanged ? " · เวลาเปลี่ยนวันนี้" : ""}</span>
         </span>
       )
     } },
@@ -135,7 +135,7 @@ export function TripDetail({ r }: { r: TripRowData }) {
                   <td className={STOP_TD}>
                     <span className="flex items-center gap-2">
                       <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">{x.rider.nickname.slice(0, 1)}</span>
-                      <span className="min-w-0"><span className="flex items-center gap-1.5 font-medium whitespace-nowrap">{x.rider.nickname}{x.rider.adult && <span className="inline-flex items-center gap-0.5 rounded-full bg-danger-soft/60 px-1.5 py-0.5 text-2xs font-medium text-danger"><UserIcon className="size-3" />+ผู้ปกครอง</span>}</span><span className="block text-xs whitespace-nowrap text-muted-foreground">{x.rider.name}</span></span>
+                      <span className="min-w-0"><span className="flex items-center gap-1.5 font-medium whitespace-nowrap">{nm(x.rider.nickname)}{x.rider.adult && <span className="inline-flex items-center gap-0.5 rounded-full bg-danger-soft/60 px-1.5 py-0.5 text-2xs font-medium text-danger"><UserIcon className="size-3" />+ผู้ปกครอง</span>}</span><span className="block text-xs whitespace-nowrap text-muted-foreground">{nm(x.rider.name)}</span></span>
                     </span>
                   </td>
                   <td className={cn(STOP_TD, "text-center")}><span className={cn("rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", gradeTone(x.rider.grade))}>{x.rider.grade}</span></td>
@@ -172,7 +172,7 @@ export function TripDetail({ r }: { r: TripRowData }) {
                                 <DropdownMenuGroup>
                                   <DropdownMenuLabel>{x.rider.leg === "pickup" ? "เที่ยวที่รับได้" : "เที่ยวที่ส่งได้"}</DropdownMenuLabel>
                                   {others.filter((o) => o.round.id !== t.round.id && (o.round.kind === x.rider.leg || o.round.kind === "both") && o.status !== "cancelled").map((o) => (
-                                    <DropdownMenuItem key={o.id} onClick={() => report(s.moveRider(t.date, x.rider.studentId, o.round.id), `ย้าย${x.rider.nickname}แล้ว`)}>{`${KIND_LABEL[o.round.kind]} ${o.round.time} · ${o.vehicle?.name ?? ""} · ${o.used}/${o.seats}`}</DropdownMenuItem>
+                                    <DropdownMenuItem key={o.id} onClick={() => report(s.moveRider(t.date, x.rider.studentId, o.round.id), `ย้าย${x.rider.nickname}แล้ว`)}>{`${KIND_LABEL[o.round.kind]} ${o.round.time} · ${nm(o.vehicle?.name ?? "")} · ${o.used}/${o.seats}`}</DropdownMenuItem>
                                   ))}
                                 </DropdownMenuGroup>
                               </DropdownMenuSubContent>
@@ -197,7 +197,7 @@ export function TripDetail({ r }: { r: TripRowData }) {
               {t.cancelled.map((c) => (
                 <tr key={`${c.studentId}|${c.leg}|x`} className="border-b opacity-50 last:border-0">
                   <td className={cn(STOP_TD, "text-center text-xs")}>—</td>
-                  <td className={STOP_TD}><span className="block font-medium line-through">{c.nickname}</span><span className="block text-xs">{c.name}</span></td>
+                  <td className={STOP_TD}><span className="block font-medium line-through">{nm(c.nickname)}</span><span className="block text-xs">{nm(c.name)}</span></td>
                   <td className={cn(STOP_TD, "text-center text-xs")}>{c.grade}</td>
                   <td className={cn(STOP_TD, "text-xs")}>{c.addressNote ?? ""}</td>
                   <td className={STOP_TD}><TripTypeChip kind={c.leg} short /></td>

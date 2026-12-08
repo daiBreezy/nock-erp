@@ -11,7 +11,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { fmtDate, parseDate, toDateStr } from "@/domain/dates"
 import { periodsCovering } from "@/domain/rules/period-impact"
 import type { DateStr, Holiday, SpecialPeriod } from "@/domain/types"
-import { tx, useUiLang } from "@/lib/i18n"
+import { tx, useUiLang, nm } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { HUE, HUE_DOT } from "@/components/app/tags"
@@ -88,7 +88,7 @@ export function StartDatePicker({ value, onChange, today, closed, periods, class
         <span className="flex items-center gap-1"><i className="size-3 rounded-full bg-warning/40" />{tx("วันหยุดบริษัท")}</span>
         {(periods?.length ?? 0) > 0 && <span className="flex items-center gap-1"><i className={cn("size-3 rounded-full", HUE_DOT.teal)} />{tx("ช่วงเวลาพิเศษ")}</span>}
       </div>
-      {periodHere.map(({ period, active }) => <p key={period.id} className={cn("rounded px-1.5 py-0.5", HUE.teal.chip)}>{tx("วันที่เลือกอยู่ในช่วงพิเศษ")} {period.name} — {active ? tx("คลาสปกติหยุดในช่วงนี้ ตรวจกับผู้ปกครองก่อน") : tx("ยังไม่เปิดใช้ (Inactive)")}</p>)}
+      {periodHere.map(({ period, active }) => <p key={period.id} className={cn("rounded px-1.5 py-0.5", HUE.teal.chip)}>{tx("วันที่เลือกอยู่ในช่วงพิเศษ")} {nm(period.name)} — {active ? tx("คลาสปกติหยุดในช่วงนี้ ตรวจกับผู้ปกครองก่อน") : tx("ยังไม่เปิดใช้ (Inactive)")}</p>)}
       {holidayName && <p className="text-warning-ink">{tx("วันที่เลือกเป็นวันหยุดบริษัท — ระบบข้ามไปคาบถัดไปให้")}</p>}
     </div>
   )

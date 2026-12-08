@@ -17,6 +17,7 @@ import { useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { PeriodNote } from "@/components/app/period-note"
+import { nm } from "@/lib/i18n"
 
 const CHANNEL_ICON = { call: PhoneIcon, line: MessageCircleIcon, other: MoreHorizontalIcon } as const
 const RESULTS: ContactResult[] = ["talked", "replied", "no_answer", "no_reply", "call_back", "wrong_number"]
@@ -87,7 +88,7 @@ export function FollowUpSection({ lead, canManage, onClose }: { lead: Lead; canM
               <Icon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
               <span className={cn("shrink-0 font-medium", Loss.REACHED.includes(f.result) ? "text-success" : "text-danger")}>{Loss.RESULT_LABEL[f.result]}</span>
               <span className="min-w-0 flex-1 text-muted-foreground">{f.note}</span>
-              <span className="shrink-0 text-muted-foreground">{staff.find((s) => s.id === f.by)?.nickname} · {fmtDateTime(f.at)}</span>
+              <span className="shrink-0 text-muted-foreground">{nm(staff.find((s) => s.id === f.by)?.nickname)} · {fmtDateTime(f.at)}</span>
             </li>
           ) })}
         </ol>
@@ -124,7 +125,7 @@ export function LeadLostDialog({ lead, onClose }: { lead: Lead; onClose: () => v
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto lg:max-w-lg">
         <DialogHeader>
-          <DialogTitle>ปิด Lead · {lead.name}</DialogTitle>
+          <DialogTitle>ปิด Lead · {nm(lead.name)}</DialogTitle>
           <DialogDescription>
             {st.total ? `ติดตามแล้ว ${st.total} ครั้ง · ${st.lastReach ? `ตอบล่าสุด ${st.silentDays} วันก่อน` : "ยังไม่เคยติดต่อได้"}` : "ยังไม่มีบันทึกการติดตาม"} · กู้คืนได้ภายหลัง
           </DialogDescription>
@@ -200,7 +201,7 @@ export function LostSummary({ lead }: { lead: Lead }) {
       {l.wantedTime && <><dt className="text-muted-foreground">เวลาที่ต้องการ</dt><dd>{l.wantedTime}</dd></>}
       {l.followUpOn && <><dt className="text-muted-foreground">ติดต่ออีกครั้ง</dt><dd>{fmtDate(l.followUpOn, { weekday: true })}</dd></>}
       {l.note && <><dt className="text-muted-foreground">หมายเหตุ</dt><dd>{l.note}</dd></>}
-      <dt className="text-muted-foreground">ปิดโดย</dt><dd className="text-muted-foreground">{staff.find((s) => s.id === l.by)?.nickname ?? "—"} · {fmtDateTime(l.at)}</dd>
+      <dt className="text-muted-foreground">ปิดโดย</dt><dd className="text-muted-foreground">{nm(staff.find((s) => s.id === l.by)?.nickname ?? "—")} · {fmtDateTime(l.at)}</dd>
     </dl>
   )
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { birthdaysToday, familyShortName, PARENT_RELATIONS, familyDisplay } from "@/domain/rules/people"
 import { daysBetween, fmtDate, toDateStr } from "@/domain/dates"
 import { creditDue, creditsOwed, invoiceOfCredit } from "@/domain/rules/credit"
@@ -206,7 +206,7 @@ export default function FamiliesPage() {
       const kids = kidsOf.get(f.id) ?? []
       return (
         <div className="flex gap-1">
-          {kids.map((s) => <span key={s.id} className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs">{s.nickname} <span className={cn("rounded px-1 text-2xs", gradeTone(s.grade))}>{s.grade}</span></span>)}
+          {kids.map((s) => <span key={s.id} className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs">{nm(s.nickname)} <span className={cn("rounded px-1 text-2xs", gradeTone(s.grade))}>{s.grade}</span></span>)}
           {kids.length === 0 && <span className="text-xs text-muted-foreground">—</span>}
         </div>
       )

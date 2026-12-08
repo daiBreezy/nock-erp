@@ -29,6 +29,7 @@ import { useStore } from "@/store/store"
 import { ZoneAnalysisCard } from "./zone-analysis-card"
 import { ZONE_DOT, ZoneMap } from "./zone-map"
 import { Empty } from "@/components/app/empty"
+import { nm } from "@/lib/i18n"
 
 interface Home { fam: Family; kids: Student[]; zone: BusZone | null; byHand: boolean; km: number | null }
 
@@ -106,7 +107,7 @@ export function ZonesView({ branch }: { branch: Branch }) {
 
       <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
         <ZoneMap branch={branch.location} className="h-[28rem] overflow-hidden rounded-3xl shadow-sm ring-1 ring-foreground/5"
-          zones={zones} hotspots={spots.map((x) => ({ center: x.center, homes: x.homes, label: `${x.direction} · ${x.km} กม. · ${x.homes} บ้าน` }))} homes={pinned.map((h) => ({ loc: h.fam.location!, color: h.zone?.color ?? "slate", label: `${h.kids.map((k) => k.nickname).join(", ")} · ${h.zone?.name ?? "ไม่มีโซน"}` }))} />
+          zones={zones} hotspots={spots.map((x) => ({ center: x.center, homes: x.homes, label: `${x.direction} · ${x.km} กม. · ${x.homes} บ้าน` }))} homes={pinned.map((h) => ({ loc: h.fam.location!, color: h.zone?.color ?? "slate", label: `${h.kids.map((k) => k.nickname).join(", ")} · ${nm(h.zone?.name ?? "ไม่มีโซน")}` }))} />
 
         <div className="space-y-3">
           {zones.length === 0 && <Empty>ยังไม่มีโซน — กด &quot;แบ่งโซนอัตโนมัติ&quot; ระบบแบ่งตามกลุ่มบ้านให้ หนึ่งโซนต่อรถหนึ่งคัน</Empty>}
@@ -118,7 +119,7 @@ export function ZonesView({ branch }: { branch: Branch }) {
                   <span className={cn("size-3 shrink-0 rounded-full", ZONE_DOT[z.color] ?? "bg-muted-foreground/60")} />
                   <Input className="h-8 min-w-28 flex-1 font-medium" defaultValue={z.name} onBlur={(e) => e.target.value.trim() && e.target.value !== z.name && putZone(z.id, { name: e.target.value.trim() })} />
                   <NativeSelect className="h-8 w-36" value={z.vehicleId ?? ""} placeholder="รถที่วิ่ง" onChange={(e) => putZone(z.id, { vehicleId: e.target.value || undefined })}
-                    options={vans.map((v) => ({ value: v.id, label: `${v.name} · ${v.driverName}` }))} />
+                    options={vans.map((v) => ({ value: v.id, label: `${nm(v.name)} · ${v.driverName}` }))} />
                   <span className="text-xs text-muted-foreground tabular-nums">{`${members.length} บ้าน · ${members.reduce((a, h) => a + h.kids.length, 0)} คน`}</span>
                   <Button size="icon-sm" variant="ghost" aria-label="ลบโซน" title="ลบโซน — พื้นที่รวมเข้ากับโซนข้างๆ" onClick={() => removeZone(z)}><TrashIcon /></Button>
                 </div>
@@ -178,8 +179,8 @@ function BusHomesTable({ homes, zones, onZone }: { homes: Home[]; zones: BusZone
     { id: "zone", label: "โซน", width: "280px", cell: (h) => zones.length === 0 ? <span className="text-xs text-muted-foreground">ยังไม่แบ่งโซน</span> : (
       <span className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
         <span className={cn("size-2.5 shrink-0 rounded-full", h.zone ? ZONE_DOT[h.zone.color] ?? "bg-muted-foreground/60" : "bg-muted-foreground/30")} />
-        <NativeSelect className="h-8 w-60" value={h.byHand ? h.fam.busZoneId ?? "" : ""} placeholder={h.zone && !h.byHand ? `อัตโนมัติ · ${h.zone.name}` : "อัตโนมัติ (ตามทิศบ้าน)"} onChange={(e) => onZone(h, e.target.value || null)}
-          options={zones.map((z) => ({ value: z.id, label: z.name }))} />
+        <NativeSelect className="h-8 w-60" value={h.byHand ? h.fam.busZoneId ?? "" : ""} placeholder={h.zone && !h.byHand ? `อัตโนมัติ · ${nm(h.zone.name)}` : "อัตโนมัติ (ตามทิศบ้าน)"} onChange={(e) => onZone(h, e.target.value || null)}
+          options={zones.map((z) => ({ value: z.id, label: nm(z.name) }))} />
         {h.byHand && <span title="Admin ตั้งโซนเอง"><PinIcon className="size-3.5 text-muted-foreground" /></span>}
       </span>
     ) },

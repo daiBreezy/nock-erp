@@ -22,6 +22,7 @@ import { report } from "@/lib/feedback"
 import { useBranch, useLookup, useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
+import { nm, sj } from "@/lib/i18n"
 
 /**
  * Class panel (owner 2026-10-09): View → แก้ไข → back, in one panel; "new" = the create-class form, closed when done
@@ -69,10 +70,10 @@ function ClassView({ id, onEdit, onClose }: { id: ID; onEdit: () => void; onClos
   return (
     <>
       <SheetHeader className="shrink-0 border-b pb-3">
-        <SheetTitle className="text-lg">{k.name}</SheetTitle>
+        <SheetTitle className="text-lg">{nm(k.name)}</SheetTitle>
         {/* owner Row 16 (2026-10-28): show the linked course name so the class is easy to place */}
-        {course && <p className="text-sm font-medium text-muted-foreground">{course.name}</p>}
-        <SheetDescription>{k.subject} · {k.grades.join(", ")} · {k.type === "single" ? "เดี่ยว" : "กลุ่ม"}{!k.active && " · ปิดแล้ว"}</SheetDescription>
+        {course && <p className="text-sm font-medium text-muted-foreground">{nm(course.name)}</p>}
+        <SheetDescription>{sj(k.subject)} · {k.grades.join(", ")} · {k.type === "single" ? "เดี่ยว" : "กลุ่ม"}{!k.active && " · ปิดแล้ว"}</SheetDescription>
       </SheetHeader>
       <PanelBody>
         <div className="flex divide-x rounded-2xl bg-muted/50 py-2 text-center">
@@ -84,7 +85,7 @@ function ClassView({ id, onEdit, onClose }: { id: ID; onEdit: () => void; onClos
           <Row label="วัน · เวลา">{TH_DAYS_FULL[k.weekday]} {k.start}–{endTime(k.start, k.minutes)} <span className="text-xs text-muted-foreground">({k.minutes} นาที)</span></Row>
           <Row label="ห้อง">{L.room(k.roomId)}</Row>
           <Row label="ครู">{[k.teacherId, ...k.coTeacherIds].filter(Boolean).map((t, i) => <span key={t}>{i > 0 && ", "}{i === 0 && "★ "}{L.teacher(t).label}</span>)}{!k.teacherId && <span className="text-danger">ยังไม่มีครู</span>}</Row>
-          <Row label="สาขา">{branch.name}</Row>
+          <Row label="สาขา">{nm(branch.name)}</Row>
         </section>
         <section>
           <h3 className="mb-2 text-sm font-semibold">นักเรียน ({k.studentIds.length}/{classCapacity(k)})</h3>
@@ -94,7 +95,7 @@ function ClassView({ id, onEdit, onClose }: { id: ID; onEdit: () => void; onClos
               return (
                 <li key={sid} className="flex items-center gap-2 p-2">
                   <Button variant="row" size="inline" onClick={() => setStudentOpen(sid)} className="min-w-0 flex-1 truncate text-left text-sm hover:underline">
-                    {st?.nickname} <span className={cn("rounded px-1 text-2xs font-semibold", gradeTone(st?.grade ?? ""))}>{st?.grade}</span>
+                    {nm(st?.nickname)} <span className={cn("rounded px-1 text-2xs font-semibold", gradeTone(st?.grade ?? ""))}>{st?.grade}</span>
                   </Button>
                   {k.active && manage && (removing === sid ? (
                     <span className="flex items-center gap-1 text-xs">
@@ -156,14 +157,14 @@ function ClassEdit({ id, onDone }: { id: ID; onDone: () => void }) {
   ) && onDone()
   return (
     <PanelForm>
-      <FormShell title={`แก้ไข ${k.name}`} description="มีผลกับคาบที่ยังไม่เริ่มเท่านั้น — คาบที่เรียนไปแล้ว มีเช็คชื่อ หรือแก้แยกไว้ จะไม่ถูกเปลี่ยน" onClose={onDone}
+      <FormShell title={`แก้ไข ${nm(k.name)}`} description="มีผลกับคาบที่ยังไม่เริ่มเท่านั้น — คาบที่เรียนไปแล้ว มีเช็คชื่อ หรือแก้แยกไว้ จะไม่ถูกเปลี่ยน" onClose={onDone}
         footer={<><Button variant="ghost" onClick={onDone}>ยกเลิก</Button><Button disabled={!dirty} onClick={save}>บันทึก</Button></>}>
         <div className="grid grid-cols-3 gap-2">
           <Field label="วัน"><NativeSelect value={String(weekday)} onChange={(e) => setWeekday(Number(e.target.value) as Weekday)} options={TH_DAYS_FULL.map((d, i) => ({ value: String(i), label: d, disabled: !branch.hours[i as Weekday] }))} /></Field>
           <Field label="เริ่ม"><Input type="time" step={300} value={start} onChange={(e) => setStart(e.target.value)} /></Field>
           <Field label="นาที"><Input type="number" min={5} step={5} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} /></Field>
         </div>
-        <Field label="ห้อง"><NativeSelect value={roomId} onChange={(e) => setRoomId(e.target.value)} placeholder="ยังไม่ระบุ" options={branch.rooms.map((r) => ({ value: r.id, label: r.name }))} /></Field>
+        <Field label="ห้อง"><NativeSelect value={roomId} onChange={(e) => setRoomId(e.target.value)} placeholder="ยังไม่ระบุ" options={branch.rooms.map((r) => ({ value: r.id, label: nm(r.name) }))} /></Field>
         <Field label="ครู (★ = ครูหลัก)"><TeacherPicker teachers={teachers} subject={k.subject} value={sel} onChange={setSel} /></Field>
       </FormShell>
     </PanelForm>

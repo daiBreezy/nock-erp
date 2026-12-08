@@ -5,7 +5,7 @@ import { fmtDate } from "@/domain/dates"
 import { periodsCovering } from "@/domain/rules/period-impact"
 import type { DateStr, ID } from "@/domain/types"
 import { HUE } from "@/components/app/tags"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 
@@ -26,7 +26,7 @@ export function PeriodNote({ date, branchId, block, className }: { date: DateStr
         <p key={period.id} className={cn("flex items-start gap-1 rounded-lg px-2 py-1", block && active ? "bg-danger-soft text-danger" : HUE.teal.chip)}>
           <SunIcon className="mt-0.5 size-3 shrink-0" />
           <span>
-            {tx("วันนี้อยู่ในช่วงพิเศษ")} <b>{period.name}</b> ({fmtDate(period.from)} – {fmtDate(period.to)})
+            {tx("วันนี้อยู่ในช่วงพิเศษ")} <b>{nm(period.name)}</b> ({fmtDate(period.from)} – {fmtDate(period.to)})
             {active ? (block ? ` — ${tx("เลือกไม่ได้ คลาสปกติหยุดทั้งช่วง")}` : ` — ${tx("คลาสปกติหยุด")}`) : ` — ${tx("ยังไม่เปิดใช้ (Inactive)")}`}
           </span>
         </p>

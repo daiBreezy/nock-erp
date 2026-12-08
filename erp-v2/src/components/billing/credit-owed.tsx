@@ -11,6 +11,7 @@ import { can } from "@/domain/rules/permissions"
 import type { Entitlement, ID } from "@/domain/types"
 import { useNow } from "@/lib/hooks"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 /** the credit courses of these branches that still owe money (not invoiced, or invoiced and unpaid) */
 export function useCreditOwed(branchIds: ID[]): Entitlement[] {
@@ -55,7 +56,7 @@ export function CreditOwedDialog({ branchIds, onClose, onInvoice }: { branchIds:
           {byStudent.map(({ student, list, hasOpen, due }) => (
             <li key={student?.id} className="flex items-center gap-2 py-2.5 text-sm">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{student?.nickname} <span className="font-normal text-muted-foreground">{student?.name}</span></p>
+                <p className="truncate font-medium">{nm(student?.nickname)} <span className="font-normal text-muted-foreground">{nm(student?.name)}</span></p>
                 <p className="truncate text-xs text-muted-foreground">
                   {list.map((e) => courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส").join(", ")} · เริ่ม {fmtDate(list.map((e) => e.from).sort()[0])}
                   {list.some((e) => invoiceOfCredit(e, invoices)) && " · มีใบแล้ว"}

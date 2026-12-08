@@ -1,7 +1,7 @@
 "use client"
 
 import { familyDisplay } from "@/domain/rules/people"
-import { tx } from "@/lib/i18n"
+import { tx, nm, sj } from "@/lib/i18n"
 import { catalogInterests } from "@/domain/rules/catalog"
 import { useMemo, useState } from "react"
 import { CalendarClockIcon, CalendarRangeIcon, CheckIcon, ChevronLeftIcon, PlusIcon, SendIcon, TriangleAlertIcon, UsersIcon, XIcon } from "lucide-react"
@@ -191,7 +191,7 @@ export function SendFormDialog({
         // the answers when the form comes back (approve → "อนุมัติ / สร้าง Lead", or decline → "เก็บเป็น Lead ไว้ไหม?")
         const conv = conversations.find((c) => c.id === conversationId)
         useLead = {
-          id: uid("ld"), branchId, name: conv?.name ?? "", childGrade, subject: subjects[0], subjects, source: conv ? SOURCE_OF_CHANNEL[conv.channel] : "line", stage: "new",
+          id: uid("ld"), branchId, name: nm(conv?.name ?? ""), childGrade, subject: subjects[0], subjects, source: conv ? SOURCE_OF_CHANNEL[conv.channel] : "line", stage: "new",
           assigneeId: conv?.assigneeId ?? null, phone: "", lineId: "", createdAt: now.toISOString(), notes: [], convertedStudentId: null, ...(lineUserId ? { lineUserId } : {}),
         }
       }
@@ -209,7 +209,7 @@ export function SendFormDialog({
           const students = initialKids.map((k) => {
             const key = k.name.trim().toLowerCase()
             const known = key ? knownStudents.find((x) => x.name.trim().toLowerCase() === key || x.nickname.trim().toLowerCase() === key) : undefined
-            return known ? base.students.find((x) => x.name === known.name) ?? { name: known.name, nickname: known.nickname, grade: known.grade } : { name: k.name, nickname: "", grade: k.grade, interests: k.subjects ?? subjects }
+            return known ? base.students.find((x) => x.name === known.name) ?? { name: nm(known.name), nickname: known.nickname, grade: known.grade } : { name: nm(k.name), nickname: "", grade: k.grade, interests: k.subjects ?? subjects }
           })
           return { ...base, childGrade: initialKids[0].grade || base.childGrade, students }
         })(),
@@ -288,7 +288,7 @@ export function SendFormDialog({
                       return (
                         <div key={id} className="rounded-2xl border px-3 py-2">
                           <div className="flex items-center gap-2">
-                            <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.name}</span>
+                            <span className="min-w-0 flex-1 truncate text-sm font-medium">{nm(c.name)}</span>
                             {(wholeCourse || c.subjects.length < 2) && <span className="shrink-0 text-xs text-muted-foreground">{c.subjects.join(" + ")}</span>}
                             <Button variant="ghost" size="icon-sm" type="button" aria-label="เอาคอร์สนี้ออก" onClick={() => removeCourse(id)}><XIcon /></Button>
                           </div>
@@ -307,7 +307,7 @@ export function SendFormDialog({
                             </div>
                           )}
                           <div className="mt-1.5 flex flex-wrap gap-1.5">
-                            {cls.length ? cls.map((k) => <span key={k.id} className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{k.name}{` · ${TH_DAYS_FULL[k.weekday]} ${k.start}`}</span>) : <span className="text-xs text-muted-foreground">ยังไม่มีคลาสของคอร์สนี้</span>}
+                            {cls.length ? cls.map((k) => <span key={k.id} className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{nm(k.name)}{` · ${TH_DAYS_FULL[k.weekday]} ${k.start}`}</span>) : <span className="text-xs text-muted-foreground">ยังไม่มีคลาสของคอร์สนี้</span>}
                           </div>
                         </div>
                       )
@@ -362,8 +362,8 @@ export function SendFormDialog({
                             <span className="tabular-nums">{fmtDate(c.date, { weekday: true })} {c.start}–{fromMinutes(toMinutes(c.start) + c.minutes)}</span>
                             {/* the subjects are in the header above — a row is just time + teacher; one possible teacher = plain text, no dropdown */}
                             {commonOf(c).length > 1
-                              ? <NativeSelect className="ml-auto h-8 w-32 shrink-0" aria-label="ครูที่รับผิดชอบ" value={visitTeacherOf(c) ?? ""} onChange={(e) => setVisitTeacher((p) => ({ ...p, [key]: e.target.value }))} options={commonOf(c).map((t) => ({ value: t.id, label: t.nickname }))} />
-                              : <span className="ml-auto text-muted-foreground">{commonOf(c)[0]?.nickname ?? "—"}</span>}
+                              ? <NativeSelect className="ml-auto h-8 w-32 shrink-0" aria-label="ครูที่รับผิดชอบ" value={visitTeacherOf(c) ?? ""} onChange={(e) => setVisitTeacher((p) => ({ ...p, [key]: e.target.value }))} options={commonOf(c).map((t) => ({ value: t.id, label: nm(t.nickname) }))} />
+                              : <span className="ml-auto text-muted-foreground">{nm(commonOf(c)[0]?.nickname ?? "—")}</span>}
                             <Button variant="ghost" size="icon-sm" type="button" aria-label="เอาเวลานี้ออก" onClick={() => toggleVisit(key)}><XIcon /></Button>
                           </li>
                         )
@@ -372,14 +372,14 @@ export function SendFormDialog({
                         const free = freeAt(subject, slot.date, slot.start, slot.minutes)
                         const teacher = staff.find((t) => t.id === slot.teacherId)
                         const ids = new Set(free.map((t) => t.id))
-                        const options = [...(teacher && !ids.has(teacher.id) ? [teacher] : []), ...free].map((t) => ({ value: t.id, label: t.nickname }))
+                        const options = [...(teacher && !ids.has(teacher.id) ? [teacher] : []), ...free].map((t) => ({ value: t.id, label: nm(t.nickname) }))
                         return (
                           <li key={`${subject}|${slot.id}`} className="flex items-center gap-2 px-3 py-1.5 text-sm">
                             <span className="size-2 shrink-0 rounded-full" style={{ background: subjectHex(subject) }} />
                             <span className="w-20 shrink-0 truncate">{subject}</span>
                             <span className="tabular-nums">{fmtDate(slot.date, { weekday: true })} {slot.start}–{fromMinutes(toMinutes(slot.start) + (oneVisit ? COMBINED_MINUTES : slot.minutes))}</span>
                             {slot.source === "class"
-                              ? <span className="ml-auto truncate text-xs text-muted-foreground">{teacher?.nickname ?? "ยังไม่ระบุครู"} · {classLabel(slot)}</span>
+                              ? <span className="ml-auto truncate text-xs text-muted-foreground">{nm(teacher?.nickname ?? "ยังไม่ระบุครู")} · {classLabel(slot)}</span>
                               : <NativeSelect className="ml-auto h-8 w-36" aria-label="ครูที่รับผิดชอบ" value={slot.teacherId ?? ""} onChange={(e) => setTeacherPick((p) => ({ ...p, [`${subject}|${slot.id}`]: e.target.value }))} options={options} />}
                             <Button variant="ghost" size="icon-sm" type="button" aria-label="เอาเวลานี้ออก" onClick={() => (oneVisit ? toggleVisit(`${slot.date} ${slot.start}`) : togglePick(subject, slot.id))}><XIcon /></Button>
                           </li>
@@ -398,7 +398,7 @@ export function SendFormDialog({
                       picked={visitPicks} onToggle={toggleVisit}
                       empty="ไม่มีเวลาที่ทุกวิชาว่างพร้อมกันในช่วงนี้ — ลองขยายวันที่ หรือเลือก “แยกวัน”" />
                   ) : offers.map((o) => (
-                    <SlotDays key={o.subject} title={o.subject} color={subjectHex(o.subject)}
+                    <SlotDays key={o.subject} title={sj(o.subject)} color={subjectHex(o.subject)}
                       items={o.slots.map((x) => ({ key: x.id, date: x.date, start: x.start, end: fromMinutes(toMinutes(x.start) + x.minutes), kind: x.source === "class" ? "class" as const : "free" as const, label: x.source === "class" ? classLabel(x) : undefined, free: x.source === "class" ? undefined : freeCount(o.subject, x.date, x.start, x.minutes) }))}
                       picked={picksOf(o.subject)} onToggle={(k) => togglePick(o.subject, k)}
                       empty={freeShown ? "ไม่มีเวลาว่างในช่วงนี้ — ลองขยายวันที่" : "ไม่มีคลาสที่เปิดอยู่ในช่วงนี้ — ลองขยายวันที่ หรือกด “+ เวลาว่าง” เพื่อเปิดคาบพิเศษ"} />
@@ -413,7 +413,7 @@ export function SendFormDialog({
               {oneVisit && <p className="text-muted-foreground">{kidCount > 1 ? tx("ลูก {0} คนมาพร้อมกัน: สอบ {1}", [kidCount, subjects.join(" + ")]) : `มาวันเดียว: สอบ ${subjects.join(" + ")} ต่อกัน 2 ชม.`}</p>}
               {(oneVisit ? [{ subject: subjects.join(" + "), slots: chosen[0]?.slots ?? [] }] : chosen).map((o) => (
                 <div key={o.subject} className="rounded-2xl border p-3">
-                  <p className="font-medium">{o.subject}</p>
+                  <p className="font-medium">{sj(o.subject)}</p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">{o.slots.map((s) => <span key={s.id} className="rounded-full bg-muted px-2.5 py-1 text-xs">{fmtDate(s.date, { weekday: true })} {s.start}</span>)}</div>
                 </div>
               ))}

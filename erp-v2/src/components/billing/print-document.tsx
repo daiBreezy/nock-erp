@@ -10,6 +10,7 @@ import { creditNoteTotal } from "@/domain/rules/refunds"
 import { useStore } from "@/store/store"
 import { Button } from "@/components/ui/button"
 import { DocumentPaper, type Kind } from "./document-paper"
+import { nm } from "@/lib/i18n"
 
 export type { Kind }
 
@@ -48,7 +49,7 @@ export function PrintDocument({ kind, id, bare = false, preview }: { kind: Kind;
   const combined = onReceipt.length > 1
   // a combined receipt is the parent's (they paid for every child) unless the family has its own tax name
   const payer = fam?.parents.find((p) => p.primary) ?? fam?.parents[0]
-  const customer = combined && !fam?.taxInfo?.customerName && payer?.name ? { ...baseCustomer, name: payer.name } : baseCustomer
+  const customer = combined && !fam?.taxInfo?.customerName && payer?.name ? { ...baseCustomer, name: nm(payer.name) } : baseCustomer
   // owner Row 36 (2026-10-28): Liclass paper prints in Japanese, NockAcademy in Thai — English stays the 2nd line
   const lang = Doc.docLang(branch.brand)
   const L = Doc.DOC_LABELS[lang]

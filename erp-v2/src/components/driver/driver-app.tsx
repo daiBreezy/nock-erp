@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils"
 import { DEMO_DRIVER, demoTrips } from "@/data/driver-demo"
 import { today } from "@/lib/today"
 import { Button } from "@/components/ui/button"
+import { nm } from "@/lib/i18n"
 
 interface Stop { key: string; nickname: string; name: string; grade: string; leg: "pickup" | "dropoff"; adult: boolean; phone: string; address?: string; addressNote?: string; loc?: { lat: number; lng: number }; eta: string | null }
 interface Trip { tripId: string; driverName: string; branchName: string; date: string; kind: "pickup" | "dropoff" | "both"; time: string; name?: string; depart: string; finish: string; vehicle: { name: string; plate: string } | null; seats: number; used: number; km?: number; stops: Stop[] }
@@ -102,7 +103,7 @@ export function DriverApp({ token, demo }: { token: string; demo?: boolean }) {
                                 <span className={cn("grid size-12 shrink-0 place-items-center rounded-2xl text-lg font-bold", tagChip("busLeg", t.kind === "dropoff" ? "dropoff" : t.kind === "pickup" ? "pickup" : "both"))}>{t.kind === "pickup" ? "P" : t.kind === "dropoff" ? "D" : "P+D"}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-lg leading-tight font-semibold">{`${KIND[t.kind]} ${t.time}`}</span>
-                  {t.name && <span className="block truncate text-sm text-foreground/70">{t.name}</span>}
+                  {t.name && <span className="block truncate text-sm text-foreground/70">{nm(t.name)}</span>}
                 </span>
                 <span className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold whitespace-nowrap", p.finished ? "bg-success text-white" : p.started ? "bg-danger text-white" : "bg-foreground/10 text-foreground/80")}>
                   {p.finished ? `เสร็จ ${hhmm(p.finished.at)}` : p.started ? `กำลังวิ่ง ${p.done}/${t.stops.length}` : "ยังไม่เริ่ม"}
@@ -114,7 +115,7 @@ export function DriverApp({ token, demo }: { token: string; demo?: boolean }) {
                 <span className="block text-base font-semibold tabular-nums">{`ออก ${p.started ? hhmm(p.started.at) : t.depart} → ${t.kind === "pickup" ? "ถึงสาขา" : "กลับถึงสาขา"} ${p.finished ? hhmm(p.finished.at) : t.finish}`}</span>
                 {/* who, in the order the van goes */}
                 <span className="line-clamp-2 block text-sm text-foreground/85">{t.stops.map((x) => `${x.leg === "pickup" ? "รับ" : "ส่ง"}${x.nickname}`).join(" → ")}</span>
-                <span className="block text-sm text-foreground/65">{`${t.stops.length} จุด · ${t.used}/${t.seats} ที่${t.km ? ` · ${t.km} กม.` : ""}${t.vehicle ? ` · ${t.vehicle.name} ${t.vehicle.plate}` : ""}`}</span>
+                <span className="block text-sm text-foreground/65">{`${t.stops.length} จุด · ${t.used}/${t.seats} ที่${t.km ? ` · ${t.km} กม.` : ""}${t.vehicle ? ` · ${nm(t.vehicle.name)} ${t.vehicle.plate}` : ""}`}</span>
                 {p.started && !p.finished && <span className="block h-2 overflow-hidden rounded-full bg-background"><span className="block h-full rounded-full bg-primary" style={{ width: `${(p.done / Math.max(1, t.stops.length)) * 100}%` }} /></span>}
               </span>
             </Button>
@@ -157,7 +158,7 @@ function RouteStrip({ t, p, speed }: { t: Trip; p: ReturnType<typeof progress>; 
   const prev = p.finished ? n : Math.min(n, Math.floor(f))
   const target = Math.min(n + 1, prev + 1)
   const q = Math.max(0, Math.min(1, f - prev))
-  const all = [{ label: t.branchName, icon: SchoolIcon }, ...t.stops.map((s, i) => ({ label: s.nickname, icon: null, n: i + 1 })), { label: t.branchName, icon: SchoolIcon }]
+  const all = [{ label: t.branchName, icon: SchoolIcon }, ...t.stops.map((s, i) => ({ label: nm(s.nickname), icon: null, n: i + 1 })), { label: t.branchName, icon: SchoolIcon }]
   const ends = [all[prev], all[target]]
   // owner ref 2026-11-06: a thick rounded track — a light badge at the start, a solid one at the end, the van on top
   // driving between them, the track behind it going dark as it goes. Positions: badge centres at 24px from each end.
@@ -192,8 +193,8 @@ function TripView({ t, events, busy, onBack, onTap, speed }: { t: Trip; events: 
     p.finished ? { left: { label: "กลับไปรายการ", icon: ArrowLeftIcon, onClick: onBack, tone: "neutral" } }
       : !p.started ? { left: { label: "กลับ", icon: ArrowLeftIcon, onClick: onBack, tone: "neutral" }, right: { label: t.kind === "pickup" ? "เริ่มวิ่ง" : `เริ่มวิ่ง — ออกจาก${t.branchName}`, icon: PlayIcon, onClick: () => onTap("start"), tone: "bg-primary text-primary-foreground" } }
         : cur ? { left: { label: "ไม่มา", icon: UserXIcon, onClick: () => onTap("noshow", cur.key), tone: "danger" }, right: curIn
-          ? { label: `${verb(cur)}${cur.nickname}แล้ว`, icon: CheckIcon, onClick: () => onTap("done", cur.key), tone: "bg-success text-white" }
-          : { label: `ถึงบ้าน${cur.nickname}แล้ว`, icon: MapPinCheckIcon, onClick: () => onTap("arrive", cur.key), tone: "bg-special text-white" } }
+          ? { label: `${verb(cur)}${nm(cur.nickname)}แล้ว`, icon: CheckIcon, onClick: () => onTap("done", cur.key), tone: "bg-success text-white" }
+          : { label: `ถึงบ้าน${nm(cur.nickname)}แล้ว`, icon: MapPinCheckIcon, onClick: () => onTap("arrive", cur.key), tone: "bg-special text-white" } }
           : { left: { label: "แก้ล่าสุด", icon: RotateCcwIcon, onClick: () => p.lastMarked && onTap("undo", p.lastMarked), tone: "neutral" }, right: { label: t.kind === "pickup" ? `ถึง${t.branchName}แล้ว — จบเที่ยว` : `กลับถึง${t.branchName} — คืนกุญแจ`, icon: FlagIcon, onClick: () => onTap("finish"), tone: "bg-primary text-primary-foreground" } }
   const navAll = t.stops.filter((s) => s.loc)
   return (
@@ -202,8 +203,8 @@ function TripView({ t, events, busy, onBack, onTap, speed }: { t: Trip; events: 
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon-lg" type="button" onClick={onBack} aria-label="กลับ" className="shrink-0 rounded-full hover:bg-muted"><ArrowLeftIcon className="size-5" /></Button>
           <div className="min-w-0 flex-1">
-            <p className="font-semibold">{`${KIND[t.kind]} ${t.time}`}{t.name ? <span className="font-normal text-muted-foreground">{` · ${t.name}`}</span> : null}</p>
-            <p className="truncate text-xs text-muted-foreground">{`${t.vehicle ? `${t.vehicle.name} · ${t.vehicle.plate} · ` : ""}${t.used}/${t.seats} ที่${t.km ? ` · ${t.km} กม.` : ""}`}</p>
+            <p className="font-semibold">{`${KIND[t.kind]} ${t.time}`}{t.name ? <span className="font-normal text-muted-foreground">{` · ${nm(t.name)}`}</span> : null}</p>
+            <p className="truncate text-xs text-muted-foreground">{`${t.vehicle ? `${nm(t.vehicle.name)} · ${t.vehicle.plate} · ` : ""}${t.used}/${t.seats} ที่${t.km ? ` · ${t.km} กม.` : ""}`}</p>
           </div>
           <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-medium", p.finished ? "bg-success-soft text-success-ink" : p.started ? "bg-danger-soft text-danger-ink" : "bg-muted text-muted-foreground")}>
             {p.finished ? `เสร็จ ${hhmm(p.finished.at)}` : p.started ? `${p.done}/${t.stops.length}` : "ยังไม่เริ่ม"}
@@ -220,7 +221,7 @@ function TripView({ t, events, busy, onBack, onTap, speed }: { t: Trip; events: 
             <div>
               <p className="flex flex-wrap items-center gap-1.5 text-xl font-semibold">
                                 <span className={cn("rounded-full px-2 py-0.5 text-xs", tagChip("busLeg", cur.leg === "pickup" ? "pickup" : "dropoff"))}>{verb(cur)}</span>
-                {cur.nickname} <span className="text-sm font-normal text-info-ink">{cur.grade}</span>
+                {nm(cur.nickname)} <span className="text-sm font-normal text-info-ink">{cur.grade}</span>
                 {cur.adult && <span className={cn("flex items-center gap-0.5 rounded-full px-1.5 text-xs font-normal", tagChip("busLeg", "adult"))}><UserIcon className="size-3" />+ผู้ปกครอง</span>}
               </p>
               <Address className="mt-1 text-base text-info-ink [&_button]:text-info-ink [&_button]:underline" text={[cur.addressNote, cur.address].filter(Boolean).join(" · ")} />
@@ -253,7 +254,7 @@ function TripView({ t, events, busy, onBack, onTap, speed }: { t: Trip; events: 
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5 font-medium">
                                                 <span className={cn("shrink-0 rounded-full px-1.5 text-2xs", tagChip("busLeg", s.leg === "pickup" ? "pickup" : "dropoff"))}>{verb(s)}</span>
-                        <span className="truncate">{s.nickname}</span>
+                        <span className="truncate">{nm(s.nickname)}</span>
                         {/* eslint-disable-next-line no-restricted-syntax -- ds-exception: guardian-rides-along icon = busLeg.adult teal */}
                         {s.adult && <UserIcon className="size-3.5 shrink-0 text-teal-700" />}
                         {out?.type === "noshow" && <span className="shrink-0 rounded-full bg-danger-soft/60 px-1.5 text-2xs text-danger">ไม่มา</span>}

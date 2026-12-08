@@ -4,7 +4,7 @@ import { useState } from "react"
 import { ContactJump } from "@/components/app/contact-jump"
 import { ArchiveIcon, ArchiveRestoreIcon, CakeIcon, ChevronDownIcon, ReceiptIcon, SmartphoneIcon, Trash2Icon, UsersIcon, UsersRoundIcon, PencilIcon, UserPlusIcon, CreditCardIcon } from "lucide-react"
 import { ParentPreview } from "@/components/parent/parent-preview"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { LogPanel } from "@/components/logs/log-view"
 import { Pill } from "@/components/app/badges"
 import { tagInk } from "@/components/app/tags"
@@ -158,7 +158,7 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
                   // owner 2026-11-25: “แก้ไข” lives in ⋯ and asks WHO (family details · a guardian · a child) before opening anything
                   { label: tx("แก้ไขข้อมูลครอบครัว"), icon: PencilIcon, onClick: () => undefined, sub: <FamilyEditItems family={f} kids={kids} onPick={pick} /> },
                   // CC: moved here from the overview (owner 2026-12-03: same as the student panel) — asks which child
-                  manage && !f.archived && ccOn && kids.length > 0 && { label: "เพิ่มคอร์ส (Credit)", icon: CreditCardIcon, onClick: () => undefined, sub: <DropdownMenuGroup><DropdownMenuLabel>{tx("ให้ใคร?")}</DropdownMenuLabel>{kids.map((k) => <DropdownMenuItem key={k.id} onClick={() => setCcFor(k.id)}>{k.nickname} · {k.grade}</DropdownMenuItem>)}</DropdownMenuGroup> },
+                  manage && !f.archived && ccOn && kids.length > 0 && { label: "เพิ่มคอร์ส (Credit)", icon: CreditCardIcon, onClick: () => undefined, sub: <DropdownMenuGroup><DropdownMenuLabel>{tx("ให้ใคร?")}</DropdownMenuLabel>{kids.map((k) => <DropdownMenuItem key={k.id} onClick={() => setCcFor(k.id)}>{nm(k.nickname)} · {k.grade}</DropdownMenuItem>)}</DropdownMenuGroup> },
                   { label: "ดูแบบผู้ปกครอง", icon: SmartphoneIcon, onClick: () => setParentApp(true) },
                   manage && !f.archived && { label: "เก็บเข้าคลัง", icon: ArchiveIcon, destructive: true, onClick: () => setArchiving(true) },
                       manage && !f.archived && { label: "ลบถาวร", icon: Trash2Icon, destructive: true, disabled: kids.length > 0, title: kids.length > 0 ? "ครอบครัวนี้มีนักเรียนผูกอยู่ — เก็บเข้าคลังแทน" : undefined, onClick: () => setDeleting(true) },
@@ -171,7 +171,7 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
                     <DropdownMenuContent align="end" side="top" className="w-max min-w-64">
                       <DropdownMenuGroup>
                         <DropdownMenuLabel className="flex items-center gap-1.5">{tx("ออกใบแจ้งหนี้เท่านั้น")} <InfoTip title={tx("ออกใบแจ้งหนี้เท่านั้น")} text={tx("ส่งเฉพาะใบแจ้งหนี้ให้ผู้ปกครอง\nใช้กับลูกค้าเดิม · ต่ออายุ · ซื้อคอร์สเพิ่ม")} /></DropdownMenuLabel>
-                      {kids.map((k) => <DropdownMenuItem key={k.id} onClick={() => { setInvoiceFor(k.id); setInvoice("new") }}>{k.nickname} · {k.grade}</DropdownMenuItem>)}
+                      {kids.map((k) => <DropdownMenuItem key={k.id} onClick={() => { setInvoiceFor(k.id); setInvoice("new") }}>{nm(k.nickname)} · {k.grade}</DropdownMenuItem>)}
                         {kids.length > 1 && (
                           <DropdownMenuItem onClick={() => { const r = startFamilySet({ familyId: f.id }); if (report(r, "สร้างชุดครอบครัวแล้ว — เติมคอร์สให้ลูกแต่ละคน")) { setInvoiceFor(undefined); setInvoice(r.value.firstId) } }}><UsersRoundIcon /> {tx("ทั้งครอบครัว")} ({kids.length} {tx("คน")})</DropdownMenuItem>
                         )}
@@ -181,7 +181,7 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
                         <DropdownMenuSeparator />
                         <DropdownMenuGroup>
                           <DropdownMenuLabel className="flex items-center gap-1.5">{tx("ออกใบแจ้งหนี้ + Enroll Form")} <InfoTip title={tx("ออกใบแจ้งหนี้ + Enroll Form")} text={tx("สำหรับ Lead และนักเรียนสมัครใหม่\nผู้ปกครองได้ลิงก์เดียว: กรอกใบสมัคร · ดูใบแจ้งหนี้ · แนบสลิป\nส่งได้เมื่อใบอนุมัติและออกเลข Official แล้ว")} /></DropdownMenuLabel>
-                        {newKids.map((k) => <DropdownMenuItem key={`en-${k.id}`} onClick={() => { setEnrollWaiting(f.id, true); setInvoiceFor(k.id); setInvoice("new") }}><UserPlusIcon /> {k.nickname} · {k.grade}</DropdownMenuItem>)}
+                        {newKids.map((k) => <DropdownMenuItem key={`en-${k.id}`} onClick={() => { setEnrollWaiting(f.id, true); setInvoiceFor(k.id); setInvoice("new") }}><UserPlusIcon /> {nm(k.nickname)} · {k.grade}</DropdownMenuItem>)}
                           {newKids.length > 1 && (
                             <DropdownMenuItem onClick={() => { setEnrollWaiting(f.id, true); const r = startFamilySet({ familyId: f.id }); if (report(r, "สร้างชุดครอบครัวแล้ว — เติมคอร์สให้ลูกแต่ละคน")) { setInvoiceFor(undefined); setInvoice(r.value.firstId) } }}><UsersRoundIcon /> {tx("ทั้งครอบครัว")} ({newKids.length} {tx("คน")})</DropdownMenuItem>
                           )}

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { avatarTone, initial } from "@/components/app/subject-color"
 import { MEMBER_ROLE_LABEL } from "@/domain/rules/inbox"
+import { nm } from "@/lib/i18n"
 
 /**
  * Plain text message / internal note — the default rendering for any message without a `kind`.
@@ -32,13 +33,13 @@ export function MessageBubble({ message, conversation, staff, onUseAsSlip, membe
   const isStaff = message.author === "staff"
   const isImage = message.meta?.formKind === "image"
   // LINE group: several people share one thread → name + avatar say which of them wrote it (colour stable per person)
-  const member = !isStaff && conversation.group && message.sender ? { userId: message.sender.userId, name: memberLabel?.name ?? message.sender.name, role: memberLabel?.role ?? null } : undefined
+  const member = !isStaff && conversation.group && message.sender ? { userId: message.sender.userId, name: nm(memberLabel?.name ?? message.sender.name), role: memberLabel?.role ?? null } : undefined
   return (
     // a run of messages from the same person in a group shares ONE avatar + name (the next ones sit closer, under the first)
     <div className={cn("flex", isStaff && "justify-end", member && "items-start gap-2.5", member && continued && "-mt-4")}>
       {member && (continued ? <span className="size-7 shrink-0" aria-hidden /> : <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold", avatarTone(member.userId))}>{initial(member.name)}</span>)}
       <div className={cn("min-w-0", isStaff ? "max-w-[75%]" : "max-w-[85%]")}>
-      {member && !continued && <div className="mb-1 px-1 text-xs font-medium text-muted-foreground">{member.name}{member.role && <span className="font-normal"> · {MEMBER_ROLE_LABEL[member.role]}</span>}</div>}
+      {member && !continued && <div className="mb-1 px-1 text-xs font-medium text-muted-foreground">{nm(member.name)}{member.role && <span className="font-normal"> · {MEMBER_ROLE_LABEL[member.role]}</span>}</div>}
       <SentAt message={message} who={isStaff ? sender ?? "ทีมงาน" : member?.name ?? conversation.name} align={isStaff ? "end" : "start"}>
         <div className={cn("text-sm leading-relaxed whitespace-pre-wrap", "w-fit rounded-3xl px-3.5 py-2", isStaff ? "bg-muted" : "border border-border", isImage && "border-0 bg-transparent p-0")}>
           {isImage ? (

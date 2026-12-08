@@ -9,12 +9,13 @@ import { BranchChip, scopeOptions as buildScopeOptions } from "@/components/app/
 import Link from "next/link"
 import { Fragment, Suspense, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { InfoIcon, BanknoteIcon, ChevronDownIcon, ClockIcon, DownloadIcon, FileSpreadsheetIcon, PrinterIcon, SchoolIcon, UsersIcon, UserCheckIcon, UserSearchIcon, CalendarCheckIcon } from "lucide-react"
+import { FunnelIcon, WorkflowIcon, FrownIcon, LaughIcon, MehIcon, InfoIcon, BanknoteIcon, ChevronDownIcon, ClockIcon, DownloadIcon, FileSpreadsheetIcon, PrinterIcon, SchoolIcon, UsersIcon, UserCheckIcon, UserSearchIcon, CalendarCheckIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
 import { StudentSheet } from "@/components/app/student-sheet"
 import { AttentionButton, AttentionDialog } from "@/components/reports/attention-dialog"
 import { TeacherPerformance } from "@/components/reports/teacher-performance"
-import { Delta, DeltaCount, DeltaPts, Donut, DonutLegend, Empty, InfoTip, TopList, fmtNum, fmtPct, fmtShort, Heatmap, MonthBars, Panel, Rank, ShareBar, donutColor, tint } from "@/components/reports/charts"
+import { LeadFunnel } from "@/components/reports/lead-funnel"
+import { Delta, DeltaCount, DeltaPts, Donut, DonutLegend, Empty, InfoTip, TopList, fmtNum, fmtPct, fmtShort, Heatmap, MonthBars, Panel, useChartView, Rank, ShareBar, donutColor, tint } from "@/components/reports/charts"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Sankey } from "@/components/reports/sankey"
 import { useReports, type ReportData } from "@/components/reports/use-reports"
@@ -218,6 +219,8 @@ function Reports() {
 // ---------------- Overview ----------------
 
 function Overview({ d, compare, periodLabel, cmp, onAllRevenue, onAllStudents }: { d: ReportData; compare: boolean; periodLabel: string; cmp: Cmp; onAllRevenue: () => void; onAllStudents: () => void }) {
+  const [chartView, chartSwitch] = useChartView()
+  const [showFunnel, setShowFunnel] = useState(false)
   return (
     <div className="space-y-4">
       {/* owner 2026-10-21: students | courses side by side — the same questions, per student and per course */}
@@ -232,15 +235,16 @@ function Overview({ d, compare, periodLabel, cmp, onAllRevenue, onAllStudents }:
       </div>
 
       {/* owner 2026-10-20: leads right under the students · 2026-10-21: one section with the funnel (the same leads) */}
-      <Panel title="Lead" hint={tx("{0} · Lead ที่เข้ามาในช่วงนี้ · ช่องทาง = มาจากไหน · เส้นทาง = กี่ % มานัด Test / Trial · ผล = Test & Trial กี่ % สมัคร + หลุดกี่ %", [periodLabel])}>
+      <Panel title="Lead" action={<Button variant="outline" size="sm" type="button" aria-pressed={showFunnel} onClick={() => setShowFunnel((o) => !o)}><FunnelIcon className="size-4" />{showFunnel ? tx("ซ่อน Funnel") : tx("ดู Funnel")}</Button>} hint={tx("{0} · Lead ที่เข้ามาในช่วงนี้ · ช่องทาง = มาจากไหน · เส้นทาง = กี่ % มานัด Test / Trial · ผล = Test & Trial กี่ % สมัคร + หลุดกี่ %", [periodLabel])}>
         <LeadOverview d={d} cmp={cmp} />
+        {showFunnel && <div className="mt-5 border-t pt-5"><LeadFunnel steps={d.crm.funnel} /></div>}
       </Panel>
 
       {/* owner 2026-10-21: revenue by type lives on the Revenue tab · monthly revenue | Subject Engine side by side */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title={tx("รายได้รายเดือน")} sub={tx("ทั้งปี {0}", [yearOf(d.monthly.year)])}
+        <Panel title={tx("รายได้รายเดือน")} sub={tx("ทั้งปี {0}", [yearOf(d.monthly.year)])} action={chartSwitch}
           hint={d.isCurrentYear ? tx("ปี {0} เทียบปีที่แล้ว · ลายทาง = คาดการณ์ (ต่อคอร์ส {1} + ใบที่รอจ่าย + นักเรียนใหม่ตามอัตราเดิม)", [yearOf(d.monthly.year), fmtPct(d.forecast.renewal)]) : tx("ปี {0} · ทั้ง 12 เดือน (ยอดจริง)", [yearOf(d.monthly.year)])}>
-          <MonthBars thisYear={d.monthly.thisYear} lastYear={d.monthly.lastYear} current={d.isCurrentYear ? Number(d.today.slice(5, 7)) - 1 : -1}
+          <MonthBars view={chartView} thisYear={d.monthly.thisYear} lastYear={d.monthly.lastYear} current={d.isCurrentYear ? Number(d.today.slice(5, 7)) - 1 : -1}
             thisLabel={String(yearOf(d.monthly.year))} lastLabel={d.monthly.compareYear === null ? null : String(yearOf(d.monthly.compareYear))}
             forecast={d.isCurrentYear ? d.forecast.byMonth.map((x) => x?.total ?? null) : undefined}
             currentLastYearToDate={d.isCurrentYear && d.monthly.compareYear !== null ? d.monthly.lastYearToDate : undefined} todayLabel={`${Number(d.today.slice(8)) === 1 ? "" : "1–"}${Number(d.today.slice(8))} ${fmtDate(d.today).split(" ")[1] ?? ""}`} />
@@ -423,25 +427,21 @@ function StockSection({ stats, flow, before, ok, cmp, unit, periodLabel, chart }
       ))}
     </div>
   )
-  return chart ? (
-    <div className="flex flex-1 flex-col gap-5">
-      {statTiles}
-      <div className="mt-auto">
-        <Sankey total={flow.total} unit={unit} name={unit === "คน" ? "นักเรียน" : "คอร์ส"} size={{ w: 560, h: 260 }} minWidth="min-w-[18rem]"
-          heads={[leftHead, rightHeadOf(true)]}
-          columns={[
-            { title: "", nodes: leftNodes },
-            { title: "", nodes: rightNodes },
-          ]}
-          flows={flow.flows} />
-      </div>
-    </div>
-  ) : (
+  // owner 2026-12-08: the numbers are always the same; "ดู Sankey" adds the picture under them
+  return (
     <div className="flex flex-1 flex-col gap-5">
       <FlowNumbers total={flow.total} cmpName={comparing ? cmp?.name : undefined} columns={[
         { head: leftHead, nodes: leftNodes },
         { head: rightHeadOf(false), nodes: rightNodes },
       ]} />
+      {chart && (
+        <Sankey total={flow.total} unit={unit} name={unit === "คน" ? "นักเรียน" : "คอร์ส"} size={{ w: 560, h: 260 }} minWidth="min-w-[18rem]"
+          columns={[
+            { title: "", nodes: leftNodes },
+            { title: "", nodes: rightNodes },
+          ]}
+          flows={flow.flows} />
+      )}
       <div className="mt-auto">{statTiles}</div>
     </div>
   )
@@ -906,18 +906,19 @@ function StudentsTab({ d, compare, cmp, onOpen }: { d: ReportData; compare: bool
   const name = (id: string) => d.students.find((x) => x.id === id)
   const events = d.events.filter((e) => e.kind !== "renewed" && e.date >= d.range.from && e.date <= d.range.to).reverse()
   const [listOpen, setListOpen] = useState(false)
+  // owner 2026-12-08: the Sankey picture stays hidden until asked for — the numbers are always there; one switch for both cards
+  const [showFlow, setShowFlow] = useState(false)
+  const flowSwitch = <Button variant="outline" size="sm" type="button" aria-pressed={showFlow} onClick={() => setShowFlow((o) => !o)}><WorkflowIcon className="size-4" />{showFlow ? tx("ซ่อน Sankey") : tx("ดู Sankey")}</Button>
   return (
     <div className="space-y-4">
       <StudentStats d={d} cmp={cmp} />
-      {/* owner 2026-11-23: school exam results — how much the students improved */}
-      <ExamProgress students={d.students} />
       {/* owner 2026-11-18: the in/out flow (Sankey) lives here now — moved off the Overview, which shows the numbers alone */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel fill title={tx("การไหลเข้า–ออก · นักเรียน")} hint={tx("แต่ละคนนับครั้งเดียว · ซ้าย = ต้นช่วง + เข้ามา · ขวา = ตอนนี้ · {0}", [periodLabelOf(d)])}>
-          <StudentOverview d={d} periodLabel={periodLabelOf(d)} cmp={cmp} chart />
+        <Panel fill title={tx("การไหลเข้า–ออก · นักเรียน")} action={flowSwitch} hint={tx("แต่ละคนนับครั้งเดียว · ซ้าย = ต้นช่วง + เข้ามา · ขวา = ตอนนี้ · {0}", [periodLabelOf(d)])}>
+          <StudentOverview d={d} periodLabel={periodLabelOf(d)} cmp={cmp} chart={showFlow} />
         </Panel>
-        <Panel fill title={tx("การไหลเข้า–ออก · คอร์ส")} hint={tx("นับทีละคอร์สที่นักเรียนถือ · {0}", [periodLabelOf(d)])}>
-          <CourseOverview d={d} periodLabel={periodLabelOf(d)} cmp={cmp} chart />
+        <Panel fill title={tx("การไหลเข้า–ออก · คอร์ส")} action={flowSwitch} hint={tx("นับทีละคอร์สที่นักเรียนถือ · {0}", [periodLabelOf(d)])}>
+          <CourseOverview d={d} periodLabel={periodLabelOf(d)} cmp={cmp} chart={showFlow} />
         </Panel>
       </div>
       {/* owner 2026-10-07: what moved, not just how many — monthly in / out + the share of each in the period */}
@@ -966,6 +967,8 @@ function StudentsTab({ d, compare, cmp, onOpen }: { d: ReportData; compare: bool
       </Dialog>
       {/* owner 2026-10-20: moved from the overview */}
       <DemandPanel d={d} />
+      {/* owner 2026-12-08: under the Demand Heatmap */}
+      <ExamProgress students={d.students} />
       <SchoolsPanel d={d} />
       <ExitPanelReport d={d} />
       <p className="text-xs text-muted-foreground">{tx("นักเรียนที่ Import จากระบบเดิมไม่นับเป็น \"ใหม่\" และไม่อยู่ใน Cohort (ไม่รู้วันที่เริ่มเรียนจริง)")}</p>
@@ -1329,6 +1332,7 @@ function OperationsTab({ d, compare }: { d: ReportData; compare: boolean }) {
  * Always 12 rows, so the card never changes height with the month.
  */
 function RevenueMonthsPanel({ d }: { d: ReportData }) {
+  const [chartView, chartSwitch] = useChartView()
   const f = d.forecast
   const run = d.isCurrentYear
   const cur = run ? Number(d.today.slice(5, 7)) - 1 : -1
@@ -1338,11 +1342,11 @@ function RevenueMonthsPanel({ d }: { d: ReportData }) {
   const cmpTotal = d.monthly.lastYear.reduce<number>((a, v) => a + (v ?? 0), 0)
   const year = String(yearOf(d.monthly.year)), cmpName = cy === null ? "" : String(yearOf(cy))
   return (
-    <Panel title={tx("รายได้รายเดือน")} sub={tx("ทั้งปี {0}", [year])} fill
+    <Panel title={tx("รายได้รายเดือน")} sub={tx("ทั้งปี {0}", [year])} fill action={chartSwitch}
       hint={run ? tx("ปี {0} เทียบปีที่แล้ว · คาดการณ์ = ต่อคอร์สตามอัตรา 6 เดือนล่าสุด {1} + ใบแจ้งหนี้ที่ส่งแล้วรอจ่าย {2} ใบ + นักเรียนใหม่ตามอัตรา 3 เดือนล่าสุด", [yearOf(d.monthly.year), fmtPct(f.renewal), f.openCount]) : tx("ปี {0} · ทั้ง 12 เดือน (ยอดจริง)", [yearOf(d.monthly.year)])}>
       <div className="grid flex-1 gap-6 lg:grid-cols-2 lg:gap-0 lg:divide-x">
         <div className="flex flex-col gap-4 lg:pr-6">
-          <MonthBars height="h-64" thisYear={d.monthly.thisYear} lastYear={d.monthly.lastYear} current={cur}
+          <MonthBars view={chartView} height="h-64" thisYear={d.monthly.thisYear} lastYear={d.monthly.lastYear} current={cur}
             thisLabel={year} lastLabel={cy === null ? null : cmpName}
             forecast={run ? f.byMonth.map((x) => x?.total ?? null) : undefined}
             currentLastYearToDate={run && cy !== null ? d.monthly.lastYearToDate : undefined}
@@ -1401,72 +1405,106 @@ function RevenueMonthsPanel({ d }: { d: ReportData }) {
 }
 
 /** Why students left — from the exit form (owner 2026-10-05): reasons, the parents' scores, will they come back. */
-function ExitPanelReport({ d }: { d: ReportData }) {
-  const e = d.exits
-  const lossReasons = useStore((st) => st.system.lossReasons)
-  const max = Math.max(1, ...e.reasons.map((r) => r.main + r.other))
+/** the exit-form summary (owner 2026-12-08): NPS with its −100…+100 scale, will-they-come-back bars, the four topic scores — shown on the Reports card AND at the top of its popup */
+function ExitSummary({ e }: { e: ReportData["exits"] }) {
   const SC = { teacher: tx("ครู"), content: tx("เนื้อหา"), admin: tx("แอดมิน"), value: tx("ความคุ้มค่า") } as const
-  const [open, setOpen] = useState(false)
   const scores = Object.values(e.scores).filter((x): x is number => x !== null)
   const avgScore = scores.length ? scores.reduce((a, x) => a + x, 0) / scores.length : null
   const back = Math.max(1, e.comeBack.yes + e.comeBack.maybe + e.comeBack.no)
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Panel title={tx("ทำไมนักเรียนออก")} hint={tx("จากฟอร์มแจ้งออก · {0} คนในช่วงนี้ · ผู้ปกครองตอบ {1} · ไม่ตอบ {2}", [e.total, e.answered, e.noReply])} fill>
-        {e.reasons.length ? (
-          <ul className="space-y-2 text-sm">{e.reasons.map((r) => (
-            <li key={r.id} className="grid grid-cols-[minmax(0,15rem)_1fr_4.5rem] items-center gap-3">
-              <span className="truncate">{reasonLabel(r.id, lossReasons, uiLang())}</span>
-              <span className="flex h-2 overflow-hidden rounded-full bg-muted"><span className="bg-primary" style={{ width: `${(r.main / max) * 100}%` }} /><span className="bg-primary/30" style={{ width: `${(r.other / max) * 100}%` }} /></span>
-              {/* two fixed slots so the numbers line up: "+other" (muted, optional) then the main count */}
-              <HoverCard>
-                <HoverCardTrigger render={<span tabIndex={0} className="flex cursor-default items-baseline justify-end gap-1.5 text-xs tabular-nums outline-none" />}>
-                  <span className="w-6 text-right text-muted-foreground">{r.other ? `+${r.other}` : ""}</span>
-                  <span className="w-6 text-right text-sm font-medium">{r.main}</span>
-                </HoverCardTrigger>
-                <HoverCardContent side="top" align="end" className="w-auto text-xs">{tx("เหตุผลหลัก {0} · เหตุผลอื่นที่เลือกด้วย {1}", [r.main, r.other])}</HoverCardContent>
-              </HoverCard>
-            </li>
-          ))}</ul>
-        ) : <Empty>{tx("ยังไม่มีนักเรียนที่ปิดการออกในช่วงนี้")}</Empty>}
-        {e.reasons.length > 0 && <p className="mt-2 text-2xs text-muted-foreground">{tx("สีเข้ม = เหตุผลหลัก (ตัวเลขใหญ่) · สีอ่อน = เหตุผลอื่นที่เลือกด้วย (+ตัวเลขเล็ก)")}</p>}
-      </Panel>
-      {/* owner 2026-10-07: the headline only — NPS + will they come back; the rest opens in a popup */}
-      <Panel title={tx("คะแนนจากผู้ปกครองที่ออก")} hint={tx("เฉลี่ย 1–5 · NPS = % แนะนำ (9–10) − % ไม่แนะนำ (0–6)")} fill
-        action={e.answered > 0 && <Button variant="link" size="inline" type="button" className="text-xs text-primary hover:underline" onClick={() => setOpen(true)}>{tx("ดูรายละเอียด ›")}</Button>}>
-        {e.answered ? (
-          <Button variant="row" size="inline" type="button" onClick={() => setOpen(true)} className="flex flex-1 flex-col justify-center gap-5 rounded-2xl text-left hover:bg-muted/40">
-            <div className="flex items-end gap-6 px-2">
-              <div><p className="text-xs text-muted-foreground">NPS</p><p className={cn("text-5xl font-semibold tabular-nums", e.nps !== null && e.nps < 0 ? "text-danger" : "text-success")}>{e.nps === null ? "—" : `${e.nps > 0 ? "+" : ""}${e.nps}`}</p></div>
-              <div className="pb-1.5 text-sm text-muted-foreground">{tx("จาก {0} ครอบครัวที่ตอบ · เฉลี่ยทุกหัวข้อ {1}/5", [e.answered, avgScore === null ? "—" : avgScore.toFixed(1)])}</div>
-            </div>
-            <div className="px-2">
-              <p className="mb-1.5 text-xs text-muted-foreground">{tx("จะกลับมาเรียนไหม")}</p>
-              <div className="flex h-3 overflow-hidden rounded-full bg-muted">
-                <span className="bg-success" style={{ width: `${(e.comeBack.yes / back) * 100}%` }} /><span className="bg-warning" style={{ width: `${(e.comeBack.maybe / back) * 100}%` }} /><span className="bg-muted-foreground/40" style={{ width: `${(e.comeBack.no / back) * 100}%` }} />
+    <>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="space-y-1">
+          <p className="flex items-center gap-1 text-xs text-muted-foreground">NPS
+            <InfoTip text={<TipFacts title={tx("ผู้ปกครองแนะนำเราต่อไหม (NPS)")} value={e.nps === null ? "—" : `${e.nps > 0 ? "+" : ""}${e.nps}`}
+              rows={[
+                { label: "9–10 · " + tx("แนะนำ"), value: tx("นับเป็นบวก · {0} คน", [e.npsCount.pro]) },
+                { label: "7–8 · " + tx("เฉยๆ"), value: tx("ไม่นับ แต่อยู่ในจำนวนที่ตอบ · {0} คน", [e.npsCount.pas]) },
+                { label: "0–6 · " + tx("ไม่แนะนำ"), value: tx("นับเป็นลบ · {0} คน", [e.npsCount.det]) },
+              ]}
+              formula={{ labels: tx("(แนะนำ − ไม่แนะนำ) ÷ ที่ตอบข้อ NPS × 100"), values: `(${e.npsCount.pro} − ${e.npsCount.det}) ÷ ${e.npsCount.n} × 100 = ${e.nps === null ? "—" : e.nps}` }}
+              measure={tx("ช่วง −100 ถึง +100 · ติดลบ = คนไม่แนะนำมากกว่า")} />} />
+            <span>· {tx("{0} ครอบครัว", [e.answered])}</span>
+          </p>
+          <p className={cn("text-5xl font-semibold tabular-nums", e.nps !== null && e.nps < 0 ? "text-danger" : "text-success")}>{e.nps === null ? "—" : `${e.nps > 0 ? "+" : ""}${e.nps}`}</p>
+          {e.nps !== null && (
+            <div className="pt-1.5">
+              <div className="relative h-2 rounded-full bg-gradient-to-r from-danger/30 via-muted to-success/30">
+                <span className="absolute inset-y-[-3px] left-1/2 w-px bg-foreground/30" />
+                <span className={cn("absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card", e.nps < 0 ? "bg-danger" : "bg-success")} style={{ left: `${(e.nps + 100) / 2}%` }} />
               </div>
-              <div className="mt-1.5 flex flex-wrap gap-x-4 text-xs"><span className="text-success">{tx("จะกลับมา")} {e.comeBack.yes}</span><span className="text-warning">{tx("อาจจะ")} {e.comeBack.maybe}</span><span className="text-muted-foreground">{tx("คงไม่")} {e.comeBack.no}</span></div>
+              <div className="mt-1 flex justify-between text-2xs tabular-nums text-muted-foreground"><span>−100</span><span>0</span><span>+100</span></div>
             </div>
-          </Button>
-        ) : <Empty>{tx("ยังไม่มีผู้ปกครองตอบฟอร์มแจ้งออกในช่วงนี้")}</Empty>}
-      </Panel>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto lg:max-w-2xl">
-          <DialogHeader><DialogTitle>{tx("คะแนนจากผู้ปกครองที่ออก")}</DialogTitle><DialogDescription>{tx("เฉลี่ย 1–5 · NPS = % แนะนำ (9–10) − % ไม่แนะนำ (0–6)")}</DialogDescription></DialogHeader>
-        <KpiGroup className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {(Object.keys(SC) as (keyof typeof SC)[]).map((k) => <Kpi variant="tonal" key={k} label={SC[k]} value={e.scores[k] === null ? "—" : e.scores[k]!.toFixed(1)} tone="red" emphasis={!!(e.scores[k] !== null && e.scores[k]! < 3.5)} />)}
-        </KpiGroup>
-        <KpiGroup className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Kpi variant="tonal" label="NPS" value={e.nps === null ? "—" : `${e.nps > 0 ? "+" : ""}${e.nps}`} tone={e.nps !== null && e.nps < 0 ? "red" : "emerald"} emphasis />
-          <Kpi variant="tonal" label={tx("จะกลับมา")} value={String(e.comeBack.yes)} tone="emerald" emphasis />
-          <Kpi variant="tonal" label={tx("อาจจะ")} value={String(e.comeBack.maybe)} tone="amber" emphasis />
-          <Kpi variant="tonal" label={tx("คงไม่")} value={String(e.comeBack.no)} />
-        </KpiGroup>
-        {e.comments.length > 0 && (
-          <ul className="mt-3 max-h-72 space-y-1 overflow-y-auto border-t pt-2 text-xs">{e.comments.slice(0, 40).map((c, i) => <li key={i}>“{c.text}” <span className="text-muted-foreground">· {reasonLabel(c.reasonId, lossReasons, uiLang())} · {fmtDate(c.at.slice(0, 10))}</span></li>)}</ul>
-        )}
-        </DialogContent>
-      </Dialog>
+          )}
+        </div>
+        <div className="space-y-1.5">
+          <p className="text-xs text-muted-foreground">{tx("จะกลับมาเรียนไหม")}</p>
+          {([["yes", tx("จะกลับมา"), "bg-success", "text-success"], ["maybe", tx("อาจจะ"), "bg-warning", "text-warning"], ["no", tx("คงไม่"), "bg-muted-foreground/40", "text-muted-foreground"]] as const).map(([k, label, bar, txt]) => (
+            <div key={k} className="grid grid-cols-[4.5rem_minmax(0,1fr)_2rem] items-center gap-2 text-xs">
+              <span className={txt}>{label}</span>
+              <span className="h-2 overflow-hidden rounded-full bg-muted"><span className={cn("block h-full rounded-full", bar)} style={{ width: `${(e.comeBack[k] / back) * 100}%` }} /></span>
+              <span className="text-right tabular-nums">{e.comeBack[k]}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div>
+        <p className="mb-1.5 text-xs text-muted-foreground">{tx("คะแนนเฉลี่ยแต่ละหัวข้อ (เต็ม 5)")}{avgScore !== null && <span> · {tx("รวม")} {avgScore.toFixed(1)}</span>}</p>
+        <div className="grid grid-cols-4">
+          {(Object.keys(SC) as (keyof typeof SC)[]).map((k) => {
+            const v = e.scores[k]
+            /** 4+ happy · 3.5+ so-so · below unhappy (same faces as the parents' exit form) */
+            const F = v === null ? null : v >= 4 ? { Icon: LaughIcon, ink: "text-success" } : v >= 3.5 ? { Icon: MehIcon, ink: "text-warning" } : { Icon: FrownIcon, ink: "text-danger" }
+            return (
+              <div key={k} className="min-w-0 border-l px-3 text-left first:border-l-0 first:pl-0">
+                <p className="flex items-center gap-1.5 text-lg font-semibold tabular-nums">{F && <F.Icon className={cn("size-5", F.ink)} />}{v === null ? "—" : v.toFixed(1)}<span className="text-xs font-normal text-muted-foreground">/5</span></p>
+                <p className="text-2xs text-muted-foreground">{SC[k]}</p>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    </>
+  )
+}
+function ExitPanelReport({ d }: { d: ReportData }) {
+  const e = d.exits
+  const lossReasons = useStore((st) => st.system.lossReasons)
+  const max = Math.max(1, ...e.reasons.map((r) => r.main + r.other))
+  return (
+    <div className="grid gap-4">
+      {/* owner 2026-12-08: one card — the numbers on the left, why they left on the right */}
+      <Panel title={tx("เหตุผลและคะแนนจากผู้ปกครองที่ออก")} hint={<TipFacts title={tx("นักเรียนที่ปิดการออกในช่วงนี้")} value={tx("{0} คน", [e.total])}
+        rows={[{ label: tx("ผู้ปกครองตอบฟอร์ม"), value: tx("{0} ครอบครัว", [e.answered]) }, { label: tx("ไม่ตอบ"), value: tx("{0} คน", [e.noReply]) }]} measure={tx("จากฟอร์มแจ้งออก")} />} fill>
+        <div className="grid gap-5 lg:grid-cols-2 lg:gap-0">
+          <div className="flex min-w-0 flex-col lg:pr-6">
+            <p className="mb-3 text-xs font-medium text-muted-foreground">{tx("คะแนนจากผู้ปกครอง")}</p>
+            {e.answered ? (
+              <div className="flex w-full flex-1 flex-col justify-between gap-5"><ExitSummary e={e} /></div>
+            ) : <Empty>{tx("ยังไม่มีผู้ปกครองตอบฟอร์มแจ้งออกในช่วงนี้")}</Empty>}
+          </div>
+          <div className="flex min-w-0 flex-col border-t pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+            <p className="mb-3 text-xs font-medium text-muted-foreground">{tx("ทำไมนักเรียนออก")}</p>
+                {e.reasons.length ? (
+                  <ul className="space-y-2 text-sm">{e.reasons.map((r) => (
+                    <li key={r.id} className="grid grid-cols-[minmax(0,15rem)_1fr_4.5rem] items-center gap-3">
+                      <span className="truncate">{reasonLabel(r.id, lossReasons, uiLang())}</span>
+                      <span className="flex h-2 overflow-hidden rounded-full bg-muted"><span className="bg-primary" style={{ width: `${(r.main / max) * 100}%` }} /><span className="bg-primary/30" style={{ width: `${(r.other / max) * 100}%` }} /></span>
+                      {/* two fixed slots so the numbers line up: "+other" (muted, optional) then the main count */}
+                      <HoverCard>
+                        <HoverCardTrigger render={<span tabIndex={0} className="flex cursor-default items-baseline justify-end gap-1.5 text-xs tabular-nums outline-none" />}>
+                          <span className="w-6 text-right text-muted-foreground">{r.other ? `+${r.other}` : ""}</span>
+                          <span className="w-6 text-right text-sm font-medium">{r.main}</span>
+                        </HoverCardTrigger>
+                        <HoverCardContent side="top" align="end" className="w-auto text-xs">{tx("เหตุผลหลัก {0} · เหตุผลอื่นที่เลือกด้วย {1}", [r.main, r.other])}</HoverCardContent>
+                      </HoverCard>
+                    </li>
+                  ))}</ul>
+                ) : <Empty>{tx("ยังไม่มีนักเรียนที่ปิดการออกในช่วงนี้")}</Empty>}
+                {e.reasons.length > 0 && <p className="mt-2 text-2xs text-muted-foreground">{tx("สีเข้ม = เหตุผลหลัก (ตัวเลขใหญ่) · สีอ่อน = เหตุผลอื่นที่เลือกด้วย (+ตัวเลขเล็ก)")}</p>}
+          </div>
+        </div>
+          </Panel>
     </div>
   )
 }

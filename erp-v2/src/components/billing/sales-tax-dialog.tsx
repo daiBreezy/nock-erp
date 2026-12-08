@@ -17,7 +17,7 @@ import { can, inBranch } from "@/domain/rules/permissions"
 import { report } from "@/lib/feedback"
 import { useNow } from "@/lib/hooks"
 import { downloadTaxSheet, shareTaxSheet } from "@/lib/sales-tax-export"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 
 /** what the admin still has to do — and the colour of the pill */
@@ -85,7 +85,7 @@ export function SalesTaxDialog({ open, onOpenChange, onOpenInvoice }: { open?: b
   const inRange = (d: string) => d >= range.from && d <= range.to
   // owner 2026-12-02: one sheet — tab "All" then one tab per branch · No. follows the real bank statement · counted by the day the customer really paid
   const all = taxSheetRows(range, ctx)
-  const taxTabs = [{ id: "all", name: "All", rows: all }, ...branches.map((b) => ({ id: b.id, name: b.name, rows: all.filter((r) => r.branchId === b.id) }))]
+  const taxTabs = [{ id: "all", name: "All", rows: all }, ...branches.map((b) => ({ id: b.id, name: nm(b.name), rows: all.filter((r) => r.branchId === b.id) }))]
   const curTab = taxTabs.find((t) => t.id === taxTab) ?? taxTabs[0]
   const sent = s.taxSent ?? {}
   const unsent = all.filter((r) => !sent[r.key])
@@ -101,7 +101,7 @@ export function SalesTaxDialog({ open, onOpenChange, onOpenInvoice }: { open?: b
   const batchPath = `/print/set/batch?ids=${sets.map((x) => x.inv.id).join(",")}`
   const spanLabel = `${fmtDate(range.from, { year: range.from.slice(0, 4) !== range.to.slice(0, 4) })} – ${fmtDate(range.to, { year: true })}`
 
-  const sheetTabs = () => taxTabs.map((t) => ({ name: t.name, rows: t.rows }))
+  const sheetTabs = () => taxTabs.map((t) => ({ name: nm(t.name), rows: t.rows }))
   const fileName = `Sales Tax ${range.from} ถึง ${range.to}.xlsx`
   const download = async () => {
     setBusy(true)
@@ -172,7 +172,7 @@ export function SalesTaxDialog({ open, onOpenChange, onOpenInvoice }: { open?: b
                   const path = `/print/set/${inv.id}`
                   return (
                     <tr key={inv.id} className="border-b last:border-0 [&>td]:px-3 [&>td]:py-1">
-                      <td>{fmtDate(date)}</td><td className="font-mono">{inv.number}</td><td>{stu?.nickname ?? "—"}</td>
+                      <td>{fmtDate(date)}</td><td className="font-mono">{inv.number}</td><td>{nm(stu?.nickname ?? "—")}</td>
                       <td className="text-muted-foreground">{inv.payments.filter((p) => p.slip).length} สลิป</td>
                       <td className="text-right whitespace-nowrap">
                         <IconAction label="ดูตัวอย่าง" icon={EyeIcon} href={path} />
@@ -253,7 +253,7 @@ export function SalesTaxDialog({ open, onOpenChange, onOpenInvoice }: { open?: b
                 <li key={inv.id} className="flex items-center gap-2 px-6 py-2 text-xs">
                   <BranchCode code={s.branches.find((b) => b.id === inv.branchId)?.code ?? ""} />
                   <span className="w-36 shrink-0 truncate font-mono">{inv.number ?? "ร่าง"}</span>
-                  <span className="min-w-0 flex-1 truncate">{stu?.nickname ?? "—"}</span>
+                  <span className="min-w-0 flex-1 truncate">{nm(stu?.nickname ?? "—")}</span>
                   <Pill tone={r.tone}>{r.label}</Pill>
                   {onOpenInvoice && <Button variant="outline" size="sm" className="h-7 shrink-0" onClick={() => { setShowOpen(false); onOpenInvoice(inv.id) }}>เปิดใบ</Button>}
                 </li>

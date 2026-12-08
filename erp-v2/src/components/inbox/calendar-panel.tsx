@@ -14,6 +14,7 @@ import { useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { SlotDays } from "./send-form-dialog"
+import { nm } from "@/lib/i18n"
 
 /**
  * Calendar Preview beside the chat (owner 2026-10-22: "แผงข้างแชท + หาเวลาว่าง") — answering "ว่างวันไหนคะ" without
@@ -118,7 +119,7 @@ function WeekView({ branchId, today }: { branchId: ID; today: string }) {
                       <li key={s.id} className="flex items-center gap-2 text-xs">
                         <span className="w-[5.5rem] shrink-0 tabular-nums">{s.start}–{fromMinutes(toMinutes(s.start) + s.minutes)}</span>
                         <span className="size-2 shrink-0 rounded-full" style={{ background: subjectHex(s.subject) }} />
-                        <span className="min-w-0 flex-1 truncate">{k?.name ?? s.subject}{s.trial && " (ทดลอง)"} · {staff.find((t) => t.id === s.teacherId)?.nickname ?? "ยังไม่มีครู"}</span>
+                        <span className="min-w-0 flex-1 truncate">{nm(k?.name ?? s.subject)}{s.trial && " (ทดลอง)"} · {nm(staff.find((t) => t.id === s.teacherId)?.nickname ?? "ยังไม่มีครู")}</span>
                         <span className={cn("shrink-0 tabular-nums", s.studentIds.length >= cap ? "text-muted-foreground" : "text-success")}>{s.studentIds.length}/{cap}</span>
                       </li>
                     )

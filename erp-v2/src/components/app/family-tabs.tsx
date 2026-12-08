@@ -23,7 +23,7 @@ import { leadToCustomer, PDPA_LABEL, familyDisplay } from "@/domain/rules/people
 import { LEAD_SOURCE_LABEL } from "@/domain/rules/crm"
 import type { Family, ID, Student } from "@/domain/types"
 import { useEntitlements, useNow } from "@/lib/hooks"
-import { tx } from "@/lib/i18n"
+import { tx, nm } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { CreditTag } from "@/components/app/credit-tag"
@@ -36,7 +36,7 @@ import { SpanTip } from "@/components/app/span-tip"
 /** owner 2026-11-20: a DROPDOWN (not a segmented control) — "everyone" + one entry per child; only when the family has more than one child */
 function KidFilter({ kids, value, onChange }: { kids: Student[]; value: ID | "all"; onChange: (v: ID | "all") => void }) {
   if (kids.length < 2) return null
-  return <NativeSelect className="h-9 w-36 shrink-0" value={value} onChange={(e) => onChange(e.target.value as ID | "all")} options={[{ value: "all", label: tx("ทุกคน") }, ...kids.map((k) => ({ value: k.id, label: k.nickname }))]} />
+  return <NativeSelect className="h-9 w-36 shrink-0" value={value} onChange={(e) => onChange(e.target.value as ID | "all")} options={[{ value: "all", label: tx("ทุกคน") }, ...kids.map((k) => ({ value: k.id, label: nm(k.nickname) }))]} />
 }
 
 /** Billing tab = the student's own Billing tab for the picked child (or every child at once) — the child dropdown sits in the table's own toolbar, before the columns icon */
@@ -167,8 +167,8 @@ export function FamilyKidsList({ kids, onOpen, plain }: { kids: Student[]; onOpe
             <Button variant="row" size="inline" type="button" onClick={() => onOpen(k.id)} className="flex w-full items-center gap-3 rounded-xl px-1 py-1 text-left text-sm hover:bg-muted/50">
               <PersonAvatar person={k} />
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5"><span className="font-medium">{k.nickname}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
-                <span className="block truncate text-xs text-muted-foreground">{k.name}</span>
+                <span className="flex items-center gap-1.5"><span className="font-medium">{nm(k.nickname)}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
+                <span className="block truncate text-xs text-muted-foreground">{nm(k.name)}</span>
               </span>
               <StudentStatusPill studentId={k.id} status={state.status} />
               <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
@@ -284,11 +284,11 @@ export function FamilyOverview({ family, kids, onOpen, onGoBilling, onGoto, form
             const owedCc = creditsOwed(k.id, ents, allInvoices)
             const worst = owedCc.map((e) => creditDue(e, allInvoices, today)).sort((x, y) => (x.days ?? 9e9) - (y.days ?? 9e9))[0]
             return (
-              <Box key={k.id} icon={GraduationCapIcon} title={k.nickname} onAll={() => onOpen(k.id)}
+              <Box key={k.id} icon={GraduationCapIcon} title={nm(k.nickname)} onAll={() => onOpen(k.id)}
                 // owner 2026-12-03: the child's header and the box title are ONE bar — avatar · name · grade · status · arrow (the whole bar opens the child)
                 head={<>
                   <PersonAvatar person={k} />
-                  <span className="flex min-w-0 flex-1 items-center gap-1.5"><span className="truncate font-medium">{k.name}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
+                  <span className="flex min-w-0 flex-1 items-center gap-1.5"><span className="truncate font-medium">{nm(k.name)}</span><span className={cn("rounded px-1 text-2xs", gradeTone(k.grade))}>{k.grade}</span></span>
                   {/* the CC / exit signs are not repeated here — "เรียนก่อนจ่าย" and the exit form are listed below */}
                   <StudentStatusPill adaptive studentId={k.id} status={state.status} />
                 </>}>

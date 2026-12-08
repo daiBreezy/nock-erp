@@ -29,6 +29,7 @@ import { type DocItem } from "./doc-thumbs"
 import { PaySlipDialog } from "./pay-slip-dialog"
 import { IssueReceiptDialog } from "./issue-receipt-dialog"
 import { invoiceTone } from "./status"
+import { nm } from "@/lib/i18n"
 
 /**
  * The family set as ONE thing (owner 2026-11-05): the children's invoices linked from the start, worked on together —
@@ -224,7 +225,7 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
         : dl === "no_line" ? <span className="inline-flex items-start gap-1.5"><UnlinkIcon role="img" aria-label="ไม่มี LINE" className="mt-0.5 size-3.5 shrink-0 text-warning"><title>ไม่มีผู้ปกครองที่ผูก LINE — ส่งใบแจ้งหนี้/สรุปทาง LINE ไม่ได้</title></UnlinkIcon><span>ผู้ปกครองไม่มี LINE — ดาวน์โหลด / พิมพ์ใบ แล้วส่งทางอื่น (อีเมล หรือให้ด้วยตัวเอง) · รอรับเงินต่อได้เลย</span></span> : "ข้อความเดียว รวมใบของทุกคน",
       extra: sentAt && fam && dl !== "no_line" ? (
         <div className="mt-1 flex items-center gap-2 text-xs">
-          <span className="min-w-0 truncate text-muted-foreground">ส่งให้ <span className="font-medium text-foreground">{familyDisplay(fam.name)}</span>{fam.parents.find((x) => x.primary) ? ` · ${fam.parents.find((x) => x.primary)!.name}` : ""}</span>
+          <span className="min-w-0 truncate text-muted-foreground">ส่งให้ <span className="font-medium text-foreground">{familyDisplay(fam.name)}</span>{fam.parents.find((x) => x.primary) ? ` · ${nm(fam.parents.find((x) => x.primary)!.name)}` : ""}</span>
           <Button size="icon-sm" variant="outline" className="rounded-full" disabled={!conv} aria-label="เปิดแชท LINE ในหน้า Inbox" title={conv ? "เปิดแชท LINE กับผู้ปกครองใน Inbox" : "ครอบครัวนี้ยังไม่มีแชท LINE ใน Inbox"} nativeButton={!conv} render={conv ? <Link href={`/inbox?conversation=${conv.id}`} /> : undefined}><MessagesSquareIcon /></Button>
         </div>
       ) : undefined },
@@ -260,7 +261,7 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
           <div className="divide-y rounded-2xl bg-input/50">
             {members.map((m) => (
               <div key={m.id} className="px-3 py-2">
-                <p className="text-xs font-medium text-muted-foreground">{stu(m.studentId)?.nickname}</p>
+                <p className="text-xs font-medium text-muted-foreground">{nm(stu(m.studentId)?.nickname)}</p>
                 <Textarea rows={1} value={notes[m.id] ?? ""} disabled={!manage || m.status === "paid"} placeholder="เช่น ค่าเรียนเดือนตุลาคม ชำระภายใน 5 ต.ค."
                   onChange={(e) => setNotes((n) => ({ ...n, [m.id]: e.target.value }))}
                   onBlur={() => { if (manage && m.status !== "paid" && (notes[m.id] ?? "").trim() !== (m.noteToParent || "")) report(act.setNote(m.id, notes[m.id] ?? ""), "บันทึกข้อความแล้ว") }}
@@ -274,7 +275,7 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
           {rows.map(({ inv, total }) => (
             <div key={inv.id} className="flex items-center gap-2 p-2.5 text-sm">
               <Button variant="row" size="inline" type="button" onClick={() => onOpen(inv.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left hover:underline">
-                <span className="font-medium">{stu(inv.studentId)?.nickname}</span>
+                <span className="font-medium">{nm(stu(inv.studentId)?.nickname)}</span>
                 <span className="truncate font-mono text-xs text-muted-foreground">{inv.number ?? "ร่าง"}</span>
                 {!inv.lines.length && !inv.advance.length && !inv.bookFee && inv.status === "draft" && <span className="shrink-0 text-xs text-muted-foreground">· ยังไม่มีคอร์ส — กดเพื่อเติม</span>}
               </Button>
@@ -292,7 +293,7 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
           return siblings.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="text-muted-foreground">เพิ่มลูกในชุด:</span>
-              {siblings.map((s) => <Button key={s.id} size="xs" variant="outline" onClick={() => onAddChild(s.id)}><PlusIcon /> {s.nickname}</Button>)}
+              {siblings.map((s) => <Button key={s.id} size="xs" variant="outline" onClick={() => onAddChild(s.id)}><PlusIcon /> {nm(s.nickname)}</Button>)}
             </div>
           ) : null
         })()}
@@ -324,7 +325,7 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
           <PanelMore items={[
             // owner 2026-11-24: delete is a MENU LIST — ลบทั้งชุด, then ลบของ[ชื่อ] per child (only children with no running number can be deleted)
             manage && members.length > 1 && members.every((x) => Bill.hasNoRunNo(x)) && { label: `ลบทั้งชุด (${members.length} ใบ)`, icon: Trash2Icon, destructive: true, onClick: () => setDeletingSet(true) },
-            ...(manage ? members.filter((x) => Bill.hasNoRunNo(x)).map((x) => ({ label: `ลบของ ${stu(x.studentId)?.nickname ?? "—"}`, icon: Trash2Icon, destructive: true, onClick: () => setDeletingOne(x.id) })) : []),
+            ...(manage ? members.filter((x) => Bill.hasNoRunNo(x)).map((x) => ({ label: `ลบของ ${nm(stu(x.studentId)?.nickname ?? "—")}`, icon: Trash2Icon, destructive: true, onClick: () => setDeletingOne(x.id) })) : []),
             // with running numbers = real documents → void the set with a reason
             !voiding && !members.every((x) => Bill.hasNoRunNo(x)) && members.every((x) => x.payments.length === 0) && { label: "ยกเลิกทั้งชุด", icon: XCircleIcon, destructive: true, onClick: () => setVoiding(true) },
           ]} />

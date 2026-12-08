@@ -16,6 +16,7 @@ import { report } from "@/lib/feedback"
 import { useBranch } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
+import { nm } from "@/lib/i18n"
 
 /**
  * Create invoices for a whole family (owner 2026-11-05): pick any child → the family's children at this branch → tick who
@@ -72,7 +73,7 @@ export function FamilyInvoiceDialog({ onClose, onCreated }: { onClose: () => voi
                 return (
                   <label key={k.id} className="flex cursor-pointer items-center gap-3 p-2.5 text-sm hover:bg-muted/40">
                     <Checkbox checked={picked.includes(k.id)} onCheckedChange={(v) => setPicked(v ? [...picked, k.id] : picked.filter((x) => x !== k.id))} />
-                    <span className="font-medium">{k.nickname}</span>
+                    <span className="font-medium">{nm(k.nickname)}</span>
                     <GradeCell grade={k.grade} tone={gradeTone(k.grade)} />
                     <span className="ml-auto text-xs text-muted-foreground">{last ? `ต่อจากใบ ${fmtDate(last.createdAt.slice(0, 10))}` : "ยังไม่มีใบเดิม — ใบเปล่า เติมคอร์สทีหลัง"}</span>
                   </label>
@@ -134,7 +135,7 @@ function FamilyPicker({ onConfirm, onClose }: { onConfirm: (firstKidId: ID) => v
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{famLabel(r.f.name)} <span className="text-xs font-normal text-muted-foreground">· {r.kids.length} คน</span></span>
                     <span className="mt-1 flex flex-wrap gap-1">
-                      {r.kids.map((c) => <span key={c.id} className="inline-flex items-center gap-1 text-xs text-muted-foreground">{c.nickname}<span className={cn("rounded-full px-1.5 py-0.5 text-2xs font-medium", gradeTone(c.grade))}>{c.grade}</span></span>)}
+                      {r.kids.map((c) => <span key={c.id} className="inline-flex items-center gap-1 text-xs text-muted-foreground">{nm(c.nickname)}<span className={cn("rounded-full px-1.5 py-0.5 text-2xs font-medium", gradeTone(c.grade))}>{c.grade}</span></span>)}
                     </span>
                   </span>
                 </Button>

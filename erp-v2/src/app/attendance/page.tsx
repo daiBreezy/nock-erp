@@ -22,6 +22,7 @@ import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { Empty } from "@/components/app/empty"
+import { nm } from "@/lib/i18n"
 
 
 /** Attendance report — every number is limited to the chosen period (C8) and real subjects (C9). */
@@ -87,7 +88,7 @@ export default function AttendancePage() {
   type Row = (typeof perStudent)[number]
   const rateOf = (r: Row) => (r.booked ? r.present / r.booked : 0)
   const columns: Column<Row>[] = [
-    { id: "nickname", label: "ชื่อเล่น", width: "120px", sort: "name", required: true, className: "font-medium", cell: (r) => <>{r.s.nickname}{scope.multi && <span className="ml-1.5"><BranchCode code={scope.code(r.s.branchId)} /></span>}</> },
+    { id: "nickname", label: "ชื่อเล่น", width: "120px", sort: "name", required: true, className: "font-medium", cell: (r) => <>{nm(r.s.nickname)}{scope.multi && <span className="ml-1.5"><BranchCode code={scope.code(r.s.branchId)} /></span>}</> },
     { id: "name", label: "ชื่อ-นามสกุล", width: "170px", className: "text-muted-foreground", cell: (r) => r.s.name },
     { id: "grade", label: "ชั้น", width: "76px", sort: "grade", cell: (r) => <GradeCell grade={r.s.grade} tone={gradeTone(r.s.grade)} /> },
     { id: "booked", label: "นัด", width: "70px", sort: "booked", align: "right", className: "tabular-nums", cell: (r) => r.booked },
@@ -121,7 +122,7 @@ export default function AttendancePage() {
       filters={<>
         <FilterMenu fields={[
           { id: "subject", label: "วิชา", value: subject, onChange: setSubject, placeholder: "ทุกวิชา", options: branch.subjects.map((x) => ({ value: x, label: x })) },
-          { id: "teacher", label: "ครู", value: teacher, onChange: setTeacher, placeholder: "ครูทุกคน", options: staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, label: t.nickname })) },
+          { id: "teacher", label: "ครู", value: teacher, onChange: setTeacher, placeholder: "ครูทุกคน", options: staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, label: nm(t.nickname) })) },
           { id: "status", label: "สถานะการเช็คชื่อ", value: status, onChange: (v) => setStatus(v as typeof status), placeholder: "ทุกสถานะ", options: [{ value: "unmarked", label: "ยังเช็คไม่ครบ" }, { value: "complete", label: "เช็คครบแล้ว" }, { value: "leave", label: "มีลา" }] },
         ]} />
         {view !== "day" && <ColumnsMenu id="attendance" columns={columns} />}
@@ -171,7 +172,7 @@ function ByDay({ sessions, attendance, multi, code, onOpen }: { sessions: Sessio
               return (
                 // owner 2026-10-13: the same row as Sessions — colour bar · start–end · status last
                 <SessionLine key={s.id} s={s} onOpen={() => onOpen(s.id)}
-                  title={<>{classes.find((k) => k.id === s.classId)?.name ?? s.subject}{multi && <span className="ml-1.5 align-middle"><BranchCode code={code(s.branchId)} /></span>}</>}
+                  title={<>{nm(classes.find((k) => k.id === s.classId)?.name ?? s.subject)}{multi && <span className="ml-1.5 align-middle"><BranchCode code={code(s.branchId)} /></span>}</>}
                   sub={<>{L.teacher(s.teacherId).label} · {L.room(s.roomId)} · {s.studentIds.length} คน</>}
                   status={<span className="flex flex-wrap justify-end gap-1 text-xs">
                     {/* owner 2026-11-13: no "ขาด" tag — nothing in the UI ever marks a session that way, so it never has a real count */}

@@ -26,7 +26,7 @@ import { Button } from "@/components/ui/button"
 import { addDays, dayShort, daysBetween, endTime, fmtDate, fmtMonth, fromMinutes, parseDate, toDateStr, toMinutes, weekdayOf } from "@/domain/dates"
 import { can } from "@/domain/rules/permissions"
 import { HUE } from "@/components/app/tags"
-import { tx } from "@/lib/i18n"
+import { tx, nm, sj } from "@/lib/i18n"
 import { findConflicts, isHoliday, periodsOn, sessionState, WORK_LABEL, workState, type MoveTarget, type WorkState } from "@/domain/rules/scheduling"
 import type { DateStr, Session } from "@/domain/types"
 import { useBranch, useLookup, useNow, useQueryState } from "@/lib/hooks"
@@ -189,7 +189,7 @@ function CalendarView() {
     { value: "all", label: "ครูทุกคน" },
     ...(me.roles.includes("teacher") ? [{ value: me.id, label: "เฉพาะคาบของฉัน" }] : []),
     { value: "none", label: "ยังไม่มีครู" },
-    ...staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id) && t.id !== me.id).map((t) => ({ value: t.id, label: t.active ? t.nickname : `${t.nickname} (ออกแล้ว)` })),
+    ...staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id) && t.id !== me.id).map((t) => ({ value: t.id, label: t.active ? t.nickname : `${nm(t.nickname)} (ออกแล้ว)` })),
   ]
 
   const cardProps = { conflictIds, now, onOpen: setOpenId, classes, onMove: (id: string, target: MoveTarget) => setMoving({ id, target }), canMove: (s: Session) => canCreate && sessionState(s, now) === "upcoming" }
@@ -467,7 +467,7 @@ function Column({ date, sessions, ctx, onSlot, maxCols = 3, onMore }: { date: Da
           <div className="absolute inset-x-0 bottom-0 bg-muted/60" style={{ top: ((toMinutes(hours.close) - DAY_START) / 60) * HOUR_PX }} />
         </>
       )}
-      {holiday && <div className="absolute inset-x-1 top-1 rounded bg-danger-soft px-1 text-2xs text-danger-ink">{holiday.name}</div>}
+      {holiday && <div className="absolute inset-x-1 top-1 rounded bg-danger-soft px-1 text-2xs text-danger-ink">{nm(holiday.name)}</div>}
       {sessions.map((s) => {
         const p = pos.get(s.id)!
         const top = ((toMinutes(s.start) - DAY_START) / 60) * HOUR_PX
@@ -552,12 +552,12 @@ function MonthView({ from, month, sessions, onDay, today, conflictIds }: { from:
               <div className="flex w-full min-w-0 items-center gap-1 text-xs">
                 <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", d === today && "bg-primary text-primary-foreground")}>{parseDate(d).getDate()}</span>
                 {conflict && <span className="size-2 shrink-0 rounded-full bg-danger" title="มีคาบชนกัน" />}
-                {hol && <span className="flex min-w-0 items-center gap-1 text-2xs text-danger-ink" title={hol.name}><PalmtreeIcon className="size-3 shrink-0" /><span className="truncate">{hol.name}</span></span>}
-                {special && <span className="flex min-w-0 items-center gap-1 text-2xs" style={{ color: HUE.teal.hex }} title={`${tx("ช่วงพิเศษ")} ${special.name}`}><SunIcon className="size-3 shrink-0" />{!hol && <span className="truncate">{special.name}</span>}</span>}
+                {hol && <span className="flex min-w-0 items-center gap-1 text-2xs text-danger-ink" title={nm(hol.name)}><PalmtreeIcon className="size-3 shrink-0" /><span className="truncate">{nm(hol.name)}</span></span>}
+                {special && <span className="flex min-w-0 items-center gap-1 text-2xs" style={{ color: HUE.teal.hex }} title={`${tx("ช่วงพิเศษ")} ${nm(special.name)}`}><SunIcon className="size-3 shrink-0" />{!hol && <span className="truncate">{nm(special.name)}</span>}</span>}
               </div>
               <div className="mt-1 w-full space-y-0.5">
                 {list.slice(0, 3).map((s) => (
-                  <div key={s.id} className={cn("w-full truncate rounded bg-info-soft/50 px-1 text-left text-2xs", !s.teacherId && "bg-warning-soft")}>{s.start} {s.subject}</div>
+                  <div key={s.id} className={cn("w-full truncate rounded bg-info-soft/50 px-1 text-left text-2xs", !s.teacherId && "bg-warning-soft")}>{s.start} {sj(s.subject)}</div>
                 ))}
                 {list.length > 3 && <div className="text-left text-2xs text-muted-foreground">+{list.length - 3} คาบ</div>}
               </div>
@@ -581,7 +581,7 @@ function ListView({ from, to, sessions, ...ctx }: CardCtx & { from: DateStr; to:
   const rows = sessions.filter((s) => s.date >= from && s.date <= to).map((s) => {
     const w = workState(s, ctx.now, attendance, summaries)
     const t = L.teacher(s.teacherId)
-    return { s, w, t, name: ctx.classes.find((c) => c.id === s.classId)?.name ?? s.subject, kind: sessionKindLabel(s) ?? "" }
+    return { s, w, t, name: nm(ctx.classes.find((c) => c.id === s.classId)?.name ?? s.subject), kind: sessionKindLabel(s) ?? "" }
   })
   type Row = (typeof rows)[number]
   const by = (r: Row): string | number => {
@@ -606,7 +606,7 @@ function ListView({ from, to, sessions, ...ctx }: CardCtx & { from: DateStr; to:
     { id: "class", label: "คลาส", width: "200px", sort: "class", cell: (r) => (
       <span className="flex min-w-0 items-center gap-2">
         <span className={cn("size-2 shrink-0 rounded-full", subjectColor(r.s.subject).bar)} />
-        <span className="truncate font-medium">{r.name}</span>
+        <span className="truncate font-medium">{nm(r.name)}</span>
         {ctx.conflictIds.has(r.s.id) && <Pill tone="red" className="shrink-0">ชนกัน</Pill>}
       </span>
     ) },
