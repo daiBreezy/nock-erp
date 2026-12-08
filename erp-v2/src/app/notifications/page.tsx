@@ -3,8 +3,9 @@
 import { ParentRequestsList } from "@/components/app/parent-requests"
 import { Page, PageHeader } from "@/components/app/page-layout"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { AlertTriangleIcon, BellIcon, ClipboardPenIcon, CalendarDaysIcon, CheckCheckIcon, ClipboardListIcon, FileTextIcon, MessageSquareIcon, MessageSquarePlusIcon, NotebookPenIcon, ReceiptIcon, RefreshCwIcon, SendIcon, ShieldAlertIcon, UserXIcon, WalletIcon, XIcon } from "lucide-react"
+import { AlertTriangleIcon, BellIcon, ChevronRightIcon, ClipboardPenIcon, CalendarDaysIcon, CheckCheckIcon, ClipboardListIcon, FileTextIcon, MessageSquareIcon, MessageSquarePlusIcon, NotebookPenIcon, ReceiptIcon, RefreshCwIcon, SendIcon, ShieldAlertIcon, UserXIcon, WalletIcon, XIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -15,7 +16,7 @@ import { report } from "@/lib/feedback"
 import { addDays, fmtDate, fmtDateTime, toDateStr } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
 import { canApprove } from "@/domain/rules/billing"
-import { isUnread, visibleTo, type MessageTarget } from "@/domain/rules/notifications"
+import { isUnread, notificationHref, visibleTo, type MessageTarget } from "@/domain/rules/notifications"
 import { can, ROLE_LABEL, seesAllSessions } from "@/domain/rules/permissions"
 import { useBranch, useEntitlements, useNow, useQueryState } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
@@ -62,6 +63,7 @@ export default function NotificationsPage() {
   const branch = useBranch()
   const me = useStore((s) => s.me())
   const s = useStore()
+  const router = useRouter()
   const entitlements = useEntitlements()
   const mineOnly = !seesAllSessions(me)
 
@@ -146,8 +148,9 @@ export default function NotificationsPage() {
         <div className="divide-y overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5">
           {history.map((n) => {
             const unreadForMe = isUnread(n, me)
+            const go = notificationHref(n)
             return (
-            <Button variant="row" size="inline" key={n.id} onClick={() => s.markNotificationsRead([n.id])} className={cn("flex w-full items-start gap-3 p-3 text-left hover:bg-muted/40", unreadForMe && "bg-primary/5", n.kind === "force_approved" && "border-l-4 border-warning")}>
+            <Button variant="row" size="inline" key={n.id} onClick={() => { s.markNotificationsRead([n.id]); if (go) router.push(go) }} className={cn("flex w-full items-start gap-3 p-3 text-left hover:bg-muted/40", go && "cursor-pointer", unreadForMe && "bg-primary/5", n.kind === "force_approved" && "border-l-4 border-warning")}>
               <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", unreadForMe ? "bg-primary" : "bg-transparent")} />
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
@@ -159,6 +162,7 @@ export default function NotificationsPage() {
                 <span className="block text-xs whitespace-pre-wrap text-muted-foreground">{n.body}</span>
               </span>
               <span className="shrink-0 text-xs text-muted-foreground">{fmtDateTime(n.at)}</span>
+              <ChevronRightIcon className={cn("size-4 shrink-0 text-muted-foreground", !go && "invisible")} />
             </Button>
             )
           })}

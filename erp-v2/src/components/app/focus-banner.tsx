@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { useQueryState } from "@/lib/hooks"
 
@@ -14,6 +14,13 @@ const HIT = ["focus-hit"]
 export function FocusHighlight() {
   const pathname = usePathname()
   const [key, setKey] = useState<string | null>(null)
+  // owner 2026-12-08: arriving with ?open=<id> / ?hl=<id> (a notification, a search result, a link …) — the list row of that id flashes 5 times too.
+  // Captured in a layout effect: the page's own effects delete ?open= from the address once they have opened the panel.
+  const [ids, setIds] = useState<string[]>([])
+  useLayoutEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    setIds(["open", "hl"].map((k) => q.get(k)).filter((x): x is string => !!x)) // eslint-disable-line react-hooks/set-state-in-effect
+  }, [pathname])
 
   useEffect(() => {
     const k = new URLSearchParams(window.location.search).get("focus")
@@ -36,6 +43,26 @@ export function FocusHighlight() {
     const stop = setTimeout(() => obs.disconnect(), 4000)
     return () => { obs.disconnect(); clearTimeout(stop); marked.forEach((el) => el.classList.remove(...HIT)) }
   }, [key])
+
+  useEffect(() => {
+    if (!ids.length) return
+    let scrolled = false
+    const marked = new Set<Element>()
+    const apply = () => {
+      for (const id of ids) {
+        document.querySelectorAll(`tr[data-row-id="${CSS.escape(id)}"]`).forEach((el) => {
+          if (marked.has(el)) return
+          el.classList.add(...HIT); marked.add(el)
+          if (!scrolled) { scrolled = true; el.scrollIntoView({ behavior: "smooth", block: "center" }) }
+        })
+      }
+    }
+    apply()
+    const obs = new MutationObserver(apply)
+    obs.observe(document.body, { childList: true, subtree: true })
+    const stop = setTimeout(() => obs.disconnect(), 4000)
+    return () => { obs.disconnect(); clearTimeout(stop); marked.forEach((el) => el.classList.remove(...HIT)) }
+  }, [ids])
 
   return null
 }

@@ -569,12 +569,12 @@ const sysLog = (s: { userId: ID; now: () => Date }, category: SystemLogEntry["ca
 
 /** owner 2026-11-24: a created invoice has no number yet — the approvers are told by student, not by number */
 const approvalNeededNotice = (inv: Invoice, nickname: string) =>
-  Notif.notify({ id: uid("no"), at: new Date(), kind: "approval_needed", title: "ใบแจ้งหนี้รออนุมัติ", body: `ใบของ ${nickname || "นักเรียน"} รอคนอนุมัติ (ไม่ใช่คนสร้าง) — ยังไม่มีเลข Official`, fromId: inv.createdBy, audience: { roles: Bill.APPROVER_ROLES, branchId: inv.branchId } })
+  Notif.notify({ id: uid("no"), at: new Date(), kind: "approval_needed", href: `/billing?open=${inv.id}`, title: "ใบแจ้งหนี้รออนุมัติ", body: `ใบของ ${nickname || "นักเรียน"} รอคนอนุมัติ (ไม่ใช่คนสร้าง) — ยังไม่มีเลข Official`, fromId: inv.createdBy, audience: { roles: Bill.APPROVER_ROLES, branchId: inv.branchId } })
 
-const forceNotice = (s: DB & { userId: ID; now: () => Date }, branchId: ID, what: string, detail: string, remark: string) => {
+const forceNotice = (s: DB & { userId: ID; now: () => Date }, branchId: ID, what: string, detail: string, remark: string, href?: string) => {
   const actor = s.staff.find((x) => x.id === s.userId)
   return Notif.notify({
-    id: uid("no"), at: s.now(), kind: "force_approved", fromId: s.userId,
+    id: uid("no"), at: s.now(), kind: "force_approved", fromId: s.userId, href,
     title: `Force Approve · ${what}`,
     body: `${actor?.nickname ?? "?"} อนุมัติงานของตัวเองโดยข้ามผู้ตรวจ — ${detail} · เหตุผล: ${remark.trim()}`,
     audience: Notif.forceAudience(branchId, s.staff),
@@ -583,7 +583,7 @@ const forceNotice = (s: DB & { userId: ID; now: () => Date }, branchId: ID, what
 /** owner 2026-11-13: an invoice that did not reach the parent (no LINE linked / LINE failed) — the branch's office is told */
 const undeliveredInvoiceNotice = (s: DB & { now: () => Date }, inv: Invoice, nickname: string, error?: string) =>
   Notif.notify({
-    id: uid("no"), at: s.now(), kind: "info",
+    id: uid("no"), at: s.now(), kind: "info", href: `/billing?open=${inv.id}`,
     title: "ใบแจ้งหนี้ยังไม่ถึงผู้ปกครอง",
     body: error
       ? `${inv.number ?? ""} · ${nickname} — ส่ง LINE ไม่สำเร็จ (${error}) · ระบบเก็บใบนี้ไว้ในระบบแล้ว ต้องส่งให้ผู้ปกครองทางอื่นเอง`
@@ -630,7 +630,7 @@ const sessionManager = (s: DB & { userId: ID }, se: Session): { ok: true; viaTea
 }
 const teacherEditNotice = (s: DB & { userId: ID; now: () => Date }, se: Session, what: string) =>
   Notif.notify({
-    id: uid("no"), at: s.now(), kind: "info", fromId: s.userId,
+    id: uid("no"), at: s.now(), kind: "info", fromId: s.userId, href: `/calendar?sessionId=${se.id}`,
     title: `ครู${s.staff.find((x) => x.id === s.userId)?.nickname ?? ""} ${what}`,
     body: `${se.subject} ${fmtDate(se.date, { weekday: true })} ${se.start} · โดยครูผู้สอน`,
     audience: { roles: OFFICE_ROLES, branchId: se.branchId },
@@ -718,7 +718,7 @@ export const useStore = create<Store>()(
         const payments = inv.payments.map((p) =>
           p.id === paymentId ? { ...p, confirmedBy: s.userId, forced: forced ? { by: s.userId, at: s.now().toISOString(), remark: forceRemark.trim() } : undefined } : p,
         )
-        if (forced && !quiet) set({ notifications: [forceNotice(s, inv.branchId, "ยืนยันยอดเงิน", `${inv.number ?? ""} · ${fmtMoney(pay.amount)}`, forceRemark), ...s.notifications] })
+        if (forced && !quiet) set({ notifications: [forceNotice(s, inv.branchId, "ยืนยันยอดเงิน", `${inv.number ?? ""} · ${fmtMoney(pay.amount)}`, forceRemark, `/billing?open=${inv.id}`), ...s.notifications] })
         const ctx = ctxOf(s, inv.branchId)
         const totals = Bill.invoiceTotals(inv, ctx)
         const paid = payments.filter((p) => p.confirmedBy).reduce((a, p) => a + p.amount, 0) >= totals.total
@@ -1394,7 +1394,7 @@ export const useStore = create<Store>()(
         const teacherIds = Notif.noteRecipients(se, s.userId)
         const stu = s.students.find((x) => x.id === studentId)
         const notes = teacherIds.length
-          ? [Notif.notify({ id: uid("no"), at: s.now(), kind: "student_note", title: `โน้ตถึงครู · ${stu?.nickname ?? "นักเรียน"}`, body: `${se ? `${se.subject} ${fmtDate(se.date)} · ` : ""}${body}`, fromId: s.userId, audience: { staffIds: teacherIds } })]
+          ? [Notif.notify({ id: uid("no"), at: s.now(), kind: "student_note", href: se ? `/calendar?sessionId=${se.id}` : `/students?open=${studentId}`, title: `โน้ตถึงครู · ${stu?.nickname ?? "นักเรียน"}`, body: `${se ? `${se.subject} ${fmtDate(se.date)} · ` : ""}${body}`, fromId: s.userId, audience: { staffIds: teacherIds } })]
           : []
         set({ notes: [...s.notes, { id: uid("nt"), studentId, by: s.userId, at: s.now().toISOString(), text: body, sessionId }], ...(notes.length ? { notifications: [...notes, ...s.notifications] } : {}) })
         log("note", [studentId], "เพิ่มโน้ต", body.slice(0, 80))
@@ -2329,7 +2329,7 @@ export const useStore = create<Store>()(
           leaves: editing ? s.leaves.map((l) => (l.id === rec.id ? rec : l)) : [rec, ...s.leaves],
           notifications: [
             Notif.notify({
-              id: uid("no"), at: now, kind: "student_leave",
+              id: uid("no"), at: now, kind: "student_leave", href: `/students?open=${stu.id}`,
               title: editing ? "แก้ไขการลาไม่หักโควตา" : "บันทึกการลาไม่หักโควตา",
               body: `${stu.nickname} ลา ${fmtDate(input.from)} – ${fmtDate(input.to)} · ${input.reason.trim()}`,
               fromId: me.id, audience: { roles: ["manager"], branchId: stu.branchId, staffIds: teacherIds },
@@ -2704,7 +2704,7 @@ export const useStore = create<Store>()(
         set({
           summaries: s.summaries.map((x) => (x.id === id ? { ...x, status: "approved", history: [...x.history, event] } : x)),
           notifications: forced && se
-            ? [forceNotice(s, se.branchId, "สรุปการเรียน", `${stu?.nickname ?? ""} · ${se.subject} ${fmtDate(se.date)}`, forceRemark), ...s.notifications]
+            ? [forceNotice(s, se.branchId, "สรุปการเรียน", `${stu?.nickname ?? ""} · ${se.subject} ${fmtDate(se.date)}`, forceRemark, `/calendar?sessionId=${se.id}`), ...s.notifications]
             : s.notifications,
         })
         return OK
@@ -2783,7 +2783,7 @@ export const useStore = create<Store>()(
         set({
           courseSummaries: s.courseSummaries.map((x) => (x.id === id ? { ...x, status: "approved", history: [...x.history, event] } : x)),
           notifications: forced && stu
-            ? [forceNotice(s, stu.branchId, "สรุปจบคอร์ส", stu.nickname, forceRemark), ...s.notifications]
+            ? [forceNotice(s, stu.branchId, "สรุปจบคอร์ส", stu.nickname, forceRemark, `/students?open=${stu.id}`), ...s.notifications]
             : s.notifications,
         })
         return OK
@@ -3111,8 +3111,8 @@ export const useStore = create<Store>()(
         set({
           invoices: s.invoices.map((x) => (x.id === id ? { ...x, status: "approved", approvedBy: s.userId, approvedAt: s.now().toISOString(), forced: forced ? { by: s.userId, at: s.now().toISOString(), remark: forceRemark.trim() } : undefined } : x)),
           notifications: [
-            ...(forced ? [forceNotice(s, inv.branchId, "ใบแจ้งหนี้", inv.number ?? "", forceRemark)] : []),
-            ...(!inv.number ? [Notif.notify({ id: uid("no"), at: s.now(), kind: "approval_needed" as const, title: "ใบแจ้งหนี้อนุมัติแล้ว — รอออกเลข Official", body: `ใบของ ${s.students.find((x) => x.id === inv.studentId)?.nickname ?? "นักเรียน"} อนุมัติแล้ว Admin ออกเลขได้ทันที`, fromId: s.userId, audience: { roles: ["admin"], branchId: inv.branchId } })] : []),
+            ...(forced ? [forceNotice(s, inv.branchId, "ใบแจ้งหนี้", inv.number ?? "", forceRemark, `/billing?open=${inv.id}`)] : []),
+            ...(!inv.number ? [Notif.notify({ id: uid("no"), at: s.now(), kind: "approval_needed" as const, href: `/billing?open=${inv.id}`, title: "ใบแจ้งหนี้อนุมัติแล้ว — รอออกเลข Official", body: `ใบของ ${s.students.find((x) => x.id === inv.studentId)?.nickname ?? "นักเรียน"} อนุมัติแล้ว Admin ออกเลขได้ทันที`, fromId: s.userId, audience: { roles: ["admin"], branchId: inv.branchId } })] : []),
             ...s.notifications,
           ],
         })
@@ -4282,7 +4282,7 @@ export const useStore = create<Store>()(
         const teachers = [...new Set(s.classes.filter((k) => k.active && who.some((w) => k.studentIds.includes(w.id))).flatMap((k) => [k.teacherId, ...k.coTeacherIds]).filter((x): x is ID => !!x))]
         set({
           students: s.students.map((x) => (studentIds.includes(x.id) ? { ...x, exit: { status: "sent", lastDate: input.lastDate, token: input.token, sentAt: at, sentBy: s.userId } } : x)),
-          notifications: [Notif.notify({ id: uid("no"), at: s.now(), kind: "student_exit", title: `นักเรียนแจ้งออก · ${who.map((w) => w.nickname).join(", ")}`,
+          notifications: [Notif.notify({ id: uid("no"), at: s.now(), kind: "student_exit", href: who[0] ? `/students?open=${who[0].id}` : undefined, title: `นักเรียนแจ้งออก · ${who.map((w) => w.nickname).join(", ")}`,
             body: `เรียนวันสุดท้าย ${fmtDate(input.lastDate, { weekday: true })} — คุยกับผู้ปกครองก่อน แล้วปิดเรื่อง (Archive) ที่หน้านักเรียน`, fromId: s.userId,
             audience: { roles: OFFICE_ROLES, branchId: who[0]?.branchId, staffIds: teachers } }), ...s.notifications],
         })

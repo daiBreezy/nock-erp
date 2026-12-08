@@ -16,7 +16,7 @@ export interface Audience {
   staffIds?: ID[]
 }
 
-export function notify(input: { kind: NotificationKind; title: string; body: string; audience: Audience; fromId?: ID; at: Date; id: ID }): AppNotification {
+export function notify(input: { kind: NotificationKind; title: string; body: string; audience: Audience; fromId?: ID; at: Date; id: ID; href?: string }): AppNotification {
   return {
     id: input.id,
     at: input.at.toISOString(),
@@ -28,6 +28,27 @@ export function notify(input: { kind: NotificationKind; title: string; body: str
     roles: input.audience.roles ?? [],
     branchId: input.audience.branchId,
     staffIds: input.audience.staffIds,
+    ...(input.href ? { href: input.href } : {}),
+  }
+}
+
+/** owner 2026-12-08: clicking a notification opens the thing it is about — its own link, else the page its kind belongs to (null = nowhere to go) */
+export function notificationHref(n: Pick<AppNotification, "kind" | "title" | "href">): string | null {
+  if (n.href) return n.href
+  switch (n.kind) {
+    case "force_approved": case "approval_needed": return "/billing"
+    case "session_cancelled": case "holiday_impact": case "student_note": return "/calendar"
+    case "student_leave": case "student_exit": return "/students"
+    case "parent_request": return "/inbox"
+    case "form_submitted": return "/forms"
+    case "nock": return "/nock"
+    case "low_sessions": return "/students"
+    case "message": return null
+    default:
+      if (/ใบแจ้งหนี้|Credit|CC|ใบเสร็จ|ยอดเงิน/.test(n.title)) return "/billing"
+      if (/คาบ|คลาส|ช่วงเวลา/.test(n.title)) return "/calendar"
+      if (/นักเรียน/.test(n.title)) return "/students"
+      return null
   }
 }
 

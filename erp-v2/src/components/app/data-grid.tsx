@@ -434,7 +434,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
               const more = expanded?.(r)
               return (
                 <Fragment key={rowKey(r)}>
-                  <tr onClick={onRowClick && (() => onRowClick(r))} {...rowProps?.(r)} className={cn("group/row", ROW, hasMedia && "[&>td]:h-15", "[&>td]:whitespace-nowrap", !onRowClick && "cursor-default", more != null && "bg-primary/5 hover:bg-primary/5", rowClassName?.(r))}>
+                  <tr data-row-id={rowKey(r)} onClick={onRowClick && (() => onRowClick(r))} {...rowProps?.(r)} className={cn("group/row", ROW, hasMedia && "[&>td]:h-15", "[&>td]:whitespace-nowrap", !onRowClick && "cursor-default", more != null && "bg-primary/5 hover:bg-primary/5", rowClassName?.(r))}>
                     {cols.map((c, ci) => (
                       <td key={c.id} style={sticky(c) ? { left: left[c.id] ?? 0 } : undefined}
                         className={cn(textAlign(ci === cols.length - 1 && cols.length > 1 && c.alignWhenLast ? c.alignWhenLast : c.align), stickyCls(c, false), (fixed || live) && "overflow-hidden text-ellipsis", hoverCol === c.id && "bg-primary/5", rowActions && ci === cols.length - 1 && !sticky(c) && "relative", typeof c.className === "function" ? c.className(r) : c.className)}>

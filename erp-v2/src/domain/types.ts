@@ -1822,6 +1822,8 @@ export interface AppNotification {
   branchId?: ID
   /** also/only delivered to these specific staff regardless of role */
   staffIds?: ID[]
+  /** where clicking it goes (owner 2026-12-08) — e.g. /billing?open=<invoice id>; unset = the page its kind belongs to (see `notificationHref`) */
+  href?: string
 }
 
 // ---------- Parent-facing forms (Test / Trial) — server-side only, see src/server/form-store.ts ----------

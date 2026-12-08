@@ -2,6 +2,10 @@
 // value = its English. A missing key shows the Thai text; features-en.test.ts fails when a Thai text has no English here.
 
 export const FEATURE_EN: Record<string, string> = {
+  "คลิกแจ้งเตือน = ไปหน้าที่เกี่ยวข้อง (2026-12-08)": "Click a notification = go to what it is about (2026-12-08)",
+  "ทุกแจ้งเตือนมีลิงก์ (href) เปิดเรื่องนั้นตรงๆ เช่น ใบแจ้งหนี้ คาบในปฏิทิน แผงนักเรียน ส่วนแจ้งเตือนเก่าหรือประเภทอื่นไปหน้าตามประเภท (notificationHref) ข้อความทีมไม่มีที่ไป": "Every notification carries a link (href) that opens the thing itself, such as an invoice, a class in the calendar or a student panel. Older ones and other kinds go to the page of their kind (notificationHref). A team message has nowhere to go",
+  "แถวที่กดได้มีลูกศรท้ายแถว คลิกแล้วทำเครื่องหมายอ่านแล้วด้วย": "A clickable row has an arrow at its end, and clicking also marks it read",
+  "ปลายทางที่มี ?open หรือ ?hl ในลิงก์ แถวของเรื่องนั้นในตารางกลาง (DataTable data-row-id) กระพริบ 5 ครั้งแล้วเลื่อนมากลางจอ (FocusHighlight) ใช้ได้กับทุกลิงก์ ไม่เฉพาะแจ้งเตือน": "On arrival with ?open or ?hl in the link, that item's row in the shared table (DataTable data-row-id) flashes 5 times and scrolls to the middle (FocusHighlight) — for every link, not only notifications",
   "รายชื่อสาขา (2026-12-08)": "Branch list (2026-12-08)",
   "แบ่ง 2 ฝั่ง BKK ซ้าย / CBR ขวา (จอแคบเรียงบนลงล่าง) / แถว = โลโก้แบรนด์ (Nock / Li) + ชื่อ LIS・TL・ชื่อเต็ม (ชื่อเต็มตัวบางสีจาง) + ที่อยู่": "Two sides: BKK left / CBR right (stacked on a narrow screen) / a row = brand logo (Nock / Li) + the title LIS・TL・full name (the full name light and faded) + address",
   "บรรทัดล่างสุดคือไอคอนเล็กสีจาง 5 ช่อง ตำแหน่งตรงกันทุกแถว — วันเปิด/สัปดาห์ / ช่วงพิเศษ / นักเรียนที่เรียนอยู่ / พนักงาน (รวมครู/แอดมิน/MGR/AMGR) / คลาส/สัปดาห์ / Hover = คำอธิบาย + แยกตำแหน่งพนักงาน": "Last line: 5 small faded icons, aligned on every row — open days/week / special periods / students studying / staff (teachers/admins/MGR/AMGR) / classes/week / hover = the words + the staff split by role",
