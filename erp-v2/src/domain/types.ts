@@ -1527,6 +1527,10 @@ export interface CatalogRequestMeta {
   /** the grades of that class / course (owner 2026-11-19) — so the Lead panel can say Grade · Subject · Course; older messages look it up */
   grades?: string[]
   when: string
+  /** owner 2026-12-08: a package request carries several days / times at once (classId = the first) — `courseId` is the package chosen */
+  classIds?: ID[]
+  classNames?: string[]
+  whens?: string[]
 }
 
 /** an invoice sent to the parent: the text plus the invoice document attached (thumbnail → preview) — owner 2026-11-19 */

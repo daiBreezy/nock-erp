@@ -6,6 +6,21 @@ import type { Entry } from "./index"
  * counts as translated only when no Thai letter is left. Reports first, then the other pages.
  */
 export const GAPS: Record<string, Entry> = {
+  "ส่งจาก Catalog ·": { en: "Sent from Catalog ·", ja: "カタログから送信 ·" },
+  "ยังไม่ระบุวันเวลา — แอดมินหาเวลาที่สะดวกให้": { en: "No day or time chosen — the admin finds a time", ja: "曜日・時間は未指定 — スタッフが調整します" },
+  "📚 ส่งให้แอดมิน: {0}": { en: "📚 Sent to admin: {0}", ja: "📚 スタッフへ送信: {0}" },
+  "{0} แพ็กเกจ": { en: "{0} packages", ja: "{0} パッケージ" },
+  "1. เลือกแพ็กเกจ": { en: "1. Choose a package", ja: "1. パッケージを選ぶ" },
+  "2. เลือกวัน + เวลาที่สนใจ": { en: "2. Choose the days + times you like", ja: "2. ご希望の曜日・時間を選ぶ" },
+  "เลือกได้หลายช่อง": { en: "pick as many as you like", ja: "複数選べます" },
+  "ส่งให้แอดมิน": { en: "Send to admin", ja: "スタッフに送る" },
+  "ส่งให้แอดมิน · {0} ช่วงเวลา": { en: "Send to admin · {0} times", ja: "スタッフに送る · {0}件" },
+  "เลือกแพ็กเกจก่อนนะคะ": { en: "Please choose a package first", ja: "先にパッケージを選んでください" },
+  "เลือกวัน + เวลาอย่างน้อย 1 ช่องนะคะ": { en: "Please pick at least 1 day + time", ja: "曜日・時間を1つ以上選んでください" },
+  "ส่งให้แอดมินแล้ว — แอดมินจะติดต่อกลับในแชท": { en: "Sent to the admin — they will reply in the chat", ja: "スタッフに送りました — チャットでご連絡します" },
+  "ยังไม่มีรอบเรียน — ส่งให้แอดมินได้เลย แอดมินจะหาเวลาที่สะดวกให้": { en: "No class times yet — send it to the admin and they will find a time for you", ja: "まだ授業枠がありません — スタッフに送れば、ご都合の良い時間を探します" },
+  "ยังไม่ระบุวันเวลา": { en: "No day or time chosen", ja: "曜日・時間は未指定" },
+  "บันทึกไว้": { en: "Save", ja: "保存" },
   "พนักงาน": { en: "Staff", ja: "スタッフ" },
   "วันที่เปิดทำการต่อสัปดาห์": { en: "Open days per week", ja: "週の営業日数" },
   "นักเรียนที่กำลังเรียน": { en: "Students studying now", ja: "在籍中の生徒" },
@@ -384,4 +399,6 @@ export const GAPS: Record<string, Entry> = {
   "ออกใบเสร็จได้เฉพาะใบที่ยืนยันยอดเงินครบแล้ว": { en: "Receipts can only be issued for invoices whose payment is fully confirmed", ja: "領収書は入金が全額確認済みの請求書のみ発行できます" },
   "ส่งใบเสร็จ {0} ทาง LINE ไม่สำเร็จ — {1}": { en: "Could not send receipt {0} by LINE — {1}", ja: "領収書{0}をLINEで送信できませんでした — {1}" },
   "เพิ่มได้เฉพาะใบที่ยืนยันยอดเงินครบแล้ว": { en: "Only invoices whose payment is fully confirmed can be added", ja: "入金が全額確認済みの請求書のみ追加できます" },
+  "วันพฤหัสบดี": { en: "Thursday", ja: "木曜日" },
+  "ทุก {0}": { en: "Every {0}", ja: "毎週{0}" },
 }

@@ -250,6 +250,10 @@ export function buildSeed(now = new Date()): DB {
   const courses: Course[] = [
     course({ id: "co_math5", branchId: "br_thl", name: "คณิต ป.5 รายเดือน", kind: "single", subjects: ["คณิต"], grades: ["ป.5"], unit: "month", duration: 1 }),
     course({ id: "co_math4", branchId: "br_thl", name: "คณิต ป.4 รายเดือน", kind: "single", subjects: ["คณิต"], grades: ["ป.4"], unit: "month", duration: 1, courseFee: 300 }),
+    // owner 2026-12-08: the same subject + grade has more packages — the catalog groups them on ONE card (price from the branch chart)
+    ...[24, 48, 72, 96].map((h) => course({ id: `co_math4_h${h}`, branchId: "br_thl", name: `คณิต ป.4 ${h} ชม.`, kind: "single", subjects: ["คณิต"], grades: ["ป.4"], unit: "hour", duration: h })),
+    ...[24, 48, 72, 96].map((h) => course({ id: `co_math5_h${h}`, branchId: "br_thl", name: `คณิต ป.5 ${h} ชม.`, kind: "single", subjects: ["คณิต"], grades: ["ป.5"], unit: "hour", duration: h })),
+    course({ id: "co_math5_w8", branchId: "br_thl", name: "คณิต ป.5 8 สัปดาห์", kind: "single", subjects: ["คณิต"], grades: ["ป.5"], unit: "week", duration: 8 }),
     course({ id: "co_eng", branchId: "br_thl", name: "อังกฤษ ป.4–ม.1 รายเดือน", kind: "single", subjects: ["อังกฤษ"], grades: ["ป.4", "ป.5", "ป.6", "ม.1"], unit: "month", duration: 1, price: 4200, priceReason: "ราคาเดียวทุกระดับชั้น (คลาส Conversation รวมชั้น)" }),
     course({ id: "co_sci", branchId: "br_thl", name: "วิทย์ ม.ต้น 12 ชม.", kind: "single", subjects: ["วิทย์"], grades: ["ม.1", "ม.2", "ม.3"], unit: "hour", duration: 12, price: 3300, priceReason: "ราคาเดียว ม.ต้น" }),
     course({ id: "co_math_w4", branchId: "br_thl", name: "คณิต ป.5 เข้มข้น 4 สัปดาห์", kind: "single", subjects: ["คณิต"], grades: ["ป.5"], unit: "week", duration: 4, from: addDays(monday, 7), to: addDays(monday, 63) }),
@@ -327,6 +331,9 @@ export function buildSeed(now = new Date()): DB {
     // side by side, some for one hour only
     { ...k("cl_block_dai", "br_thl", "ครูได · ศ. 17:00", "คณิต", [], "u_dai", "rm_1", 5, "17:00", 120, ["stu_10", "stu_11", "stu_17", "stu_18"]),
       layout: "teacher" as const, subjects: ["คณิต", "วิทย์"], seats: { stu_11: { offset: 0, minutes: 60 }, stu_18: { offset: 60, minutes: 60 } } },
+    // owner 2026-12-08: more days for คณิต ป.5 so the catalog shows a real choice (some seats left, one full)
+    ...([["cl_math5_mon", "คณิต ป.5 (จ.)", "u_prae", "rm_2", 1, "17:30", ["stu_3"]], ["cl_math5_wed", "คณิต ป.5 (พ.)", "u_jo", "rm_1", 3, "16:00", []], ["cl_math5_thu", "คณิต ป.5 (พฤ.)", "u_jo", "rm_2", 4, "18:00", ["stu_1"]], ["cl_math5_sat2", "คณิต ป.5 (ส. เช้า)", "u_jo", "rm_3", 6, "10:00", []], ["cl_math5_sun", "คณิต ป.5 (อา.)", "u_prae", "rm_2", 0, "10:00", ["stu_10", "stu_11"]]] as [string, string, string, string, Weekday, string, string[]][])
+      .map(([id, name, t, r, d, st, ids]) => ({ ...k(id, "br_thl", name, "คณิต", ["ป.5"], t, r, d, st, 60, ids), courseId: "co_math5" })),
     k("cl_math5_pv", "br_thl", "คณิต ป.5 เดี่ยว", "คณิต", ["ป.5"], "u_dai", "rm_3", 4, "17:30", 60, [], [], "learning", "single"),
     k("cl_ari", "br_ari", "คณิต ป.2", "คณิต", ["ป.2"], "u_beam", "rm_a1", 5, "15:00", 90, ["stu_8"]),
     // multi-subject class (owner 2026-09-28): Math 15 min + Eng 30 min in one session, one summary — monthly bundle course

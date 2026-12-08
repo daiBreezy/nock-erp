@@ -13,6 +13,22 @@ export function CatalogRequestCard({ message }: { message: ChatMessage }) {
   const meta = message.meta as CatalogRequestMeta
   const classes = useStore((s) => s.classes)
   const closed = !!meta.classId && !classes.some((c) => c.id === meta.classId)
+  const courses = useStore((s) => s.courses)
+  // owner 2026-12-08: a package request = the package + every day / time the parent ticked
+  if (meta.classIds) {
+    const pkg = courses.find((c) => c.id === meta.courseId)?.name ?? meta.className
+    return (
+      <div className="flex justify-start">
+        <div className="flex max-w-lg items-start gap-2 rounded-2xl border bg-card py-2 pr-4 pl-2 text-sm shadow-sm">
+          <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-muted"><BookOpenIcon className="size-3.5" /></span>
+          <span className="min-w-0">
+            <span className="block"><span className="text-muted-foreground">ส่งจาก Catalog · </span><span className="font-medium">{pkg}</span></span>
+            {meta.classIds.length ? meta.classIds.map((id, i) => <span key={id} className="block text-xs text-muted-foreground">{meta.whens?.[i]} · {meta.classNames?.[i]}{classes.some((c) => c.id === id) ? "" : " · คลาสนี้ปิดไปแล้ว"}</span>) : <span className="block text-xs text-muted-foreground">ยังไม่ระบุวันเวลา — แอดมินหาเวลาที่สะดวกให้</span>}
+          </span>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="flex justify-start">
       <div className="flex max-w-lg items-center gap-2 rounded-full border bg-card py-1.5 pr-4 pl-2 text-sm shadow-sm">

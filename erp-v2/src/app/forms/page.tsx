@@ -121,6 +121,10 @@ export default function FormsPage() {
             <Tabs value={tab} onChange={setTab} options={[{ value: "forms", label: "ฟอร์ม", icon: FileTextIcon }, { value: "line", label: "LINE OA Preview", icon: MessageCircleIcon }, { value: "cards", label: "การ์ดในแชท", icon: LayoutTemplateIcon }, { value: "linemsg", label: "ข้อความ LINE ที่ระบบส่ง", icon: SendIcon }]} />
       {tab === "cards" || tab === "linemsg" ? <CardsPreview view={tab === "cards" ? "cards" : "line"} /> : tab === "line" ? <LinePreview /> : (
         <PreviewLayout onRestart={() => setReload((n) => n + 1)}
+          panel={{
+            title: <div className="min-w-0"><h2 className="text-base font-semibold">{FULL[f.key] ?? f.name}</h2><p className="truncate text-sm text-muted-foreground">{f.short}</p></div>,
+            footer: <p className="text-xs text-muted-foreground">เปิดดูทุกฟอร์มได้ทันที (โหมดตัวอย่าง — กดส่งได้ แต่ไม่มีข้อมูลไปจริง) · ดูว่าแต่ละฟอร์มถามอะไร และข้อมูลไปลงตรงไหนในระบบ</p>,
+          }}
           picker={<Segmented value={key} onChange={setKey} label="ฟอร์ม" options={FORMS.map((x) => ({ value: x.key, label: nm(x.name) }))} />}
           controls={<>
             <NativeSelect className="w-[4.5rem]" aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value as FormLang)} options={[{ value: "th", label: "TH" }, { value: "en", label: "EN" }, { value: "ja", label: "JP" }]} />
@@ -130,16 +134,14 @@ export default function FormsPage() {
           </>}
           phone={<iframe key={`${url}-${reload}`} src={url} title={nm(f.name)} className="h-full w-full rounded-[1.9rem] bg-white" />}
           info={<>
-            <div><h2 className="text-base font-semibold">{FULL[f.key] ?? f.name}</h2><p className="text-sm text-muted-foreground">{f.short}</p></div>
-            <p className="text-xs text-muted-foreground">เปิดดูทุกฟอร์มได้ทันที (โหมดตัวอย่าง — กดส่งได้ แต่ไม่มีข้อมูลไปจริง) · ดูว่าแต่ละฟอร์มถามอะไร และข้อมูลไปลงตรงไหนในระบบ</p>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-4">
               <Info icon={UserRoundIcon} title="ใครกรอก">{f.who}</Info>
               <Info icon={SendIcon} title="ส่งยังไง">{f.how}</Info>
             </div>
             <div className="space-y-3">
               <p className="text-sm font-semibold">ถามอะไรบ้าง <span className="font-normal text-muted-foreground">(* = ต้องกรอก)</span></p>
               {f.steps.map((s) => (
-                <div key={s.title} className="rounded-2xl border p-3">
+                <div key={s.title} className="border-t pt-3">
                   <p className="mb-1.5 text-sm font-medium">{s.title}</p>
                   <ul className="list-disc space-y-1 pl-5 text-sm">{s.fields.map((x) => <li key={x}>{x}</li>)}</ul>
                 </div>
@@ -163,7 +165,7 @@ export default function FormsPage() {
 function SourceListCard({ branch }: { branch: Branch }) {
   const { b, setB, dirty, reset, save } = useBranchDraft(branch, ["sourceOptions"])
   return (
-    <div className="space-y-2 rounded-2xl border p-3">
+    <div className="space-y-2 border-t pt-4">
       <p className="text-sm font-medium">{tx("ช่องทางที่รู้จักเรา")} · {nm(branch.name)}</p>
       <p className="text-xs text-muted-foreground">{tx("รายการให้ผู้ปกครองเลือกในช่อง \"รู้จักเราจากช่องทางไหน\" — แต่ละสาขามีของตัวเอง · ว่าง = ฟอร์มใช้ 7 ช่องทางมาตรฐาน · บันทึกแล้วกดเริ่มใหม่ที่ตัวอย่างเพื่อดู")}</p>
       <StringList values={b.sourceOptions ?? []} onChange={(sourceOptions) => setB({ ...b, sourceOptions })} placeholder={tx("เช่น ป้ายหน้าโรงเรียน")} addLabel={tx("เพิ่มช่องทาง")} />
@@ -174,7 +176,7 @@ function SourceListCard({ branch }: { branch: Branch }) {
 
 function Info({ icon: Icon, title, children }: { icon: typeof UserRoundIcon; title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl bg-muted/50 p-3">
+    <div>
       <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Icon className="size-3.5" />{title}</p>
       <p className="text-sm">{children}</p>
     </div>

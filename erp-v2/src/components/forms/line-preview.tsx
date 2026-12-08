@@ -44,6 +44,10 @@ export function LinePreview() {
   const i = INFO[who]
   return (
     <PreviewLayout onRestart={() => setRun((n) => n + 1)}
+      panel={{
+        title: <div className="min-w-0"><h2 className="text-base font-semibold">LINE OA Preview</h2><p className="truncate text-sm text-muted-foreground">{who === "driver" ? "คนขับ" : who === "paid" ? "ผู้ปกครอง · จ่ายแล้ว" : "ผู้ปกครอง · ยังไม่จ่าย"}</p></div>,
+        footer: <p className="text-xs text-muted-foreground">{who === "driver" ? "ลองกดเล่นได้เลย (ไม่ส่งข้อมูลจริง) · กด เริ่มใหม่ เพื่อกลับไปเริ่มต้น" : "ลองกดเล่นได้เลย — ใช้ครอบครัวตัวอย่าง · กด เริ่มใหม่ เพื่อกลับไปเริ่มต้น"}</p>,
+      }}
       picker={<Segmented<Who> value={who} onChange={setWho} label="มุมมอง LINE OA" options={[
         { value: "unpaid", label: "ผู้ปกครอง · ยังไม่จ่าย", icon: LockIcon },
         { value: "paid", label: "ผู้ปกครอง · จ่ายแล้ว", icon: LockOpenIcon },
@@ -51,13 +55,12 @@ export function LinePreview() {
       ]} />}
       phone={who === "driver" ? <div key={run} className="relative h-full overflow-hidden rounded-[1.9rem] bg-white [transform:translateZ(0)]"><div className="h-full overflow-y-auto"><DriverApp token="preview" demo /></div></div> : <ParentPhone key={`${who}-${run}`} paid={who === "paid"} />}
       info={<>
-        <div className="rounded-2xl bg-muted/50 p-3"><p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><UserRoundIcon className="size-3.5" />ใครใช้</p><p className="text-sm">{i.who}</p></div>
+        <div><p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><UserRoundIcon className="size-3.5" />ใครใช้</p><p className="text-sm">{i.who}</p></div>
         <div className="space-y-2">
           <p className="text-sm font-semibold">เห็นอะไรบ้าง</p>
           <ul className="list-disc space-y-1 pl-5 text-sm">{i.sees.map((x) => <li key={x}>{x}</li>)}</ul>
         </div>
         <p className="flex items-center gap-1 text-xs text-muted-foreground"><ArrowRightIcon className="size-3" />{i.how}</p>
-        <p className="text-xs text-muted-foreground">{who === "driver" ? "ลองกดเล่นได้เลย (ไม่ส่งข้อมูลจริง) · กด เริ่มใหม่ เพื่อกลับไปเริ่มต้น" : "ลองกดเล่นได้เลย — ใช้ครอบครัวตัวอย่าง · กด เริ่มใหม่ เพื่อกลับไปเริ่มต้น"}</p>
       </>} />
   )
 }

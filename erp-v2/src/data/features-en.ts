@@ -1211,6 +1211,14 @@ export const FEATURE_EN: Record<string, string> = {
   "การ์ด LINE ในข้อมูลสาขายังไม่ดึงสถานะ OA กลางจาก /api/line/status": "The LINE card in branch info does not read the central OA status from /api/line/status yet",
   "คอลัมน์ สาขา ตามสิทธิ์ ยังไม่ทำที่ บุคลากร / ครอบครัว / รถ / Nock": "Branch column by access is not yet done for staff / families / buses / Nock",
   "ตั้งค่าสาขา & ตาราง (ธ.ค.)": "Branch settings & tables (Dec)",
+  "การ์ดคอร์สรวมกลุ่มตามรูปแบบ วิชา ระดับชั้น (1 คอร์สจริง = 1 แพ็กเกจ) ไม่แสดงราคา": "Course cards are grouped by format, subject and grade (1 real course = 1 package), no prices shown",
+  "เข้าไปในคอร์สแล้วเลือกแพ็กเกจก่อน แล้วติ๊กเลือกวัน-เวลาที่สนใจได้หลายช่วง (ช่วงที่เต็มมีป้ายเต็ม)": "Open a course, pick a package first, then tick several days and times (a full slot carries a Full tag)",
+  "ปุ่มหลัก ส่งให้แอดมิน ส่งทีเดียวเป็นการ์ดคำขอเดียวเข้า Inbox + สร้างลีดให้ ปุ่มรอง Bookmark เก็บไว้ในคลังผู้ปกครอง": "Primary button Send to admin sends one request card to the Inbox + creates the lead, the secondary Bookmark button keeps the course in the parent's library",
+  "ส่งแล้วส่งเพิ่มได้ ปุ่มส่งแล้ว N บนหัวคอร์สกดดูว่าเคยส่งแพ็กเกจไหน วันไหนไปแล้ว": "You can send more after sending, the Sent N button at the top of the course shows which packages and days were already sent",
+  "หน้ารายละเอียดไม่มีแถบเมนูล่าง แถบปุ่มส่งให้แอดมินอยู่ตำแหน่งเดียวกับแถบเมนู": "The detail page has no bottom tab bar, the Send to admin bar takes the tab bar's place",
+  "แท็บฟอร์มและ LINE OA Preview แบ่งสองฝั่ง ลากเส้นกลางย่อ-ขยายได้ ไม่ใช้การ์ดซ้อน ส่วนหัวและท้ายแผงอยู่กับที่": "The Form and LINE OA Preview tabs split into two sides, drag the middle line to resize, no nested cards, the panel header and footer stay put",
+  "Course Catalog สำหรับผู้ปกครอง เลือกแพ็กเกจแล้วเลือกวัน-เวลาหลายช่วง ส่งให้แอดมิน": "Parent Course Catalog: pick a package, pick several days and times, send to admin",
+  "คลิกแจ้งเตือนแล้วเด้งไปเรื่องนั้น และแถวในตารางกระพริบ 5 ครั้ง": "Click a notification to jump to that item, and its table row blinks 5 times",
 }
 
 /** the text in the chosen UI language (Thai is the source; English and Japanese show the English) */

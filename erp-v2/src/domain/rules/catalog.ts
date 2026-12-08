@@ -1,4 +1,4 @@
-import type { CatalogCourse, Course, EnrollClassOffer, ID, Klass, PriceUnit } from "../types"
+import type { CatalogCourse, ClassType, Course, EnrollClassOffer, ID, Klass, PriceUnit } from "../types"
 import { enrollClassOffers } from "./forms"
 
 // Course catalog (owner 2026-10-22): the admin sends it (or the parent opens it from the LINE Rich Menu); the parent
@@ -35,6 +35,7 @@ const UNIT_LABEL: Record<PriceUnit, (n: number) => string> = { hour: (n) => `${n
 export const priceLabel = (c: Pick<CatalogCourse, "price" | "unit" | "duration">) => `เริ่มต้น ${c.price.toLocaleString("en-US")} บาท / ${UNIT_LABEL[c.unit](c.duration)}`
 
 export const DAY = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."]
+export const DAY_FULL = ["วันอาทิตย์", "วันจันทร์", "วันอังคาร", "วันพุธ", "วันพฤหัสบดี", "วันศุกร์", "วันเสาร์"]
 export const endTime = (start: string, minutes: number) => { const m = Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5)) + minutes; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}` }
 /** "ทุก ส. 10:00–11:30" */
 export const classWhen = (k: Pick<EnrollClassOffer, "weekday" | "start" | "minutes">) => `ทุก ${DAY[k.weekday]} ${k.start}–${endTime(k.start, k.minutes)}`
@@ -42,6 +43,40 @@ export const classWhen = (k: Pick<EnrollClassOffer, "weekday" | "start" | "minut
 /** the line that lands in the admin's chat when the parent taps a button */
 export function requestText(action: "interest" | "trial", k: Pick<EnrollClassOffer, "name" | "weekday" | "start" | "minutes">, course?: Pick<CatalogCourse, "name">) {
   return `${action === "trial" ? "📅 ขอนัดทดลองเรียน" : "📚 สนใจคลาสนี้"}: ${k.name} · ${classWhen(k)}${course ? ` (${course.name})` : ""}`
+}
+
+/** owner 2026-12-08: the catalog shows ONE card per subject + grade + type — its packages (monthly, 24 / 48 / 72 / 96 hours …) are the real courses behind it */
+export interface CatalogGroup {
+  /** the first package's id — also what ♥/🔖 is kept under */
+  id: ID
+  subjects: string[]
+  grades: string[]
+  format: ClassType
+  image?: string
+  /** the real courses, monthly first, then weeks / sessions / hours by size */
+  packages: CatalogCourse[]
+  classIds: ID[]
+}
+
+const UNIT_ORDER: Record<PriceUnit, number> = { month: 0, week: 1, session: 2, hour: 3 }
+
+export function groupCatalog(courses: CatalogCourse[]): CatalogGroup[] {
+  const map = new Map<string, CatalogGroup>()
+  for (const c of courses) {
+    const key = `${c.format}|${[...c.subjects].sort().join(",")}|${[...c.grades].sort().join(",")}`
+    const g = map.get(key)
+    if (g) { g.packages.push(c); g.classIds = [...new Set([...g.classIds, ...c.classIds])]; g.image ??= c.image }
+    else map.set(key, { id: c.id, subjects: c.subjects, grades: c.grades, format: c.format, image: c.image, packages: [c], classIds: [...c.classIds] })
+  }
+  return [...map.values()].map((g) => ({ ...g, packages: [...g.packages].sort((a, b) => UNIT_ORDER[a.unit] - UNIT_ORDER[b.unit] || a.duration - b.duration) }))
+}
+
+/** "ป.4" · "ป.4–ม.1" — the grades of a card on one short line */
+export const gradesLabel = (grades: string[]) => (grades.length > 2 ? `${grades[0]}–${grades[grades.length - 1]}` : grades.join(", "))
+
+/** the line that lands in the admin's chat when the parent sends a package + the days / times she likes */
+export function packageRequestText(course: Pick<CatalogCourse, "name">, slots: Pick<EnrollClassOffer, "name" | "weekday" | "start" | "minutes">[]) {
+  return [`📚 ส่งให้แอดมิน: ${course.name}`, ...slots.map((k) => `• ${classWhen(k)} · ${k.name}`)].join("\n")
 }
 
 /** one thing a parent tapped "interested" on in the catalog — what the Lead panel keeps (owner 2026-11-19) */
@@ -70,8 +105,15 @@ export function catalogInterests(
   lookup: { classes: ReadonlyArray<{ id: string; grades: string[]; courseId: string | null }>; courses: ReadonlyArray<{ id: string; name: string; grades: string[] }> },
 ): CatalogInterest[] {
   const out = new Map<string, CatalogInterest>()
-  for (const m of [...messages].sort((a, b) => a.at.localeCompare(b.at))) {
-    const meta = m.meta as { formKind?: string; action?: "interest" | "trial"; classId?: string; courseId?: string; className?: string; subjects?: string[]; grades?: string[]; when?: string } | undefined
+  type Meta = { formKind?: string; action?: "interest" | "trial"; classId?: string; courseId?: string; className?: string; subjects?: string[]; grades?: string[]; when?: string; classIds?: string[]; classNames?: string[]; whens?: string[] }
+  // one message can carry several days / times (package request, owner 2026-12-08) — each one is its own line, under the package chosen
+  const flat = [...messages].flatMap((m) => {
+    const meta = m.meta as Meta | undefined
+    if (meta?.formKind !== "catalog_request" || !meta.classIds?.length) return [m]
+    return meta.classIds.map((classId, i) => ({ ...m, meta: { ...meta, classIds: undefined, classId, className: meta.classNames?.[i] ?? meta.className, when: meta.whens?.[i] ?? meta.when } }))
+  })
+  for (const m of flat.sort((a, b) => a.at.localeCompare(b.at))) {
+    const meta = m.meta as Meta | undefined
     if (meta?.formKind !== "catalog_request") continue
     const k = lookup.classes.find((c) => c.id === meta.classId)
     const course = lookup.courses.find((c) => c.id === (meta.courseId || k?.courseId))

@@ -223,11 +223,14 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
             </div>
           ) : catalogOpen ? (
             <div className="flex items-center gap-1.5">
-              <Button variant="ghost" size="icon-md" type="button" aria-label={t.back} onClick={catalogOpen.back} className="-ml-1.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon className="size-5" /></Button>
-              <p className="min-w-0 flex-1 truncate text-lg font-semibold">{family}</p>
+              <Button variant="ghost" size="icon-lg" type="button" aria-label={t.back} onClick={catalogOpen.back} className="-ml-2.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon className="size-5" /></Button>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-lg font-semibold">{family}</p>
+                <p className="truncate text-xs leading-4 text-muted-foreground">{brand === "liclass" ? "Liclass" : "NockAcademy"} · {child?.branchName}</p>
+              </div>
             </div>
           ) : <p className="truncate text-lg font-semibold">{family}</p>}
-          <p className={cn("truncate text-xs leading-4 text-muted-foreground", (summaryKid || catalogOpen) && "pl-8.5")}>{brand === "liclass" ? "Liclass" : "NockAcademy"} · {child?.branchName}</p>
+          {!catalogOpen && <p className={cn("truncate text-xs leading-4 text-muted-foreground", summaryKid && "pl-8.5")}>{brand === "liclass" ? "Liclass" : "NockAcademy"} · {child?.branchName}</p>}
         </div>
         {/* the bar that stays: small name (slides in as you scroll) + the child tabs. No tabs → the bar just hangs under the header */}
         <div className={cn("flex items-center gap-2 border-b bg-background/95 px-4 backdrop-blur", !barBody && "pointer-events-none absolute inset-x-0 top-full py-2.5 group-data-[stuck=true]:pointer-events-auto")} style={!barBody ? { opacity: "var(--p)" } : undefined}>
@@ -244,7 +247,7 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
       {/* owner 2026-12-08: a Special Period is a slim announcement bar under the header — tap it for the details in a popup */}
       {paid && !csId && !summaryKid && !catalogOpen && <PeriodBar periods={(childId ? child?.periods : view.periods) ?? []} kids={view.children} t={t} lang={lang} today={today} nick={nick} />}
 
-      <main className={cn("flex-1 space-y-4 p-3", framed ? "pb-3" : "pb-24")}>
+      <main className={cn("flex-1 space-y-4 p-3", catalogOpen ? "flex flex-col pb-0" : framed ? "pb-3" : "pb-24")}>
         {/* owner 2026-10-19: a family on the bus without a home pin is asked for it, wherever they are in the app */}
         {paid && usesBus && !view.home && !(cur === "request" && ask === "home") && (
           <Button variant="row" size="inline" type="button" onClick={() => { setAsk("home"); setTab("request") }} className="flex w-full items-center gap-3 rounded-lg bg-warning-soft/60 p-3 text-left text-sm text-warning-ink ring-1 ring-warning/30">
@@ -259,13 +262,14 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
           : <RequestTab paid={paid} key={`${child.id}|${ask ?? ""}`} lang={lang} setLang={setLang} updatedAt={view.generatedAt} view={view} child={child} t={t} today={today} onRequest={onRequest} requests={requests} initial={ask} onDetail={(b) => setCatalogBack(b ? { back: b } : null)} />}
       </main>
 
-      <nav className={cn("z-10 mx-auto flex w-full max-w-lg border-t bg-background/95 backdrop-blur", framed ? "sticky bottom-0" : "fixed inset-x-0 bottom-0")}>
+      {/* owner 2026-12-08: a page you dug into carries its own CTA at the bottom — no tab bar under it */}
+      {!catalogOpen && <nav className={cn("z-10 mx-auto flex w-full max-w-lg border-t bg-background/95 backdrop-blur", framed ? "sticky bottom-0" : "fixed inset-x-0 bottom-0")}>
         {tabs.map((x) => (
           <Button variant="ghost" size="inline" key={x.key} type="button" onClick={() => { setTab(x.key); setCsId(null) }} className={cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-2xs", cur === x.key ? "font-medium text-primary" : "text-muted-foreground")}>
             <x.icon className="size-5" />{x.label}
           </Button>
         ))}
-      </nav>
+      </nav>}
     </div>
   )
 }
@@ -913,6 +917,6 @@ function RequestTab({ paid, setLang, updatedAt, view, child, t, lang, today, onR
 }
 
 function Catalog({ token, preview, onDetail }: { token: string; preview?: CatalogToken; onDetail: (back: (() => void) | null) => void }) {
-  return <div className="-mx-3 -mt-4"><CatalogApp embedded token={token} preview={preview} onDetail={onDetail} /></div>
+  return <div className="-mx-3 -mt-4 flex flex-1 flex-col"><CatalogApp embedded token={token} preview={preview} onDetail={onDetail} /></div>
 }
 

@@ -1,11 +1,11 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { ArrowLeftIcon, CalendarCheckIcon, CheckIcon, HeartIcon, LoaderCircleIcon, XCircleIcon } from "lucide-react"
+import { ArrowLeftIcon, BookmarkIcon, CheckIcon, LoaderCircleIcon, SendIcon, XCircleIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
-import { DAY, endTime, filterCatalog } from "@/domain/rules/catalog"
-import type { CatalogCourse, CatalogToken, EnrollClassOffer, ID } from "@/domain/types"
+import { DAY_FULL, endTime, filterCatalog, gradesLabel, groupCatalog, type CatalogGroup } from "@/domain/rules/catalog"
+import type { CatalogCourse, CatalogToken, EnrollClassOffer, ID, PriceUnit } from "@/domain/types"
 import { tx, useUiLang } from "@/lib/i18n"
 import { subjectColor } from "@/components/app/subject-color"
 import { cn } from "@/lib/utils"
@@ -13,8 +13,9 @@ import { Empty } from "@/components/app/empty"
 
 /**
  * The course catalog a parent opens from LINE (owner 2026-10-22) — the admin sends it, or it sits on the Rich Menu.
- * Filter by grade / subject → each course's starting price and its classes (day, time, teacher, seats left).
- * "สนใจ" / "ทดลองเรียน" land as a card in the admin's chat; "สมัคร" opens the enroll form offering that class.
+ * Filter by grade / subject → one card per subject + grade, with its packages (the real courses: monthly, 24 / 48 / 72 / 96 hours …).
+ * owner 2026-12-08: the parent picks a package, then the days / times she likes (several), then "ส่งให้แอดมิน" — one card in the admin's chat.
+ * She can send again with another package; what was already sent is shown. No prices here. 🔖 keeps the card in her own shelf (also done by sending).
  */
 export function CatalogApp({ token, preview, embedded, onDetail }: { token: string; preview?: CatalogToken
   /** inside the parent app: called with a back function while a course is open (null when the list shows) — the PARENT APP's header then carries the back arrow, like the course summary (owner 2026-11-09) */
@@ -28,11 +29,11 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
   const [me, setMe] = useState<{ userId: string; displayName: string } | null>(null)
   const [grade, setGrade] = useState("")
   const [subject, setSubject] = useState("")
-  const [sent, setSent] = useState<Record<string, "interest" | "trial">>({})
-  const [busy, setBusy] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   const [note, setNote] = useState("")
   // owner 2026-11-06: tap a cover card to open the course; ♥ keeps favourites on this phone
   const [openId, setOpenId] = useState<ID | null>(null)
+  const [sentOpen, setSentOpen] = useState<ID | null>(null) // the "already sent" list of this course is unfolded
   useEffect(() => {
     onDetail?.(openId ? () => setOpenId(null) : null)
     return () => onDetail?.(null)
@@ -41,6 +42,12 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
   // this component only renders in the browser (dynamic, ssr: false) so localStorage is safe to read up front
   const [favs, setFavs] = useState<ID[]>(() => { try { return JSON.parse(localStorage.getItem("nockerp-catalog-fav") ?? "[]") } catch { return [] } })
   const [onlyFav, setOnlyFav] = useState(false)
+  // what this phone already sent, per card: the package + the days / times (kept on the phone, like 🔖)
+  type Sent = { courseId: ID; classIds: ID[]; at: string }
+  const [sent, setSent] = useState<Record<ID, Sent[]>>(() => { try { return JSON.parse(localStorage.getItem("nockerp-catalog-sent") ?? "{}") } catch { return {} } })
+  const [pkgId, setPkgId] = useState<ID | null>(null)
+  const [picked, setPicked] = useState<ID[]>([])
+  useEffect(() => { setPkgId(null); setPicked([]) }, [openId]) // eslint-disable-line react-hooks/set-state-in-effect
   const toggleFav = (id: ID) => setFavs((cur) => { const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]; try { localStorage.setItem("nockerp-catalog-fav", JSON.stringify(next)) } catch { /* ignore */ } return next })
 
   useEffect(() => {
@@ -64,96 +71,164 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
     return () => { dead = true }
   }, [token, preview])
 
-  const courses = useMemo(() => (t ? filterCatalog(t.courses, { grade, subject }).filter((c) => !onlyFav || favs.includes(c.id)) : []), [t, grade, subject, onlyFav, favs])
+  const groups = useMemo(() => (t ? groupCatalog(filterCatalog(t.courses, { grade, subject })).filter((g) => !onlyFav || favs.includes(g.id)) : []), [t, grade, subject, onlyFav, favs])
   if (failed) return <Center><XCircleIcon className="size-10 text-muted-foreground" /><p className="font-medium">{tx("ลิงก์นี้ไม่ถูกต้อง")}</p></Center>
   if (!t) return <Center><LoaderCircleIcon className="size-6 animate-spin text-muted-foreground" /></Center>
   const subjectName = (s: string) => (lang !== "th" && t.subjectNames?.[s]?.[lang]) || tx(s)
-  // the rules' Thai labels (priceLabel / classWhen), built from translated pieces so EN / JP read whole
-  const price = (c: CatalogCourse) => tx("เริ่มต้น {0} บาท / {1}", [c.price.toLocaleString("en-US"), c.unit === "month" ? tx("เดือน") : tx(c.unit === "hour" ? "{0} ชม." : c.unit === "session" ? "{0} คาบ" : "{0} สัปดาห์", [c.duration])])
-  const when = (k: EnrollClassOffer) => tx("ทุก {0} {1}–{2}", [tx(DAY[k.weekday]), k.start, endTime(k.start, k.minutes)])
+  const when = (k: EnrollClassOffer) => tx("ทุก {0} {1}–{2}", [tx(DAY_FULL[k.weekday]), k.start, endTime(k.start, k.minutes)])
   const classOf = (id: ID) => t.classes.find((k) => k.id === id)
+  const title = (g: CatalogGroup) => `${g.subjects.map(subjectName).join(" + ")} ${gradesLabel(g.grades)}`
+  const meta = (g: CatalogGroup) => g.format === "single" ? tx("เรียนเดี่ยว") : tx("เรียนกลุ่ม")
+  // a package's label: "1 เดือน" · "24 ชม." · "4 สัปดาห์" · "12 คาบ"
+  const pkgLabel = (c: Pick<CatalogCourse, "unit" | "duration">) => c.unit === "month" ? tx("{0} เดือน", [c.duration]) : tx(c.unit === "hour" ? "{0} ชม." : c.unit === "session" ? "{0} คาบ" : "{0} สัปดาห์", [c.duration])
+  const UNIT_TITLE: Record<PriceUnit, string> = { month: "รายเดือน", hour: "รายชั่วโมง", week: "รายสัปดาห์", session: "รายคาบ" }
+  const packagesLine = (g: CatalogGroup) => tx("{0} แพ็กเกจ", [g.packages.length]) + " · " + [...new Set(g.packages.map((c) => tx(UNIT_TITLE[c.unit])))].join(" / ")
 
-  const ask = async (action: "interest" | "trial" | "enroll", courseId: ID, k?: EnrollClassOffer) => {
-    const key = `${courseId}|${k?.id ?? ""}`
+  const keepSent = (next: Record<ID, Sent[]>) => { setSent(next); try { localStorage.setItem("nockerp-catalog-sent", JSON.stringify(next)) } catch { /* ignore */ } }
+  const send = async (g: CatalogGroup) => {
+    if (!pkgId) { setNote(tx("เลือกแพ็กเกจก่อนนะคะ")); return }
+    const hasClasses = g.classIds.some((id) => classOf(id))
+    if (hasClasses && !picked.length) { setNote(tx("เลือกวัน + เวลาอย่างน้อย 1 ช่องนะคะ")); return }
     setNote("")
-    if (preview) { if (action === "enroll") setNote(tx("ตัวอย่าง: จะเปิดใบสมัครของคลาสนี้")); else setSent((x) => ({ ...x, [key]: action })); return }
-    if (action !== "enroll" && !me) { setNote(tx("เปิดลิงก์นี้ใน LINE เพื่อส่งถึงแอดมินค่ะ")); return }
-    setBusy(key + action)
-    const r = await fetch("/api/catalog/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, action, courseId, classId: k?.id, lineUserId: me?.userId, displayName: me?.displayName }) }).then((x) => x.json()).catch(() => ({ ok: false }))
-    setBusy(null)
-    if (!r.ok) { setNote(r.error && r.error !== "line" ? r.error : tx("ส่งไม่สำเร็จ ลองอีกครั้งค่ะ")); return }
-    if (action === "enroll") window.location.assign(r.url)
-    else setSent((x) => ({ ...x, [key]: action }))
+    if (!preview) {
+      if (!me) { setNote(tx("เปิดลิงก์นี้ใน LINE เพื่อส่งถึงแอดมินค่ะ")); return }
+      setBusy(true)
+      const r = await fetch("/api/catalog/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, action: "request", courseId: pkgId, classIds: picked, lineUserId: me.userId, displayName: me.displayName }) }).then((x) => x.json()).catch(() => ({ ok: false }))
+      setBusy(false)
+      if (!r.ok) { setNote(r.error && r.error !== "line" ? r.error : tx("ส่งไม่สำเร็จ ลองอีกครั้งค่ะ")); return }
+    }
+    keepSent({ ...sent, [g.id]: [...(sent[g.id] ?? []), { courseId: pkgId, classIds: picked, at: new Date().toISOString() }] })
+    if (!favs.includes(g.id)) toggleFav(g.id) // the system keeps the card in her shelf by itself
+    setPicked([])
+    setNote(tx("ส่งให้แอดมินแล้ว — แอดมินจะติดต่อกลับในแชท"))
   }
 
-  const open = openId ? t.courses.find((c) => c.id === openId) : undefined
-  const meta = (c: CatalogCourse) => `${c.grades.join(", ")} · ${c.format === "single" ? tx("เรียนเดี่ยว") : tx("เรียนกลุ่ม")}`
+  const open = openId ? groupCatalog(t.courses).find((g) => g.id === openId) : undefined
   // the cover: the course picture, else the subject's colour with its name big (owner 2026-11-06: "Card Course ให้แสดงเป็นรูป")
-  const cover = (c: CatalogCourse, className?: string) => {
-    const sc = subjectColor(c.subjects[0] ?? "")
+  const cover = (g: Pick<CatalogGroup, "image" | "subjects">, className?: string) => {
+    const sc = subjectColor(g.subjects[0] ?? "")
     // eslint-disable-next-line @next/next/no-img-element -- catalog pictures are data / remote URLs
-    return c.image ? <img src={c.image} alt={c.name} className={cn("w-full object-cover", className)} /> : (
+    return g.image ? <img src={g.image} alt={g.subjects.join(" + ")} className={cn("w-full object-cover", className)} /> : (
       <div className={cn("grid w-full place-items-center px-3 text-center", sc.chip, className)}>
-        <span className="line-clamp-2 text-xl font-bold break-words">{c.subjects.map(subjectName).join(" + ")}</span>
+        <span className="line-clamp-2 text-xl font-bold break-words">{g.subjects.map(subjectName).join(" + ")}</span>
       </div>
     )
   }
   const fav = (id: ID, className?: string) => (
-    <Button variant="ghost" size="inline" type="button" aria-pressed={favs.includes(id)} aria-label={tx("สนใจ")} onClick={(e) => { e.stopPropagation(); toggleFav(id) }}
+    <Button variant="ghost" size="inline" type="button" aria-pressed={favs.includes(id)} aria-label={tx("บันทึกไว้")} onClick={(e) => { e.stopPropagation(); toggleFav(id) }}
       className={cn("grid size-8 place-items-center rounded-full bg-background/90 shadow-sm", className)}>
-      <HeartIcon className={cn("size-4", favs.includes(id) ? "fill-primary text-primary" : "text-muted-foreground")} />
+      <BookmarkIcon className={cn("size-4", favs.includes(id) ? "fill-primary text-primary" : "text-muted-foreground")} />
     </Button>
   )
 
   return (
-    <main className={cn("mx-auto max-w-md bg-background", embedded ? "pb-4" : "min-h-dvh pb-10")}>
-      {open ? (
-        <div className="space-y-4 px-4 pt-4">
-          {!(embedded && onDetail) && <Button variant="link" size="inline" type="button" onClick={() => setOpenId(null)} className="flex items-center gap-1 text-sm text-muted-foreground"><ArrowLeftIcon className="size-4" />{tx("กลับ")}</Button>}
-          <div className="relative overflow-hidden rounded-2xl">
-            {cover(open, "aspect-[16/9]")}
-            {fav(open.id, "absolute top-2 right-2")}
-          </div>
-          <div className="space-y-1">
-            <h2 className="text-lg font-semibold leading-snug break-words">{open.name}</h2>
-            <p className="text-xs text-muted-foreground">{meta(open)}</p>
-            <p className="text-sm font-medium">{price(open)}</p>
-          </div>
-          {note && <p className="rounded-2xl bg-warning-soft/60 px-3 py-2 text-sm text-warning-ink">{note}</p>}
-          <div className="divide-y overflow-hidden rounded-2xl border bg-card">
-            {(() => {
-              const classes = open.classIds.map(classOf).filter((k): k is EnrollClassOffer => !!k).filter((k) => !grade || k.grades.includes(grade))
-              return classes.length ? classes.map((k) => {
-                const key = `${open.id}|${k.id}`, done = sent[key], full = k.seatsLeft <= 0
-                return (
-                  <div key={k.id} className="space-y-2 px-3 py-3">
-                    <div className="flex items-start gap-2 text-sm">
-                      <CalendarCheckIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                      <span className="min-w-0 flex-1"><span className="block font-medium">{when(k)}</span><span className="block text-xs break-words text-muted-foreground">{k.name}{k.teacher && ` · ${tx("ครู")}${lang === "th" ? "" : " "}${k.teacher.replace(/^ครู/, "")}`}</span></span>
-                      <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs", full ? "bg-muted text-muted-foreground" : "bg-success-soft text-success-ink")}>{full ? tx("เต็ม") : tx("เหลือ {0} ที่", [k.seatsLeft])}</span>
-                    </div>
-                    {done ? (
-                      <p className="flex items-center gap-1.5 text-xs text-success"><CheckIcon className="size-3.5" />{done === "trial" ? tx("ส่งคำขอทดลองเรียนแล้ว — แอดมินจะติดต่อกลับในแชท") : tx("ส่งถึงแอดมินแล้ว — แอดมินจะติดต่อกลับในแชท")}</p>
-                    ) : (
-                      <div className="grid grid-cols-3 gap-1.5">
-                        <Button size="sm" variant="outline" disabled={!!busy} onClick={() => ask("interest", open.id, k)}><HeartIcon /> {tx("สนใจ")}</Button>
-                        <Button size="sm" variant="outline" disabled={!!busy || full} onClick={() => ask("trial", open.id, k)}>{tx("ทดลองเรียน")}</Button>
-                        <Button size="sm" disabled={!!busy || full} onClick={() => ask("enroll", open.id, k)}>{busy === key + "enroll" ? <LoaderCircleIcon className="animate-spin" /> : null}{tx("สมัครเรียน")}</Button>
-                      </div>
-                    )}
+    <main className={cn("mx-auto max-w-md bg-background", embedded ? "flex min-h-full flex-1 flex-col pb-0" : "min-h-dvh pb-10")}>
+      {open ? (() => {
+        const classes = open.classIds.map(classOf).filter((k): k is EnrollClassOffer => !!k).filter((k) => !grade || k.grades.includes(grade))
+        const history = sent[open.id] ?? []
+        const sentCourses = new Set(history.map((h) => h.courseId))
+        const sentSlots = new Set(history.filter((h) => h.courseId === pkgId).flatMap((h) => h.classIds))
+        const units = [...new Set(open.packages.map((c) => c.unit))]
+        const chosen = open.packages.find((c) => c.id === pkgId)
+        return (
+          <div className={cn("space-y-4 px-4 pt-4", embedded && "flex flex-1 flex-col")}>
+            {!(embedded && onDetail) && <Button variant="link" size="inline" type="button" onClick={() => setOpenId(null)} className="flex items-center gap-1 text-sm text-muted-foreground"><ArrowLeftIcon className="size-4" />{tx("กลับ")}</Button>}
+            <div className="relative overflow-hidden rounded-2xl">
+              {cover(open, "aspect-[16/9]")}
+              {fav(open.id, "absolute top-2 right-2")}
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1 space-y-1">
+                <h2 className="text-lg font-semibold leading-snug break-words">{title(open)}</h2>
+                <p className="text-xs text-muted-foreground">{meta(open)}</p>
+              </div>
+              {history.length > 0 && (
+                <Button type="button" variant="outline" size="sm" aria-expanded={sentOpen === open.id} onClick={() => setSentOpen(sentOpen === open.id ? null : open.id)} className="h-9 shrink-0 gap-1.5 rounded-full px-3 text-xs text-success">
+                  <SendIcon className="size-3.5" />{tx("ส่งแล้ว")} {history.length}
+                </Button>
+              )}
+            </div>
+
+            {history.length > 0 && sentOpen === open.id && (
+              <section className="space-y-1.5 rounded-2xl bg-muted/50 p-3">
+                <h3 className="text-sm font-semibold">{tx("ส่งไปแล้ว")}</h3>
+                <ul className="space-y-3">
+                  {history.map((h, i) => {
+                    const c = open.packages.find((x) => x.id === h.courseId)
+                    return (
+                      <li key={i} className="flex items-start gap-2 text-sm">
+                        <CheckIcon className="mt-0.5 size-4 shrink-0 text-success" />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium">{c ? pkgLabel(c) : ""}</p>
+                          {h.classIds.length ? h.classIds.map((id) => { const k = classOf(id); return k ? <p key={id} className="text-xs text-muted-foreground">{when(k)}</p> : null }) : <p className="text-xs text-muted-foreground">{tx("ยังไม่ระบุวันเวลา")}</p>}
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            )}
+
+            <section className="space-y-2">
+              <h3 className="text-sm font-semibold">{tx("1. เลือกแพ็กเกจ")}</h3>
+              {units.map((u) => (
+                <div key={u} className="space-y-1.5">
+                  <p className="text-xs text-muted-foreground">{tx(UNIT_TITLE[u])}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {open.packages.filter((c) => c.unit === u).map((c) => {
+                      const on = pkgId === c.id
+                      return (
+                        <Button key={c.id} type="button" variant="outline" size="sm" aria-pressed={on} onClick={() => { setPkgId(c.id); setNote("") }}
+                          className={cn("h-9 rounded-full px-4", on && "border-primary bg-primary/10 text-primary")}>
+                          {sentCourses.has(c.id) && <CheckIcon className="text-success" />}{pkgLabel(c)}
+                        </Button>
+                      )
+                    })}
                   </div>
-                )
-              }) : (
-                <div className="flex items-center gap-2 px-3 py-3 text-sm">
-                  <p className="min-w-0 flex-1 text-xs text-muted-foreground">{tx("ยังไม่มีรอบเรียน — กดสนใจ แอดมินจะหาเวลาที่สะดวกให้")}</p>
-                  {sent[`${open.id}|`] ? <span className="flex items-center gap-1 text-xs text-success"><CheckIcon className="size-3.5" />{tx("ส่งแล้ว")}</span>
-                    : <Button size="sm" variant="outline" disabled={!!busy} onClick={() => ask("interest", open.id)}><HeartIcon /> {tx("สนใจ")}</Button>}
                 </div>
-              )
-            })()}
+              ))}
+            </section>
+
+            <section className="space-y-2">
+              <div className="flex items-baseline gap-2">
+                <h3 className="text-sm font-semibold">{tx("2. เลือกวัน + เวลาที่สนใจ")}</h3>
+                <span className="text-xs text-muted-foreground">{tx("เลือกได้หลายช่อง")}</span>
+              </div>
+              {classes.length ? (
+                <div className="divide-y overflow-hidden rounded-2xl border bg-card">
+                  {classes.map((k) => {
+                    const on = picked.includes(k.id), full = k.seatsLeft <= 0, done = sentSlots.has(k.id)
+                    return (
+                      <Button key={k.id} type="button" variant="row" size="inline" aria-pressed={on} onClick={() => { setPicked((cur) => cur.includes(k.id) ? cur.filter((x) => x !== k.id) : [...cur, k.id]); setNote("") }}
+                        className={cn("flex w-full items-start gap-2 px-3 py-3 text-left text-sm", on && "bg-primary/5")}>
+                        <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border", on ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40")}>{on && <CheckIcon className="size-3.5" />}</span>
+                        <span className="min-w-0 flex-1"><span className="block font-medium">{tx("ทุก {0}", [tx(DAY_FULL[k.weekday])])}</span><span className="block text-xs text-muted-foreground">{k.start}–{endTime(k.start, k.minutes)}</span></span>
+                        <span className="flex shrink-0 flex-col items-end gap-1 text-xs text-muted-foreground">
+                          <span className="flex items-center gap-1.5">
+                            {full && <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{tx("เต็ม")}</span>}
+                            {k.teacher && <span>{tx("ครู")}{lang === "th" ? "" : " "}{k.teacher.replace(/^ครู/, "")}</span>}
+                          </span>
+                          {done && <span className="flex items-center gap-0.5 text-xs text-success"><CheckIcon className="size-3" />{tx("ส่งแล้ว")}</span>}
+                        </span>
+                      </Button>
+                    )
+                  })}
+                </div>
+              ) : <p className="rounded-2xl border bg-card px-3 py-3 text-xs text-muted-foreground">{tx("ยังไม่มีรอบเรียน — ส่งให้แอดมินได้เลย แอดมินจะหาเวลาที่สะดวกให้")}</p>}
+            </section>
+
+
+            {note && <p className="rounded-2xl bg-warning-soft/60 px-3 py-2 text-sm text-warning-ink">{note}</p>}
+            <div className="sticky bottom-0 -mx-4 mt-auto flex gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur">
+              {fav(open.id, "size-10 shrink-0 border shadow-none")}
+              <Button type="button" className="h-10 flex-1" disabled={busy} onClick={() => send(open)}>
+                {busy ? <LoaderCircleIcon className="animate-spin" /> : <SendIcon />}
+                {chosen && picked.length ? tx("ส่งให้แอดมิน · {0} ช่วงเวลา", [picked.length]) : tx("ส่งให้แอดมิน")}
+              </Button>
+            </div>
           </div>
-        </div>
-      ) : (
+        )
+      })() : (
         <>
           <header className={cn("space-y-3 bg-background px-4 pb-3", embedded ? "pt-4" : "sticky top-0 z-10 border-b pt-4 backdrop-blur")}>
             {!embedded && (
@@ -168,30 +243,30 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
             <div className="flex gap-2">
               <NativeSelect className="min-w-0 flex-1" value={grade} onChange={(e) => setGrade(e.target.value)} placeholder={tx("ทุกระดับชั้น")} options={t.grades.map((g) => ({ value: g, label: g }))} />
               <NativeSelect className="min-w-0 flex-1" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={tx("ทุกวิชา")} options={t.subjects.map((s) => ({ value: s, label: subjectName(s) }))} />
-              <Button variant="ghost" size="icon" type="button" aria-pressed={onlyFav} aria-label={tx("สนใจ")} onClick={() => setOnlyFav(!onlyFav)} className={cn("shrink-0 rounded-full border", onlyFav ? "border-primary bg-primary/10" : "")}>
-                <HeartIcon className={cn("size-4", onlyFav ? "fill-primary text-primary" : "text-muted-foreground")} />
+              <Button variant="ghost" size="icon" type="button" aria-pressed={onlyFav} aria-label={tx("บันทึกไว้")} onClick={() => setOnlyFav(!onlyFav)} className={cn("shrink-0 rounded-full border", onlyFav ? "border-primary bg-primary/10" : "")}>
+                <BookmarkIcon className={cn("size-4", onlyFav ? "fill-primary text-primary" : "text-muted-foreground")} />
               </Button>
             </div>
           </header>
 
           <div className="space-y-3 px-4 pt-1">
-            <p className="text-xs text-muted-foreground">{tx("{0} คอร์ส", [courses.length])}</p>
-            {note && <p className="rounded-2xl bg-warning-soft/60 px-3 py-2 text-sm text-warning-ink">{note}</p>}
+            <p className="text-xs text-muted-foreground">{tx("{0} คอร์ส", [groups.length])}</p>
             <div className="grid grid-cols-2 gap-3">
-              {courses.map((c) => (
-                <div key={c.id} role="button" tabIndex={0} onClick={() => { setNote(""); setOpenId(c.id) }} onKeyDown={(e) => { if (e.key === "Enter") setOpenId(c.id) }}
+              {groups.map((g) => (
+                <div key={g.id} role="button" tabIndex={0} onClick={() => { setNote(""); setOpenId(g.id) }} onKeyDown={(e) => { if (e.key === "Enter") setOpenId(g.id) }}
                   className="relative cursor-pointer overflow-hidden rounded-2xl bg-card text-left shadow-sm ring-1 ring-foreground/5">
-                  {cover(c, "aspect-[4/3]")}
-                  {fav(c.id, "absolute top-2 right-2")}
+                  {cover(g, "aspect-[4/3]")}
+                  {fav(g.id, "absolute top-2 right-2")}
                   <div className="space-y-0.5 p-2.5">
-                    <p className="line-clamp-2 text-sm leading-snug font-semibold break-words">{c.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{meta(c)}</p>
-                    <p className="truncate text-xs font-medium">{price(c)}</p>
+                    <p className="line-clamp-2 text-sm leading-snug font-semibold break-words">{title(g)}</p>
+                    <p className="truncate text-xs text-muted-foreground">{meta(g)}</p>
+                    <p className="truncate text-xs text-muted-foreground">{packagesLine(g)}</p>
+                    {(sent[g.id]?.length ?? 0) > 0 && <p className="flex items-center gap-0.5 text-xs text-success"><CheckIcon className="size-3" />{tx("ส่งไปแล้ว")}</p>}
                   </div>
                 </div>
               ))}
             </div>
-            {!courses.length && <Empty>{tx("ยังไม่มีคอร์สสำหรับตัวเลือกนี้ — ลองเปลี่ยนระดับชั้น / วิชา")}</Empty>}
+            {!groups.length && <Empty>{tx("ยังไม่มีคอร์สสำหรับตัวเลือกนี้ — ลองเปลี่ยนระดับชั้น / วิชา")}</Empty>}
           </div>
         </>
       )}
