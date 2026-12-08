@@ -9,7 +9,7 @@ import { DICT as FORM_DICT } from "@/app/liff/form/i18n"
 import { addressPartsOf } from "@/domain/rules/address"
 import type { AddressDraft } from "@/components/people/person-fields"
 import type { HomePin } from "@/domain/types"
-import { ArrowLeftIcon, BookOpenIcon, SunIcon, EllipsisIcon, LayoutDashboardIcon, ChevronDownIcon, CalendarOffIcon, LoaderCircleIcon, BusIcon, MapPinHouseIcon, CalendarDaysIcon, CalendarCheckIcon, TargetIcon, ThumbsUpIcon, ChevronRightIcon, DoorOpenIcon, UserIcon } from "lucide-react"
+import { ArrowLeftIcon, SendIcon, BookOpenIcon, SunIcon, EllipsisIcon, LayoutDashboardIcon, ChevronDownIcon, CalendarOffIcon, LoaderCircleIcon, BusIcon, MapPinHouseIcon, CalendarDaysIcon, CalendarCheckIcon, TargetIcon, ThumbsUpIcon, ChevronRightIcon, DoorOpenIcon, UserIcon } from "lucide-react"
 import type { ParentChild, ParentCourseSummary, ParentPeriod, ParentView } from "@/domain/rules/parent-view"
 import { HUE } from "@/components/app/tags"
 import { progressForSubject } from "@/domain/rules/summaries"
@@ -31,6 +31,7 @@ import { useUiLang } from "@/lib/i18n"
 import { Empty } from "@/components/app/empty"
 
 // the map loads only when a parent opens "ปักหมุดบ้าน" (Leaflet is big — the rest of the app stays light in LINE)
+import type { DetailInfo } from "@/app/liff/catalog/catalog-app"
 const CatalogApp = dynamic(() => import("@/app/liff/catalog/catalog-app").then((m) => m.CatalogApp), { ssr: false, loading: () => <div className="h-40 animate-pulse rounded-lg bg-muted" /> })
 // the SAME address block as the LINE form / family panel (owner 2026-11-09: pin home = the parent's address, one thing)
 const AddressFields = dynamic(() => import("@/components/people/person-fields").then((m) => m.AddressFields), { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-2xl bg-muted" /> })
@@ -171,7 +172,7 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
   ) : null
   // a course summary belongs to ONE child: the header's name BECOMES the child's name with a back arrow in front (owner 2026-11-09)
   // an open Catalog course carries its back arrow on this header too (same as the course summary)
-  const [catalogBack, setCatalogBack] = useState<{ back: () => void } | null>(null)
+  const [catalogBack, setCatalogBack] = useState<{ back: () => void; info?: DetailInfo } | null>(null)
   const catalogOpen = cur === "catalog" || cur === "request" ? catalogBack : null // an open request form (pin home / return / exit) carries its back arrow here too
   const summaryKid = cur === "study" && csId ? view.children.find((c) => (c.courseSummaries ?? []).some((x) => x.id === csId)) : undefined
   const barBody = childTabs
@@ -225,9 +226,12 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
             <div className="flex items-center gap-1.5">
               <Button variant="ghost" size="icon-lg" type="button" aria-label={t.back} onClick={catalogOpen.back} className="-ml-2.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon className="size-5" /></Button>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-lg font-semibold">{family}</p>
-                <p className="truncate text-xs leading-4 text-muted-foreground">{brand === "liclass" ? "Liclass" : "NockAcademy"} · {child?.branchName}</p>
+                <p className="truncate text-lg font-semibold">{catalogOpen.info?.title ?? family}</p>
+                <p className="truncate text-xs leading-4 text-muted-foreground">{catalogOpen.info?.sub ?? `${brand === "liclass" ? "Liclass" : "NockAcademy"} · ${child?.branchName ?? ""}`}</p>
               </div>
+              {catalogOpen.info && catalogOpen.info.sent > 0 && (
+                <Button type="button" variant="outline" aria-expanded={catalogOpen.info.sentOpen} onClick={catalogOpen.info.toggleSent} className="h-9 shrink-0 gap-1.5 rounded-full px-3 text-xs text-success"><SendIcon className="size-3.5" />{catalogOpen.info.sentLabel} {catalogOpen.info.sent}</Button>
+              )}
             </div>
           ) : <p className="truncate text-lg font-semibold">{family}</p>}
           {!catalogOpen && <p className={cn("truncate text-xs leading-4 text-muted-foreground", summaryKid && "pl-8.5")}>{brand === "liclass" ? "Liclass" : "NockAcademy"} · {child?.branchName}</p>}
@@ -237,7 +241,7 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
           {summaryKid ? (
             <Button variant="ghost" size="inline" type="button" aria-label={t.back} onClick={() => setCsId(null)} className="flex min-w-0 items-center gap-1 text-sm font-semibold"><ArrowLeftIcon className="size-4 shrink-0" /><span className="truncate">{nick(summaryKid)}</span></Button>
           ) : catalogOpen ? (
-            <Button variant="ghost" size="inline" type="button" aria-label={t.back} onClick={catalogOpen.back} className="flex min-w-0 items-center gap-1 text-sm font-semibold"><ArrowLeftIcon className="size-4 shrink-0" /><span className="truncate">{family}</span></Button>
+            <Button variant="ghost" size="inline" type="button" aria-label={t.back} onClick={catalogOpen.back} className="flex min-w-0 items-center gap-1 text-sm font-semibold"><ArrowLeftIcon className="size-4 shrink-0" /><span className="truncate">{catalogOpen.info?.title ?? family}</span></Button>
           ) : (
             <p className="truncate text-sm font-semibold" style={{ maxWidth: "calc(var(--p) * 34%)", opacity: "var(--p)", flexShrink: 0 }}>{family}</p>
           )}
@@ -258,7 +262,7 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
         {!child ? null : cur === "overview" ? <Overview view={childId ? { ...view, children: view.children.filter((c) => c.id === childId) } : view} t={t} lang={lang} today={today} dayLabel={dayLabel} nick={nick} onDrill={drill} />
           : cur === "study"
           ? <Study key={childId} today={today} course={course} setCourse={setCourse} kids={kids} nick={nick} t={t} lang={lang} dayLabel={dayLabel} csId={csId} setCsId={setCsId} onRequest={onRequest} requests={requests} onReturn={() => setTab("request")} />
-          : cur === "catalog" ? (view.catalogToken || catalogPreview ? <Catalog token={view.catalogToken ?? ""} preview={catalogPreview} onDetail={(b) => setCatalogBack(b ? { back: b } : null)} /> : <Empty text={t.catalogOff} />)
+          : cur === "catalog" ? (view.catalogToken || catalogPreview ? <Catalog token={view.catalogToken ?? ""} preview={catalogPreview} onDetail={(b, info) => setCatalogBack(b ? { back: b, info } : null)} /> : <Empty text={t.catalogOff} />)
           : <RequestTab paid={paid} key={`${child.id}|${ask ?? ""}`} lang={lang} setLang={setLang} updatedAt={view.generatedAt} view={view} child={child} t={t} today={today} onRequest={onRequest} requests={requests} initial={ask} onDetail={(b) => setCatalogBack(b ? { back: b } : null)} />}
       </main>
 
@@ -916,7 +920,7 @@ function RequestTab({ paid, setLang, updatedAt, view, child, t, lang, today, onR
   )
 }
 
-function Catalog({ token, preview, onDetail }: { token: string; preview?: CatalogToken; onDetail: (back: (() => void) | null) => void }) {
+function Catalog({ token, preview, onDetail }: { token: string; preview?: CatalogToken; onDetail: (back: (() => void) | null, info?: DetailInfo) => void }) {
   return <div className="-mx-3 -mt-4 flex flex-1 flex-col"><CatalogApp embedded token={token} preview={preview} onDetail={onDetail} /></div>
 }
 

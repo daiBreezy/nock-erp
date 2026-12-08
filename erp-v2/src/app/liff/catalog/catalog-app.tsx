@@ -17,9 +17,12 @@ import { Empty } from "@/components/app/empty"
  * owner 2026-12-08: the parent picks a package, then the days / times she likes (several), then "ส่งให้แอดมิน" — one card in the admin's chat.
  * She can send again with another package; what was already sent is shown. No prices here. 🔖 keeps the card in her own shelf (also done by sending).
  */
+/** what the app header shows while a course is open: its name, format, and the "already sent" button */
+export interface DetailInfo { title: string; sub: string; sent: number; sentLabel: string; sentOpen: boolean; toggleSent: () => void }
+
 export function CatalogApp({ token, preview, embedded, onDetail }: { token: string; preview?: CatalogToken
   /** inside the parent app: called with a back function while a course is open (null when the list shows) — the PARENT APP's header then carries the back arrow, like the course summary (owner 2026-11-09) */
-  onDetail?: (back: (() => void) | null) => void
+  onDetail?: (back: (() => void) | null, info?: DetailInfo) => void
   /** inside the parent app: no title, no language switch (those live in อื่นๆ), nothing sticky — the parent app's own header is above */
   embedded?: boolean }) {
   const lang = useUiLang((s) => s.lang)
@@ -33,18 +36,20 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
   const [note, setNote] = useState("")
   // owner 2026-11-06: tap a cover card to open the course; ♥ keeps favourites on this phone
   const [openId, setOpenId] = useState<ID | null>(null)
+  const [sent, setSent] = useState<Record<ID, Sent[]>>(() => { try { return JSON.parse(localStorage.getItem("nockerp-catalog-sent") ?? "{}") } catch { return {} } })
   const [sentOpen, setSentOpen] = useState<ID | null>(null) // the "already sent" list of this course is unfolded
   useEffect(() => {
-    onDetail?.(openId ? () => setOpenId(null) : null)
+    const g = t && openId ? groupCatalog(t.courses).find((x) => x.id === openId) : undefined
+    const label = g && t ? `${g.subjects.map((x) => (lang !== "th" && t.subjectNames?.[x]?.[lang]) || tx(x)).join(" + ")} ${gradesLabel(g.grades)}` : undefined
+    onDetail?.(openId ? () => setOpenId(null) : null, g && label && openId ? { title: label, sub: g.format === "single" ? tx("เรียนเดี่ยว") : tx("เรียนกลุ่ม"), sent: sent[openId]?.length ?? 0, sentLabel: tx("ส่งแล้ว"), sentOpen: sentOpen === openId, toggleSent: () => setSentOpen((cur) => cur === openId ? null : openId) } : undefined) // the page's own name + its sent button go to the app header
     return () => onDetail?.(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openId])
+  }, [openId, t, lang, sent, sentOpen])
   // this component only renders in the browser (dynamic, ssr: false) so localStorage is safe to read up front
   const [favs, setFavs] = useState<ID[]>(() => { try { return JSON.parse(localStorage.getItem("nockerp-catalog-fav") ?? "[]") } catch { return [] } })
   const [onlyFav, setOnlyFav] = useState(false)
   // what this phone already sent, per card: the package + the days / times (kept on the phone, like 🔖)
   type Sent = { courseId: ID; classIds: ID[]; at: string }
-  const [sent, setSent] = useState<Record<ID, Sent[]>>(() => { try { return JSON.parse(localStorage.getItem("nockerp-catalog-sent") ?? "{}") } catch { return {} } })
   const [pkgId, setPkgId] = useState<ID | null>(null)
   const [picked, setPicked] = useState<ID[]>([])
   useEffect(() => { setPkgId(null); setPicked([]) }, [openId]) // eslint-disable-line react-hooks/set-state-in-effect
@@ -137,17 +142,19 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
               {cover(open, "aspect-[16/9]")}
               {fav(open.id, "absolute top-2 right-2")}
             </div>
-            <div className="flex items-start gap-3">
-              <div className="min-w-0 flex-1 space-y-1">
-                <h2 className="text-lg font-semibold leading-snug break-words">{title(open)}</h2>
-                <p className="text-xs text-muted-foreground">{meta(open)}</p>
+            {!(embedded && onDetail) && (
+              <div className="flex items-start gap-3">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <h2 className="text-lg font-semibold leading-snug break-words">{title(open)}</h2>
+                  <p className="text-xs text-muted-foreground">{meta(open)}</p>
+                </div>
+                {history.length > 0 && (
+                  <Button type="button" variant="outline" size="sm" aria-expanded={sentOpen === open.id} onClick={() => setSentOpen(sentOpen === open.id ? null : open.id)} className="h-9 shrink-0 gap-1.5 rounded-full px-3 text-xs text-success">
+                    <SendIcon className="size-3.5" />{tx("ส่งแล้ว")} {history.length}
+                  </Button>
+                )}
               </div>
-              {history.length > 0 && (
-                <Button type="button" variant="outline" size="sm" aria-expanded={sentOpen === open.id} onClick={() => setSentOpen(sentOpen === open.id ? null : open.id)} className="h-9 shrink-0 gap-1.5 rounded-full px-3 text-xs text-success">
-                  <SendIcon className="size-3.5" />{tx("ส่งแล้ว")} {history.length}
-                </Button>
-              )}
-            </div>
+            )}
 
             {history.length > 0 && sentOpen === open.id && (
               <section className="space-y-1.5 rounded-2xl bg-muted/50 p-3">
