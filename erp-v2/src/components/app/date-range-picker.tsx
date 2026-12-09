@@ -8,7 +8,8 @@ import { enUS, ja, th } from "react-day-picker/locale"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { fmtDate, parseDate, toDateStr } from "@/domain/dates"
+import { addDays, fmtDate, parseDate, toDateStr } from "@/domain/dates"
+import { mondayOf } from "@/domain/rules/scheduling"
 import type { DateStr } from "@/domain/types"
 import { tx, useUiLang } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
@@ -20,8 +21,10 @@ const LOCALES = { th, en: enUS, ja } as const
  * shadcn date-range picker (owner 2026-10-07): one chip that opens a two-month calendar — pick the first day, then
  * the last. Days after `max` can't be picked. Closes once both ends are chosen.
  */
-export function DateRangePicker({ from, to, min, max, active, onChange, className, segment, plain, labelOnly }: {
+export function DateRangePicker({ from, to, min, max, active, onChange, className, segment, plain, labelOnly, week }: {
   from: DateStr; to: DateStr; min?: DateStr; max?: DateStr; active?: boolean
+  /** owner 2026-12-09: pick ONE day → the whole week (Mon–Sun) around it is chosen · one month shown (the parent app's week stepper) */
+  week?: boolean
   /** owner 2026-10-22: one neutral chip always showing the range (e.g. the Test / Trial send dialog) */
   plain?: boolean
   onChange: (r: { from: DateStr; to: DateStr }) => void
@@ -39,6 +42,7 @@ export function DateRangePicker({ from, to, min, max, active, onChange, classNam
   const selected: DateRange = draft ?? { from: parseDate(from), to: parseDate(to) }
   const close = () => { setOpen(false); setDraft(undefined) }
   const onDayClick = (day: Date) => {
+    if (week) { const m = mondayOf(toDateStr(day)); onChange({ from: m, to: addDays(m, 6) }); close(); return }
     if (!draft?.from || draft.to || day < draft.from) { setDraft({ from: day, to: undefined }); return }
     onChange({ from: toDateStr(draft.from), to: toDateStr(day) })
     close()
@@ -70,8 +74,8 @@ export function DateRangePicker({ from, to, min, max, active, onChange, classNam
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setDraft(undefined) }}>
       <PopoverTrigger render={<Button variant="ghost" size="inline" type="button" aria-pressed={!!active} className={triggerClass} />}>{triggerInner}</PopoverTrigger>
       <PopoverContent align="end" className="w-auto p-0">
-        <Calendar mode="range" numberOfMonths={2} locale={LOCALES[lang]} defaultMonth={parseDate(from)} selected={selected} disabled={disabled} onSelect={() => {}} onDayClick={onDayClick} />
-        <p className="border-t px-3 py-2 text-2xs text-muted-foreground">{draft?.from ? tx("เลือกวันสุดท้าย") : tx("เลือกวันแรก แล้วเลือกวันสุดท้าย · เทียบกับช่วงก่อนหน้าที่ยาวเท่ากัน")}</p>
+        <Calendar mode="range" numberOfMonths={week ? 1 : 2} locale={LOCALES[lang]} defaultMonth={parseDate(from)} selected={selected} disabled={disabled} onSelect={() => {}} onDayClick={onDayClick} />
+        <p className="border-t px-3 py-2 text-2xs text-muted-foreground">{week ? tx("เลือกวันใดก็ได้ แล้วจะแสดงทั้งสัปดาห์ของวันนั้น") : draft?.from ? tx("เลือกวันสุดท้าย") : tx("เลือกวันแรก แล้วเลือกวันสุดท้าย · เทียบกับช่วงก่อนหน้าที่ยาวเท่ากัน")}</p>
       </PopoverContent>
     </Popover>
   )

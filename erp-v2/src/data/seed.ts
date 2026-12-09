@@ -5,6 +5,7 @@ import { withDemoSlips } from "@/data/demo-slip"
 import { addDays, fromMinutes, nextWeekday, toDateStr, toMinutes, weekdayOf } from "@/domain/dates"
 import { withCourseThumbs, withKidPhotos, withStaffPhotos } from "@/data/photos"
 import { chartPrice } from "@/domain/rules/course"
+import { romanizeName } from "@/domain/rules/romanize"
 import { cleanParent, cleanStudent, formatPhone, splitParentTitle } from "@/domain/rules/people"
 import { documentNumber, invoiceTotals, receiptNumberOf } from "@/domain/rules/billing"
 import { reasonLabel } from "@/domain/rules/loss"
@@ -245,7 +246,7 @@ export function buildSeed(now = new Date()): DB {
   const course = (c: Omit<Course, "price" | "courseFee" | "active" | "format"> & { price?: number; courseFee?: number; active?: boolean; format?: Course["format"] }): Course => {
     const branch = branches.find((b) => b.id === c.branchId)!
     const chart = chartPrice(branch, c).price
-    return { courseFee: 0, active: true, format: "group", ...c, price: c.price ?? chart ?? 0 }
+    return { courseFee: 0, active: true, format: "group", ...c, nameEn: c.nameEn ?? romanizeName(c.name), price: c.price ?? chart ?? 0 }
   }
   const courses: Course[] = [
     course({ id: "co_math5", branchId: "br_thl", name: "คณิต ป.5 รายเดือน", kind: "single", subjects: ["คณิต"], grades: ["ป.5"], unit: "month", duration: 1 }),
@@ -256,7 +257,7 @@ export function buildSeed(now = new Date()): DB {
     course({ id: "co_math5_w8", branchId: "br_thl", name: "คณิต ป.5 8 สัปดาห์", kind: "single", subjects: ["คณิต"], grades: ["ป.5"], unit: "week", duration: 8 }),
     course({ id: "co_eng", branchId: "br_thl", name: "อังกฤษ ป.4–ม.1 รายเดือน", kind: "single", subjects: ["อังกฤษ"], grades: ["ป.4", "ป.5", "ป.6", "ม.1"], unit: "month", duration: 1, price: 4200, priceReason: "ราคาเดียวทุกระดับชั้น (คลาส Conversation รวมชั้น)" }),
     course({ id: "co_sci", branchId: "br_thl", name: "วิทย์ ม.ต้น 12 ชม.", kind: "single", subjects: ["วิทย์"], grades: ["ม.1", "ม.2", "ม.3"], unit: "hour", duration: 12, price: 3300, priceReason: "ราคาเดียว ม.ต้น" }),
-    course({ id: "co_math_w4", branchId: "br_thl", name: "คณิต ป.5 เข้มข้น 4 สัปดาห์", kind: "single", subjects: ["คณิต"], grades: ["ป.5"], unit: "week", duration: 4, from: addDays(monday, 7), to: addDays(monday, 63) }),
+    course({ id: "co_math_w4", branchId: "br_thl", name: "คณิต ป.5 เข้มข้น 4 สัปดาห์", nameEn: "Math P.5 Intensive 4 weeks", kind: "single", subjects: ["คณิต"], grades: ["ป.5"], unit: "week", duration: 4, from: addDays(monday, 7), to: addDays(monday, 63) }),
     // owner 2026-10-13: a course made for Summer — its invoices + receipts print Summer's Memo
     course({ id: "co_summer_eng", branchId: "br_thl", name: "Summer English Camp 4 สัปดาห์", kind: "single", subjects: ["อังกฤษ"], grades: ["ป.5", "ป.6"], unit: "week", duration: 4, periodId: "sp_summer", price: 8900, priceReason: "ราคาแคมป์ Summer" }),
     ...DEMO_PERIODS.map(([id, name], i) => course({ id: `co_${id.slice(3)}`, branchId: "br_thl", name: `${name} English`, kind: "single", subjects: ["อังกฤษ"], grades: ["ป.5", "ป.6"], unit: "week", duration: 2, periodId: id, price: 7800 + i * 300, priceReason: `ราคาแคมป์ ${name}` })),
@@ -319,11 +320,13 @@ export function buildSeed(now = new Date()): DB {
 
   const k = (id: string, branchId: string, name: string, subject: string, grades: string[], teacherId: string | null, roomId: string | null, weekday: Weekday, startT: string, minutes: number, studentIds: string[], co: string[] = [], kind: Klass["kind"] = "learning", type: Klass["type"] = "group"): Klass =>
     ({ id, branchId, name, subject, grades, kind, type, courseId: CLASS_COURSE[id] ?? null, teacherId, coTeacherIds: co, roomId, weekday, start: startT, minutes, startDate: nextWeekday(start, weekday), active: true, studentIds })
-  const CLASS_COURSE: Record<string, string> = { cl_math5: "co_math5", cl_math_sat: "co_math5", cl_eng: "co_eng", cl_eng_thu: "co_eng", cl_sci: "co_sci", cl_math_jo: "co_math4", cl_ari: "co_ari", cl_math5_pv: "co_math5_pv" }
+  const CLASS_COURSE: Record<string, string> = { cl_math5: "co_math5", cl_math_sat: "co_math5", cl_eng: "co_eng", cl_eng_thu: "co_eng", cl_sci: "co_sci", cl_sci_wed: "co_sci", cl_math_jo: "co_math4", cl_ari: "co_ari", cl_math5_pv: "co_math5_pv" }
   const classes: Klass[] = [
     k("cl_math5", "br_thl", "คณิต ป.5 (อ.)", "คณิต", ["ป.5"], "u_dai", "rm_1", 2, "16:00", 60, ["stu_1", "stu_3", "stu_4", "stu_10", "stu_11", "stu_12"]),
-    k("cl_eng", "br_thl", "อังกฤษ Conversation", "อังกฤษ", ["ป.5", "ป.6", "ม.1"], "u_mint", "rm_2", 3, "17:00", 90, ["stu_1", "stu_2", "stu_6", "stu_13", "stu_16"], ["u_prae"]),
+    k("cl_eng", "br_thl", "อังกฤษ Conversation", "อังกฤษ", ["ป.5", "ป.6", "ม.1"], "u_mint", "rm_2", 3, "17:00", 90, ["stu_1", "stu_6", "stu_13", "stu_16"], ["u_prae"]),
     k("cl_sci", "br_thl", "วิทย์ ม.ต้น", "วิทย์", ["ม.1", "ม.2"], "u_dai", "rm_2", 6, "10:00", 120, ["stu_2", "stu_5", "stu_17", "stu_18", "stu_19"]),
+    // owner 2026-12-09 demo: ใบเตย = 2 courses over 3 days (math Tue+Thu, English Wed) · ภูผา = 1 course over 2 days (science Wed+Sat)
+    k("cl_sci_wed", "br_thl", "วิทย์ ม.ต้น (พ.)", "วิทย์", ["ม.1", "ม.2"], "u_prae", "rm_3", 3, "16:00", 120, ["stu_2"]),
     k("cl_math_sat", "br_thl", "คณิต ป.5 (ส.)", "คณิต", ["ป.5"], null, "rm_1", 6, "13:00", 60, ["stu_4", "stu_24"]), // no teacher → must still be visible
     k("cl_eng_thu", "br_thl", "อังกฤษ ป.6", "อังกฤษ", ["ป.6"], "u_mint", "rm_1", 4, "16:00", 60, ["stu_6", "stu_13", "stu_14", "stu_15", "stu_25"]),
     k("cl_math_jo", "br_thl", "คณิต ป.4", "คณิต", ["ป.4"], "u_jo", "rm_3", 1, "16:30", 60, ["stu_20", "stu_21"]),
@@ -364,8 +367,8 @@ export function buildSeed(now = new Date()): DB {
   const showDone = one("คณิต", nowMin - 240, 60, "u_jo", "rm_3", ["stu_20", "stu_21", "stu_22", "stu_23"])
   const showSummary = one("อังกฤษ", nowMin - 180, 90, "u_mint", "rm_1", ["stu_13", "stu_14", "stu_15", "stu_25", "stu_6"], ["u_prae"])
   const showAttendance = one("วิทย์", nowMin - 90, 60, "u_prae", "rm_2", ["stu_17", "stu_18", "stu_19"])
-  const showLive = one("คณิต", nowMin - 30, 90, "u_dai", "rm_1", ["stu_1", "stu_3", "stu_4", "stu_10", "stu_11", "stu_12"])
-  const clashA = one("อังกฤษ", nowMin + 90, 60, "u_mint", "rm_2", ["stu_2", "stu_16", "stu_24"])
+  const showLive = one("คณิต", nowMin - 30, 90, "u_dai", "rm_1", ["stu_3", "stu_4", "stu_10", "stu_11", "stu_12"])
+  const clashA = one("อังกฤษ", nowMin + 90, 60, "u_mint", "rm_2", ["stu_16", "stu_24"])
   const clashB = one("คณิต", nowMin + 90, 60, "u_mint", "rm_3", ["stu_20", "stu_21"]) // the ONE demo clash: same teacher, same time
   const trial = one("คณิต", nowMin + 150, 60, "u_jo", "rm_3", ["stu_7"], [], true)
   // the app never lets a clash be created — so apart from clashA/B, every showcase session is fitted around the regular
@@ -399,7 +402,7 @@ export function buildSeed(now = new Date()): DB {
   // every added session clash-free; these are not in the showcase set, so they are treated as ordinary sessions.
   const demoSubjects = ["คณิต", "อังกฤษ", "วิทย์", "ภาษาไทย"]
   const demoTeachers = ["u_jo", "u_dai", "u_prae", "u_mint"]
-  const demoStudents = ["stu_1", "stu_2", "stu_3", "stu_4", "stu_5", "stu_6", "stu_10", "stu_11", "stu_12", "stu_13", "stu_14", "stu_15", "stu_16", "stu_17", "stu_18", "stu_19", "stu_20", "stu_21"]
+  const demoStudents = ["stu_3", "stu_4", "stu_5", "stu_6", "stu_10", "stu_11", "stu_12", "stu_13", "stu_14", "stu_15", "stu_16", "stu_17", "stu_18", "stu_19", "stu_20", "stu_21"]
   for (let i = 0; i < 14; i++) {
     const startMin = 9 * 60 + i * 40 // 09:00 → ~18:00, spaced 40 min
     const n = 3 + (i % 4)

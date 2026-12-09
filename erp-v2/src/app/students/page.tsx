@@ -172,7 +172,7 @@ export default function StudentsPage() {
   const ended = (r: Row) => !!r.main && r.main.to < today
   const columns: Column<Row>[] = [
     // owner 2026-10-12: photo and name in their own columns — click the photo to upload / change / remove
-    { id: "photo", label: "รูป", width: "72px", media: true, cell: ({ s }) => <PhotoCell person={s} size="size-12" disabled={!manage} onSave={(photo, msg) => report(saveStudent({ ...s, photo }), msg)} /> },
+    { id: "photo", label: "IMG", width: "72px", media: true, cell: ({ s }) => <PhotoCell person={s} size="size-12" disabled={!manage} onSave={(photo, msg) => report(saveStudent({ ...s, photo }), msg)} /> },
     { id: "nickname", label: "ชื่อเล่น", width: "130px", min: "90px", grow: 1, sort: "nickname", required: true, cell: ({ s }) => (
       <div className="flex min-w-0 items-center gap-2">
         <EditCell value={s.nickname} display={<span className="inline-flex items-center gap-1">{nm(s.nickname)}<GenderIcon gender={s.gender} /></span>} disabled={!manage} className="flex-1 font-medium" onSave={(v) => edit(s, { nickname: v })} />

@@ -82,7 +82,7 @@ export default function StaffPage() {
   const ro = (x: Row) => !manage || !x.s.active
   const columns: Column<Row>[] = [
     // owner 2026-10-12: photo and name in their own columns — click the photo to upload / change / remove
-    { id: "photo", label: "รูป", width: "72px", media: true, cell: (x) => <PhotoCell person={x.s} size="size-12" disabled={ro(x)} onSave={(photo, msg) => report(saveStaff({ ...x.s, photo }), msg)} /> },
+    { id: "photo", label: "IMG", width: "72px", media: true, cell: (x) => <PhotoCell person={x.s} size="size-12" disabled={ro(x)} onSave={(photo, msg) => report(saveStaff({ ...x.s, photo }), msg)} /> },
     { id: "nickname", label: "ชื่อเล่น", width: "130px", min: "100px", grow: 1, sort: "nickname", required: true, cell: (x) => (
       <div className="flex min-w-0 items-center gap-2">
         <EditCell value={x.s.nickname} disabled={ro(x)} className="flex-1 font-medium" onSave={(v) => edit(x.s, { nickname: v })} />

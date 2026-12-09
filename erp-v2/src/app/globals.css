@@ -305,3 +305,8 @@ td[data-dash]::after { content: ""; display: inline-block; width: 0.625rem; heig
 
 /* owner 2026-11-27: while a scroll box is being dragged with the mouse (components/app/drag-scroll.tsx) */
 html.drag-scrolling, html.drag-scrolling * { cursor: grabbing !important; user-select: none !important; }
+
+/* the catalog's shared-element transition: the thumbnail grows into the detail's cover — the picture crops (not stretches) while it changes shape */
+::view-transition-old(cat-cover),
+::view-transition-new(cat-cover) { height: 100%; object-fit: cover; overflow: clip; }
+::view-transition-group(cat-cover) { animation-duration: 0.35s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }

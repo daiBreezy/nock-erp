@@ -467,6 +467,7 @@ export const SETTINGS: Record<string, Entry> = {
   "อนุบาล": { en: "Kindergarten", ja: "幼稚園" },
   "ประถม": { en: "Primary", ja: "小学校" },
   "มัธยม": { en: "Secondary", ja: "中学・高校" },
+  "เว้นว่าง = สะกดจากชื่อไทยให้อัตโนมัติ": { en: "Leave empty = spelled from the Thai name automatically", ja: "空欄 = タイ語名から自動で表記" },
   "ชื่อภาษาอังกฤษ": { en: "English name", ja: "英語名" },
   "คลาสปกติระหว่างช่วงนี้ = หยุดทั้งหมด (ปฏิทินสลับเป็นช่วงนี้ · ไม่ซ้อนกับช่วงอื่น)": { en: "Regular classes stop for the whole period (the calendar switches to this period · periods never overlap)", ja: "期間中は通常クラスはすべて休み（カレンダーがこの期間に切り替わります・期間は重複不可）" },
   "ลาไม่จำกัด · ยืดให้อีก 1 คาบ → เรียนจบ {0}": { en: "Unlimited leave · package runs 1 class longer → ends {0}", ja: "休み無制限・パックを1回分延長 → 終了日 {0}" },

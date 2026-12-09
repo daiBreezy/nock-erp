@@ -5192,6 +5192,8 @@ function withCreditDemo(s: Store): Store {
   const invKeep = (s.invoices ?? []).filter((i) => !i.id.startsWith("inv_cc_"))
   const t = invKeep.find((i) => i.status === "paid" && !i.bundleId && i.lines.length > 0 && i.branchId === branchId)
   const kids = s.students.filter((k) => !k.archived && k.branchId === branchId && entsKeep.some((e) => e.studentId === k.id && !e.credit)).sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }))
+    // owner 2026-12-09: ใบเตย + ภูผา are the clean parent-app demo (2 / 1 course) — a credit copy of their package would double the course's numbers
+    .sort((a, b) => Number(a.id === "stu_1" || a.id === "stu_2") - Number(b.id === "stu_1" || b.id === "stu_2"))
   if (!t || kids.length < 9) return s
   const mk = (n: number, kidIdx: number, studyDays: number, amount: number, reason: string): Entitlement | null => {
     const kid = kids[kidIdx]

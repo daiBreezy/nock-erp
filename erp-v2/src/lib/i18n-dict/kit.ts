@@ -78,7 +78,7 @@ export const KIT: Record<string, Entry> = {
   "เลือกคอร์สและคลาสก่อน — ระบบจะแสดงรอบรับ-ส่งตามวันเรียนจริงให้ติ๊ก": { en: "Choose a course and class first — pick-up / drop-off legs for the real class days will appear to tick", ja: "先にコースとクラスを選択してください — 実際の授業日の送迎が表示されます" },
   "ยังไม่ได้เลือก": { en: "Not chosen yet", ja: "未選択" },
   "ลด {0}": { en: "Off {0}", ja: "{0}割引" },
-  "{0} ใบ": { en: "{0} documents", ja: "{0}枚" },
+  "{0} ใบ": { en: "{0} docs", ja: "{0}枚" },
   "กดเพื่อเปิด": { en: "Click to open", ja: "クリックで開く" },
   "เปิดเอกสาร ดาวน์โหลด หรือแชร์": { en: "Open, download or share the document", ja: "書類を開く・ダウンロード・共有" },
   "ใบก่อนหน้า": { en: "Previous", ja: "前へ" },

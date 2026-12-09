@@ -436,6 +436,8 @@ export interface Course {
   id: ID
   branchId: ID
   name: string
+  /** owner 2026-12-09: the course's English name (like Student / Family / Branch) — shown on the English screen; empty = spelled from the Thai name */
+  nameEn?: string
   kind: CourseKind
   /** เรียนเดี่ยว / กลุ่ม — each branch decides which course types it offers; the admin picks per the parent's need
    *  (owner 2026-09-30). Invoice class options only list classes of the same type. */
@@ -1531,6 +1533,8 @@ export interface CatalogRequestMeta {
   classIds?: ID[]
   classNames?: string[]
   whens?: string[]
+  /** owner 2026-12-09: the day the parent would like to start (optional) */
+  startDate?: DateStr
 }
 
 /** an invoice sent to the parent: the text plus the invoice document attached (thumbnail → preview) — owner 2026-11-19 */

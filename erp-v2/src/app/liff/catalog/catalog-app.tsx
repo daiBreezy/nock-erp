@@ -1,9 +1,12 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { ArrowLeftIcon, BookmarkIcon, CheckIcon, LoaderCircleIcon, SendIcon, XCircleIcon } from "lucide-react"
+import { flushSync } from "react-dom"
+import { ArrowLeftIcon, BookmarkIcon, CheckIcon, LoaderCircleIcon, SendIcon, XCircleIcon, XIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { toDateStr } from "@/domain/dates"
 import { DAY_FULL, endTime, filterCatalog, gradesLabel, groupCatalog, type CatalogGroup } from "@/domain/rules/catalog"
 import type { CatalogCourse, CatalogToken, EnrollClassOffer, ID, PriceUnit } from "@/domain/types"
 import { tx, useUiLang } from "@/lib/i18n"
@@ -38,10 +41,26 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
   const [openId, setOpenId] = useState<ID | null>(null)
   const [sent, setSent] = useState<Record<ID, Sent[]>>(() => { try { return JSON.parse(localStorage.getItem("nockerp-catalog-sent") ?? "{}") } catch { return {} } })
   const [sentOpen, setSentOpen] = useState<ID | null>(null) // the "already sent" list of this course is unfolded
+  // owner 2026-12-09: opening a course grows its thumbnail up into the detail's cover (and folds back on return) — a shared-element transition (View Transitions API;
+  // without it, or with reduced motion, the page simply switches). Only ONE element carries the name at a time: the tapped card, then the detail cover, then the card again.
+  const [backId, setBackId] = useState<ID | null>(null) // the card the detail folds back into (named only while the transition runs)
+  const morph = (change: () => void, done?: () => void) => {
+    const d = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<unknown> } }
+    if (!d.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { change(); done?.(); return }
+    const vt = d.startViewTransition(() => flushSync(change))
+    vt.finished.finally(() => done?.())
+  }
+  const openCourse = (id: ID, from?: HTMLElement | null) => {
+    const el = from?.querySelector<HTMLElement>("[data-cover]")
+    if (el) el.style.viewTransitionName = "cat-cover"
+    morph(() => { setNote(""); setOpenId(id) }, () => { if (el) el.style.viewTransitionName = "" })
+  }
+  const closeCourse = () => morph(() => { setBackId(openId); setOpenId(null) }, () => setBackId(null))
   useEffect(() => {
     const g = t && openId ? groupCatalog(t.courses).find((x) => x.id === openId) : undefined
     const label = g && t ? `${g.subjects.map((x) => (lang !== "th" && t.subjectNames?.[x]?.[lang]) || tx(x)).join(" + ")} ${gradesLabel(g.grades)}` : undefined
-    onDetail?.(openId ? () => setOpenId(null) : null, g && label && openId ? { title: label, sub: g.format === "single" ? tx("เรียนเดี่ยว") : tx("เรียนกลุ่ม"), sent: sent[openId]?.length ?? 0, sentLabel: tx("ส่งแล้ว"), sentOpen: sentOpen === openId, toggleSent: () => setSentOpen((cur) => cur === openId ? null : openId) } : undefined) // the page's own name + its sent button go to the app header
+    // owner 2026-12-09: header = "คอร์สเรียน" with what to do under it; the course name + format sit on the cover
+    onDetail?.(openId ? closeCourse : null, g && label && openId ? { title: tx("คอร์สเรียน"), sub: tx("เลือกแพ็กเกจและเวลาเรียน"), sent: sent[openId]?.length ?? 0, sentLabel: tx("ส่งแล้ว"), sentOpen: sentOpen === openId, toggleSent: () => setSentOpen((cur) => cur === openId ? null : openId) } : undefined) // the page's own name + its sent button go to the app header
     return () => onDetail?.(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openId, t, lang, sent, sentOpen])
@@ -52,7 +71,8 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
   type Sent = { courseId: ID; classIds: ID[]; at: string }
   const [pkgId, setPkgId] = useState<ID | null>(null)
   const [picked, setPicked] = useState<ID[]>([])
-  useEffect(() => { setPkgId(null); setPicked([]) }, [openId]) // eslint-disable-line react-hooks/set-state-in-effect
+  const [startDate, setStartDate] = useState("") // owner 2026-12-09: the day the parent would like to start — optional
+  useEffect(() => { setPkgId(null); setPicked([]); setStartDate("") }, [openId]) // eslint-disable-line react-hooks/set-state-in-effect
   const toggleFav = (id: ID) => setFavs((cur) => { const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]; try { localStorage.setItem("nockerp-catalog-fav", JSON.stringify(next)) } catch { /* ignore */ } return next })
 
   useEffect(() => {
@@ -98,13 +118,14 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
     if (!preview) {
       if (!me) { setNote(tx("เปิดลิงก์นี้ใน LINE เพื่อส่งถึงแอดมินค่ะ")); return }
       setBusy(true)
-      const r = await fetch("/api/catalog/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, action: "request", courseId: pkgId, classIds: picked, lineUserId: me.userId, displayName: me.displayName }) }).then((x) => x.json()).catch(() => ({ ok: false }))
+      const r = await fetch("/api/catalog/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, action: "request", courseId: pkgId, classIds: picked, ...(startDate ? { startDate } : {}), lineUserId: me.userId, displayName: me.displayName }) }).then((x) => x.json()).catch(() => ({ ok: false }))
       setBusy(false)
       if (!r.ok) { setNote(r.error && r.error !== "line" ? r.error : tx("ส่งไม่สำเร็จ ลองอีกครั้งค่ะ")); return }
     }
     keepSent({ ...sent, [g.id]: [...(sent[g.id] ?? []), { courseId: pkgId, classIds: picked, at: new Date().toISOString() }] })
     if (!favs.includes(g.id)) toggleFav(g.id) // the system keeps the card in her shelf by itself
     setPicked([])
+    setStartDate("")
     setNote(tx("ส่งให้แอดมินแล้ว — แอดมินจะติดต่อกลับในแชท"))
   }
 
@@ -137,9 +158,23 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
         const chosen = open.packages.find((c) => c.id === pkgId)
         return (
           <div className={cn("space-y-4 px-4 pt-4", embedded && "flex flex-1 flex-col")}>
-            {!(embedded && onDetail) && <Button variant="link" size="inline" type="button" onClick={() => setOpenId(null)} className="flex items-center gap-1 text-sm text-muted-foreground"><ArrowLeftIcon className="size-4" />{tx("กลับ")}</Button>}
-            <div className="relative overflow-hidden rounded-2xl">
+            {!(embedded && onDetail) && <Button variant="link" size="inline" type="button" onClick={closeCourse} className="flex items-center gap-1 text-sm text-muted-foreground"><ArrowLeftIcon className="size-4" />{tx("กลับ")}</Button>}
+            <div className="relative overflow-hidden rounded-2xl" style={{ viewTransitionName: "cat-cover" }}>
               {cover(open, "aspect-[16/9]")}
+              {embedded && onDetail && (
+                <>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 space-y-0.5 px-4 pb-3 text-white">
+                    <p className="truncate text-lg font-semibold">{title(open)}</p>
+                    <p className="truncate text-xs text-white/80">{meta(open)}</p>
+                  </div>
+                </>
+              )}
+              {/* owner 2026-12-09: "already sent" lives on the cover, not in the header — every page's header stays the same size */}
+              {embedded && onDetail && history.length > 0 && (
+                <Button type="button" variant="ghost" size="inline" aria-expanded={sentOpen === open.id} onClick={() => setSentOpen(sentOpen === open.id ? null : open.id)}
+                  className="absolute top-2 left-2 flex h-8 items-center gap-1.5 rounded-full bg-background/90 px-3 text-xs font-medium text-success shadow-sm"><SendIcon className="size-3.5" />{tx("ส่งแล้ว")} {history.length}</Button>
+              )}
               {fav(open.id, "absolute top-2 right-2")}
             </div>
             {!(embedded && onDetail) && (
@@ -185,7 +220,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
                     {open.packages.filter((c) => c.unit === u).map((c) => {
                       const on = pkgId === c.id
                       return (
-                        <Button key={c.id} type="button" variant="outline" size="sm" aria-pressed={on} onClick={() => { setPkgId(c.id); setNote("") }}
+                        <Button key={c.id} type="button" variant="outline" size="sm" aria-pressed={on} onClick={() => { setPkgId(on ? null : c.id); setNote("") }}
                           className={cn("h-9 rounded-full px-4", on && "border-primary bg-primary/10 text-primary")}>
                           {sentCourses.has(c.id) && <CheckIcon className="text-success" />}{pkgLabel(c)}
                         </Button>
@@ -207,8 +242,8 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
                     const on = picked.includes(k.id), full = k.seatsLeft <= 0, done = sentSlots.has(k.id)
                     return (
                       <Button key={k.id} type="button" variant="row" size="inline" aria-pressed={on} onClick={() => { setPicked((cur) => cur.includes(k.id) ? cur.filter((x) => x !== k.id) : [...cur, k.id]); setNote("") }}
-                        className={cn("flex w-full items-start gap-2 px-3 py-3 text-left text-sm", on && "bg-primary/5")}>
-                        <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border", on ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40")}>{on && <CheckIcon className="size-3.5" />}</span>
+                        className={cn("flex w-full items-center gap-3 px-3 py-3 text-left text-sm", on && "bg-primary/5")}>
+                        <span className={cn("grid size-5 shrink-0 place-items-center rounded-md border", on ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40")}>{on && <CheckIcon className="size-3.5" />}</span>
                         <span className="min-w-0 flex-1"><span className="block font-medium">{tx("ทุก {0}", [tx(DAY_FULL[k.weekday])])}</span><span className="block text-xs text-muted-foreground">{k.start}–{endTime(k.start, k.minutes)}</span></span>
                         <span className="flex shrink-0 flex-col items-end gap-1 text-xs text-muted-foreground">
                           <span className="flex items-center gap-1.5">
@@ -224,10 +259,19 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
               ) : <p className="rounded-2xl border bg-card px-3 py-3 text-xs text-muted-foreground">{tx("ยังไม่มีรอบเรียน — ส่งให้แอดมินได้เลย แอดมินจะหาเวลาที่สะดวกให้")}</p>}
             </section>
 
+            <section className="space-y-2">
+              <div className="flex items-baseline gap-2">
+                <h3 className="text-sm font-semibold">{tx("3. วันเริ่มเรียน")}</h3>
+                <span className="text-xs text-muted-foreground">{tx("ไม่บังคับ")}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Input type="date" min={toDateStr(new Date())} value={startDate} onChange={(e) => setStartDate(e.target.value)} className="min-w-0 flex-1" aria-label={tx("วันเริ่มเรียน")} />
+                {startDate && <Button type="button" variant="ghost" size="icon-lg" aria-label={tx("ล้างวันที่")} onClick={() => setStartDate("")} className="shrink-0 rounded-full text-muted-foreground"><XIcon className="size-4" /></Button>}
+              </div>
+            </section>
 
             {note && <p className="rounded-2xl bg-warning-soft/60 px-3 py-2 text-sm text-warning-ink">{note}</p>}
             <div className="sticky bottom-0 -mx-4 mt-auto flex gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur">
-              {fav(open.id, "size-10 shrink-0 border shadow-none")}
               <Button type="button" className="h-10 flex-1" disabled={busy} onClick={() => send(open)}>
                 {busy ? <LoaderCircleIcon className="animate-spin" /> : <SendIcon />}
                 {chosen && picked.length ? tx("ส่งให้แอดมิน · {0} ช่วงเวลา", [picked.length]) : tx("ส่งให้แอดมิน")}
@@ -260,9 +304,9 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
             <p className="text-xs text-muted-foreground">{tx("{0} คอร์ส", [groups.length])}</p>
             <div className="grid grid-cols-2 gap-3">
               {groups.map((g) => (
-                <div key={g.id} role="button" tabIndex={0} onClick={() => { setNote(""); setOpenId(g.id) }} onKeyDown={(e) => { if (e.key === "Enter") setOpenId(g.id) }}
+                <div key={g.id} role="button" tabIndex={0} onClick={(e) => openCourse(g.id, e.currentTarget)} onKeyDown={(e) => { if (e.key === "Enter") openCourse(g.id, e.currentTarget) }}
                   className="relative cursor-pointer overflow-hidden rounded-2xl bg-card text-left shadow-sm ring-1 ring-foreground/5">
-                  {cover(g, "aspect-[4/3]")}
+                  <div data-cover className="overflow-hidden" style={g.id === backId ? { viewTransitionName: "cat-cover" } : undefined}>{cover(g, "aspect-[4/3]")}</div>
                   {fav(g.id, "absolute top-2 right-2")}
                   <div className="space-y-0.5 p-2.5">
                     <p className="line-clamp-2 text-sm leading-snug font-semibold break-words">{title(g)}</p>

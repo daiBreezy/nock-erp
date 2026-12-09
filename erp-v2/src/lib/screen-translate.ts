@@ -93,6 +93,9 @@ function phrase(core: string, lang: Exclude<UiLang, "th">, depth = 0): string | 
   const entry = DICTIONARY[core]
   if (entry) return entry[lang]
   if (depth > 3) return null
+  // a phrase shown in quotation marks (“…” or "…", e.g. a parent's answer in a ranked list): translate what is inside, keep the marks
+  const quoted = /^([“"‘'])([\s\S]+)([”"’'])$/.exec(core)
+  if (quoted) { const inner = phrase(quoted[2].trim(), lang, depth + 1); if (inner) return quoted[1] + inner + quoted[3] }
   // a whole-phrase template ("สร้าง {0} คลาสแล้ว · รวม {1} คาบ") before the pieces: its own words cover most of the text
   const whole = byPattern(core, lang, depth, 0.55)
   if (whole !== null) return whole

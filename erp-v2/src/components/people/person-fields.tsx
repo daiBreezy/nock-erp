@@ -378,7 +378,7 @@ export function AddressFields({ t, value: f, onChange, errors = {}, title, sub, 
       <MapPin value={f.location} onChange={(location) => onChange({ location })} onLocate={fill} locateLabel={t.locate} hideLocate locateRef={locateRef} />
       {listed || provinces === null ? (
         <>
-          <div className={pairs ? "grid grid-cols-2 gap-x-3 gap-y-2.5" : "contents"}>
+          <div className={pairs ? "grid grid-cols-2 gap-x-3 gap-y-2.5" : "space-y-2.5"}>
           <F className={pairs ? "order-1" : undefined} label={t.province}><NativeSelect value={province} placeholder={t.pickProvince} disabled={provinces === null} onChange={(e) => pickProvince(e.target.value)} options={provinceOptions} /></F>
           <F className={pairs ? "order-3" : undefined} label={bkk ? t.districtBkk : t.district}><NativeSelect value={district} placeholder={t.pickDistrict} disabled={!province || !districts.length} onChange={(e) => pickDistrict(e.target.value)} options={districts.map((d) => ({ value: d.name, label: nm(d.name) }))} /></F>
           <F className={pairs ? "order-4" : undefined} label={bkk ? t.subdistrictBkk : t.subdistrict}><NativeSelect value={subdistrict} placeholder={t.pickDistrict} disabled={!district} onChange={(e) => pickSub(e.target.value)} options={subs.map((x) => ({ value: x.name, label: nm(x.name) }))} /></F>

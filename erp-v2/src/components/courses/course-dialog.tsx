@@ -18,6 +18,7 @@ import { brandPriceUnits, durationLabel, durationsOf, GRADE_GROUPS, PACKAGE_LABE
 import type { Branch, Course, PriceUnit } from "@/domain/types"
 import { uid } from "@/data/seed"
 import { report } from "@/lib/feedback"
+import { romanizeName } from "@/domain/rules/romanize"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 
@@ -124,6 +125,10 @@ export function CourseDialog({ branch, initial, onClose, onSaved }: { branch: Br
         <div className="space-y-4">
           <Field label="ชื่อคอร์ส" hint="เว้นว่าง = ตั้งจากวิชา + ระดับชั้น">
             <Input value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} placeholder={defaultCourseName(c.subjects, c.grades) || "เช่น คณิต ป.5"} />
+          </Field>
+
+          <Field label="ชื่อภาษาอังกฤษ" hint="เว้นว่าง = สะกดจากชื่อไทยให้อัตโนมัติ">
+            <Input value={c.nameEn ?? ""} onChange={(e) => setC({ ...c, nameEn: e.target.value })} placeholder={romanizeName(c.name || defaultCourseName(c.subjects, c.grades)) || "e.g. Math P.5 Monthly"} />
           </Field>
 
           <Field label={c.kind === "single" ? "วิชา * (เลือก 1)" : "วิชา * (เลือกอย่างน้อย 2)"}>

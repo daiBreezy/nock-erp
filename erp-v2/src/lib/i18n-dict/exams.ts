@@ -29,6 +29,11 @@ export const EXAMS: Record<string, Entry> = {
   "ภาพรวมปีนี้ (% เฉลี่ย)": { en: "This year at a glance (average %)", ja: "今年度の概要（平均％）" },
   "เพิ่มวิชา เช่น ศิลปะ": { en: "Add a subject, e.g. Art", ja: "科目を追加（例：美術）" },
   "กลับเป็นค่าเริ่มต้น": { en: "Back to default", ja: "初期設定に戻す" },
+  // exam label + 2-digit Buddhist year, as the charts write it ("ปลายภาค 2 68")
+  "กลางภาค 1 {0}": { en: "Mid-term 1 ’{0}", ja: "1学期 中間 ’{0}" },
+  "ปลายภาค 1 {0}": { en: "Final 1 ’{0}", ja: "1学期 期末 ’{0}" },
+  "กลางภาค 2 {0}": { en: "Mid-term 2 ’{0}", ja: "2学期 中間 ’{0}" },
+  "ปลายภาค 2 {0}": { en: "Final 2 ’{0}", ja: "2学期 期末 ’{0}" },
   "กลางภาค 1": { en: "Mid-term 1", ja: "1学期 中間" },
   "ปลายภาค 1": { en: "Final 1", ja: "1学期 期末" },
   "กลางภาค 2": { en: "Mid-term 2", ja: "2学期 中間" },

@@ -26,6 +26,8 @@ export interface ParentClass {
   /** bus booked for this day — only for students who bought the bus */
   bus: { pickup: boolean; dropoff: boolean } | null
   cancelled: boolean
+  /** the class is on right now (started, not ended) — the row shows the ERP's "live" icon */
+  live?: boolean
   cancelReason?: string
   /** owner 2026-11-25: stopped by a Special Period (name) — shown as a faded row "หยุดช่วงพิเศษ", not hidden */
   period?: string
@@ -52,6 +54,11 @@ export interface ParentCourseSummary {
   progress: ProgressRow[]
 }
 
+/** owner 2026-12-09: one class of the Overview's week list — held or still ahead, so a week can be counted whole (cancelled / trial classes are not in it) */
+/** what a held class shows when opened (owner 2026-12-09): the time range, who taught, which room, which class number of the course */
+export interface ParentClassInfo { end?: TimeStr; teachers?: string[]; room?: string | null; seq?: { n: number; total: number } | null }
+export interface ParentWeekClass extends ParentClassInfo { sessionId: ID; courseId?: ID; date: DateStr; start: TimeStr; end: TimeStr; subjects: string[]; held: boolean; /** on right now — started, not ended (a live class is "held" too, but not finished) */ live?: boolean }
+
 export interface ParentChild {
   id: ID
   nickname: string
@@ -62,9 +69,11 @@ export interface ParentChild {
   branchName: string
   brand: Branch["brand"]
   upcoming: ParentClass[]
+  /** every class from two weeks back to PARENT_DAYS_AHEAD ahead — the Overview counts a whole week from it (held ones included) */
+  week: ParentWeekClass[]
   /** Special Periods of this child's branch, with how many of this child's sessions they stop */
   periods: ParentPeriod[]
-  attendance: { courseId?: ID; date: DateStr; start: TimeStr; subjects: string[]; status: Attendance["status"] }[]
+  attendance: (ParentClassInfo & { courseId?: ID; date: DateStr; start: TimeStr; subjects: string[]; status: Attendance["status"] })[]
   summaries: { courseId?: ID; date: DateStr; subjects: string[]; teacher: string; text: string; detail?: string }[]
   /** the courses this child has classes / history in — the filter chips */
   courses: { id: ID; name: string }[]
@@ -72,7 +81,7 @@ export interface ParentChild {
     /** the course KPI card (same numbers as the student panel): classes checked / all classes of the package, present, leave used / quota */
     done: number; sessions: number; present: number; leaves: number; leaveQuota: number
     /** first subject of the course (the coloured tile) + one line per weekly class with its own progress (owner ref 2026-11-06) */
-    subject?: string; slots: { weekday: number; start: TimeStr; minutes: number; done: number; total: number }[] }[]
+    subject?: string; subjects?: string[]; thumb?: string; slots: { weekday: number; start: TimeStr; minutes: number; done: number; total: number }[] }[]
   /** owner 2026-11-19: the branch runs a school bus (its Settings switch) — the bus actions show only then */
   bus: boolean
   /** bus days ahead (pickup / drop-off), for students who bought the bus */
@@ -178,9 +187,13 @@ export function parentView(family: Family, ctx: ParentCtx): ParentView {
         teachers: teachersOf(s).map(teacher).filter(Boolean),
         room: branch?.rooms.find((r) => r.id === s.roomId)?.name ?? null,
         bus: bus.get(s.date) ?? null,
-        cancelled: s.cancelled, cancelReason: s.cancelled && !s.pausedBy ? s.cancelReason : undefined,
+        cancelled: s.cancelled, live: sessionState(s, ctx.now) === "live", cancelReason: s.cancelled && !s.pausedBy ? s.cancelReason : undefined,
         period: s.pausedBy ? branch?.specialPeriods.find((p) => p.id === s.pausedBy)?.name ?? "" : undefined,
       }))
+    const week: ParentWeekClass[] = mine
+      .filter((s) => !s.cancelled && !s.trial && s.date >= addDays(today, -14) && s.date <= horizon)
+      .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))
+      .map((s) => ({ sessionId: s.id, courseId: courseOf(s), date: s.date, start: s.start, end: endTime(s.start, s.minutes), subjects: subjectsOf(s), held: sessionState(s, ctx.now) !== "upcoming", live: sessionState(s, ctx.now) === "live", teachers: teachersOf(s).map(teacher).filter(Boolean), room: branch?.rooms.find((r) => r.id === s.roomId)?.name ?? null, seq: seqOf(s) }))
     const periodsOf = (b: typeof branch): ParentPeriod[] => (b?.specialPeriods ?? [])
       .filter((p) => p.active && p.to >= today && p.from <= addDays(today, PARENT_PERIOD_AHEAD))
       .sort((x, y) => x.from.localeCompare(y.from))
@@ -188,7 +201,7 @@ export function parentView(family: Family, ctx: ParentCtx): ParentView {
     const byId = new Map(mine.map((s) => [s.id, s]))
     const attendance = ctx.attendance
       .filter((a) => a.studentId === stu.id && byId.has(a.sessionId))
-      .map((a) => { const s = byId.get(a.sessionId)!; return { courseId: courseOf(s), date: s.date, start: s.start, subjects: subjectsOf(s), status: a.status } })
+      .map((a) => { const s = byId.get(a.sessionId)!; return { courseId: courseOf(s), date: s.date, start: s.start, end: endTime(s.start, s.minutes), subjects: subjectsOf(s), status: a.status, teachers: teachersOf(s).map(teacher).filter(Boolean), room: branch?.rooms.find((r) => r.id === s.roomId)?.name ?? null, seq: seqOf(s) } })
       .filter((a) => a.date <= today)
       .sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start))
       .slice(0, PARENT_HISTORY)
@@ -208,6 +221,7 @@ export function parentView(family: Family, ctx: ParentCtx): ParentView {
         return {
           courseId: e.courseId, course: ctx.courses.find((c) => c.id === e.courseId)?.name ?? "", remaining: counted ? b.remaining : null, total: counted ? b.total : null, from: e.from, until: b.until,
           subject: ctx.courses.find((c) => c.id === e.courseId)?.subjects[0],
+          subjects: ctx.courses.find((c) => c.id === e.courseId)?.subjects, thumb: ctx.courses.find((c) => c.id === e.courseId)?.thumb,
           slots: [...held.reduce((m, x) => {
             const [yy, mm, dd] = x.date.split("-").map(Number)
             const weekday = new Date(yy, mm - 1, dd).getDay()
@@ -243,9 +257,9 @@ export function parentView(family: Family, ctx: ParentCtx): ParentView {
     const left = stu.archived ? { since: stu.exit?.lastDate ?? stu.archived.at.slice(0, 10) } : undefined
     return {
       id: stu.id, nickname: stu.nickname, name: stu.name, nameEn: stu.nameEn, nicknameEn: stu.nicknameEn, grade: stu.grade,
-      branchName: branch?.name ?? "", brand: branch?.brand ?? "nockacademy", bus: branchHasBus(branch), upcoming, periods: periodsOf(branch), attendance, summaries, courses, packages, busDays, courseSummaries,
+      branchName: branch?.name ?? "", brand: branch?.brand ?? "nockacademy", bus: branchHasBus(branch), upcoming, week, periods: periodsOf(branch), attendance, summaries, courses, packages, busDays, courseSummaries,
       // a child who left: history only — no classes ahead, no packages, no bus
-      ...(left ? { left, upcoming: [], packages: [], busDays: [] } : {}),
+      ...(left ? { left, upcoming: [], week: [], packages: [], busDays: [] } : {}),
     }
   })
   return {

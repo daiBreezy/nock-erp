@@ -7,7 +7,7 @@ import { classWhen, packageRequestText, requestText } from "@/domain/rules/catal
 // "interest" / "trial" → a card in the admin's chat (needs the parent's LINE id — the page is opened in LINE).
 // "enroll" → a one-time enroll link offering just that class; the page opens it.
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as { token?: string; action?: "interest" | "trial" | "enroll" | "request"; classId?: string; classIds?: string[]; courseId?: string; lineUserId?: string; displayName?: string }
+  const body = (await req.json().catch(() => ({}))) as { token?: string; action?: "interest" | "trial" | "enroll" | "request"; classId?: string; classIds?: string[]; courseId?: string; lineUserId?: string; displayName?: string; startDate?: string }
   if (!body.token || !body.action || (!body.classId && !body.courseId)) return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 })
   const check = await getCatalogToken(body.token)
   if (!check.ok) return NextResponse.json(check)
@@ -16,10 +16,11 @@ export async function POST(req: Request) {
   if (body.action === "request") {
     const pkg = t.courses.find((c) => c.id === body.courseId)
     if (!pkg) return NextResponse.json({ ok: false, error: "ไม่พบแพ็กเกจนี้แล้ว — ลองเปิดใหม่อีกครั้ง" })
+    const startDate = /^\d{4}-\d{2}-\d{2}$/.test(body.startDate ?? "") ? body.startDate : undefined
     const slots = (body.classIds ?? []).map((id) => t.classes.find((c) => c.id === id)).filter((k): k is NonNullable<typeof k> => !!k)
     if (!body.lineUserId) return NextResponse.json({ ok: false, error: "line" })
-    await recordInboundMessage(body.lineUserId, body.displayName ?? null, packageRequestText(pkg, slots), {
-      meta: { formKind: "catalog_request", action: "interest", classId: slots[0]?.id ?? "", classIds: slots.map((k) => k.id), classNames: slots.map((k) => k.name), whens: slots.map((k) => classWhen(k)), courseId: pkg.id, className: slots[0]?.name ?? pkg.name, subjects: pkg.subjects, grades: pkg.grades, when: slots.length ? slots.map((k) => classWhen(k)).join(" · ") : "ยังไม่ระบุวันเวลา" },
+    await recordInboundMessage(body.lineUserId, body.displayName ?? null, packageRequestText(pkg, slots, startDate), {
+      meta: { formKind: "catalog_request", action: "interest", classId: slots[0]?.id ?? "", classIds: slots.map((k) => k.id), classNames: slots.map((k) => k.name), whens: slots.map((k) => classWhen(k)), ...(startDate ? { startDate } : {}), courseId: pkg.id, className: slots[0]?.name ?? pkg.name, subjects: pkg.subjects, grades: pkg.grades, when: slots.length ? slots.map((k) => classWhen(k)).join(" · ") : "ยังไม่ระบุวันเวลา" },
     })
     return NextResponse.json({ ok: true })
   }

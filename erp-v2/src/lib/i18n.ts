@@ -82,13 +82,15 @@ const JAPANESE = /[\u3040-\u30ff\u4e00-\u9fff]/
 /** typed name → its English name (students, staff, families, parents) — rebuilt only when that data changes */
 let namesCache: { key: unknown[]; map: Map<string, string>; natives: Set<string> } | null = null
 function englishNames(): Map<string, string> {
-  const { students, staff, families } = useStore.getState()
-  if (namesCache && namesCache.key[0] === students && namesCache.key[1] === staff && namesCache.key[2] === families) return namesCache.map
+  const { students, staff, families, courses } = useStore.getState()
+  if (namesCache && namesCache.key[0] === students && namesCache.key[1] === staff && namesCache.key[2] === families && namesCache.key[3] === courses) return namesCache.map
   const map = new Map<string, string>(), natives = new Set<string>()
   const put = (native: string | undefined, en: string | undefined) => { if (native) natives.add(native); if (native && en?.trim() && !map.has(native)) map.set(native, en.trim()) }
   for (const x of [...students, ...staff]) { put(x.name, x.nameEn); put(x.nickname, x.nicknameEn) }
   for (const f of families) { put(f.name, f.nameEn); f.parents.forEach((p) => put(p.name, p.nameEn)) }
-  namesCache = { key: [students, staff, families], map, natives }
+  // owner 2026-12-09: a course shows the English name typed on it
+  for (const c of courses) if (c.name && c.nameEn?.trim() && !map.has(c.name)) map.set(c.name, c.nameEn.trim())
+  namesCache = { key: [students, staff, families, courses], map, natives }
   return map
 }
 

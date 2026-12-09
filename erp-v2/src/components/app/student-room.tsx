@@ -239,7 +239,7 @@ export function CoursesBox({ kids, ents, today, onAll, className }: { kids: Stud
           const covered = sessions.filter((x) => Att.packageCovers(e, x) && x.studentIds.includes(stu.id) && !x.cancelled)
           const left = Math.max(0, covered.length - attendance.filter((m) => m.studentId === stu.id && covered.some((x) => x.id === m.sessionId)).length)
           const used = covered.length - left
-          const courseName = courses.find((c) => c.id === e.courseId)?.name ?? "คอร์ส"
+          const courseName = nm(courses.find((c) => c.id === e.courseId)?.name) || "คอร์ส"
           const leaveUsed = Att.leavesUsed(e, sessions, attendance, leaves)
           const daysLeft = Math.max(0, daysBetween(today, e.to))
           const renewal = daysLeft <= 7 || left <= 1

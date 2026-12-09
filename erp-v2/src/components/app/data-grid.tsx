@@ -273,6 +273,33 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-measure when the locked set or the rows change
   }, [lockKey, rows])
 
+  // owner 2026-12-09: how much room the HOVERED header has is measured live (it re-measures whenever the header's width changes — a column re-flowing or being dragged
+  // while the pointer rests on it never shows a stale answer). Wide → the label and every icon; a little short → the label shrinks with … (the icons keep their room);
+  // too short for a readable label (~3 letters) → the label is hidden and the icons sit centred; very tight → the ⓘ moves into the popup too.
+  const hoverLocked = hoverCol ? L.locked.includes(hoverCol) : false
+  useLayoutEffect(() => {
+    if (!hoverCol) return
+    const th = heads.current.get(hoverCol), c = cols.find((x) => x.id === hoverCol)
+    if (!th || !c) return
+    const measure = () => {
+      const natural = th.querySelector<HTMLElement>("[data-natural]")?.offsetWidth ?? 0
+      const avail = th.clientWidth - 24
+      const icons = hoverLocked ? 20 : 40
+      const withSort = c.sort && onSort ? 20 : 0
+      // the narrowest label worth showing next to the icons: about three letters (plus its own sort / ⓘ icons)
+      const minLabel = Math.min(natural, 32 + withSort + (c.info ? 22 : 0))
+      // an icons-only row may use the WHOLE cell (it ignores the cell's side padding), icons 2px apart
+      const row = withSort + (c.info ? 22 : 0) + 40 + 2 * ((c.sort && onSort ? 1 : 0) + (c.info ? 1 : 0) + 1)
+      const lv: 0 | 1 | 2 = avail - (icons - 4) >= minLabel ? 0 : th.clientWidth - 4 >= row ? 1 : 2
+      setRoom((r) => (r[c.id] === lv ? r : { ...r, [c.id]: lv }))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(th)
+    return () => ro.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-measured when the hovered header, its lock state or the column set changes (and by the observer on every resize)
+  }, [hoverCol, hoverLocked, cols.length, !!onSort])
+
   // owner 2026-12-07 (all lists): the header stays pinned to the top while the page scrolls. The table sits in an overflow-x box (needed for sideways
   // scroll), which breaks CSS `position: sticky` against the page — so the header is slid down by hand: translateY = how far the table's top has gone
   // above the visible top (the app header on a page; the scrolling box in a dialog / panel), never past the last rows. A `maxHeight` table scrolls itself.
@@ -340,7 +367,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
                       </span>
                 )
                 const sortNode = c.sort && onSort ? (
-                  <Button variant="ghost" size="inline" type="button" title={c.label} onClick={() => (onSort as (k: string) => void)(c.sort!)} className={cn("inline-flex min-w-0 items-center gap-1 text-xs font-medium hover:bg-transparent aria-expanded:bg-transparent", active && "text-foreground")}>
+                  <Button variant="ghost" size="inline" type="button" title={c.label} onClick={() => (onSort as (k: string) => void)(c.sort!)} className={cn("inline-flex min-w-0 shrink items-center gap-1 text-xs font-medium hover:bg-transparent aria-expanded:bg-transparent", active && "text-foreground")}>
                     {toLeft && <SortIcon className={cn("size-3.5 shrink-0 transition-colors", active ? "text-foreground" : "text-muted-foreground group-hover/button:text-foreground")} />}<span className="truncate">{c.label}</span>{!toLeft && <SortIcon className={cn("size-3.5 shrink-0 transition-colors", active ? "text-foreground" : "text-muted-foreground group-hover/button:text-foreground")} />}
                   </Button>
                 ) : <span className="truncate" title={c.label}>{c.label}</span>
@@ -357,15 +384,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
                 return (
                   <th key={c.id} ref={(el) => { if (el) heads.current.set(c.id, el); else heads.current.delete(c.id) }}
                     style={sticky(c) ? { left: left[c.id] ?? 0 } : undefined}
-                    onMouseEnter={(e) => {
-                      setHoverCol(c.id)
-                      const th = e.currentTarget, natural = th.querySelector<HTMLElement>("[data-natural]")?.offsetWidth ?? 0
-                      const avail = th.clientWidth - 24, hoverIcons = 40, withSort = c.sort && onSort ? 20 : 0
-                      // an icons-only row may use the WHOLE cell (it ignores the cell's side padding), icons 2px apart
-                      const row = withSort + (c.info ? 22 : 0) + hoverIcons + 2 * ((c.sort && onSort ? 1 : 0) + (c.info ? 1 : 0) + 1)
-                      const lv: 0 | 1 | 2 = avail >= natural + hoverIcons - (isLocked ? 20 : 0) ? 0 : th.clientWidth - 4 >= row ? 1 : 2
-                      setRoom((r) => (r[c.id] === lv ? r : { ...r, [c.id]: lv }))
-                    }} onMouseLeave={() => { setHoverCol((h) => (h === c.id ? null : h)); setOverInfo(false) }}
+                    onMouseEnter={() => setHoverCol(c.id)} onMouseLeave={() => { setHoverCol((h) => (h === c.id ? null : h)); setOverInfo(false) }}
                     onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG_TYPE)) { e.preventDefault(); setOver(c.id) } }}
                     onDragLeave={() => setOver((o) => (o === c.id ? null : o))}
                     onDrop={(e) => { const src = e.dataTransfer.getData(DRAG_TYPE); setOver(null); if (src) L.move(src, c.id) }}
@@ -384,7 +403,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
                     </span>
                     {lv === 0 ? (
                       <>
-                        <span className={cn("flex min-w-0 items-center [contain:inline-size]", justify(al), c.leftWhenWide && "@container/h block")}>
+                        <span className={cn("flex min-w-0 items-center [contain:inline-size]", justify(al), c.leftWhenWide && "@container/h block", hoverCol === c.id && (toLeft ? (isLocked ? "pl-4" : "pl-9") : (isLocked ? "pr-4" : "pr-9")))}>
                           {c.leftWhenWide ? (
                             <span className={cn("flex items-center", justify(al), "@min-[6.5rem]/h:justify-start")}>
                               {toLeft ? <>{isLocked && pinBtn}{infoNode}{sortNode}</> : <>{sortNode}{infoNode}{isLocked && pinBtn}</>}

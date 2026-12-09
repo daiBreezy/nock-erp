@@ -1,3 +1,4 @@
+import { fmtDate } from "@/domain/dates"
 import type { CatalogCourse, ClassType, Course, EnrollClassOffer, ID, Klass, PriceUnit } from "../types"
 import { enrollClassOffers } from "./forms"
 
@@ -75,8 +76,9 @@ export function groupCatalog(courses: CatalogCourse[]): CatalogGroup[] {
 export const gradesLabel = (grades: string[]) => (grades.length > 2 ? `${grades[0]}–${grades[grades.length - 1]}` : grades.join(", "))
 
 /** the line that lands in the admin's chat when the parent sends a package + the days / times she likes */
-export function packageRequestText(course: Pick<CatalogCourse, "name">, slots: Pick<EnrollClassOffer, "name" | "weekday" | "start" | "minutes">[]) {
-  return [`📚 ส่งให้แอดมิน: ${course.name}`, ...slots.map((k) => `• ${classWhen(k)} · ${k.name}`)].join("\n")
+export function packageRequestText(course: Pick<CatalogCourse, "name">, slots: Pick<EnrollClassOffer, "name" | "weekday" | "start" | "minutes">[], startDate?: string) {
+  // owner 2026-12-09: the day the parent would like to start (optional)
+  return [`📚 ส่งให้แอดมิน: ${course.name}`, ...slots.map((k) => `• ${classWhen(k)} · ${k.name}`), ...(startDate ? [`📅 อยากเริ่มเรียน: ${fmtDate(startDate)}`] : [])].join("\n")
 }
 
 /** one thing a parent tapped "interested" on in the catalog — what the Lead panel keeps (owner 2026-11-19) */

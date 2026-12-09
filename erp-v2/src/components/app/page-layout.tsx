@@ -169,7 +169,7 @@ export function Toolbar({ children, end }: { children: React.ReactNode; end?: Re
  */
 export function RangeStepper({ label, current = true, onPrev, onNext, onToday, pick, todaySide = "right" }: { label: React.ReactNode; current?: boolean; /** which side the "วันนี้" slot sits on — the side AWAY from the edge the group is pinned to, so it never pushes the arrows (a right-aligned header → "left") */ todaySide?: "left" | "right"; onPrev: () => void; onNext: () => void; onToday?: () => void
   /** click the date text to choose any range in a calendar popup (replaces the old "กำหนดเอง" button) */
-  pick?: { from: DateStr; to: DateStr; onPick: (r: { from: DateStr; to: DateStr }) => void } }) {
+  pick?: { from: DateStr; to: DateStr; onPick: (r: { from: DateStr; to: DateStr }) => void; /** one tap on any day picks its whole week (the parent app) */ week?: boolean } }) {
   // fixed-width slot, kept even when the button is hidden → no layout shift when it appears
   const slot = onToday ? (
     <div className={cn("flex w-[4.5rem] shrink-0", todaySide === "left" && "justify-end")}>
@@ -182,7 +182,7 @@ export function RangeStepper({ label, current = true, onPrev, onNext, onToday, p
       <div className="inline-flex h-9 items-center rounded-full border bg-background">
         <button type="button" aria-label="ก่อนหน้า" onClick={onPrev} className="grid h-full w-9 place-items-center rounded-l-full hover:bg-muted"><ChevronLeftIcon className="size-4" /></button>
         {pick
-          ? <DateRangePicker labelOnly={label} from={pick.from} to={pick.to} onChange={pick.onPick} />
+          ? <DateRangePicker labelOnly={label} week={pick.week} from={pick.from} to={pick.to} onChange={pick.onPick} />
           : <span className="min-w-36 px-1 text-center text-sm font-medium whitespace-nowrap tabular-nums">{label}</span>}
         <button type="button" aria-label="ถัดไป" onClick={onNext} className="grid h-full w-9 place-items-center rounded-r-full hover:bg-muted"><ChevronRightIcon className="size-4" /></button>
       </div>

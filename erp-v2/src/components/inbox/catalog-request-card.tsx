@@ -1,5 +1,6 @@
 "use client"
 
+import { fmtDate } from "@/domain/dates"
 import { BookOpenIcon } from "lucide-react"
 import type { CatalogRequestMeta, ChatMessage } from "@/domain/types"
 import { useStore } from "@/store/store"
@@ -24,6 +25,7 @@ export function CatalogRequestCard({ message }: { message: ChatMessage }) {
           <span className="min-w-0">
             <span className="block"><span className="text-muted-foreground">ส่งจาก Catalog · </span><span className="font-medium">{pkg}</span></span>
             {meta.classIds.length ? meta.classIds.map((id, i) => <span key={id} className="block text-xs text-muted-foreground">{meta.whens?.[i]} · {meta.classNames?.[i]}{classes.some((c) => c.id === id) ? "" : " · คลาสนี้ปิดไปแล้ว"}</span>) : <span className="block text-xs text-muted-foreground">ยังไม่ระบุวันเวลา — แอดมินหาเวลาที่สะดวกให้</span>}
+            {meta.startDate && <span className="block text-xs text-muted-foreground">อยากเริ่มเรียน · {fmtDate(meta.startDate)}</span>}
           </span>
         </div>
       </div>

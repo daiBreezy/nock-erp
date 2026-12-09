@@ -518,7 +518,7 @@ export const BILLING_PROMO: Record<string, Entry> = {
   "ยังไม่มีใบเลยกำหนด": { en: "Nothing overdue", ja: "期限超過なし" },
   "ใบที่ส่งแล้ว รอผู้ปกครองจ่าย": { en: "Invoices sent, waiting for the parent to pay", ja: "送付済み・保護者の支払い待ちの請求書" },
   "ยังไม่ถึงกำหนด": { en: "Not due yet", ja: "期限前" },
-  "ใกล้ครบ (ใน 3 วัน)": { en: "Due soon (within 3 days)", ja: "まもなく期限（3日以内）" },
+  "ใกล้ครบ (ใน 3 วัน)": { en: "Due in 3 days", ja: "3日以内に期限" },
   "เลยกำหนด": { en: "Overdue", ja: "期限超過" },
   "ไม่มีรายด่วน": { en: "None urgent", ja: "緊急なし" },
   "นักเรียนที่แพ็กใกล้หมด": { en: "Students whose package is ending", ja: "パッケージ終了間近の生徒" },

@@ -111,7 +111,7 @@ export default function CoursesPage() {
   }
 
   const columns: Column<Course>[] = [
-    { id: "thumb", label: "รูป", width: "72px", media: true, cell: (c) => <CourseThumb course={c} className="size-12" /> },
+    { id: "thumb", label: "IMG", width: "72px", media: true, cell: (c) => <CourseThumb course={c} className="size-12" /> },
     { id: "subject", label: "วิชา", width: "170px", min: "84px", grow: 0, sort: "subject", cell: (c) => <FitChips items={c.subjects} label={(x) => tx(x)} render={(x) => <SubjectChip subject={x} />} /> },
     { id: "name", label: "ชื่อคอร์ส", width: "220px", min: "160px", grow: 2, sort: "name", required: true, cell: (c) => (
       <span className="flex min-w-0 flex-col leading-tight">
