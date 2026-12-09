@@ -26,7 +26,7 @@ const DEFAULTS: ThemePrefs = { mode: "light", density: "comfortable", scale: "md
 const KEY = "nockerp-theme-prefs"
 const SWATCHES = ["#047857", "#0369a1", "#6d28d9", "#c2410c", "#334155", "#be123c"]
 /** the hue (OKLCH) of each business's brand — used for the tint when the person hasn't picked a colour */
-const BRAND_HUE: Record<string, number> = { nockacademy: 12, liclass: 230 }
+const BRAND_HUE: Record<string, number> = {}  // every business starts on Learno purple; own colours come from prefs.primary
 
 // ---------- tiny store (localStorage + subscribers) ----------
 let current: ThemePrefs = DEFAULTS
@@ -86,7 +86,7 @@ export function tokensFromColour(hex: string, dark: boolean): Record<string, str
   const [, C0, H] = rgbToOklch(hexToRgb(hex))
   if (dark) {
     const C = Math.min(C0, 0.16)
-    return { "--primary": `oklch(0.72 ${C.toFixed(3)} ${H.toFixed(1)})`, "--primary-foreground": `oklch(0.2 0.02 ${H.toFixed(1)})`, "--ring": "var(--primary)" }
+    return { "--primary": `oklch(0.72 ${C.toFixed(3)} ${H.toFixed(1)})`, "--primary-foreground": `oklch(0.2 0.02 ${H.toFixed(1)})`, "--ring": "oklch(0.556 0 0)" }
   }
   const C = Math.min(C0, 0.2)
   let L = 0.55
@@ -95,7 +95,7 @@ export function tokensFromColour(hex: string, dark: boolean): Record<string, str
   return {
     "--primary": `oklch(${L.toFixed(2)} ${C.toFixed(3)} ${H.toFixed(1)})`,
     "--primary-foreground": "oklch(0.985 0 0)",
-    "--ring": `oklch(0.7 ${Math.min(C, 0.14).toFixed(3)} ${H.toFixed(1)})`,
+    "--ring": "oklch(0.708 0 0)",
     "--sidebar": `oklch(0.985 0.003 ${H.toFixed(1)})`,
     "--sidebar-accent": `oklch(0.95 0.02 ${H.toFixed(1)})`,
     "--sidebar-accent-foreground": `oklch(0.3 0.08 ${H.toFixed(1)})`,
@@ -117,7 +117,7 @@ function useApplyPrefs(prefs: ThemePrefs) {
       for (const v of USER_VARS) root.style.removeProperty(v)
       if (prefs.primary) for (const [k, v] of Object.entries(tokensFromColour(prefs.primary, dark))) root.style.setProperty(k, v)
       if (prefs.tint) {
-        const hue = prefs.primary ? rgbToOklch(hexToRgb(prefs.primary))[2] : BRAND_HUE[root.getAttribute("data-brand") ?? ""] ?? 12
+        const hue = prefs.primary ? rgbToOklch(hexToRgb(prefs.primary))[2] : BRAND_HUE[root.getAttribute("data-brand") ?? ""] ?? 302.5
         root.style.setProperty("--page-tint", dark ? `oklch(0.17 0.015 ${hue.toFixed(1)})` : `oklch(0.98 0.012 ${hue.toFixed(1)})`)
         root.setAttribute("data-tint", "")
       } else root.removeAttribute("data-tint")

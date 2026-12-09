@@ -64,7 +64,12 @@ const hueOf = <F extends TagFamily>(family: F, key: keyof (typeof TAG_HUE)[F] & 
 /** the Follow-up flag (owner 2026-11-20): the SOFT orange chip — a pale orange fill with a filled flag in the deeper orange; it keeps its colour on hover (the plain button would turn its text dark) */
 export const FOLLOW_UP_SOFT = `${HUE.orange.chip} hover:bg-orange-100 hover:text-orange-800 dark:hover:bg-orange-950 dark:hover:text-orange-200 aria-pressed:bg-orange-100 dark:aria-pressed:bg-orange-950`
 /** a tag's chip classes */
-export const tagChip = <F extends TagFamily>(family: F, key: keyof (typeof TAG_HUE)[F] & string) => HUE[hueOf(family, key)].chip
+/** families whose chips are CLASSIFICATION, not status — grey (owner 2026-11-12, "80% grey" rule). Their hue still colours chart marks (`tagHex`). */
+const GREY_CHIP_FAMILIES: readonly TagFamily[] = ["role", "leadStage"]
+export const tagChip = <F extends TagFamily>(family: F, key: keyof (typeof TAG_HUE)[F] & string) => {
+  if (family === "role" && key === "super_admin") return "bg-foreground text-background"
+  return HUE[GREY_CHIP_FAMILIES.includes(family) ? "gray" : hueOf(family, key)].chip
+}
 /** a tag's TEXT colour only (no background) — for an icon that stands for the tag */
 export const tagInk = <F extends TagFamily>(family: F, key: keyof (typeof TAG_HUE)[F] & string) => HUE[hueOf(family, key)].chip.split(" ").filter((c) => c.startsWith("text-") || c.startsWith("dark:text-")).join(" ")
 /** a tag's solid colour — for chart marks that stand for that tag */

@@ -51,10 +51,8 @@ export const subjectHex = (subject: string) => SUBJECT_HEX[subjectColorKey(subje
 
 /** Grade chip colour by school level */
 export function gradeTone(grade: string) {
-  if (/^ม\.[4-6]/.test(grade)) return "bg-pink-100 text-pink-800"
-  if (/^ม\./.test(grade)) return "bg-violet-100 text-violet-800"
-  if (/^ป\.[4-6]/.test(grade)) return "bg-sky-100 text-sky-800"
-  if (/^ป\./.test(grade)) return "bg-emerald-100 text-emerald-800"
+  void grade
+  // grey for everyone (owner 2026-11-12, 80% grey rule): the text already says the level — subject colour lives only in the calendar
   return "bg-muted text-muted-foreground"
 }
 
@@ -65,9 +63,8 @@ export function initial(name: string) {
   return /^[เแโใไ]/.test(n) ? n.slice(1, 2) : n.slice(0, 1)
 }
 
-const AVATAR = ["bg-rose-200 text-rose-900", "bg-sky-200 text-sky-900", "bg-emerald-200 text-emerald-900", "bg-amber-200 text-amber-900", "bg-violet-200 text-violet-900", "bg-teal-200 text-teal-900"]
-export function avatarTone(key: string) {
-  let h = 0
-  for (const ch of key) h = (h * 17 + ch.charCodeAt(0)) >>> 0
-  return AVATAR[h % AVATAR.length]
+/** grey for everyone (owner 2026-11-12) — `key` kept so callers don't change */
+export function avatarTone(key?: string) {
+  void key
+  return "bg-muted text-muted-foreground"
 }

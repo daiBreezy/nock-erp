@@ -127,8 +127,8 @@ function Shell({ children }: { children: ReactNode }) {
   const badges: Record<string, number> = { ...navBadges({ conversations, leads, sessions, attendance, summaries, invoices }, me, branch.id, now), "/checklist": checklistOpen() }
   const t = useT()
   const lang = useUiLang((s) => s.lang)
-  // Design System › ธีมและแบรนด์: the whole UI takes the colour of the business this branch belongs to
-  // (globals.css `[data-brand]`) — switching to a Liclass branch turns it blue, a Nock Academy branch pink
+  // Design System › ธีมและแบรนด์ (2026-11-12): every business starts on Learno purple — no per-business colour is
+  // pre-set; `data-brand` is only a hook for a business that later chooses its own colour.
   useEffect(() => {
     document.documentElement.setAttribute("data-brand", branch.brand)
   }, [branch.brand])

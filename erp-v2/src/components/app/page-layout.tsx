@@ -164,24 +164,29 @@ export function Toolbar({ children, end }: { children: React.ReactNode; end?: Re
 
 /**
  * ( ‹  range  › ) — the one date stepper (owner 2026-10-09): Sessions / Attendance / Summaries (inside PeriodControl)
- * and Calendar. Off the current period the range turns pink and "กลับวันนี้" appears — on the side away from the pinned edge (`todaySide`), so it never pushes the arrows.
+ * and Calendar. Off the current period a Tonal "วันนี้" button appears (owner 2026-11-12) — in a slot that is ALWAYS reserved
+ * (hidden, not removed) on the side away from the pinned edge (`todaySide`), so the stepper never shifts. The date text keeps its colour.
  */
-export function RangeStepper({ label, current = true, onPrev, onNext, onToday, pick, todaySide = "right" }: { label: React.ReactNode; current?: boolean; /** which side "กลับวันนี้" appears on — the side AWAY from the edge the group is pinned to, so it never pushes the arrows (a right-aligned header → "left") */ todaySide?: "left" | "right"; onPrev: () => void; onNext: () => void; onToday?: () => void
+export function RangeStepper({ label, current = true, onPrev, onNext, onToday, pick, todaySide = "right" }: { label: React.ReactNode; current?: boolean; /** which side the "วันนี้" slot sits on — the side AWAY from the edge the group is pinned to, so it never pushes the arrows (a right-aligned header → "left") */ todaySide?: "left" | "right"; onPrev: () => void; onNext: () => void; onToday?: () => void
   /** click the date text to choose any range in a calendar popup (replaces the old "กำหนดเอง" button) */
   pick?: { from: DateStr; to: DateStr; onPick: (r: { from: DateStr; to: DateStr }) => void } }) {
-  // only when off the current period; never squeezed in beside the arrows — it appears on the side where nothing is pinned
-  const todayButton = !current && onToday ? <Button variant="outline" type="button" onClick={onToday}>กลับวันนี้</Button> : null
+  // fixed-width slot, kept even when the button is hidden → no layout shift when it appears
+  const slot = onToday ? (
+    <div className={cn("flex w-[4.5rem] shrink-0", todaySide === "left" && "justify-end")}>
+      <Button variant="tonal" type="button" onClick={onToday} aria-hidden={current} tabIndex={current ? -1 : 0} className={cn("rounded-full", current && "invisible")}>วันนี้</Button>
+    </div>
+  ) : null
   return (
     <div className="flex items-center gap-2">
-      {todaySide === "left" && todayButton}
+      {todaySide === "left" && slot}
       <div className="inline-flex h-9 items-center rounded-full border bg-background">
         <button type="button" aria-label="ก่อนหน้า" onClick={onPrev} className="grid h-full w-9 place-items-center rounded-l-full hover:bg-muted"><ChevronLeftIcon className="size-4" /></button>
         {pick
-          ? <DateRangePicker labelOnly={label} from={pick.from} to={pick.to} onChange={pick.onPick} className={cn(!current && "text-primary")} />
-          : <span className={cn("min-w-36 px-1 text-center text-sm font-medium whitespace-nowrap tabular-nums", !current && "text-primary")}>{label}</span>}
+          ? <DateRangePicker labelOnly={label} from={pick.from} to={pick.to} onChange={pick.onPick} />
+          : <span className="min-w-36 px-1 text-center text-sm font-medium whitespace-nowrap tabular-nums">{label}</span>}
         <button type="button" aria-label="ถัดไป" onClick={onNext} className="grid h-full w-9 place-items-center rounded-r-full hover:bg-muted"><ChevronRightIcon className="size-4" /></button>
       </div>
-      {todaySide === "right" && todayButton}
+      {todaySide === "right" && slot}
     </div>
   )
 }
@@ -297,9 +302,9 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
   /** owner 2026-10-12: icons only (e.g. Kanban / ตาราง) — the name shows on hover */
   iconOnly?: boolean }) {
   return (
-    <div role="group" aria-label={label} className={cn("inline-flex h-9 shrink-0 items-center rounded-full bg-muted p-1", className)}>
+    <div role="group" aria-label={label} className={cn("inline-flex h-9 shrink-0 items-center rounded-full bg-muted/60 p-px", className)}>
       {options.map((o) => {
-        const cls = cn("flex h-7 items-center gap-1.5 rounded-full text-sm whitespace-nowrap", iconOnly && o.icon ? "w-8 justify-center" : "px-3", value === o.value ? "bg-card font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")
+        const cls = cn("flex h-[34px] items-center gap-1.5 rounded-full text-sm whitespace-nowrap", iconOnly && o.icon ? "w-9 justify-center" : "px-4", value === o.value ? "bg-card font-medium shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground")
         if (iconOnly && o.icon) {
           const Icon = o.icon
           return (
