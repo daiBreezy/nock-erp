@@ -30,7 +30,8 @@ export type Tone = keyof typeof TONE
 export const STATUS = { idle: "gray", waiting: "blue", todo: "amber", done: "green", bad: "red", money: "special" } as const satisfies Record<string, Tone>
 
 export function Pill({ tone = "gray", children, className, title }: { tone?: Tone; children: React.ReactNode; className?: string; title?: string }) {
-  return <span title={title} className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", TONE[tone], className)}>{children}</span>
+  // owner 2026-11-12 (80% grey rule): "all good" = green TEXT, no fill — only states that need attention keep a filled pill
+  return <span title={title} className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", TONE[tone], tone === "green" && "bg-transparent px-0 text-success-ink", className)}>{children}</span>
 }
 
 const TONE_OF_HUE: Partial<Record<keyof typeof HUE, Tone>> = { gray: "gray", sky: "blue", emerald: "green", amber: "amber", red: "red", violet: "special" }
