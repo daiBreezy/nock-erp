@@ -142,7 +142,7 @@ export const VOCAB: Record<string, Entry> = {
   "คอร์ส / แพ็กเกจ ที่ตกลงในแชท *": { en: "Course / package agreed in the chat *", ja: "チャットで合意したコース／プラン *" },
   "ผู้ปกครองเลือก": { en: "Parent's pick", ja: "保護者が選択" },
   "ไม่มีคลาสที่ตรงกับคอร์สนี้": { en: "No class fits this course", ja: "このコースに合うクラスはありません" },
-  "ปุ่มบนเมนูล่างของแชท LINE OA — ทุกเรื่องเริ่มจากคุยกับแอดมิน แล้วแอดมินส่งฟอร์มที่เหมาะให้ในแชท": { en: "Buttons on the LINE OA chat menu — everything starts with a chat with the admin, who then sends the right form", ja: "LINE公式アカウントのメニュー — まず担当者とチャットし、担当者が適切なフォームを送ります" },
+  "ปุ่มบนเมนูล่างของแชท LINE OA — ผู้สนใจดูคอร์สและสมัครเรียนเองได้ทันทีจากลิงก์ ส่วนเรื่องอื่นคุยกับแอดมินในแชท แล้วแอดมินส่งฟอร์มที่เหมาะให้": { en: "Buttons on the LINE OA chat menu — interested families can browse courses and enrol themselves from a link; for anything else they chat with an admin, who sends the right form", ja: "LINE公式アカウントのメニューボタン — 興味のある方はリンクからコースの閲覧・入会を自分で行えます。その他は管理者とチャットし、適切なフォームを送ります" },
   "เหมือนร่างใบแจ้งหนี้ — ใส่สิ่งที่ตกลงกันในแชทแล้ว ผู้ปกครองเลือกแค่คลาส + วันเริ่ม แล้วได้ร่างใบแจ้งหนี้กลับมาเลย": { en: "Like a draft invoice — put in what you agreed in the chat; the parent only picks the classes + start date, and a draft invoice comes back", ja: "請求書の下書きと同じ — チャットで合意した内容を入力。保護者はクラスと開始日だけ選び、請求書の下書きが戻ってきます" },
   "1 · คอร์ส / แพ็กเกจ ที่ตกลงกัน": { en: "1 · Course / package agreed", ja: "1 · 合意したコース／プラン" },
   "2 · คลาสที่จะเสนอ": { en: "2 · Classes to offer", ja: "2 · 提案するクラス" },

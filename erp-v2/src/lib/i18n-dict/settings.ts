@@ -487,4 +487,9 @@ export const SETTINGS: Record<string, Entry> = {
   "คนขับ — มีลูกเรียนที่นี่": { en: "Driver — has a child studying here", ja: "運転手（お子様が在籍）" },
   "คนขับ — ไม่มีลูกเรียนที่นี่": { en: "Driver — no child studying here", ja: "運転手（お子様の在籍なし）" },
   "ครอบครัว / คนขับในสาขานี้": { en: "Families / drivers in this branch", ja: "この校舎の家庭・運転手" },
+  "อัปเดตล่าสุด {0} · แก้คอร์ส / ราคาแล้วกดอัปเดต (ลิงก์เดิม ไม่ต้องแก้เมนู)": { en: "Last updated {0} · after changing courses / prices press Update (same link — no menu edit needed)", ja: "最終更新 {0} · コース・料金を変更したら更新を押してください（リンクは同じ・メニュー編集不要）" },
+  "อัปเดตฟอร์มสมัครเรียนแล้ว — ลิงก์เดิม": { en: "Enrol form updated — same link", ja: "入会フォームを更新しました（リンクは同じ）" },
+  "กด \"สร้างลิงก์\" ที่การ์ดฟอร์มสมัครเรียนด้านล่างก่อน": { en: "Press \"Create link\" on the Enrol form card below first", ja: "先に下の入会フォームカードで「リンク作成」を押してください" },
+  "· ผู้สนใจกรอกใบสมัครเองได้ทันที ไม่ต้องคุยกับแอดมินก่อน": { en: "· interested families fill in the application themselves, no admin chat needed first", ja: "· 興味のある方は管理者とやり取りせず、すぐに自分で申込できます" },
+  "ฟอร์มสมัครเรียน": { en: "Enrol form", ja: "入会フォーム" },
 }
