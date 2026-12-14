@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { endTime, fmtDate, fmtMoney, monthShort, toDateStr, weekdayShort, yearOf } from "@/domain/dates"
 import { can, canCompareBranches, crossBranch, OFFICE_ROLES, reportBranchIds } from "@/domain/rules/permissions"
-import { BUSINESS_SHORT, resolveFilter, type CompareChoice, type FlowEntry, type FlowExit, type stockFlow, scopeBranchIds, type SchoolGroup, type SchoolRow, schoolsByGroup } from "@/domain/rules/reports"
+import { BUSINESS_SHORT, type ChurnKey, resolveFilter, type CompareChoice, type FlowEntry, type FlowExit, type stockFlow, scopeBranchIds, type SchoolGroup, type SchoolRow, schoolsByGroup } from "@/domain/rules/reports"
 import { LEAD_SOURCE_LABEL } from "@/domain/rules/crm"
 import { subjectAbbr } from "@/domain/rules/settings"
 import { reasonLabel } from "@/domain/rules/loss"
@@ -60,11 +60,46 @@ export default function ReportsPage() {
   return <Suspense><Reports /></Suspense>
 }
 
-/** the ⓘ of the year's estimate: the title, the total, then the two parts it is made of — one idea per line (owner 2026-11-26) */
-function ForecastTip({ title, actual, coming, total }: { title: string; actual: number; coming: number; total: number }) {
-  return <TipFacts title={title} value={fmtNum(total)}
-    formula={{ labels: tx("รายได้จริงสะสมถึงวันนี้ + คาดว่าจะเข้าอีก"), values: `${fmtNum(actual)} + ${fmtNum(coming)}` }}
-    measure={tx("คาดว่าจะเข้าอีก = ต่อคอร์ส + ใบแจ้งหนี้รอจ่าย + นักเรียนใหม่ ถึงสิ้นปี")} />
+/** the year's estimate split into its parts (owner 2026-12-14: the ⓘ writes the formula) — used by the revenue card and the monthly panel */
+function forecastBreakdown(d: ReportData) {
+  const cur = Number(d.today.slice(5, 7)) - 1
+  const actual = d.monthly.thisYear.reduce<number>((a, v) => a + (v ?? 0), 0)
+  let renewals = 0, open = 0, fresh = 0
+  d.forecast.byMonth.forEach((x, m) => { if (x && m >= cur) { renewals += x.renewals; open += x.open; fresh += x.fresh } })
+  const coming = renewals + open + fresh
+  return { actual, coming, total: actual + coming, renewals, open, fresh, rate: d.forecast.renewal, openCount: d.forecast.openCount, perMonth: d.forecast.newAvg.perMonth }
+}
+
+/** the ⓘ of the year's estimate: the title, the total, the formula with its numbers, then what each part is — one idea per line (owner 2026-11-26 · 2026-12-14) */
+function ForecastTip({ title, b }: { title: string; b: ReturnType<typeof forecastBreakdown> }) {
+  const dark = "font-medium text-foreground"
+  // Shibasan 2026-12-14: actual (left) and the year's estimate (right) on one line, then the gap and how much of the estimate is done
+  const done = b.total ? Math.round((b.actual / b.total) * 1000) / 10 : null
+  const head = (
+    <span className="flex items-start justify-between gap-6">
+      <span className="block"><span className="block text-xs font-normal text-muted-foreground">{tx("ยอดจริงถึงวันนี้")}</span>{fmtNum(b.actual)}
+        <span className="block text-xs font-normal text-muted-foreground">{tx("ทำได้แล้ว {0}", [done === null ? "—" : `${done}%`])}</span></span>
+      <span className="block text-right"><span className="block text-xs font-normal text-muted-foreground">{title}</span><span className="text-primary">{fmtNum(b.total)}</span>
+        <span className="block text-xs font-normal text-muted-foreground">{tx("Gap {0}", [`+${fmtNum(b.coming)}`])}</span></span>
+    </span>
+  )
+  return <TipFacts wide title={tx("ยอดจริง vs คาดการณ์ทั้งปี")} value={head}
+    sum={[
+      { label: tx("ยอดจริง"), value: fmtNum(b.actual) }, { label: tx("ต่อคอร์ส"), value: fmtNum(b.renewals), tone: "text-primary" },
+      { label: tx("ใบรอจ่าย"), value: fmtNum(b.open), tone: "text-[color-mix(in_oklab,var(--warning)_75%,black)]" }, { label: tx("นักเรียนใหม่"), value: fmtNum(b.fresh), tone: "text-primary" },
+    ]}
+    measure={<span className="block space-y-2"><span className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1.5">
+      <span className={dark}>{tx("ยอดจริง")}</span><span>{tx("รายได้ที่รับแล้วตั้งแต่ต้นปีถึงวันนี้")}</span>
+      <span className="font-medium text-primary">{tx("ต่อคอร์ส")}</span><span>{tx("แพ็กที่ยังเรียนอยู่หรือเพิ่งหมดไม่เกิน 30 วัน × ราคาเดิม × อัตราต่อคอร์ส {0} (ทบทุกรอบแพ็ก)", [fmtPct(b.rate)])}</span>
+      <span className="font-medium text-[color-mix(in_oklab,var(--warning)_75%,black)]">{tx("ใบรอจ่าย")}</span><span>{tx("ใบแจ้งหนี้ที่ส่งแล้วยังไม่ได้รับเงิน {0} ใบ นับเต็มจำนวน", [b.openCount])}</span>
+      <span className="font-medium text-primary">{tx("นักเรียนใหม่")}</span><span>{tx("รายได้นักเรียนใหม่เฉลี่ย 3 เดือนล่าสุด {0}/เดือน × เดือนที่เหลือ", [fmtNum(Math.round(b.perMonth))])}</span>
+    </span>
+    {/* what the colours mean — black is money in, yellow a document waiting for money, purple a guess (Shibasan 2026-12-14) */}
+    <span className="flex flex-col gap-1 border-t pt-2">
+      {([["bg-foreground", "เงินเข้าแล้ว"], ["bg-warning", "มีใบในระบบแล้ว รอเงินเข้า"], ["bg-primary", "ประมาณการ ยังไม่มีเอกสาร"]] as const).map(([dot, text]) => (
+        <span key={text} className="flex items-center gap-2"><span className={cn("size-2 shrink-0 rounded-full", dot)} />{tx(text)}</span>
+      ))}
+    </span></span>} />
 }
 
 /**
@@ -137,13 +172,7 @@ function Reports() {
   const scopeLabel = scopeOptions.find((o) => o.value === scope)?.label ?? scopeOptions[0]?.label ?? ""
   const showCompare = compare && branchIds.length > 1
   // the year's forecast for the revenue card: real so far + still expected (only the running year has one)
-  const forecastParts = useMemo(() => {
-    if (!d.isCurrentYear) return null
-    const cur = Number(d.today.slice(5, 7)) - 1
-    const actual = d.monthly.thisYear.reduce<number>((a, v) => a + (v ?? 0), 0)
-    const coming = d.forecast.byMonth.reduce((a, x, m) => a + (x && m >= cur ? x.total : 0), 0)
-    return { actual, coming, total: actual + coming }
-  }, [d])
+  const forecastParts = useMemo(() => (d.isCurrentYear ? forecastBreakdown(d) : null), [d])
   const forecastYear = forecastParts?.total ?? null
 
   if (!can(me, "reports.view")) return <Empty>{tx("บทบาทนี้ไม่ได้ใช้ Reports")}</Empty>
@@ -176,11 +205,11 @@ function Reports() {
 
       {/* headline numbers */}
       <KpiRow>
-        {/* owner 2026-11-26: the Forecast sits right after the revenue number (no extra line, no label) — what it is lives behind the ⓘ */}
-        <KpiV icon={BanknoteIcon} label={tx("รายได้ · {0}", [periodLabel])}
+        {/* owner 2026-11-26: the Forecast sits right after the revenue number · 2026-12-14 (Shibasan): the label says so ("… / คาดการณ์"), the formula lives behind the ⓘ */}
+        <KpiV icon={BanknoteIcon} label={forecastParts ? tx("รายได้ · {0} / คาดการณ์", [periodLabel]) : tx("รายได้ · {0}", [periodLabel])}
           value={<RevenueValue revenue={d.kpi.revenue} forecast={forecastYear} />}
           sub={<><Delta value={d.kpi.revenueChange} /> <span>{cmpLabel || tx("ไม่เทียบ")}</span></>}
-          info={forecastParts ? <ForecastTip title={tx("คาดการณ์ทั้งปี")} {...forecastParts} /> : undefined} />
+          info={forecastParts ? <ForecastTip title={tx("คาดการณ์ทั้งปี")} b={forecastParts} /> : undefined} />
         <KpiV icon={UsersIcon} label={d.asOf === d.today ? tx("นักเรียน Active") : tx("นักเรียน Active · {0}", [fmtDate(d.asOf)])} value={fmtNum(d.kpi.active)} sub={<><DeltaCount value={d.kpi.activeChange} /> <span>{cmpLabel || tx("ไม่เทียบ")}</span></>}
           info={tx("ลาพักยาว (Pause) {0} คน", [d.kpi.paused])} />
         <KpiV icon={UserSearchIcon} label={tx("ลีด · {0}", [periodLabel])} value={fmtNum(d.crm.split.total)}
@@ -234,6 +263,9 @@ function Overview({ d, compare, periodLabel, cmp, onAllRevenue, onAllStudents }:
         </Panel>
       </div>
 
+      {/* Shibasan 2026-12-14: Churn rate (month · quarter · year) between Students / Courses and Lead */}
+      <ChurnCard d={d} />
+
       {/* owner 2026-10-20: leads right under the students · 2026-10-21: one section with the funnel (the same leads) */}
       <Panel title="Lead" action={<Button variant="outline" size="sm" type="button" aria-pressed={showFunnel} onClick={() => setShowFunnel((o) => !o)}><FunnelIcon className="size-4" />{showFunnel ? tx("ซ่อน Funnel") : tx("ดู Funnel")}</Button>} hint={tx("{0} · Lead ที่เข้ามาในช่วงนี้ · ช่องทาง = มาจากไหน · เส้นทาง = กี่ % มานัด Test / Trial · ผล = Test & Trial กี่ % สมัคร + หลุดกี่ %", [periodLabel])}>
         <LeadOverview d={d} cmp={cmp} />
@@ -284,6 +316,38 @@ function DemandPanel({ d }: { d: ReportData }) {
           <Heatmap rows={demand.hours} cols={DAYS} labelWidth="3.5rem" rowLabel={(h) => `${String(h).padStart(2, "0")}:00`} colLabel={(w) => weekdayShort(w)} value={(h, w) => demand.count(w, h)} />
         </div>
       </div>
+    </Panel>
+  )
+}
+
+/**
+ * Churn card (Shibasan 2026-12-14): the rate for this month · this quarter · this year (each from its first day to today), one card,
+ * three equal tiles. Fixed to today — it does not follow the Year / Period filter — so all three can be read side by side.
+ * Sits between Students / Courses and Lead on the Overview, and on the Students tab.
+ */
+const CHURN_NAME: Record<ChurnKey, { now: string; prev: string }> = {
+  month: { now: "เดือนนี้", prev: "เดือนก่อน" }, quarter: { now: "ไตรมาสนี้", prev: "ไตรมาสก่อน" }, year: { now: "ปีนี้", prev: "ปีก่อน" },
+}
+function ChurnCard({ d }: { d: ReportData }) {
+  return (
+    <Panel title="Churn rate" hint={tx("นักเรียนที่หลุด ÷ ทุกคนในช่วงนั้น (นับคนละครั้ง ดู ณ วันนี้) · หลุด = แพ็กเกจหมดเกิน 30 วันแล้วไม่ซื้อต่อ · นับจากวันแรกของเดือน / ไตรมาส / ปีถึงวันนี้ ไม่ตามตัวกรองด้านบน")}>
+      <KpiGroup className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {d.courseFlow.flow.churn.map((c) => {
+          const nm = CHURN_NAME[c.key]
+          const span = (r: { from: string; to: string }) => `${fmtDate(r.from)} – ${fmtDate(r.to)}`
+          return (
+            <Kpi key={c.key} variant="tonal" label={tx(nm.now)} value={fmtPct(c.rate)} tone={c.rate ? "red" : undefined}
+              sub={<span className="flex flex-wrap items-center gap-x-2">
+                <span>{tx("หลุด {0} จาก {1} คน", [c.lost, c.base])}</span>
+                {c.rate !== null && c.prev.rate !== null ? <DeltaPts value={Math.round((c.rate - c.prev.rate) * 1000) / 10} invert /> : <DeltaPts value={null} />}
+                <span>{tx("vs {0}", [tx(nm.prev)])}</span>
+              </span>}
+              info={<TipFacts title={`Churn · ${tx(nm.now)}`} value={fmtPct(c.rate)}
+                formula={{ labels: tx("หลุด ÷ ทุกคนในช่วงนั้น"), values: `${c.lost} ÷ ${c.base}` }}
+                rows={[{ label: tx(nm.now), value: span(c.range) }, { label: tx(nm.prev), value: `${fmtPct(c.prev.rate)} · ${c.prev.lost} ÷ ${c.prev.base}` }, { label: "", value: span(c.prev.range) }]} />} />
+          )
+        })}
+      </KpiGroup>
     </Panel>
   )
 }
@@ -912,6 +976,7 @@ function StudentsTab({ d, compare, cmp, onOpen }: { d: ReportData; compare: bool
   return (
     <div className="space-y-4">
       <StudentStats d={d} cmp={cmp} />
+      <ChurnCard d={d} />
       {/* owner 2026-11-18: the in/out flow (Sankey) lives here now — moved off the Overview, which shows the numbers alone */}
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel fill title={tx("การไหลเข้า–ออก · นักเรียน")} action={flowSwitch} hint={tx("แต่ละคนนับครั้งเดียว · ซ้าย = ต้นช่วง + เข้ามา · ขวา = ตอนนี้ · {0}", [periodLabelOf(d)])}>
@@ -1336,8 +1401,8 @@ function RevenueMonthsPanel({ d }: { d: ReportData }) {
   const f = d.forecast
   const run = d.isCurrentYear
   const cur = run ? Number(d.today.slice(5, 7)) - 1 : -1
-  const coming = f.byMonth.reduce((a, x, m) => a + (x && m >= cur ? x.total : 0), 0)
-  const actualYtd = d.monthly.thisYear.reduce<number>((a, v) => a + (v ?? 0), 0)
+  const fb = forecastBreakdown(d)
+  const { coming, actual: actualYtd } = fb
   const cy = d.monthly.compareYear
   const cmpTotal = d.monthly.lastYear.reduce<number>((a, v) => a + (v ?? 0), 0)
   const year = String(yearOf(d.monthly.year)), cmpName = cy === null ? "" : String(yearOf(cy))
@@ -1360,7 +1425,7 @@ function RevenueMonthsPanel({ d }: { d: ReportData }) {
                 <Kpi variant="tonal" label={tx("+ คาดว่าจะเข้าอีก")} value={fmtShort(coming)} tone="primary" emphasis
                   info={tx("ต่อคอร์ส · ใบแจ้งหนี้รอจ่าย · นักเรียนใหม่ตามอัตรา 3 เดือนล่าสุด ({0} คน/เดือน ≈ {1}/เดือน)", [Math.round(f.newAvg.students), fmtShort(f.newAvg.perMonth)])} />
                 <Kpi variant="tonal" label={tx("= ประมาณการทั้งปี")} value={fmtShort(actualYtd + coming)}
-                  info={<ForecastTip title={tx("ประมาณการทั้งปี")} actual={actualYtd} coming={coming} total={actualYtd + coming} />} />
+                  info={<ForecastTip title={tx("ประมาณการทั้งปี")} b={fb} />} />
               </>
             ) : (
               <>

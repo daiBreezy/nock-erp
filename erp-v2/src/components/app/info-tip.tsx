@@ -1,5 +1,6 @@
 "use client"
 
+import { Fragment } from "react"
 import { InfoIcon, TriangleAlertIcon } from "lucide-react"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { cn } from "@/lib/utils"
@@ -25,7 +26,7 @@ export function InfoTip({ text, title, splitTitle, className }: {
       <HoverCardTrigger render={<span role="button" tabIndex={0} aria-label={typeof title === "string" ? title : typeof text === "string" ? text : "ข้อมูลเพิ่มเติม"} className={cn("inline-grid size-5 shrink-0 place-items-center self-center rounded-full align-middle text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none", className)} />}>
         <InfoIcon className="size-3.5" />
       </HoverCardTrigger>
-      <HoverCardContent side="bottom" align="start" className={cn("max-w-72 leading-relaxed", title && "p-0")}>
+      <HoverCardContent side="bottom" align="start" className={cn("max-w-72 leading-relaxed has-[[data-tip-wide]]:max-w-[min(22rem,calc(100vw-2rem))]", title && "p-0")}>
         {title ? (
           <>
             <p className="border-b px-3 py-2 text-foreground">{title}</p>
@@ -65,24 +66,38 @@ export function IssueTip({ lines, className }: { lines: string[]; className?: st
  *   Enrollment ÷ Test/Trial   ← the measure (what it is divided by / compared with), small
  * Short lines, one idea per line — never one run-on sentence. Put it in `<InfoTip text={<TipFacts … />} />`.
  */
-export function TipFacts({ title, value, rows, formula, measure }: {
+export function TipFacts({ title, value, rows, formula, sum, measure, wide }: {
   title: React.ReactNode
   value?: React.ReactNode
   /** the parts: label on the left, value on the right */
   rows?: { label: React.ReactNode; value: React.ReactNode }[]
   /** a sum / ratio written as two short lines: what each part is, then the numbers (e.g. "A + B" / "1,000 + 250") */
   formula?: { labels: React.ReactNode; values: React.ReactNode }
+  /** a sum as columns (Shibasan 2026-12-14): each part's name over its number, "+" between them — the total is the title's value */
+  sum?: { label: React.ReactNode; value: React.ReactNode; tone?: string }[]
   /** how it is measured, in one short line (e.g. "Test/Trial → Enrollment") */
   measure?: React.ReactNode
+  /** a tip with columns or long lines: the card may grow to 22rem (never wider than the screen) instead of 18rem */
+  wide?: boolean
 }) {
   return (
-    <div className="space-y-2 text-foreground">
+    <div className="space-y-2 text-foreground" data-tip-wide={wide ? "" : undefined}>
       <div>
         <p className="font-medium">{title}</p>
         {value !== undefined && <p className="text-xl leading-tight font-semibold tabular-nums">{value}</p>}
       </div>
-      {(rows?.length || formula) && (
+      {(rows?.length || formula || sum?.length) && (
         <div className="space-y-1 border-t pt-2">
+          {sum && (
+            <div className="flex items-stretch gap-1.5">
+              {sum.map((x, i) => (
+                <Fragment key={i}>
+                  {i > 0 && <span className="flex shrink-0 items-center text-muted-foreground">+</span>}
+                  <div className="min-w-0 flex-1 text-center"><p className="h-5 leading-5 text-muted-foreground">{x.label}</p><p className={cn("h-5 font-medium leading-5 tabular-nums", x.tone)}>{x.value}</p></div>
+                </Fragment>
+              ))}
+            </div>
+          )}
           {formula && <><p className="text-muted-foreground">{formula.labels}</p><p className="font-medium tabular-nums">{formula.values}</p></>}
           {rows?.map((r, i) => <p key={i} className="flex items-baseline justify-between gap-4"><span className="text-muted-foreground">{r.label}</span><span className="font-medium tabular-nums">{r.value}</span></p>)}
         </div>

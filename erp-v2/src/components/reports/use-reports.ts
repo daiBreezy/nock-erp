@@ -282,7 +282,9 @@ export function useReports(branchIds: string[], filter: R.ResolvedFilter) {
           student: R.stockFlow({ spans: studentSpans, range: r, today, imported: (k) => importedIds.has(k), pausedOn: (k, d) => R.stateOn(k, d, ents, leaves) === "paused" }),
           course: R.stockFlow({ spans: cf.spans, range: r, today, imported: (k) => importedIds.has(k.split("|")[0]), pausedOn: cf.pausedOn }),
         })
-        const flow = { now: stock(range), before: stock(prev) }
+        // Shibasan 2026-12-14: the Churn card counts the same way as the Students flow — each student once, lost = where they are at the end
+        const churn = R.churnPeriods({ today, flowOf: (r) => { const f = R.stockFlow({ spans: studentSpans, range: r, today, imported: (k) => importedIds.has(k), pausedOn: (k, d) => R.stateOn(k, d, ents, leaves) === "paused" }); return { lost: f.lost, total: f.total } } })
+        const flow = { now: stock(range), before: stock(prev), churn }
         return { ...cf, prev: cf.in(prev), studentsActive: active, bought: R.coursesBought(rows, range), boughtPrev: R.coursesBought(rows, prev), flow }
       })(),
       // owner 2026-10-20: the lead section on the Overview — and who turns leads into students

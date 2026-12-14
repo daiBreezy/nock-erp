@@ -1254,6 +1254,19 @@ export const FEATURE_EN: Record<string, string> = {
   "แท็บฟอร์มและ LINE OA Preview แบ่งสองฝั่ง ลากเส้นกลางย่อ-ขยายได้ ไม่ใช้การ์ดซ้อน ส่วนหัวและท้ายแผงอยู่กับที่": "The Form and LINE OA Preview tabs split into two sides, drag the middle line to resize, no nested cards, the panel header and footer stay put",
   "Course Catalog สำหรับผู้ปกครอง เลือกแพ็กเกจแล้วเลือกวัน-เวลาหลายช่วง ส่งให้แอดมิน": "Parent Course Catalog: pick a package, pick several days and times, send to admin",
   "คลิกแจ้งเตือนแล้วเด้งไปเรื่องนั้น และแถวในตารางกระพริบ 5 ครั้ง": "Click a notification to jump to that item, and its table row blinks 5 times",
+  "การ์ดรายได้ + คาดการณ์ทั้งปี": "Revenue card + full-year forecast",
+  "ป้าย รายได้ ช่วงเวลา / คาดการณ์ ตัวเลขยอดจริงตามด้วยคาดการณ์ทั้งปีสีม่วง ชี้ ⓘ เห็นยอดจริงเทียบคาดการณ์ พร้อม Gap กับ ทำได้แล้วกี่เปอร์เซ็นต์ สูตร ยอดจริง บวก ต่อคอร์ส บวก ใบรอจ่าย บวก นักเรียนใหม่ และ Legend สี ดำ เงินเข้าแล้ว ส้ม มีใบรอเงิน ม่วง ประมาณการ": "Label says Revenue, period / forecast. The actual figure is followed by the full-year forecast in purple. The ⓘ shows actual vs forecast with the gap and the percent done, the formula actual plus renewals plus unpaid invoices plus new students, and a colour legend: black money received, orange invoice waiting for payment, purple estimate",
+  "สูตรประมาณการ": "Forecast formula",
+  "ผมออกแบบเอง จากข้อมูลจริง ต่อคอร์สตามอัตราต่อคอร์ส 6 เดือนล่าสุด บวกใบแจ้งหนี้ที่ส่งแล้วรอจ่าย บวกนักเรียนใหม่ตามค่าเฉลี่ย 3 เดือน ยังไม่คิดฤดูกาล — ให้ Shibasan ดูว่าตรงไหม": "Designed by me from the real data: renewals at the last 6 months' renewal rate, plus sent invoices waiting for payment, plus new students at the 3-month average. No seasonality yet — Shibasan to check if it is right",
+  "การ์ด Churn rate": "Churn rate card",
+  "การ์ดเดียว 3 ช่อง เดือนนี้ ไตรมาสนี้ ปีนี้ นับจากวันแรกของช่วงถึงวันนี้ ไม่ตามตัวกรองด้านบน นับคนละครั้งแบบเดียวกับการ์ดนักเรียน หลุดหารทุกคนในช่วงนั้น เทียบช่วงก่อนหน้า วางระหว่าง นักเรียน/คอร์ส กับ Lead และในแท็บนักเรียนด้วย": "One card with 3 tiles: this month, this quarter, this year, counted from the first day to today and not following the filter above. Each student counted once, the same way as the Students card: lost divided by everyone in the period, against the previous period. Placed between Students / Courses and Lead, and on the Students tab too",
+  "เดือนนี้ ไตรมาสนี้ ปีนี้ เลขชุดเดียวกับการ์ดนักเรียนด้านล่าง": "This month, this quarter, this year, the same numbers as the Students card below",
+  "การ์ดรายได้ มีป้ายคาดการณ์ และ ⓘ เขียนสูตรพร้อมตัวเลข Gap Legend สี": "Revenue card names its forecast, and the ⓘ writes the formula with numbers, the gap and a colour legend",
+  "Reports › การ์ดรายได้ › ⓘ": "Reports › Revenue card › ⓘ",
+  "Reports รอบ Shibasan (ธ.ค.)": "Reports — Shibasan round (Dec)",
+  "Churn rate รายเดือน ไตรมาส ปี เป็นการ์ดเดียว ภาพรวม และแท็บนักเรียน (นับคนละครั้งตรงกับการ์ดนักเรียน)": "Monthly, quarterly and yearly churn rate in one card, on the Overview and the Students tab (each student counted once, matching the Students card)",
+  "Reports › ภาพรวม": "Reports › Overview",
+  "สูตรประมาณการรายได้ทั้งปี ผมออกแบบเอง ยังไม่คิดฤดูกาล และไม่นับการต่ออายุของนักเรียนใหม่": "The full-year revenue forecast formula is my own design, with no seasonality and no renewals of new students",
 }
 
 /** the text in the chosen UI language (Thai is the source; English and Japanese show the English) */

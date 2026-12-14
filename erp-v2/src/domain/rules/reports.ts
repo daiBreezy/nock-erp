@@ -1313,6 +1313,30 @@ export function churnRate(lost: number, activeAtStart: number, cameIn: number) {
 }
 
 /**
+ * Churn card (Shibasan 2026-12-14): the rate for this month, this quarter and this year — each from its first day to today —
+ * against the same stretch one period earlier (last month / last quarter / last year, same number of days).
+ * Counted like the Students card (`stockFlow`, each student once, where they are at the end): lost ÷ everyone in the period,
+ * so the card and the Students card never show two different churns for the same stretch.
+ */
+export type ChurnKey = "month" | "quarter" | "year"
+export function churnPeriods(ctx: { today: DateStr; flowOf: (r: Range) => { lost: number; total: number } }) {
+  const one = (range: Range) => {
+    const { lost, total } = ctx.flowOf(range)
+    return { range, lost, base: total, rate: total ? lost / total : null }
+  }
+  const spec: { key: ChurnKey; from: DateStr; back: number }[] = [
+    { key: "month", from: monthStart(ctx.today), back: 1 },
+    { key: "quarter", from: quarterStart(ctx.today), back: 3 },
+    { key: "year", from: ctx.today.slice(0, 4) + "-01-01", back: 12 },
+  ]
+  return spec.map(({ key, from, back }) => {
+    const now = one({ from, to: ctx.today })
+    const prev = one({ from: shiftMonths(from, -back), to: addDays(shiftMonths(addDays(ctx.today, 1), -back), -1) })
+    return { key, ...now, prev }
+  })
+}
+
+/**
  * Courses as their own section (owner 2026-10-21) — the same questions as for students, per course a student holds:
  *  - new = the first time this student bought this course · came back & bought = bought it again after it was lost
  *  - lost = its package ended and the same course wasn't bought again within LOST_AFTER_DAYS (even if the student

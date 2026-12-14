@@ -114,6 +114,9 @@ export const CHECKLIST: CheckItem[] = [
   { id: "o-forms-custom", area: "นักเรียน & ฟอร์ม", title: "ฟอร์ม custom ของระบบยังไม่มีให้ดึงเข้าสาขา", status: "todo", waiting: "ผม (Claude)", href: "/settings", date: "2026-12-08" },
   { id: "o-line-oa", area: "LINE & แอปผู้ปกครอง", title: "การ์ด LINE ในข้อมูลสาขายังไม่ดึงสถานะ OA กลางจาก /api/line/status", status: "todo", waiting: "ผม (Claude)", href: "/settings", date: "2026-12-08" },
   { id: "o-branch-col", area: "ระบบ & ทั่วไป", title: "คอลัมน์ สาขา ตามสิทธิ์ ยังไม่ทำที่ บุคลากร / ครอบครัว / รถ / Nock", status: "todo", waiting: "ผม (Claude)", href: "/staff", date: "2026-12-08" },
+  { id: "d-rev-forecast", area: "Reports", title: "การ์ดรายได้ มีป้ายคาดการณ์ และ ⓘ เขียนสูตรพร้อมตัวเลข Gap Legend สี", status: "done", how: "Reports › การ์ดรายได้ › ⓘ", href: "/reports", date: "2026-12-14", round: "Reports รอบ Shibasan (ธ.ค.)" },
+  { id: "d-churn-card", area: "Reports", title: "Churn rate รายเดือน ไตรมาส ปี เป็นการ์ดเดียว ภาพรวม และแท็บนักเรียน (นับคนละครั้งตรงกับการ์ดนักเรียน)", status: "done", how: "Reports › ภาพรวม", href: "/reports", date: "2026-12-14", round: "Reports รอบ Shibasan (ธ.ค.)" },
+  { id: "o-forecast-logic", area: "Reports", title: "สูตรประมาณการรายได้ทั้งปี ผมออกแบบเอง ยังไม่คิดฤดูกาล และไม่นับการต่ออายุของนักเรียนใหม่", status: "decide", waiting: "Shibasan", how: "Reports › การ์ดรายได้ › ⓘ", href: "/reports", date: "2026-12-14" },
 ]
 
 export const checklistOpen = () => CHECKLIST.filter((i) => i.status !== "done").length

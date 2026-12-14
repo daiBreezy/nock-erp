@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { churnRate, courseFlow, coursesBought, leadAppointments, leadFunnel, leadPaths, leadSankey, leadSummary, stockFlow, returningBack, returningIn, trendMonths, type RevenueRow } from "./reports"
+import { churnPeriods, churnRate, courseFlow, coursesBought, leadAppointments, leadFunnel, leadPaths, leadSankey, leadSummary, stockFlow, returningBack, returningIn, trendMonths, type RevenueRow } from "./reports"
 
 // owner 2026-10-20: Reports › Overview — returning students / courses, courses bought, the lead section
 const R = { from: "2026-10-01", to: "2026-10-31" }
@@ -181,5 +181,25 @@ describe("a student added by hand gets a lead in their channel (owner 2026-10-21
     const { leadForNewStudent } = await import("./crm")
     const l = leadForNewStudent({ id: "s9", branchId: "b1", nickname: "มิว", grade: "ป.3" }, "walkin", { id: "ld9", by: "u1", iso: "2026-10-21T09:00:00Z" })
     expect(l).toMatchObject({ source: "walkin", direct: true, stage: "payment_pending", convertedStudentId: "s9", branchId: "b1", childGrade: "ป.3" })
+  })
+})
+
+describe("churn card (month · quarter · year to today)", () => {
+  it("each period = lost ÷ everyone in it, against the same stretch one period earlier", () => {
+    const seen: { from: string; to: string }[] = []
+    const out = churnPeriods({ today: "2026-12-14", flowOf: (r) => { seen.push(r); return r.from.startsWith("2026") ? { lost: 3, total: 30 } : { lost: 2, total: 40 } } })
+    const [m, q, y] = out
+    expect([m.key, q.key, y.key]).toEqual(["month", "quarter", "year"])
+    expect(m.range).toEqual({ from: "2026-12-01", to: "2026-12-14" })
+    expect(m.rate).toBeCloseTo(0.1)
+    expect(m.prev.range).toEqual({ from: "2026-11-01", to: "2026-11-14" })
+    expect(q.range.from).toBe("2026-10-01")
+    expect(q.prev.range).toEqual({ from: "2026-07-01", to: "2026-09-14" })
+    expect(y.range.from).toBe("2026-01-01")
+    expect(y.prev.range).toEqual({ from: "2025-01-01", to: "2025-12-14" })
+    expect(y.prev.rate).toBeCloseTo(0.05)
+  })
+  it("nobody in the period → no rate", () => {
+    expect(churnPeriods({ today: "2026-12-14", flowOf: () => ({ lost: 0, total: 0 }) })[0].rate).toBeNull()
   })
 })
