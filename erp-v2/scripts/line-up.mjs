@@ -129,9 +129,13 @@ function savePublicUrl(base) {
   writeFileSync(join(dir, "public-url.json"), JSON.stringify({ url: base, at: new Date().toISOString() }, null, 2))
 }
 
-async function syncAll(base) {
-  log("Public URL:", base)
-  savePublicUrl(base)
+async function syncAll(tunnelBase) {
+  log("Public URL:", tunnelBase)
+  savePublicUrl(tunnelBase)
+  // owner 2026-12-14: LINE_PUBLIC_BASE in .env.local (e.g. https://nock-erp-three.vercel.app) pins the webhook + LIFF there
+  // instead of the quick tunnel, whose address changes every time it dies — the tunnel then is only a local fallback.
+  const base = (env.LINE_PUBLIC_BASE || "").replace(/\/$/, "") || tunnelBase
+  if (base !== tunnelBase) log("LINE_PUBLIC_BASE → LINE points at", base, "(not the tunnel)")
   if (!env.LINE_CHANNEL_ACCESS_TOKEN) { log("⚠ LINE_CHANNEL_ACCESS_TOKEN missing in .env.local — skipped webhook"); return }
   try { await setWebhook(base) } catch (e) { log("✗ Webhook:", e.message) }
   try { await setLiff(base) } catch (e) { log("✗ LIFF:", e.message) }
