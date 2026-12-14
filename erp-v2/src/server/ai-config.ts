@@ -1,6 +1,7 @@
 import { promises as fs } from "fs"
 import path from "path"
 import { DATA_DIR } from "./data-dir"
+import { readData, writeData, removeData } from "./kv"
 
 // Nock's AI model settings (owner 2026-10-14: set in Settings › ระบบ › AI, like LINE Integration). Saved server-side in
 // .data/ (git-ignored) so the key never goes back to the browser. Settings saved here win over the .env.local keys.
@@ -12,13 +13,13 @@ const FILE = path.join(DATA_DIR, "ai-config.json")
 export const DEFAULT_MODEL: Record<AiProvider, string> = { gemini: "gemini-2.5-flash", openai: "gpt-4o-mini" }
 
 export async function readSavedAiConfig(): Promise<AiConfig | null> {
-  try { return JSON.parse(await fs.readFile(FILE, "utf8")) as AiConfig } catch { return null }
+  try { return JSON.parse(await readData(FILE)) as AiConfig } catch { return null }
 }
 
 export async function saveAiConfig(c: AiConfig | null) {
   await fs.mkdir(DATA_DIR, { recursive: true })
-  if (c) await fs.writeFile(FILE, JSON.stringify(c, null, 2))
-  else await fs.rm(FILE, { force: true })
+  if (c) await writeData(FILE, JSON.stringify(c, null, 2))
+  else await removeData(FILE)
 }
 
 /** the model Nock uses now — Settings first, then .env.local */

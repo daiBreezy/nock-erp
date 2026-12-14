@@ -1,6 +1,7 @@
 import { promises as fs } from "fs"
 import path from "path"
 import { DATA_DIR } from "./data-dir"
+import { readData, writeData } from "./kv"
 
 // Which LINE account belongs to which family (owner 2026-10-20: "ต้องมาสั่งนายทุกรอบเลยหรอ" — the link lived only in the
 // browser, so clearing it unlinked the family and the parent app showed nothing). Kept here as well; the ERP puts it
@@ -12,7 +13,7 @@ const FILE = path.join(DATA_DIR, "line-links.json")
 export interface LineLink { lineUserId: string; familyId: string; familyName: string; at: string }
 
 export async function readLinks(): Promise<LineLink[]> {
-  try { return (JSON.parse(await fs.readFile(FILE, "utf8")) as { links?: LineLink[] }).links ?? [] } catch { return [] }
+  try { return (JSON.parse(await readData(FILE)) as { links?: LineLink[] }).links ?? [] } catch { return [] }
 }
 
 let queue: Promise<unknown> = Promise.resolve()
@@ -32,7 +33,7 @@ export function upsertLinks(input: Omit<LineLink, "at">[]): Promise<number> {
     }
     if (changed) {
       await fs.mkdir(DATA_DIR, { recursive: true })
-      await fs.writeFile(FILE, JSON.stringify({ links }, null, 2), "utf8")
+      await writeData(FILE, JSON.stringify({ links }, null, 2))
     }
     return changed
   })
@@ -48,7 +49,7 @@ export function removeLinks(lineUserId: string): Promise<number> {
     const kept = links.filter((l) => l.lineUserId !== lineUserId)
     if (kept.length !== links.length) {
       await fs.mkdir(DATA_DIR, { recursive: true })
-      await fs.writeFile(FILE, JSON.stringify({ links: kept }, null, 2), "utf8")
+      await writeData(FILE, JSON.stringify({ links: kept }, null, 2))
     }
     return links.length - kept.length
   })

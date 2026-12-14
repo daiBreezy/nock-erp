@@ -1,6 +1,7 @@
 import { promises as fs } from "fs"
 import path from "path"
 import { DATA_DIR } from "./data-dir"
+import { readData, writeData } from "./kv"
 
 // Driver app (owner 2026-10-19: "เชื่อมกับ Line หรือสร้าง Web/App ใหม่ สำหรับ Driver"): the ERP publishes the trips it
 // approved; the driver's phone reads its own trips by the secret in its link and reports start / each stop / finish.
@@ -25,7 +26,7 @@ let queue: Promise<unknown> = Promise.resolve()
 
 async function read(): Promise<Store> {
   try {
-    const j = JSON.parse(await fs.readFile(DATA_FILE, "utf8")) as Partial<Store>
+    const j = JSON.parse(await readData(DATA_FILE)) as Partial<Store>
     return { trips: [], events: j.events ?? [] }
   } catch {
     return { trips: [], events: [] }
@@ -36,7 +37,7 @@ function mutate<T>(fn: (s: Store) => T): Promise<T> {
     const s = await read()
     const v = fn(s)
     await fs.mkdir(DATA_DIR, { recursive: true })
-    await fs.writeFile(DATA_FILE, JSON.stringify(s, null, 2), "utf8")
+    await writeData(DATA_FILE, JSON.stringify(s, null, 2))
     return v
   })
   queue = result.catch(() => undefined)
@@ -49,7 +50,7 @@ function mutate<T>(fn: (s: Store) => T): Promise<T> {
 /** `drivers` = every driver's link → name (owner 2026-10-20: with nothing approved yet the app still greets the driver) */
 interface Sources { [source: string]: { trips: DriverTrip[]; drivers?: Record<string, string>; at: number } }
 async function readSources(): Promise<Sources> {
-  try { return (JSON.parse(await fs.readFile(TRIPS_FILE, "utf8")) as { sources?: Sources }).sources ?? {} } catch { return {} }
+  try { return (JSON.parse(await readData(TRIPS_FILE)) as { sources?: Sources }).sources ?? {} } catch { return {} }
 }
 let tripsQueue: Promise<unknown> = Promise.resolve()
 
@@ -61,7 +62,7 @@ export function publishTrips(trips: DriverTrip[], source = "default", drivers: R
     if (trips.length || Object.keys(drivers).length) sources[source] = { trips, drivers, at: now }
     else delete sources[source]
     await fs.mkdir(DATA_DIR, { recursive: true })
-    await fs.writeFile(TRIPS_FILE, JSON.stringify({ sources }), "utf8")
+    await writeData(TRIPS_FILE, JSON.stringify({ sources }))
     return trips.length
   })
   tripsQueue = result.catch(() => undefined)

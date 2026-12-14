@@ -5,6 +5,7 @@ import { fmtDate } from "@/domain/dates"
 import { FORM_TYPE_LABEL } from "@/domain/rules/forms"
 import { recordInboundMessage } from "./line-store"
 import { DATA_DIR } from "./data-dir"
+import { readData, writeData } from "./kv"
 
 // File-based store for Test/Trial form tokens + submissions — same rationale as line-store.ts
 // (a LIFF page runs server-side with no access to the browser's localStorage, and this data must
@@ -21,7 +22,7 @@ let writeQueue: Promise<unknown> = Promise.resolve()
 
 async function readStore(): Promise<Store> {
   try {
-    const raw = await fs.readFile(DATA_FILE, "utf8")
+    const raw = await readData(DATA_FILE)
     const parsed = JSON.parse(raw) as Store
     // defensively tolerate records from before offers/conversationId/grades existed, and drop any
     // submission saved under the old flat one-row-per-pick shape (no `picks`/`parents` array) rather
@@ -37,7 +38,7 @@ async function readStore(): Promise<Store> {
 
 async function writeStore(store: Store): Promise<void> {
   await fs.mkdir(DATA_DIR, { recursive: true })
-  await fs.writeFile(DATA_FILE, JSON.stringify(store, null, 2), "utf8")
+  await writeData(DATA_FILE, JSON.stringify(store, null, 2))
 }
 
 function mutate<T>(fn: (store: Store) => T): Promise<T> {

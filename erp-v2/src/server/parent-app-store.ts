@@ -2,6 +2,7 @@ import { promises as fs } from "fs"
 import path from "path"
 import type { ParentView } from "@/domain/rules/parent-view"
 import { DATA_DIR } from "./data-dir"
+import { readData, writeData } from "./kv"
 
 // Parent app v1 (owner 2026-10-09): the ERP publishes each LINE-linked family's view here; the parent's phone reads it
 // after LINE proves who they are. Same file approach as the parent forms — the real system reads Dev's database.
@@ -14,7 +15,7 @@ let queue: Promise<unknown> = Promise.resolve()
 
 async function read(): Promise<Store> {
   try {
-    return { views: (JSON.parse(await fs.readFile(DATA_FILE, "utf8")) as Store).views ?? [] }
+    return { views: (JSON.parse(await readData(DATA_FILE)) as Store).views ?? [] }
   } catch {
     return { views: [] }
   }
@@ -24,7 +25,7 @@ async function read(): Promise<Store> {
 export function publishViews(views: ParentView[]): Promise<number> {
   const result = queue.then(async () => {
     await fs.mkdir(DATA_DIR, { recursive: true })
-    await fs.writeFile(DATA_FILE, JSON.stringify({ views }, null, 2), "utf8")
+    await writeData(DATA_FILE, JSON.stringify({ views }, null, 2))
     return views.length
   })
   queue = result.catch(() => undefined)

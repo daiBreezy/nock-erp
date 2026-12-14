@@ -2,6 +2,7 @@ import { promises as fs } from "fs"
 import path from "path"
 import type { CatalogToken, CustomFormResponse, CustomFormToken, EnrollSubmission, EnrollToken, ExitAnswers, ExitResponse, ExitToken, SurveyAnswers, SurveyResponse, SurveyToken } from "@/domain/types"
 import { DATA_DIR } from "./data-dir"
+import { readData, writeData } from "./kv"
 import { validateAnswers } from "@/domain/rules/form-builder"
 
 // File-based store for parent forms that are not Test/Trial (owner 2026-10-05: exit form; the yearly survey next) —
@@ -15,7 +16,7 @@ let queue: Promise<unknown> = Promise.resolve()
 
 async function read(): Promise<Store> {
   try {
-    const parsed = JSON.parse(await fs.readFile(DATA_FILE, "utf8")) as Store
+    const parsed = JSON.parse(await readData(DATA_FILE)) as Store
     return { tokens: parsed.tokens ?? [], responses: parsed.responses ?? [] }
   } catch {
     return { tokens: [], responses: [] }
@@ -27,7 +28,7 @@ function mutate<T>(fn: (s: Store) => T): Promise<T> {
     const s = await read()
     const v = fn(s)
     await fs.mkdir(DATA_DIR, { recursive: true })
-    await fs.writeFile(DATA_FILE, JSON.stringify(s, null, 2), "utf8")
+    await writeData(DATA_FILE, JSON.stringify(s, null, 2))
     return v
   })
   queue = result.catch(() => undefined)
@@ -80,7 +81,7 @@ let enrollQueue: Promise<unknown> = Promise.resolve()
 
 async function readEnroll(): Promise<EnrollStore> {
   try {
-    const parsed = JSON.parse(await fs.readFile(ENROLL_FILE, "utf8")) as EnrollStore
+    const parsed = JSON.parse(await readData(ENROLL_FILE)) as EnrollStore
     return { tokens: parsed.tokens ?? [], submissions: parsed.submissions ?? [] }
   } catch {
     return { tokens: [], submissions: [] }
@@ -92,7 +93,7 @@ function mutateEnroll<T>(fn: (s: EnrollStore) => T): Promise<T> {
     const s = await readEnroll()
     const v = fn(s)
     await fs.mkdir(DATA_DIR, { recursive: true })
-    await fs.writeFile(ENROLL_FILE, JSON.stringify(s, null, 2), "utf8")
+    await writeData(ENROLL_FILE, JSON.stringify(s, null, 2))
     return v
   })
   enrollQueue = result.catch(() => undefined)
@@ -217,7 +218,7 @@ let surveyQueue: Promise<unknown> = Promise.resolve()
 
 async function readSurvey(): Promise<SurveyStore> {
   try {
-    const parsed = JSON.parse(await fs.readFile(SURVEY_FILE, "utf8")) as SurveyStore
+    const parsed = JSON.parse(await readData(SURVEY_FILE)) as SurveyStore
     return { tokens: parsed.tokens ?? [], responses: parsed.responses ?? [] }
   } catch {
     return { tokens: [], responses: [] }
@@ -229,7 +230,7 @@ function mutateSurvey<T>(fn: (s: SurveyStore) => T): Promise<T> {
     const s = await readSurvey()
     const v = fn(s)
     await fs.mkdir(DATA_DIR, { recursive: true })
-    await fs.writeFile(SURVEY_FILE, JSON.stringify(s, null, 2), "utf8")
+    await writeData(SURVEY_FILE, JSON.stringify(s, null, 2))
     return v
   })
   surveyQueue = result.catch(() => undefined)
@@ -280,7 +281,7 @@ let customQueue: Promise<unknown> = Promise.resolve()
 
 async function readCustom(): Promise<CustomStore> {
   try {
-    const parsed = JSON.parse(await fs.readFile(CUSTOM_FILE, "utf8")) as CustomStore
+    const parsed = JSON.parse(await readData(CUSTOM_FILE)) as CustomStore
     return { tokens: parsed.tokens ?? [], responses: parsed.responses ?? [] }
   } catch {
     return { tokens: [], responses: [] }
@@ -292,7 +293,7 @@ function mutateCustom<T>(fn: (s: CustomStore) => T): Promise<T> {
     const s = await readCustom()
     const v = fn(s)
     await fs.mkdir(DATA_DIR, { recursive: true })
-    await fs.writeFile(CUSTOM_FILE, JSON.stringify(s, null, 2), "utf8")
+    await writeData(CUSTOM_FILE, JSON.stringify(s, null, 2))
     return v
   })
   customQueue = result.catch(() => undefined)
@@ -343,7 +344,7 @@ const CATALOG_FILE = path.join(DATA_DIR, "catalogs.json")
 let catalogQueue: Promise<unknown> = Promise.resolve()
 
 async function readCatalog(): Promise<CatalogStore> {
-  try { return { tokens: (JSON.parse(await fs.readFile(CATALOG_FILE, "utf8")) as CatalogStore).tokens ?? [] } } catch { return { tokens: [] } }
+  try { return { tokens: (JSON.parse(await readData(CATALOG_FILE)) as CatalogStore).tokens ?? [] } } catch { return { tokens: [] } }
 }
 
 function mutateCatalog<T>(fn: (s: CatalogStore) => T): Promise<T> {
@@ -351,7 +352,7 @@ function mutateCatalog<T>(fn: (s: CatalogStore) => T): Promise<T> {
     const s = await readCatalog()
     const v = fn(s)
     await fs.mkdir(DATA_DIR, { recursive: true })
-    await fs.writeFile(CATALOG_FILE, JSON.stringify(s, null, 2), "utf8")
+    await writeData(CATALOG_FILE, JSON.stringify(s, null, 2))
     return v
   })
   catalogQueue = result.catch(() => undefined)

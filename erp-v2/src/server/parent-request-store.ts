@@ -2,6 +2,7 @@ import { promises as fs } from "fs"
 import path from "path"
 import type { ParentRequest } from "@/domain/types"
 import { DATA_DIR } from "./data-dir"
+import { readData, writeData } from "./kv"
 
 // แจ้งลา / แจ้งลาออก from the parent app in LINE (owner 2026-10-14) — same file approach as the other parent forms;
 // the real system keeps these in Dev's database.
@@ -14,7 +15,7 @@ let queue: Promise<unknown> = Promise.resolve()
 
 async function read(): Promise<Store> {
   try {
-    return { requests: (JSON.parse(await fs.readFile(DATA_FILE, "utf8")) as Store).requests ?? [] }
+    return { requests: (JSON.parse(await readData(DATA_FILE)) as Store).requests ?? [] }
   } catch {
     return { requests: [] }
   }
@@ -25,7 +26,7 @@ function mutate<T>(fn: (s: Store) => T): Promise<T> {
     const s = await read()
     const v = fn(s)
     await fs.mkdir(DATA_DIR, { recursive: true })
-    await fs.writeFile(DATA_FILE, JSON.stringify(s, null, 2), "utf8")
+    await writeData(DATA_FILE, JSON.stringify(s, null, 2))
     return v
   })
   queue = result.catch(() => undefined)

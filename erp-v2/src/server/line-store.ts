@@ -2,6 +2,7 @@ import { promises as fs } from "fs"
 import path from "path"
 import type { ChatMessage, ChatMessageMeta, Conversation, MessageKind } from "@/domain/types"
 import { DATA_DIR } from "./data-dir"
+import { readData, writeData } from "./kv"
 
 // File-based store for real LINE conversations received via webhook. erp-v2 has no real database
 // (by design — see erp-v2/CLAUDE.md), and this data must live server-side (a webhook handler has no
@@ -53,7 +54,7 @@ let writeQueue: Promise<unknown> = Promise.resolve()
 
 async function readStore(): Promise<Store> {
   try {
-    const raw = await fs.readFile(DATA_FILE, "utf8")
+    const raw = await readData(DATA_FILE)
     return JSON.parse(raw) as Store
   } catch {
     return { conversations: [], messages: [] }
@@ -62,7 +63,7 @@ async function readStore(): Promise<Store> {
 
 async function writeStore(store: Store): Promise<void> {
   await fs.mkdir(DATA_DIR, { recursive: true })
-  await fs.writeFile(DATA_FILE, JSON.stringify(store, null, 2), "utf8")
+  await writeData(DATA_FILE, JSON.stringify(store, null, 2))
 }
 
 /** Serializes writes so two near-simultaneous webhook events can't clobber each other (single-process dev server). */
