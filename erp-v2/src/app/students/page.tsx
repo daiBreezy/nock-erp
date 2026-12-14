@@ -194,7 +194,7 @@ export default function StudentsPage() {
       ) : <span className="text-muted-foreground">—</span>
     ) },
     // owner 2026-11-19: the Bus column shows the 4 types and exists only when a branch in view runs a bus
-    ...(busOn ? [{ id: "bus", label: "รถรับส่ง", width: "150px", grow: 0, cell: ({ s }: Row) => (branchHasBus(branchOf(s.branchId)) ? <BusUseChip use={busUseOf(s)} /> : <span className="text-muted-foreground">—</span>) }] : []),
+    ...(busOn ? [{ id: "bus", label: "รถรับส่ง", width: "104px", grow: 0, cell: ({ s }: Row) => (branchHasBus(branchOf(s.branchId)) ? <BusUseChip use={busUseOf(s)} /> : <span className="text-muted-foreground">—</span>) }] : []),
     // owner 2026-11-23 (Shibasan): the schools the family hopes to enter — hidden until switched on in the columns menu
     { id: "target", label: "โรงเรียนเป้าหมาย", width: "210px", min: "120px", grow: 1, defaultHidden: true, className: "text-muted-foreground",
       cell: ({ s }) => (s.targetSchools?.length ? <span className="block truncate" title={s.targetSchools.map((t, i) => `${i + 1}. ${t.school}`).join("\n")}>{s.targetSchools.map((t, i) => `${i + 1}. ${t.school}`).join(" · ")}</span> : "—") },

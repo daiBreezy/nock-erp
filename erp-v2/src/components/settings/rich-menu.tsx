@@ -8,6 +8,7 @@ import type { Branch } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { publishCatalogLink } from "@/lib/forms"
 import { SettingsCard } from "./common"
+import { RichMenuByStatus } from "./rich-menu-by-status"
 import { tx } from "@/lib/i18n"
 
 /**
@@ -55,6 +56,7 @@ export function RichMenuCard({ branch }: { branch: Branch }) {
           </div>
         </div>
       </div>
+      <RichMenuByStatus branch={branch} />
       <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border p-3">
         <BookOpenIcon className="size-4 shrink-0 text-muted-foreground" />
         <div className="min-w-0 flex-1 text-sm">

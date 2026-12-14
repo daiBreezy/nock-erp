@@ -396,6 +396,8 @@ export interface Staff {
   phone?: string
   vendor?: boolean
   driverToken?: string
+  /** owner 2026-12-14: the driver's own LINE account — lets LINE show them the driver Rich Menu (3-1 / 3-2) */
+  lineUserId?: string
 }
 
 export interface StaffAssignment {

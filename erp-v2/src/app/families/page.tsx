@@ -1,7 +1,7 @@
 "use client"
 
 import { tx, nm } from "@/lib/i18n"
-import { birthdaysToday, familyShortName, PARENT_RELATIONS, familyDisplay } from "@/domain/rules/people"
+import { birthdaysToday, familyShortName, familyDisplay } from "@/domain/rules/people"
 import { daysBetween, fmtDate, toDateStr } from "@/domain/dates"
 import { creditDue, creditsOwed, invoiceOfCredit } from "@/domain/rules/credit"
 import { SpanTip } from "@/components/app/span-tip"
@@ -9,7 +9,7 @@ import { useEntitlements, useLeadSets, useNow, useOpenFromQuery } from "@/lib/ho
 import { familyStatus, type FamilyStatus } from "@/domain/rules/attendance"
 import { STATUS_PILL } from "@/components/app/student-status"
 import { useMemo, useState } from "react"
-import { BusIcon, CakeIcon, PlusIcon, TriangleAlertIcon, UnlinkIcon, UsersIcon, UsersRoundIcon } from "lucide-react"
+import { BusIcon, CakeIcon, MapPinOffIcon, PlusIcon, TriangleAlertIcon, UnlinkIcon, UsersIcon, UsersRoundIcon } from "lucide-react"
 import { ListPage, SearchBox } from "@/components/app/page-layout"
 import { Kpi } from "@/components/app/kpi"
 import { BranchCodes, useBranchScope } from "@/components/app/branch-scope"
@@ -180,23 +180,22 @@ export default function FamiliesPage() {
     // owner 2026-11-26: Active while any child is Active
     { id: "status", label: "สถานะ", width: "100px", min: "72px", grow: 0, sort: "status", alignWhenLast: "right", cell: (f) => {
       const st = statusOf.get(f.id) ?? "inactive"
-      return <Pill tone={STATUS_PILL[st].tone}>{STATUS_PILL[st].label}</Pill>
+      return <Pill tone={STATUS_PILL[st].tone} className={st === "inactive" ? "bg-transparent px-0" : undefined}>{STATUS_PILL[st].label}</Pill>
     } },
     { id: "parent", label: "ผู้ปกครองหลัก", width: "160px", min: "120px", grow: 1, sort: "parent", cell: (f) => {
       const primary = primaryOf(f)
       return (
-        <div className="flex min-w-0 items-center gap-1">
-          <EditCell value={primary?.name ?? ""} disabled={!manage || !primary} className="flex-1" onSave={(v) => editPrimary(f, { name: v })} />
-          {f.parents.length > 1 && <span className="shrink-0 text-xs text-muted-foreground">+{f.parents.length - 1}</span>}
+        <div className="min-w-0">
+          <div className="flex min-w-0 items-center gap-1">
+            <span className="min-w-0 flex-1 truncate" title={primary?.name}>{primary?.name ?? "—"}</span>
+            {f.parents.length > 1 && <span className="shrink-0 text-xs text-muted-foreground">+{f.parents.length - 1}</span>}
+          </div>
+          {/* owner 2026-12-14: relationship merged under the primary parent's name — plain text, edit in the family panel */}
+          <div className="truncate text-xs leading-4 text-muted-foreground">{primary?.relationship ?? "—"}</div>
         </div>
       )
     } },
-    // owner 2026-10-12: relationship is its own column (names carry no คุณพ่อ / คุณแม่)
-    { id: "relationship", label: "ความสัมพันธ์", width: "110px", grow: 0, className: "text-muted-foreground", cell: (f) => {
-      const primary = primaryOf(f)
-      return <EditCell kind="select" value={primary?.relationship ?? ""} disabled={!manage || !primary} placeholder="—" options={PARENT_RELATIONS.map((r) => ({ value: r, label: r }))} onSave={(v) => editPrimary(f, { relationship: v || undefined })} />
-    } },
-    { id: "phone", label: "เบอร์โทร", width: "120px", grow: 0, className: "text-muted-foreground tabular-nums", cell: (f) => {
+    { id: "phone", label: "เบอร์โทร", width: "120px", grow: 0, defaultHidden: true, className: "text-muted-foreground tabular-nums", cell: (f) => {
       const primary = primaryOf(f)
       return <EditCell kind="tel" value={primary?.phone ?? ""} disabled={!manage || !primary} placeholder="ใส่เบอร์" onSave={(v) => editPrimary(f, { phone: v })} />
     } },
@@ -211,7 +210,7 @@ export default function FamiliesPage() {
         </div>
       )
     } },
-    { id: "address", label: "ที่อยู่", width: "220px", min: "120px", grow: 2, sort: "address", className: "text-xs text-muted-foreground", cell: (f) => <EditCell value={f.address ?? ""} disabled={!manage} placeholder="ใส่ที่อยู่" onSave={(v) => edit(f, { address: v || undefined })} /> },
+    { id: "address", label: "ที่อยู่", width: "220px", min: "120px", grow: 2, defaultHidden: true, sort: "address", className: "text-xs text-muted-foreground", cell: (f) => <EditCell value={f.address ?? ""} disabled={!manage} placeholder="ใส่ที่อยู่" onSave={(v) => edit(f, { address: v || undefined })} /> },
   ]
 
   return (
@@ -225,7 +224,7 @@ export default function FamiliesPage() {
         <Kpi icon={UsersRoundIcon} label="มีลูกหลายคน" value={kpi.multi} tone="special" onClick={() => setKidsF(kidsF === "multi" ? "" : "multi")} active={kidsF === "multi"} />
         {busOn && <Kpi icon={BusIcon} label="ใช้รถรับส่ง" value={kpi.bus} tone="sky" onClick={() => setBusF(busF === "bus" ? "" : "bus")} active={busF === "bus"} />}
         <Kpi icon={TriangleAlertIcon} label="ต้องตามเรื่อง" value={kpi.follow} tone="amber" emphasis={kpi.follow > 0}
-          sub={<>ผูก LINE ไม่ครบ {kpi.noLine}{busOn && <>{" · "}รถไม่มีที่อยู่ {kpi.busNoAddr}</>}</>} onClick={() => setFollow(!follow)} active={follow}
+          sub={<span className="inline-flex items-center gap-3"><span className="inline-flex items-center gap-1" title={tx("ผูก LINE ไม่ครบ")}><UnlinkIcon className="size-3.5" />{kpi.noLine}</span>{busOn && <span className="inline-flex items-center gap-1" title={tx("รถไม่มีที่อยู่")}><MapPinOffIcon className="size-3.5" />{kpi.busNoAddr}</span>}</span>} onClick={() => setFollow(!follow)} active={follow}
           info="ผูก LINE ยังไม่ครบทุกคน · ใช้รถรับส่งแต่ยังไม่มีที่อยู่ — รถต้องรู้ที่อยู่" />
       </>}
       search={<SearchBox value={q} onChange={setQ} placeholder="ค้นหาครอบครัว / ผู้ปกครอง / เบอร์ / ชื่อลูก" />}
