@@ -103,9 +103,11 @@ function mutateEnroll<T>(fn: (s: EnrollStore) => T): Promise<T> {
 export function upsertEnrollToken(input: Omit<EnrollToken, "token" | "kind" | "createdAt" | "used"> & { token?: string }): Promise<EnrollToken> {
   return mutateEnroll((s) => {
     const now = new Date()
-    const existing = input.token ? s.tokens.find((t) => t.token === input.token) : undefined
-    if (existing) { Object.assign(existing, input, { kind: "enroll" as const }); return existing }
-    const t: EnrollToken = { ...input, token: `pe_${now.getTime().toString(36)}${Math.random().toString(36).slice(2, 8)}`, kind: "enroll", createdAt: now.toISOString(), used: false,
+    // a branch's Rich Menu link (reusable) has ONE fixed token per branch — so the menu keeps working after the server's temporary store is wiped (Vercel restart / redeploy; owner 2026-12-14)
+    const fixed = input.reusable ? `pe_${input.branchId}` : undefined
+    const existing = input.token ? s.tokens.find((t) => t.token === input.token) : fixed ? s.tokens.find((t) => t.token === fixed) : undefined
+    if (existing) { Object.assign(existing, input, { token: existing.token, kind: "enroll" as const }); return existing }
+    const t: EnrollToken = { ...input, token: fixed ?? `pe_${now.getTime().toString(36)}${Math.random().toString(36).slice(2, 8)}`, kind: "enroll", createdAt: now.toISOString(), used: false,
       expiresAt: input.reusable ? undefined : new Date(now.getTime() + 14 * 86_400_000).toISOString() }
     s.tokens.push(t)
     return t
@@ -362,7 +364,8 @@ export function upsertCatalogToken(input: Omit<CatalogToken, "token" | "kind" | 
     const now = new Date().toISOString()
     const existing = (input.token && s.tokens.find((t) => t.token === input.token)) || s.tokens.find((t) => t.branchId === input.branchId)
     if (existing) { Object.assign(existing, input, { token: existing.token, kind: "catalog" as const, updatedAt: now }); return existing }
-    const t: CatalogToken = { ...input, token: `pk_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`, kind: "catalog", createdAt: now, updatedAt: now }
+    // fixed per branch (not random): the Rich Menu link survives a wiped server store — pressing "อัปเดต" refills it under the same token (owner 2026-12-14)
+    const t: CatalogToken = { ...input, token: `pk_${input.branchId}`, kind: "catalog", createdAt: now, updatedAt: now }
     s.tokens.push(t)
     return t
   })
