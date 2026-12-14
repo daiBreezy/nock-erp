@@ -134,7 +134,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
   const cover = (g: Pick<CatalogGroup, "image" | "subjects">, className?: string) => {
     const sc = subjectColor(g.subjects[0] ?? "")
     // eslint-disable-next-line @next/next/no-img-element -- catalog pictures are data / remote URLs
-    return g.image ? <img src={g.image} alt={g.subjects.join(" + ")} className={cn("w-full object-cover", className)} /> : (
+    return g.image ? <img src={g.image} alt={g.subjects.join(" + ")} loading="lazy" decoding="async" className={cn("w-full object-cover", className)} /> : (
       <div className={cn("grid w-full place-items-center px-3 text-center", sc.chip, className)}>
         <span className="line-clamp-2 text-xl font-bold break-words">{g.subjects.map(subjectName).join(" + ")}</span>
       </div>

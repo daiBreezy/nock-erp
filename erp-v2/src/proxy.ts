@@ -16,6 +16,8 @@ const PARENT_PATHS = [
   /^\/api\/driver\/(me|event)$/,
   /^\/_next\//,
   /^\/brand\//,
+  // owner 2026-12-14: the course pictures in the Catalog / parent app (public static files, nothing private)
+  /^\/(thumbs|avatars)\//,
   /^\/favicon\.ico$/,
 ]
 /** a picture staff sent a parent — LINE fetches it by its id (GET only; uploading stays staff-only) */
