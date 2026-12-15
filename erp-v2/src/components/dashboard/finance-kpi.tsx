@@ -40,17 +40,20 @@ export function FinanceKpi({ received, receivedN, waiting, soon, late, waitingN,
         </div>
       </div>
       {/* the owed money by how close it is to its due date — three columns, left → right */}
-      <ul className="mt-auto grid grid-cols-3 gap-x-4 border-t pt-3">
+      {/* the money labels are long ("ใกล้ครบ (ใน 3 วัน) · 3 ใบ") — three columns only when the card is wide enough to show them whole (28rem), else one row each like the lead card */}
+      <div className="@container mt-auto border-t pt-3">
+      <ul className="flex flex-col gap-2 @[28rem]:grid @[28rem]:grid-cols-3 @[28rem]:gap-x-4 @[28rem]:gap-y-0">
         {rows.map((r) => (
-          <li key={r.key} className="min-w-0">
-            <p className={cn("text-lg leading-tight font-medium tabular-nums", r.red ? "text-danger-ink" : "text-foreground/55")}>{fmtMoney(r.value)}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <li key={r.key} className="flex min-w-0 flex-row-reverse items-center justify-between gap-3 @[28rem]:block">
+            <p className={cn("shrink-0 text-base leading-tight font-medium tabular-nums @[28rem]:text-lg", r.red ? "text-danger-ink" : "text-foreground/55")}>{fmtMoney(r.value)}</p>
+            <p className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-muted-foreground @[28rem]:mt-0.5 @[28rem]:flex-none @[28rem]:text-xs">
               <span className={cn("size-1.5 shrink-0 rounded-full", r.dot)} />
               <span className="truncate">{r.label} <span className="tabular-nums">· {tx("{0} ใบ", [r.n])}</span></span>
             </p>
           </li>
         ))}
       </ul>
+      </div>
     </div>
   )
 }

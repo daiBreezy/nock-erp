@@ -135,7 +135,7 @@ export default function VisualizePage() {
   return (
     <Page className="max-w-none">
       {/* same structure as the Calendar: header · one toolbar (switches left, date stepper) · then the board in a card */}
-      <div className="z-[15] -mx-3 -mt-3 space-y-4 bg-background px-3 pt-3 pb-1 sm:sticky sm:top-0 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
+      <div className="z-[15] -mx-4 -mt-4 space-y-4 bg-background px-4 pt-4 pb-1 sm:sticky sm:top-0 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
         <PageHeader title="Visualize"
           description={<span className="flex flex-wrap items-center gap-1.5">
             <span className="font-medium text-foreground">{fmtDate(date, { weekday: true, year: true })}</span> · {rooms.length} {tx("ห้องเรียนวันนี้")} · {kidsN} {tx("นักเรียน")} · <span className="inline-flex items-center gap-1"><RadioIcon className="size-3.5 text-success" />{liveN} {tx("กำลังเรียนตอนนี้")}</span>

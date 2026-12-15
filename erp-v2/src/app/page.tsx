@@ -24,6 +24,7 @@ import { GoalLine } from "@/components/dashboard/goal-line"
 import { TrendCard, type TrendPoint } from "@/components/dashboard/trend-card"
 import { Delta, fmtShort } from "@/components/reports/charts"
 import { Button } from "@/components/ui/button"
+import { NativeSelect } from "@/components/app/native-select"
 import { buildActivity } from "@/domain/rules/activity"
 import { KpiGroup, kpiMoney } from "@/components/app/kpi"
 import { KpiV } from "@/components/app/kpi-v"
@@ -372,7 +373,8 @@ export default function DashboardPage() {
     return (
       <Page>
         <PageHeader title={`${tx("สวัสดี")} ${nm(me.nickname)}`} description={`${fmtDate(today, { weekday: true, year: true })} ${tx("· สาขา")}${nm(branch.name)}`}
-          actions={<><Segmented label={tx("ช่วงเวลา")} value={range} onChange={(v) => setRange(v)} options={[{ value: "today", label: tx("วันนี้") }, { value: "week", label: tx("สัปดาห์") }]} />
+          actions={<>
+            <Segmented label={tx("ช่วงเวลา")} value={range} onChange={(v) => setRange(v)} options={[{ value: "today", label: tx("วันนี้") }, { value: "week", label: tx("สัปดาห์") }]} />
             <ActivityButton events={feed} today={today} branchIds={scope.ids} studentIds={branchView ? undefined : myStudentIds} />
             {scope.select}</>} />
         {/* owner 2026-12-01: air between the tiers (40px) — spacing, not lines or cards, tells the sections apart */}
@@ -397,11 +399,16 @@ export default function DashboardPage() {
 
         {/* tier 2 · the work — the HERO: big numbers, strong shadow, an accent edge; every row opens the place where it is done */}
         <section className="@container flex flex-1 flex-col gap-5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-xl font-semibold">{tx("ต้องทำ")}</h2>
+          {/* owner 2026-12-15 (phone): the heading + counts on one line, the hint UNDER them; the impact icon at the end of the first line */}
+          <div className="flex items-start gap-2.5 sm:flex-wrap sm:items-center">
+            <div className="flex min-w-0 flex-1 flex-col gap-1 sm:contents">
+            <div className="flex flex-wrap items-center gap-2 sm:contents">
+            <h2 className="text-lg font-semibold sm:text-xl">{tx("ต้องทำ")}</h2>
             <span className="rounded-full bg-foreground px-2.5 py-0.5 text-sm font-semibold tabular-nums text-background">{openWork}</span>
             {urgentWork > 0 && <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-sm font-semibold tabular-nums text-danger-ink">{tx("เร่งด่วน {0}", [urgentWork])}</span>}
-            <span className="text-xs text-muted-foreground">{tx("กดที่แถวเพื่อไปทำต่อ")}</span>
+            </div>
+            <span className="text-xs text-muted-foreground max-sm:hidden">{tx("กดที่แถวเพื่อไปทำต่อ")}</span>
+            </div>
             {/* owner 2026-12-01: the impact icon sits at the end of this line (not in the page header) */}
             <span className="ml-auto">
               {impactPile && (
@@ -426,8 +433,8 @@ export default function DashboardPage() {
           {/* bento: ONE card, the piles are its cells, hairlines between them (gap-px on a border-coloured ground); the last cell stretches over any empty place.
               "ผลกระทบ" is not a cell — it sits to the right of today's classes below (owner 2026-12-01) */}
           {/* owner 2026-12-01: no card, no shadow, no line under a header — spacing carries the structure; only the hairlines BETWEEN the sections stay (gap-px on a border-coloured ground, cells on the page colour) */}
-          <div className="flex flex-1 flex-col sm:-mx-5">
-            <div className={cn("grid flex-1 items-stretch gap-px bg-border @3xl:grid-cols-2", deskPiles.length === 4 ? "@5xl:grid-cols-4" : "@5xl:grid-cols-3")}>
+          <div className="-mx-4 flex flex-1 flex-col sm:-mx-5">
+            <div className={cn("grid flex-1 grid-cols-1 items-stretch gap-px bg-border @3xl:grid-cols-2", deskPiles.length === 4 ? "@5xl:grid-cols-4" : "@5xl:grid-cols-3")}>
               {deskPiles.map((p, i) => {
                 const last = i === deskPiles.length - 1
                 const cols = deskPiles.length === 4 ? 4 : 3
@@ -451,14 +458,19 @@ export default function DashboardPage() {
 
         {/* tier 3 · movement — always shown (owner 2026-12-01: not folded), but the quietest: a small muted heading, no big title */}
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+          {/* owner 2026-12-15 (phone): heading over its sub-line, the range is a dropdown; from sm up the old one-line row with the switch */}
+          <div className="flex items-start justify-between gap-3 sm:flex-wrap sm:items-center sm:justify-start sm:gap-x-2.5 sm:gap-y-2">
+            <div className="flex min-w-0 flex-col gap-0.5 sm:contents">
             <h2 className="text-base font-medium text-muted-foreground">{tx("ความเคลื่อนไหวของสาขา")}</h2>
             <span className="text-xs text-muted-foreground">{tx("ดูแนวโน้ม เพื่อคาดการณ์สิ่งที่จะเกิดขึ้น")}</span>
-            <Segmented className="ml-auto" label={tx("ช่วงเวลา")} value={String(mvDays)} onChange={(v) => setMvDays(v)}
+            </div>
+            <NativeSelect className="w-28 shrink-0 sm:hidden" aria-label={tx("ช่วงเวลา")} value={String(mvDays)} onChange={(e) => setMvDays(e.target.value)}
+              options={[{ value: "7", label: tx("7 วัน") }, { value: "30", label: tx("30 วัน") }, { value: "90", label: tx("90 วัน") }]} />
+            <Segmented className="ml-auto max-sm:hidden" label={tx("ช่วงเวลา")} value={String(mvDays)} onChange={(v) => setMvDays(v)}
               options={[{ value: "7", label: tx("7 วัน") }, { value: "30", label: tx("30 วัน") }, { value: "90", label: tx("90 วัน") }]} />
           </div>
           <div className="@container">
-          <div className="grid gap-4 @3xl:grid-cols-2 @5xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-2 @5xl:grid-cols-4">
             <TrendCard title="รายรับ" footer={<GoalLine goal={goal} year={Number(today.slice(0, 4))} fmt={baht} elapsed={elapsed} />} value={baht(revWin)} up={revChange === null || revChange >= 0} change={revChange} points={revPts} fmt={baht}
               sub={<>{revToday > 0 ? <span className="font-medium text-success-ink">+{baht(revToday)}</span> : <span>{baht(0)}</span>} {tx("วันนี้")}</>} />
             <TrendCard title="Lead ใหม่" value={String(leadWin)} up={leadChange === null || leadChange >= 0} change={leadChange} points={leadPts} fmt={(n) => String(n)}

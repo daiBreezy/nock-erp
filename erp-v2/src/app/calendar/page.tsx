@@ -228,7 +228,7 @@ function CalendarView() {
     <Page className="max-w-none">
       {/* owner 2026-11-13: only the calendar content scrolls — header + controls stay pinned at the top of the screen.
           The negative margins / padding stretch the pinned strip over the page padding so nothing shows through. */}
-      <div id="calendar-pinned" className="z-[15] -mx-3 -mt-3 space-y-4 bg-background px-3 pt-3 pb-1 sm:sticky sm:top-0 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
+      <div id="calendar-pinned" className="z-[15] -mx-4 -mt-4 space-y-4 bg-background px-4 pt-4 pb-1 sm:sticky sm:top-0 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
       {/* owner 2026-10-09: same structure as every page — header (name · what's in view · CTA), then one toolbar */}
       <PageHeader title="ปฏิทิน"
         description={<span className="flex flex-wrap items-center gap-1.5">

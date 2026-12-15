@@ -4,7 +4,8 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type HTMLAttrib
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, Columns3Icon, GripVerticalIcon, InfoIcon, PinIcon, PinOffIcon, RotateCcwIcon } from "lucide-react"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { MenuSheet } from "./menu-sheet"
+import { useIsPhone } from "@/hooks/use-mobile"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
@@ -44,6 +45,8 @@ export interface Column<R> {
   required?: boolean
   /** owner 2026-10-15: starts unticked in the column menu — shown only when someone turns it on */
   defaultHidden?: boolean
+  /** owner 2026-12-15: starts pinned (Billing: the picture + the number) — always on a phone, and on a layout nobody has customised yet */
+  defaultLocked?: boolean
   /** owner 2026-12-07 (table rules): `width` is the wanted width; `min` = a floor you set (the table also raises it by itself when a cell would be clipped — the
    *  narrowest is always "the content fits"); `max` = never wider (default none); `grow` = weight when the table has room to spare / must give some back
    *  (0 = keeps its width; default 1, or 0 for a `media` / `max` column). Narrower than every minimum added up → the table scrolls sideways; columns are
@@ -81,7 +84,7 @@ function useLayout<R>(tableId: string, columns: Column<R>[]) {
   const ids = columns.map((c) => c.id)
   // columns added later (not in the saved order yet) keep their place after the saved ones
   const order = saved ? [...saved.order.filter((id) => ids.includes(id)), ...ids.filter((id) => !saved.order.includes(id))] : ids
-  const locked = (saved?.locked ?? []).filter((id) => ids.includes(id))
+  const locked = (saved?.locked ?? columns.filter((c) => c.defaultLocked).map((c) => c.id)).filter((id) => ids.includes(id))
   // a column that starts hidden stays hidden until turned on — also when it is new to an already-saved layout
   const fresh = columns.filter((c) => c.defaultHidden && !saved?.order.includes(c.id)).map((c) => c.id)
   const hidden = [...(saved?.hidden ?? []), ...fresh].filter((id) => ids.includes(id) && !columns.find((c) => c.id === id)?.required)
@@ -157,18 +160,28 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
     return () => ro.disconnect()
   }, [])
   const px = (v: string | undefined, d = 120) => parseInt(v ?? "", 10) || d
+  // owner 2026-12-15 (phones): a picture column is 64px (the picture 36px, 16px page margin) instead of 72px / 48px
+  const phone = useIsPhone()
+  const mediaW = (c: Column<R>) => (phone ? 64 : px(c.width, 72))
   const managed = all.some((c) => c.grow !== undefined || c.min || c.max || c.media)
   const hasMedia = all.some((c) => c.media)
   const userWidths = !!L.widths && all.every((c) => L.widths![c.id]) && Object.keys(L.widths).every((k) => columns.some((c) => c.id === k))
   const live = managed && cardW > 0
   // a width someone dragged is the WANTED width — a managed table still re-flows to its card; a picture column never moves from its width
-  const pref = (c: Column<R>) => (c.media ? px(c.width, 72) : (L.widths?.[c.id] ?? px(c.width)))
+  const pref = (c: Column<R>) => (c.media ? mediaW(c) : (L.widths?.[c.id] ?? px(c.width)))
   // the narrowest a column may be: what the author set (default = its width), raised by what a clipped cell was seen to need (see the effect below)
   const [need, setNeed] = useState<Record<string, number>>({})
-  const minOf = (c: Column<R>) => (c.media ? px(c.width, 72) : L.widths?.[c.id] ? Math.min(px(c.min ?? c.width), pref(c)) : Math.max(px(c.min ?? c.width), need[c.id] ?? 0))
-  const maxOf = (c: Column<R>) => (c.media ? px(c.width, 72) : c.max ? Math.max(px(c.max), pref(c), L.widths?.[c.id] ? 0 : need[c.id] ?? 0) : Infinity)
+  const minOf = (c: Column<R>) => (c.media ? mediaW(c) : L.widths?.[c.id] ? Math.min(px(c.min ?? c.width), pref(c)) : Math.max(px(c.min ?? c.width), need[c.id] ?? 0))
+  const maxOf = (c: Column<R>) => (c.media ? mediaW(c) : c.max ? Math.max(px(c.max), pref(c), L.widths?.[c.id] ? 0 : need[c.id] ?? 0) : Infinity)
   const weight = (c: Column<R>) => c.grow ?? (c.media || c.max ? 0 : 1)
   const cols = all
+  // owner 2026-12-15 (phones): the leftmost column is always locked while the table scrolls sideways — and a picture column with it (the picture + the first data column).
+  // `all` already lists locked columns first, so this is always a run at the left edge.
+  const autoLocked: string[] = []
+  if (phone) { let i = 0; while (i < cols.length && cols[i].media) autoLocked.push(cols[i++].id); if (i < cols.length) autoLocked.push(cols[i].id); for (const c of cols) if (c.defaultLocked && !autoLocked.includes(c.id)) autoLocked.push(c.id) }
+  const lockedIds = phone ? [...new Set([...L.locked, ...autoLocked])] : L.locked
+  // the divider between the locked and the scrolling columns shows only once the table has been scrolled sideways (phones)
+  const [scrolled, setScrolled] = useState(false)
   // widths: start at `width` (kept inside min…max), then share the spare room — or take the shortfall back — by `grow` weight
   const W: Record<string, number> = {}
   if (live) {
@@ -214,7 +227,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again when the rows, the card or the widths change (`need` only ever grows, so this settles)
   }, [rows, cardW, live, need, sumW, cols.length])
-  const lockedVisible = cols.filter((c) => L.locked.includes(c.id))
+  const lockedVisible = cols.filter((c) => lockedIds.includes(c.id))
   const lastLocked = lockedVisible.at(-1)?.id
   const [over, setOver] = useState<string | null>(null)
   // owner 2026-10-29: the column under the pointer (header) is tinted top to bottom, so you can see which one you are on
@@ -314,7 +327,10 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
       raf = 0
       const tb = card.querySelector("table")?.getBoundingClientRect()
       if (!tb) return
-      const top = sp ? sp.getBoundingClientRect().top : (document.querySelector("header.sticky")?.getBoundingClientRect().bottom ?? 0)
+      // owner 2026-12-15: on a phone the page header is pinned (PageHeader `data-page-pin`) — the table header meets it and stays right under it
+      const pin = document.querySelector("[data-page-pin]")
+      const pinBottom = pin && getComputedStyle(pin).position === "sticky" ? pin.getBoundingClientRect().bottom : 0
+      const top = sp ? sp.getBoundingClientRect().top : Math.max(document.querySelector("header.sticky")?.getBoundingClientRect().bottom ?? 0, pinBottom)
       const dy = Math.max(0, Math.min(top - tb.top, tb.height - head.offsetHeight - 48))
       head.style.transform = dy ? `translateY(${dy}px)` : ""
       if (dy) head.setAttribute("data-stuck", ""); else head.removeAttribute("data-stuck")
@@ -328,12 +344,13 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
     return () => { target.removeEventListener("scroll", queue); if (sp) window.removeEventListener("scroll", queue); window.removeEventListener("resize", queue); if (raf) cancelAnimationFrame(raf) }
   }, [maxHeight, rows.length])
 
-  const sticky = (c: Column<R>) => L.locked.includes(c.id)
-  const stickyCls = (c: Column<R>, head: boolean) => sticky(c) && cn("sticky z-10", head ? "bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))]" : "bg-card group-hover/row:shadow-[inset_0_0_0_100vmax_color-mix(in_oklab,var(--muted)_40%,transparent)]", c.id === lastLocked && "border-r")
+  const sticky = (c: Column<R>) => lockedIds.includes(c.id)
+  const stickyCls = (c: Column<R>, head: boolean) => sticky(c) && cn("sticky z-10", head ? "bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))]" : "bg-card group-hover/row:shadow-[inset_0_0_0_100vmax_color-mix(in_oklab,var(--muted)_40%,transparent)]", c.id === lastLocked && (!phone || scrolled) && (phone ? "after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-foreground/10" : "border-r"))
 
+  // owner 2026-12-15: on a phone the table has no frame — edge to edge, rows divided by lines
   return (
-    <div ref={cardRef} className="overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5">
-      <div className={maxHeight ? "overflow-auto" : "overflow-x-auto"} style={maxHeight ? { maxHeight } : undefined}>
+    <div ref={cardRef} className="overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5 max-sm:-mx-4 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0">
+      <div className={maxHeight ? "overflow-auto" : "overflow-x-auto"} style={maxHeight ? { maxHeight } : undefined} onScroll={phone ? (e) => setScrolled(e.currentTarget.scrollLeft > 0) : undefined}>
         <table className={cn("text-sm [&_td]:align-middle [&_th]:align-middle", fixed || live ? "table-fixed" : "w-full")} style={fixed ? { width: totalWidth - L.widths![cols[cols.length - 1].id], minWidth: "100%" } : live ? { width: sumW > cardW ? sumW : "100%" } : { minWidth: fit ? cols.reduce((a, c) => a + (parseInt(c.width ?? "", 10) || 120), 0) : minWidth }}>
           <colgroup>{cols.map((c) => <col key={c.id} style={fixed ? (c.id === cols[cols.length - 1].id && cols.length > 1 ? { minWidth: 120 } : { width: L.widths![c.id] }) : live ? { width: W[c.id] } : c.width ? { width: c.width } : undefined} />)}</colgroup>
           <thead ref={theadRef} className={cn(HEAD, maxHeight ? "sticky top-0 z-20" : "relative z-20", "bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] [&_th]:border-b [&_th]:border-border")}>
@@ -341,7 +358,9 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
               {cols.map((c) => {
                 const active = !!sort?.custom && sort.key === c.sort
                 const SortIcon = !active ? ArrowUpDownIcon : sort!.desc ? ArrowDownIcon : ArrowUpIcon
-                const isLocked = L.locked.includes(c.id)
+                // on a phone the picture + first column are pinned on their own: show them pinned (not toggleable)
+const autoPin = phone && autoLocked.includes(c.id) && !L.locked.includes(c.id)
+            const isLocked = L.locked.includes(c.id) || autoPin
                 const isLast = cols.length > 1 && c.id === cols.at(-1)!.id
                 // owner 2026-11-23 (all tables): the pin / drag icons that slide in on hover sit on the side AWAY from the text —
                 // a right-aligned header (numbers) shows them on its left, a left-aligned header on its right. Mirrored order, drag handle outermost.
@@ -352,7 +371,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
                 // owner 2026-11-26: the three header icons (sort · pin · drag) are the same size and the same colour — a 20px box each, no extra spacers
                 const ICON = "grid size-5 shrink-0 place-items-center text-muted-foreground hover:bg-transparent hover:text-foreground aria-expanded:bg-transparent"
                 const pinBtn = (
-                      <Button variant="ghost" size="inline" type="button" onClick={() => L.toggleLock(c.id)} aria-pressed={isLocked}
+                      <Button variant="ghost" size="inline" type="button" onClick={() => L.toggleLock(c.id)} disabled={autoPin} aria-pressed={isLocked}
                         title={isLocked ? "เลิกปักหมุด — กลับไปที่เดิม" : "ปักหมุดคอลัมน์ — ไว้ด้านหน้า ไม่เลื่อนตาม"} aria-label={isLocked ? `เลิกปักหมุด ${c.label}` : `ปักหมุด ${c.label}`}
                         className={cn(ICON, isLocked && "text-primary hover:text-primary")}>
                         {isLocked ? <PinIcon className="size-3.5" /> : <PinOffIcon className="size-3.5" />}
@@ -388,7 +407,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
                     onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG_TYPE)) { e.preventDefault(); setOver(c.id) } }}
                     onDragLeave={() => setOver((o) => (o === c.id ? null : o))}
                     onDrop={(e) => { const src = e.dataTransfer.getData(DRAG_TYPE); setOver(null); if (src) L.move(src, c.id) }}
-                    className={cn("group/th relative h-10 px-3 py-2 font-medium whitespace-nowrap", maxHeight && "sticky top-0 z-[5] bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))]", textAlign(al), stickyCls(c, true), maxHeight && sticky(c) && "z-20", hoverCol === c.id && "bg-primary/10 text-foreground", over === c.id && "bg-primary/10 shadow-[inset_2px_0_0_var(--primary)]")}>
+                    className={cn("group/th relative h-10 px-3 py-2 font-medium whitespace-nowrap max-sm:h-12 max-sm:first:pl-4 max-sm:last:pr-4", maxHeight && "sticky top-0 z-[5] bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))]", textAlign(al), stickyCls(c, true), maxHeight && sticky(c) && "z-20", hoverCol === c.id && "bg-primary/10 text-foreground", over === c.id && "bg-primary/10 shadow-[inset_2px_0_0_var(--primary)]")}>
                     {/* owner 2026-10-12: the pin / drag icons take no room until the header is hovered — then they slide in
                         and the label gets shorter (…) inside the SAME column width: hovering never widens a column.
                         owner 2026-10-29: drag handle goes LAST, lock → pin. The invisible sizer gives the column its width. */}
@@ -483,51 +502,69 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
 /** "คอลัมน์" button (owner 2026-10-12): every column in display order — drag to reorder, tick to show / hide, lock */
 export function ColumnsMenu<R>({ id, columns }: { id: string; columns: Column<R>[] }) {
   const L = useLayout(id, columns)
+  const phone = useIsPhone()
   const [over, setOver] = useState<string | null>(null)
   const shown = L.display.length - L.hidden.length
+  // phones pin the picture columns + the first data column on their own (same rule as the table)
+  const autoLocked: string[] = []
+  if (phone) { const vis = L.display.filter((c) => !L.hidden.includes(c.id)); let i = 0; while (i < vis.length && vis[i].media) autoLocked.push(vis[i++].id); if (i < vis.length) autoLocked.push(vis[i].id); for (const c of vis) if (c.defaultLocked && !autoLocked.includes(c.id)) autoLocked.push(c.id) }
   return (
-    <Popover>
-      {/* owner 2026-10-12: icon only — "การจัดการคอลัมน์" on hover */}
+    <MenuSheet title="คอลัมน์" hint="ลากเพื่อเรียง · ติ๊กเพื่อแสดง · หมุด = ปักไว้ด้านหน้า"
+      // phone: the reset is the sheet's bottom CTA bar — only once something was changed (L.custom)
+      footer={L.custom ? <Button variant="outline" type="button" onClick={L.reset} className="h-12 w-full gap-2 rounded-3xl text-base"><RotateCcwIcon className="size-4" />คืนค่าเริ่มต้น</Button> : undefined}
+      align="end" className="w-64 gap-0 p-1.5" bodyClassName="gap-0"
+      // owner 2026-10-12: icon only — "การจัดการคอลัมน์" on hover
+      trigger={(T) => (
       <HoverCard>
-        <HoverCardTrigger render={<PopoverTrigger render={<Button variant="ghost" size="icon" type="button" aria-label="การจัดการคอลัมน์" className={cn("relative shrink-0 rounded-full", L.custom ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground hover:text-foreground")} />} />}>
+        <HoverCardTrigger render={<T render={<Button variant="ghost" size="icon" type="button" aria-label="การจัดการคอลัมน์" className={cn("relative shrink-0 rounded-full", L.custom ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground hover:text-foreground")} />} />}>
           <Columns3Icon className="size-4" />
           {L.hidden.length > 0 && <span className="absolute -top-1 -right-1 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums">{L.hidden.length}</span>}
         </HoverCardTrigger>
         <HoverCardContent>การจัดการคอลัมน์{L.hidden.length > 0 ? ` · ซ่อน ${L.hidden.length}` : ""}</HoverCardContent>
       </HoverCard>
-      <PopoverContent align="end" className="w-64 gap-0 p-1.5">
-        <p className="px-2 pt-1 pb-1.5 text-xs text-muted-foreground">ลากเพื่อเรียง · ติ๊กเพื่อแสดง · หมุด = ปักไว้ด้านหน้า</p>
+      )}>
+        <p className="px-2 pt-1 pb-1.5 text-xs text-muted-foreground max-sm:hidden">ลากเพื่อเรียง · ติ๊กเพื่อแสดง · หมุด = ปักไว้ด้านหน้า</p>
         <ul>
           {L.display.map((c) => {
-            const isLocked = L.locked.includes(c.id)
+            // on a phone the picture + first column are pinned on their own: show them pinned (not toggleable)
+const autoPin = phone && autoLocked.includes(c.id) && !L.locked.includes(c.id)
+            const isLocked = L.locked.includes(c.id) || autoPin
             const isShown = !L.hidden.includes(c.id)
             return (
               <li key={c.id} draggable
-                onDragStart={(e) => { e.dataTransfer.setData(DRAG_TYPE, c.id); e.dataTransfer.effectAllowed = "move" }}
+                onDragStart={(e) => {
+                  e.dataTransfer.setData(DRAG_TYPE, c.id); e.dataTransfer.effectAllowed = "move"
+                  // the browser's own snapshot of a row inside the bottom sheet came out as the whole sheet — hand it a small clone of just this row
+                  const row = e.currentTarget, ghost = row.cloneNode(true) as HTMLElement
+                  ghost.style.cssText = `position:fixed;top:-1000px;left:0;width:${row.offsetWidth}px;background:var(--card);border-radius:12px;box-shadow:0 4px 16px rgb(0 0 0 / .15)`
+                  document.body.appendChild(ghost)
+                  e.dataTransfer.setDragImage(ghost, 24, row.offsetHeight / 2)
+                  setTimeout(() => ghost.remove(), 0)
+                }}
                 onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG_TYPE)) { e.preventDefault(); setOver(c.id) } }}
                 onDragLeave={() => setOver((o) => (o === c.id ? null : o))}
                 onDrop={(e) => { const src = e.dataTransfer.getData(DRAG_TYPE); setOver(null); if (src) L.move(src, c.id) }}
                 onDragEnd={() => setOver(null)}
-                className={cn("flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-sm hover:bg-muted", over === c.id && "bg-primary/10 shadow-[inset_0_2px_0_var(--primary)]")}>
-                <GripVerticalIcon className="size-4 shrink-0 cursor-grab text-muted-foreground/60" aria-hidden />
-                <label className={cn("flex min-w-0 flex-1 items-center gap-2", c.required ? "cursor-default" : "cursor-pointer")}>
-                  <Checkbox checked={isShown} disabled={c.required || (isShown && shown <= 1)} onCheckedChange={() => L.toggleHidden(c.id)} />
+                className={cn("flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-sm hover:bg-muted max-sm:gap-3 max-sm:rounded-none max-sm:h-12 max-sm:border-b max-sm:px-0 max-sm:py-0 max-sm:text-base max-sm:last:border-b-0", over === c.id && "bg-primary/10 shadow-[inset_0_2px_0_var(--primary)]")}>
+                <span className="grid shrink-0 cursor-grab place-items-center max-sm:order-last max-sm:size-12"><GripVerticalIcon className="size-4 text-muted-foreground/60" aria-hidden /></span>
+                <label className={cn("flex min-w-0 flex-1 items-center gap-2 max-sm:gap-3.5 max-sm:pl-3.5", c.required ? "cursor-default" : "cursor-pointer")}>
+                  <Checkbox className="max-sm:size-5 max-sm:after:-inset-3.75" checked={isShown} disabled={c.required || (isShown && shown <= 1)} onCheckedChange={() => L.toggleHidden(c.id)} />
                   <span className={cn("truncate", !isShown && "text-muted-foreground")}>{c.label}</span>
                 </label>
-                <Button variant="ghost" size="inline" type="button" onClick={() => L.toggleLock(c.id)} aria-pressed={isLocked} aria-label={isLocked ? `เลิกปักหมุด ${c.label}` : `ปักหมุด ${c.label}`}
+                <Button variant="ghost" size="inline" type="button" onClick={() => L.toggleLock(c.id)} disabled={autoPin} aria-pressed={isLocked} aria-label={isLocked ? `เลิกปักหมุด ${c.label}` : `ปักหมุด ${c.label}`}
                   title={isLocked ? "เลิกปักหมุด — กลับไปที่เดิม" : "ปักไว้ด้านหน้า"}
-                  className={cn("grid size-6 shrink-0 place-items-center rounded-md hover:bg-background", isLocked ? "text-primary" : "text-muted-foreground/60")}>
+                  className={cn("grid size-6 shrink-0 place-items-center rounded-md hover:bg-background max-sm:-mr-3 max-sm:size-12", isLocked ? "text-primary" : "text-muted-foreground/60")}>
                   {isLocked ? <PinIcon className="size-3.5" /> : <PinOffIcon className="size-3.5" />}
                 </Button>
               </li>
             )
           })}
         </ul>
+        {/* popover: a quiet row under the list */}
         <Button variant="row" size="inline" type="button" disabled={!L.custom} onClick={L.reset}
-          className="mt-1 flex w-full items-center gap-2 rounded-lg border-t px-2 pt-2 pb-1 text-left text-xs text-muted-foreground hover:text-foreground disabled:opacity-40">
+          className="mt-1 flex w-full items-center gap-2 rounded-lg border-t px-2 pt-2 pb-1 text-left text-xs text-muted-foreground hover:text-foreground disabled:opacity-40 max-sm:hidden">
           <RotateCcwIcon className="size-3.5" />คืนค่าเริ่มต้น
         </Button>
-      </PopoverContent>
-    </Popover>
+    </MenuSheet>
   )
 }

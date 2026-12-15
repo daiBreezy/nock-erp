@@ -49,7 +49,7 @@ export function DateRangePicker({ from, to, min, max, active, onChange, classNam
   }
   const disabled = [...(max ? [{ after: parseDate(max) }] : []), ...(min ? [{ before: parseDate(min) }] : [])]
   const triggerClass = labelOnly
-    ? cn("h-full min-w-36 justify-center rounded-none px-1 text-sm font-medium whitespace-nowrap tabular-nums hover:bg-muted", className)
+    ? cn("h-full min-w-36 justify-center rounded-none px-1 max-sm:min-w-0 max-sm:flex-1 text-sm font-medium whitespace-nowrap tabular-nums hover:bg-muted", className)
     : segment
     ? cn("flex h-7 items-center gap-1.5 rounded-full px-3 text-sm", active ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground", className)
     : cn("flex h-9 items-center gap-1.5 rounded-3xl border px-3 text-sm tabular-nums", plain ? "bg-background font-medium hover:bg-muted" : active ? "border-primary bg-primary/10 font-medium text-primary" : "bg-card hover:bg-muted", className)

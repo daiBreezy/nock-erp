@@ -12,11 +12,11 @@ export type StageCount = { key: "contact" | "test" | "trial" | "closing"; label:
 export function LeadStageColumns({ stages }: { stages: StageCount[] }) {
   return (
     <div>
-      <ul className="grid grid-cols-3 gap-x-3">
+      <ul className="flex flex-col gap-2 @[14rem]:grid @[14rem]:grid-cols-3 @[14rem]:gap-x-3 @[14rem]:gap-y-0">
         {stages.map((s) => (
-          <li key={s.key} className="min-w-0">
-            <p className="text-lg leading-tight font-medium tabular-nums">{s.value}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <li key={s.key} className="flex min-w-0 flex-row-reverse items-center justify-between gap-3 @[14rem]:block">
+            <p className="shrink-0 text-base leading-tight font-medium tabular-nums @[14rem]:text-lg">{s.value}</p>
+            <p className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-muted-foreground @[14rem]:mt-0.5 @[14rem]:flex-none @[14rem]:text-xs">
               <span className="size-1.5 shrink-0 rounded-full" style={{ background: tagHex("leadStage", s.key) }} />
               <span className="truncate">{s.label}</span>
             </p>

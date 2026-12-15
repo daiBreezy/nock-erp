@@ -78,7 +78,7 @@ export default function BranchSettingsPage() {
           title={<span className="flex flex-wrap items-center gap-2">{branchShort(branch)} <span className="text-sm font-normal text-muted-foreground">{branch.code}</span> <Pill tone={branch.active ? "green" : "gray"}>{branch.active ? tx("เปิดอยู่") : tx("ปิดแล้ว")}</Pill></span>}
           description={branch.address || tx("ยังไม่มีที่อยู่")}
           actions={full && <>
-            <InfoTip text={tx("สาขาที่ปิดจะไม่ขึ้นในตัวเลือกสาขา และรับงานใหม่ไม่ได้")} />
+            <InfoTip className="max-sm:hidden" text={tx("สาขาที่ปิดจะไม่ขึ้นในตัวเลือกสาขา และรับงานใหม่ไม่ได้")} />
             {/* owner 2026-12-08: closing a branch is rare — it sits behind ⋯ */}
             <PanelMore side="bottom" align="end" items={[{
               label: branch.active ? tx("ปิดสาขา") : tx("เปิดสาขา"), icon: branch.active ? PowerOffIcon : PowerIcon, destructive: branch.active,

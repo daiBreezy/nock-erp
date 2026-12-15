@@ -6,9 +6,9 @@
 //   Toolbar — branch chip first · search · filters · (right) view switch / count
 //   Content — the table, full width
 // Same width and spacing everywhere; Calendar and Inbox stay full-screen work areas.
-import { Children, Fragment, isValidElement, type ReactNode } from "react"
+import { Children, Fragment, cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { KpiGroup } from "@/components/app/kpi"
-import { MenuIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, MinusIcon, PlusIcon, SearchIcon } from "lucide-react"
+import { MenuIcon, XIcon, SlidersHorizontalIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, MinusIcon, PlusIcon, SearchIcon } from "lucide-react"
 import Link from "next/link"
 import { useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
@@ -17,6 +17,8 @@ import { DateRangePicker } from "@/components/app/date-range-picker"
 import type { DateStr } from "@/domain/types"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { MenuSheet, SheetCheckRow, SheetRadioRow, SheetSection } from "@/components/app/menu-sheet"
+import { useIsPhone } from "@/hooks/use-mobile"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 
 export function Page({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -26,21 +28,33 @@ export function Page({ children, className }: { children: React.ReactNode; class
 /** owner 2026-12-15: the app has no top bar — on a phone each page's own header starts with this ☰ (opens the menu drawer); from lg up the sidebar has its own toggle */
 export function MenuButton({ className }: { className?: string }) {
   const { toggleSidebar } = useSidebar()
-  return <Button variant="ghost" size="icon-sm" type="button" aria-label="เมนู" onClick={toggleSidebar} className={cn("-ml-1.5 shrink-0 lg:hidden", className)}><MenuIcon /></Button>
+  return <Button variant="ghost" size="icon" type="button" aria-label="เมนู" onClick={toggleSidebar} className={cn("-ml-3 size-10 shrink-0 lg:hidden", className)}><MenuIcon /></Button>
 }
 
-export function PageHeader({ title, description, actions, back }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode
+/**
+ * owner 2026-12-15 — the phone standard for EVERY page: the header is ☰ + title + description and stays pinned at the top while the page scrolls;
+ * the page's `actions` (filters, branch chip, CTA) drop to a row UNDER it and scroll away with the page. From sm up it is one row, as before.
+ * (`max-sm:contents` takes the wrapper out of the layout on a phone so the pinned row is a direct child of the page and can stick for its whole height; the page's `space-y` no longer reaches it, so the gap under the header is set here: `mb-4` under the actions row, `mb-1` under a bare title row.)
+ */
+export function PageHeader({ title, description, actions, back, pinned = true }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode
+  /** a page that has its own pinned bar can turn the phone pin off */
+  pinned?: boolean
   /** owner 2026-12-08: a detail page's way back — an icon button at the start of the header row (label = hover) */
   back?: { href: string; label: string } }) {
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <MenuButton className="self-center" />
-      {back && <Button size="icon" variant="outline" className="shrink-0 self-center rounded-full" aria-label={back.label} title={back.label} nativeButton={false} render={<Link href={back.href} />}><ChevronLeftIcon /></Button>}
-      <div className="min-w-0">
-        <h1 className="text-xl font-semibold">{title}</h1>
-        {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
+    <div className="max-sm:contents sm:flex sm:flex-wrap sm:items-end sm:gap-3">
+      <div data-page-pin={pinned ? "" : undefined} className={cn("flex items-end gap-3 max-sm:gap-2 sm:contents", pinned && "max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:-mx-4 max-sm:-mt-4 max-sm:bg-background max-sm:py-3 max-sm:pl-3", pinned && (actions && back ? "max-sm:pr-3" : "max-sm:pr-4"), (!actions || back) && "max-sm:mb-1")}>
+        <MenuButton className={cn("self-center max-sm:ml-0 max-sm:h-12 max-sm:w-10", back && "max-sm:hidden")} />
+        {/* owner 2026-12-15: on a phone a detail page's ← sits where the ☰ would (same 48px box, no ring) */}
+        {back && <Button size="icon" variant="outline" className="shrink-0 self-center rounded-full max-sm:h-12 max-sm:w-10 max-sm:border-0 max-sm:bg-transparent" aria-label={back.label} title={back.label} nativeButton={false} render={<Link href={back.href} />}><ChevronLeftIcon /></Button>}
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold">{title}</h1>
+          {description && <p className="mt-0.5 text-sm text-muted-foreground max-sm:truncate">{description}</p>}
+        </div>
+        {/* a detail page's actions (info · ⋯) share the pinned row on a phone, at its right end */}
+        {actions && back && <div className="flex shrink-0 items-center gap-2 self-center max-sm:ml-auto sm:ml-auto sm:justify-end">{actions}</div>}
       </div>
-      {actions && <div className={cn("ml-auto flex flex-wrap items-center gap-2", back && "self-center")}>{actions}</div>}
+      {actions && !back && <div className="flex flex-wrap items-center justify-between gap-2 max-sm:mb-4 max-sm:pt-2 sm:ml-auto sm:justify-end">{actions}</div>}
     </div>
   )
 }
@@ -68,24 +82,42 @@ export function KpiRow({ children }: { children: React.ReactNode }) {
     : n === 4 ? "grid-cols-2 @3xl:grid-cols-4"
     : n === 6 ? "grid-cols-[repeat(2,minmax(0,18rem))] sm:grid-cols-[repeat(3,minmax(0,18rem))]"
     : "grid-cols-[repeat(2,minmax(0,18rem))] sm:grid-cols-[repeat(3,minmax(0,18rem))] lg:grid-cols-[repeat(5,minmax(0,18rem))]"
-  return <div className="@container"><KpiGroup className={cn("grid gap-4", cols)}>{children}</KpiGroup></div>
+  // owner 2026-12-15: on a phone the KPI row is not cards — numbers in a grid divided by hairlines, edge to edge (cards come back from sm)
+  const perRow = n === 3 ? 3 : 2
+  const lines = cn("max-sm:-mx-4 max-sm:gap-0",
+    "max-sm:*:rounded-none max-sm:*:bg-transparent max-sm:*:px-4 max-sm:*:shadow-none max-sm:*:ring-0 max-sm:*:aria-pressed:bg-primary/10",
+    // the lines are only as long as the text (owner 2026-12-15) but they always MEET at the crossing: a hairline under each cell, inset only at the OUTER end (left edge for the left
+    // column, right edge for the right one) and a line at the cell's right edge, inset only at the outer top (first row) / bottom (last row)
+    "max-sm:*:before:absolute max-sm:*:before:right-0 max-sm:*:before:bottom-0 max-sm:*:before:left-0 max-sm:*:before:h-px max-sm:*:before:bg-border max-sm:*:before:content-['']",
+    "max-sm:*:after:absolute max-sm:*:after:inset-y-0 max-sm:*:after:right-0 max-sm:*:after:w-px max-sm:*:after:bg-border max-sm:*:after:content-['']",
+    perRow === 3
+      ? "max-sm:[&>*:nth-child(3n)]:after:hidden max-sm:[&>*]:before:hidden max-sm:[&>*]:after:top-3 max-sm:[&>*]:after:bottom-3"
+      : "max-sm:[&>*:nth-child(odd)]:before:left-4 max-sm:[&>*:nth-child(even)]:before:right-4 max-sm:[&>*:nth-child(2n)]:after:hidden max-sm:[&>*:nth-last-child(-n+2)]:before:hidden max-sm:[&>*:nth-child(-n+2)]:after:top-3 max-sm:[&>*:nth-last-child(-n+2)]:after:bottom-3")
+  return <div className="@container"><KpiGroup className={cn("grid gap-4", cols, lines)}>{children}</KpiGroup></div>
 }
 
 /** filters on the left (branch chip first), `end` on the right */
 /** The one search box for list pages (owner 2026-10-13: Sessions · Attendance · Summaries got one too) — h-9 like every toolbar control.
  *  Design System (2026-11-10): full width on phones · 160–240px from 640 up · 16px text on phones so iPhone Safari
  *  doesn't zoom in on focus. No className — the width belongs to the system, not the page. */
-export function SearchBox({ value, onChange, placeholder, block, autoFocus }: {
+export function SearchBox({ value, onChange, placeholder, block, autoFocus, compact }: {
   value: string; onChange: (v: string) => void; placeholder: string
   /** inside a picker / dialog: always the full width of its box (list pages leave this off: 160–240px) */
   block?: boolean
   autoFocus?: boolean
+  /** set by ListBar on a phone when the row has no room: the box shows as a round search icon, and opens full width when tapped (owner 2026-12-15) */
+  compact?: boolean
 }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLInputElement>(null)
+  const icon = !!compact && !open && !value
+  useEffect(() => { if (open) ref.current?.focus() }, [open])
   return (
-    <div className={cn("relative w-full", !block && "sm:w-auto sm:max-w-60 sm:min-w-48 sm:flex-1")}>
-      <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-      <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} autoFocus={autoFocus}
-        className="h-9 w-full min-w-0 rounded-3xl border border-transparent bg-input/50 pr-3 pl-8 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 sm:text-sm" />
+    <div className={cn("relative", block ? "w-full" : "min-w-0 sm:w-auto sm:max-w-60 sm:min-w-48 sm:flex-1", !block && (icon ? "max-sm:flex-none" : compact ? "max-sm:basis-full" : "max-sm:flex-1"))}>
+      {icon && <Button type="button" variant="outline" size="icon" aria-label={placeholder} title={placeholder} className="size-9 rounded-full sm:hidden" onClick={() => setOpen(true)}><SearchIcon /></Button>}
+      <SearchIcon className={cn("pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground", icon && "max-sm:hidden")} />
+      <input ref={ref} type="search" value={value} onChange={(e) => onChange(e.target.value)} onBlur={() => { if (!value) setOpen(false) }} placeholder={placeholder} autoFocus={autoFocus}
+        className={cn("h-9 w-full min-w-0 rounded-3xl border border-transparent bg-input/50 pr-3 pl-8 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 sm:text-sm", icon && "max-sm:hidden")} />
     </div>
   )
 }
@@ -135,15 +167,57 @@ export function ListPage({ title, description, actions, branch, kpis, status, se
  * The branch chip is not here — it lives in the page header, just before the CTA (ListPage `branch`).
  */
 export function ListBar({ status, search, period, view, children }: { status?: React.ReactNode; search?: React.ReactNode; period?: React.ReactNode; view?: React.ReactNode; children?: React.ReactNode }) {
+  // owner 2026-12-15: on a phone the search and the filters share ONE line; when the search box would get less than 11rem it becomes a round icon (tap → full-width box, filters wrap under it)
+  const rowRef = useRef<HTMLDivElement>(null)
+  const filtersRef = useRef<HTMLDivElement>(null)
+  const [compact, setCompact] = useState(false)
+  useLayoutEffect(() => {
+    const row = rowRef.current, f = filtersRef.current
+    if (!row || !f) return
+    const measure = () => setCompact(row.clientWidth - f.getBoundingClientRect().width - 8 < 176)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(row); ro.observe(f)
+    return () => ro.disconnect()
+  }, [])
+  const searchEl = isValidElement(search) && search.type === SearchBox && children ? cloneElement(search as React.ReactElement<{ compact?: boolean }>, { compact }) : search
+  // owner 2026-12-15: on a phone the status switch and the search share ONE line — search is a round icon beside the filter icons;
+  // tapping it turns the WHOLE line into the search bar (✕ brings the line back)
+  const phone = useIsPhone()
+  const [searching, setSearching] = useState(false)
+  if (phone && (status || view) && isValidElement(search) && search.type === SearchBox) {
+    const sp = (search as React.ReactElement<{ value: string; onChange: (v: string) => void; placeholder: string }>).props
+    return (
+      <div className="space-y-2">
+        {period && <div className="flex flex-wrap items-center gap-2">{period}</div>}
+        {searching ? (
+          <div className="relative [&_input::-webkit-search-cancel-button]:hidden [&_input]:pr-11">
+            <SearchBox block autoFocus value={sp.value} onChange={sp.onChange} placeholder={sp.placeholder} />
+            <Button variant="ghost" size="icon" type="button" aria-label="ปิดการค้นหา" onClick={() => { sp.onChange(""); setSearching(false) }} className="absolute top-0 right-0 size-9 rounded-full"><XIcon className="size-4" /></Button>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">{status}{view}</div>
+            <div className="ml-auto flex items-center gap-1.5">
+              <Button variant="ghost" size="icon" type="button" aria-label={sp.placeholder} title={sp.placeholder} onClick={() => setSearching(true)} className="relative size-9 shrink-0 rounded-full bg-input/50 hover:bg-input/70">
+                <SearchIcon className="size-4" />
+                {sp.value && <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-primary" />}
+              </Button>
+              {children}
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
   return (
     <div className="space-y-2">
       {period && <div className="flex flex-wrap items-center gap-2">{period}</div>}
       {(status || view || search || children) && (
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-          {status}
-          {view}
-          {search}
-          <div className="flex flex-wrap items-center gap-2 sm:ml-auto sm:justify-end">{children}</div>
+        <div ref={rowRef} className="flex flex-wrap items-center gap-2">
+          {(status || view) && <div className="flex flex-wrap items-center gap-2 max-sm:basis-full sm:contents">{status}{view}</div>}
+          {searchEl}
+          <div ref={filtersRef} className="flex flex-wrap items-center gap-2 sm:ml-auto sm:justify-end">{children}</div>
         </div>
       )}
     </div>
@@ -183,19 +257,19 @@ export function RangeStepper({ label, current = true, onPrev, onNext, onToday, p
   pick?: { from: DateStr; to: DateStr; onPick: (r: { from: DateStr; to: DateStr }) => void; /** one tap on any day picks its whole week (the parent app) */ week?: boolean } }) {
   // fixed-width slot, kept even when the button is hidden → no layout shift when it appears
   const slot = onToday ? (
-    <div className={cn("flex w-[4.5rem] shrink-0", todaySide === "left" && "justify-end")}>
+    <div className={cn("flex w-[4.5rem] shrink-0", todaySide === "left" && "justify-end", current && "max-sm:hidden")}>
       <Button variant="tonal" type="button" onClick={onToday} aria-hidden={current} tabIndex={current ? -1 : 0} className={cn("rounded-full", current && "invisible")}>วันนี้</Button>
     </div>
   ) : null
   return (
-    <div className={cn("flex items-center gap-2", full && "w-full")}>
+    <div className={cn("flex items-center gap-2 max-sm:w-full", full && "w-full")}>
       {todaySide === "left" && slot}
-      <div className={cn("inline-flex h-9 items-center rounded-full border bg-background", full && "w-full")}>
-        <button type="button" aria-label={plusMinus ? "ลด" : "ก่อนหน้า"} onClick={onPrev} disabled={prevDisabled} className="grid h-full w-9 place-items-center rounded-l-full hover:bg-muted disabled:pointer-events-none disabled:opacity-40">{plusMinus ? <MinusIcon className="size-4" /> : <ChevronLeftIcon className="size-4" />}</button>
+      <div className={cn("inline-flex h-9 items-center rounded-full border bg-background max-sm:h-12 max-sm:min-w-0 max-sm:flex-1", full && "w-full")}>
+        <button type="button" aria-label={plusMinus ? "ลด" : "ก่อนหน้า"} onClick={onPrev} disabled={prevDisabled} className="grid h-full w-9 place-items-center rounded-l-full hover:bg-muted disabled:pointer-events-none disabled:opacity-40 max-sm:w-12">{plusMinus ? <MinusIcon className="size-4" /> : <ChevronLeftIcon className="size-4" />}</button>
         {field ? <div className="min-w-0 flex-1">{field}</div> : pick
           ? <DateRangePicker labelOnly={label} week={pick.week} from={pick.from} to={pick.to} onChange={pick.onPick} />
           : <span className="min-w-36 px-1 text-center text-sm font-medium whitespace-nowrap tabular-nums">{label}</span>}
-        <button type="button" aria-label={plusMinus ? "เพิ่ม" : "ถัดไป"} onClick={onNext} className="grid h-full w-9 place-items-center rounded-r-full hover:bg-muted">{plusMinus ? <PlusIcon className="size-4" /> : <ChevronRightIcon className="size-4" />}</button>
+        <button type="button" aria-label={plusMinus ? "เพิ่ม" : "ถัดไป"} onClick={onNext} className="grid h-full w-9 place-items-center rounded-r-full hover:bg-muted max-sm:w-12">{plusMinus ? <PlusIcon className="size-4" /> : <ChevronRightIcon className="size-4" />}</button>
       </div>
       {todaySide === "right" && slot}
     </div>
@@ -217,7 +291,7 @@ export function ShowChip({ label, on, count, onChange }: { label: string; on: bo
  * Design System › ShowMenu (2026-11-13, owner): several show / hide toggles (Billing "Done" · "Void") folded into ONE chip with a
  * dropdown of checkboxes. Looks like any other dropdown (grey pill, no accent); it names what is on: "แสดง · Done, Void".
  */
-export function ShowMenu({ label, items, pick }: {
+function ShowMenuPopover({ label, items, pick }: {
   label: string; items: { key: string; label: string; on: boolean; count?: number; onChange: (v: boolean) => void }[]
   /** owner 2026-11-15: one "pick one" setting folded in above the toggles (Billing: date range by created / paid) */
   pick?: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }
@@ -228,10 +302,12 @@ export function ShowMenu({ label, items, pick }: {
     <DropdownMenu>
       <DropdownMenuTrigger render={
         <button type="button" aria-label={label}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap outline-none transition-colors hover:bg-input/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
+          className="relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap max-sm:size-9 max-sm:px-0 outline-none transition-colors hover:bg-input/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
       }>
-        {label}{(picked || on.length > 0) && <> · {[picked?.label, ...on.map((i) => i.label)].filter(Boolean).join(", ")}</>}
-        <ChevronDownIcon className="size-4 text-muted-foreground" />
+        <EyeIcon className="size-4 sm:hidden" />
+        <span className="max-sm:hidden">{label}{(picked || on.length > 0) && <> · {[picked?.label, ...on.map((i) => i.label)].filter(Boolean).join(", ")}</>}</span>
+        {on.length > 0 && <span className="absolute -top-1 -right-1 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums sm:hidden">{on.length}</span>}
+        <ChevronDownIcon className="size-4 text-muted-foreground max-sm:hidden" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-44">
         {pick && (
@@ -261,7 +337,7 @@ export function ShowMenu({ label, items, pick }: {
  * Design System › FilterMenu (2026-11-30, owner): a "pick several" filter folded into ONE chip — grouped checkboxes (Billing: what an invoice
  * contains / what lowered it). Same grey pill as ShowMenu; it names what is picked ("รายการในใบ · รถ, หนังสือ +1") and a clear row empties it.
  */
-export function FilterMenu({ label, groups, onClear }: {
+function FilterMenuPopover({ label, groups, onClear }: {
   label: string
   groups: { label: string; items: { key: string; label: string; icon?: React.ComponentType<{ className?: string }>; on: boolean; count?: number; onChange: (v: boolean) => void }[] }[]
   onClear: () => void
@@ -271,10 +347,12 @@ export function FilterMenu({ label, groups, onClear }: {
     <DropdownMenu>
       <DropdownMenuTrigger render={
         <button type="button" aria-label={label}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap outline-none transition-colors hover:bg-input/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
+          className="relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap max-sm:size-9 max-sm:px-0 outline-none transition-colors hover:bg-input/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
       }>
-        {label}{on.length > 0 && <> · {on.slice(0, 2).map((i) => i.label).join(", ")}{on.length > 2 && ` +${on.length - 2}`}</>}
-        <ChevronDownIcon className="size-4 text-muted-foreground" />
+        <SlidersHorizontalIcon className="size-4 sm:hidden" />
+        <span className="max-sm:hidden">{label}{on.length > 0 && <> · {on.slice(0, 2).map((i) => i.label).join(", ")}{on.length > 2 && ` +${on.length - 2}`}</>}</span>
+        {on.length > 0 && <span className="absolute -top-1 -right-1 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums sm:hidden">{on.length}</span>}
+        <ChevronDownIcon className="size-4 text-muted-foreground max-sm:hidden" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-52">
         {groups.map((g, gi) => (
@@ -349,5 +427,56 @@ export function Tabs<T extends string>({ value, onChange, options, className }: 
         </button>
       ))}
     </div>
+  )
+}
+
+type ShowMenuProps = { label: string; items: { key: string; label: string; on: boolean; count?: number; onChange: (v: boolean) => void }[]; pick?: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void } }
+type FilterMenuProps = { label: string; groups: { label: string; items: { key: string; label: string; icon?: React.ComponentType<{ className?: string }>; on: boolean; count?: number; onChange: (v: boolean) => void }[] }[]; onClear: () => void }
+
+/** the round 36px icon button that opens a phone sheet, with the number picked in a corner badge */
+function SheetIconTrigger({ T, label, icon: Icon, n }: { T: React.ComponentType<{ render: React.ReactElement; children?: React.ReactNode }>; label: string; icon: React.ComponentType<{ className?: string }>; n: number }) {
+  return (
+    <T render={<Button variant="ghost" size="icon" type="button" aria-label={label} className="relative size-9 shrink-0 rounded-full bg-input/50 hover:bg-input/70" />}>
+      <Icon className="size-4" />
+      {n > 0 && <span className="absolute -top-1 -right-1 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums">{n}</span>}
+    </T>
+  )
+}
+
+/** Show menu: a popover from 640px up, a bottom sheet on a phone (owner 2026-12-15) */
+export function ShowMenu(props: ShowMenuProps) {
+  const phone = useIsPhone()
+  if (!phone) return <ShowMenuPopover {...props} />
+  const { label, items, pick } = props
+  return (
+    <MenuSheet title={label} trigger={(T) => <SheetIconTrigger T={T} label={label} icon={EyeIcon} n={items.filter((i) => i.on).length} />}>
+      {pick && (
+        <>
+          <SheetSection>{pick.label}</SheetSection>
+          {pick.options.map((o) => <SheetRadioRow key={o.value} label={o.label} on={pick.value === o.value} onSelect={() => pick.onChange(o.value)} />)}
+          <SheetSection>{label}</SheetSection>
+        </>
+      )}
+      {items.map((i) => <SheetCheckRow key={i.key} label={i.label} count={i.count} on={i.on} onChange={i.onChange} />)}
+    </MenuSheet>
+  )
+}
+
+/** Filter menu (pick several): a popover from 640px up, a bottom sheet on a phone — "ล้างตัวกรอง" is its bottom CTA once something is picked */
+export function FilterMenu(props: FilterMenuProps) {
+  const phone = useIsPhone()
+  if (!phone) return <FilterMenuPopover {...props} />
+  const { label, groups, onClear } = props
+  const n = groups.reduce((a, g) => a + g.items.filter((i) => i.on).length, 0)
+  return (
+    <MenuSheet title={label} trigger={(T) => <SheetIconTrigger T={T} label={label} icon={SlidersHorizontalIcon} n={n} />}
+      footer={n > 0 ? <Button variant="outline" type="button" onClick={onClear} className="h-12 w-full rounded-3xl text-base">ล้างตัวกรอง</Button> : undefined}>
+      {groups.map((g) => (
+        <Fragment key={g.label}>
+          <SheetSection>{g.label}</SheetSection>
+          {g.items.map((i) => <SheetCheckRow key={i.key} label={i.label} icon={i.icon} count={i.count} on={i.on} onChange={i.onChange} />)}
+        </Fragment>
+      ))}
+    </MenuSheet>
   )
 }

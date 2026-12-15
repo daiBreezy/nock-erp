@@ -4,7 +4,7 @@
 // <PanelForm> — inside the record's side panel as Header · Body (scrolls) · Bottom (CTA). That gives each page the
 // same View → Edit → Create flow in one panel without writing every form twice.
 import { createContext, useContext, useState, type ComponentType, type ReactNode } from "react"
-import { EllipsisIcon } from "lucide-react"
+import { EllipsisIcon, EllipsisVerticalIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -120,7 +120,8 @@ export function PanelMore({ items, className, side = "top", align = "start" }: {
   if (!list.length) return null
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button size="icon" variant="outline" className={cn("rounded-full", className)} aria-label="เพิ่มเติม" />}><EllipsisIcon /></DropdownMenuTrigger>
+      {/* owner 2026-12-15: on a phone ⋯ is a plain vertical ⋮ — no outline */}
+      <DropdownMenuTrigger render={<Button size="icon" variant="outline" className={cn("rounded-full max-sm:border-transparent max-sm:bg-transparent max-sm:hover:bg-muted max-sm:dark:bg-transparent", className)} aria-label="เพิ่มเติม" />}><EllipsisIcon className="max-sm:hidden" /><EllipsisVerticalIcon className="sm:hidden" /></DropdownMenuTrigger>
       <DropdownMenuContent align={align} side={side} className="w-max min-w-52 max-w-sm">
         {list.map((it, i) => {
           const Icon = it.icon

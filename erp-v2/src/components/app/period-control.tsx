@@ -37,8 +37,8 @@ export function usePeriod(initial: PeriodMode = "week", opts?: { modes?: Exclude
   const current = isCurrent(mode, anchor, today)
   const control = (
     // phones: the mode switch and the stepper each take their own full-width row (owner 2026-11-04)
-    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-      <div role="group" aria-label="ช่วงเวลา" className="flex h-9 w-full items-center rounded-full bg-muted p-1 sm:inline-flex sm:w-auto">
+    <div className="flex flex-col gap-2 max-sm:min-w-0 max-sm:flex-1 sm:flex-row sm:flex-wrap sm:items-center">
+      <div role="group" aria-label="ช่วงเวลา" className="flex h-9 w-full items-center rounded-full bg-muted p-1 max-sm:hidden sm:inline-flex sm:w-auto">
         {shownModes.map((m) => (
           <Button variant="ghost" size="inline" key={m.key} type="button" aria-pressed={mode === m.key} onClick={() => pick(m.key)}
             className={cn("h-7 flex-1 rounded-full px-3 text-sm whitespace-nowrap sm:flex-none", mode === m.key ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")}>{m.label}</Button>

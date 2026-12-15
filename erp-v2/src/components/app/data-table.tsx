@@ -49,7 +49,7 @@ export function Pager({ page, pages, total, size, setPage, unit = "รายก�
 }
 
 /** row classes for every data table: middle-aligned, one height, cells padded the same */
-export const ROW = "cursor-pointer border-b last:border-0 hover:bg-muted/40 [&>td]:h-14 [&>td]:px-3 [&>td]:py-1.5"
+export const ROW = "cursor-pointer border-b last:border-0 hover:bg-muted/40 [&>td]:h-14 [&>td]:px-3 [&>td]:py-1.5 max-sm:[&>td]:h-12 max-sm:[&>td:first-child]:pl-4 max-sm:[&>td:last-child]:pr-4"
 /** header row */
 export const HEAD = "border-b bg-muted/40 text-xs text-muted-foreground"
 

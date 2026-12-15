@@ -2,6 +2,8 @@
 
 import { idChip } from "@/components/app/tags"
 import { ListBar, Page as PageShell, PageHeader, KpiRow, ShowMenu, FilterMenu, Segmented, SearchBox } from "@/components/app/page-layout"
+import { MenuSheet, SheetAction } from "@/components/app/menu-sheet"
+import { useIsPhone } from "@/hooks/use-mobile"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Kpi, kpiMoney } from "@/components/app/kpi"
 import { usePeriod } from "@/components/app/period-control"
@@ -91,6 +93,7 @@ function BillingPage() {
   const { sort, toggle } = useSort<BillSort>("created", true)
   const byGrade = gradeCompare(branch.grades)
   // owner 2026-10-09: Director / Area Manager can list several branches at once — totals use each invoice's own branch
+  const phone = useIsPhone()
   const scope = useBranchScope()
   const [creditList, setCreditList] = useState(false)
   const creditOwed = useCreditOwed(scope.ids)
@@ -175,13 +178,13 @@ function BillingPage() {
   const columns: Column<Row>[] = [
     // owner 2026-11-05: the invoice itself at the very front of every row (a set shows a dropdown tile of the SAME size;
     // opening it lists every child's invoice, each with its own thumbnail)
-    { id: "thumb", label: "", width: "64px", required: true, cell: ({ inv, group }) => (group ? (
+    { id: "thumb", label: "", width: "64px", required: true, defaultLocked: true, cell: ({ inv, group }) => (group ? (
       <Button type="button" variant="outline" size="icon" aria-label="ดูใบของแต่ละคน" aria-expanded={openGroups.includes(inv.bundleId!)} className="rounded-full" style={{ width: THUMB, height: THUMB }}
         onClick={(e) => { e.stopPropagation(); setOpenGroups((g) => (g.includes(inv.bundleId!) ? g.filter((x) => x !== inv.bundleId) : [...g, inv.bundleId!])) }}>
         <ChevronDownIcon className={cn("size-5 transition-transform", openGroups.includes(inv.bundleId!) && "rotate-180")} />
       </Button>
     ) : inv.status === "draft" && inv.pdf !== "ready" ? <AddPdfTile inv={inv} /> : <InvThumb id={inv.id} />) },
-    { id: "number", label: "เลขที่", width: "1%", fitCells: true, sort: "number", required: true, className: "text-sm tabular-nums text-foreground/70", cell: ({ inv, group, member }) => {
+    { id: "number", label: "เลขที่", width: "1%", fitCells: true, sort: "number", required: true, defaultLocked: true, className: "text-sm tabular-nums text-foreground/70", cell: ({ inv, group, member }) => {
       // owner 2026-12-01: the list shows the SHORT number (day + running; a set lists its members) — hover = every full number
       const all = (group ? group.map((g) => g.inv.number) : [inv.number]).filter((n): n is string => !!n)
       return (
@@ -254,7 +257,16 @@ function BillingPage() {
         actions={<>
           {scope.select}
           {/* owner 2026-11-13: the four header buttons folded into one dropdown button */}
-          {(can(me, "billing.manage") || can(me, "billing.view")) && (
+          {(can(me, "billing.manage") || can(me, "billing.view")) && (phone ? (
+            // phone: the same actions as a bottom sheet — whole-row 48px taps
+            <MenuSheet title="สร้าง / รายงาน" trigger={(T) => <T render={<Button />}><PlusIcon /> สร้าง / รายงาน <ChevronDownIcon /></T>}>
+              {can(me, "billing.manage") && <SheetAction icon={PlusIcon} onClick={() => setOpenId("new")}>สร้างใบแจ้งหนี้</SheetAction>}
+              {can(me, "billing.manage") && <SheetAction icon={UsersRoundIcon} onClick={() => setFamilyOpen(true)}>สร้างทั้งครอบครัว</SheetAction>}
+              {can(me, "billing.manage") && <SheetAction icon={CopyPlusIcon} onClick={() => setRenewing(true)}>ต่ออายุหลายคน</SheetAction>}
+              {creditOwed.length > 0 && <SheetAction icon={CreditCardIcon} onClick={() => setCreditList(true)}>Credit Course ที่ค้าง ({new Set(creditOwed.map((x) => x.studentId)).size})</SheetAction>}
+              {can(me, "billing.view") && <SheetAction icon={FileSpreadsheetIcon} onClick={() => setTaxOpen(true)}>รายงานภาษีขาย</SheetAction>}
+            </MenuSheet>
+          ) : (
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button />}><PlusIcon /> สร้าง / รายงาน <ChevronDownIcon /></DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-auto min-w-52">
@@ -265,7 +277,7 @@ function BillingPage() {
                 {can(me, "billing.view") && <DropdownMenuItem onClick={() => setTaxOpen(true)}><FileSpreadsheetIcon /> รายงานภาษีขาย</DropdownMenuItem>}
               </DropdownMenuContent>
             </DropdownMenu>
-          )}
+          ))}
         </>} />
       {/* owner 2026-11-24: a branch with no bank account (Global deleted it, none sent yet) cannot create / issue / send invoices */}
       {Bank.billingBlockReason(branch) && (
@@ -279,7 +291,7 @@ function BillingPage() {
       </KpiRow>
 
       {/* owner 2026-11-15: All / Pending sit before Search (status slot, like Summaries); "by day created / paid" is folded into the แสดง menu */}
-      <ListBar period={<>{period.control}<InfoTip text="ช่วงวันที่กรองตามวันที่สร้างใบ หรือวันที่เงินเข้า (เลือกในเมนู แสดง) · ใช้กับมุมมอง All / Done / Void — Pending และการ์ดที่รอดำเนินการแสดงทุกใบที่ค้างเสมอ ไม่ว่าสร้างเมื่อไหร่" /></>} search={<SearchBox value={q} onChange={setQ} placeholder="ค้นหาเลขที่ / ชื่อนักเรียน" />}
+      <ListBar period={<>{period.control}<InfoTip text="ช่วงวันที่กรองตามวันที่สร้างใบ หรือวันที่เงินเข้า (เลือกในเมนู แสดง) · ใช้กับมุมมอง All / Done / Void — Pending และการ์ดที่รอดำเนินการแสดงทุกใบที่ค้างเสมอ ไม่ว่าสร้างเมื่อไหร่" className="max-sm:hidden" /></>} search={<SearchBox value={q} onChange={setQ} placeholder="ค้นหาเลขที่ / ชื่อนักเรียน" />}
         status={<Segmented label="สถานะ" value={filter} onChange={(v) => setFilter(v)}
           options={[{ value: "all" as Filter, label: "All" }, { value: "pending" as Filter, label: <>Pending{pendingCount > 0 && <span className="rounded-full bg-warning-soft px-1.5 text-xs text-warning-ink tabular-nums">{pendingCount}</span>}</> }]} />}>
         <FilterMenu label="รายการในใบ" onClear={() => setPicked([])}

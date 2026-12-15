@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { NativeSelect, type Option } from "@/components/app/native-select"
+import { MenuSheet } from "@/components/app/menu-sheet"
 import { cn } from "@/lib/utils"
 
 export interface FilterField {
@@ -68,27 +69,28 @@ export function FilterMenu({ fields, checks, extra }: {
   const checked = (checks ?? []).filter((c) => c.on)
   const activeCount = active.length + checked.length
   return (
-    <Popover>
-      <PopoverTrigger render={
-        <Button variant="outline" type="button" aria-label="ตัวกรอง"
-          className={cn("h-9 shrink-0 gap-1.5 rounded-3xl px-3 text-sm", activeCount > 0 && "border-primary bg-primary/10 font-medium text-primary hover:bg-primary/15")} />
-      }>
-        <SlidersHorizontalIcon className="size-4" />
-        ตัวกรอง
-        {activeCount > 0 && <span className="rounded-full bg-primary px-1.5 text-xs leading-5 font-semibold text-primary-foreground tabular-nums">{activeCount}</span>}
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-72 gap-3 p-3">
+    <MenuSheet title="ตัวกรอง" align="end" className="w-72 gap-3 p-3" bodyClassName="gap-3"
+      trigger={(T) => (
+        <T render={
+          <Button variant="outline" type="button" aria-label="ตัวกรอง"
+            className={cn("relative h-9 shrink-0 gap-1.5 rounded-3xl px-3 text-sm max-sm:size-9 max-sm:px-0", activeCount > 0 && "border-primary bg-primary/10 font-medium text-primary hover:bg-primary/15")} />
+        }>
+          <SlidersHorizontalIcon className="size-4" />
+          <span className="max-sm:hidden">ตัวกรอง</span>
+          {activeCount > 0 && <span className="max-sm:absolute max-sm:-top-1 max-sm:-right-1 rounded-full bg-primary px-1.5 text-xs leading-5 font-semibold text-primary-foreground tabular-nums">{activeCount}</span>}
+        </T>
+      )}>
         {list.map((f) => (
           <label key={f.id} className="grid gap-1">
-            <span className="text-xs text-muted-foreground">{f.label}</span>
-            {f.searchable ? <SearchSelect f={f} /> : <NativeSelect className="h-9 w-full" value={f.value} onChange={(e) => f.onChange(e.target.value)} placeholder={f.placeholder} options={f.options} aria-label={f.label} />}
+            <span className="text-xs text-muted-foreground max-sm:text-sm">{f.label}</span>
+            {f.searchable ? <SearchSelect f={f} /> : <NativeSelect className="h-9 w-full max-sm:h-11" value={f.value} onChange={(e) => f.onChange(e.target.value)} placeholder={f.placeholder} options={f.options} aria-label={f.label} />}
           </label>
         ))}
         {checks && checks.length > 0 && (
           <div className="grid gap-1">
-            <span className="text-xs text-muted-foreground">แสดง</span>
+            <span className="text-xs text-muted-foreground max-sm:text-sm">แสดง</span>
             {checks.map((c) => (
-              <label key={c.key} className="flex cursor-pointer items-center gap-2 rounded-xl px-1 py-1 text-sm hover:bg-muted">
+              <label key={c.key} className="flex cursor-pointer items-center gap-2 rounded-xl px-1 py-1 text-sm hover:bg-muted max-sm:py-2 max-sm:text-base">
                 <Checkbox checked={c.on} onCheckedChange={(v) => c.onChange(!!v)} />
                 {c.label}
                 {c.count !== undefined && <span className="ml-auto rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">{c.count}</span>}
@@ -102,7 +104,6 @@ export function FilterMenu({ fields, checks, extra }: {
             ล้างตัวกรอง
           </Button>
         )}
-      </PopoverContent>
-    </Popover>
+    </MenuSheet>
   )
 }

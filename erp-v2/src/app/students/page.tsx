@@ -172,7 +172,7 @@ export default function StudentsPage() {
   const ended = (r: Row) => !!r.main && r.main.to < today
   const columns: Column<Row>[] = [
     // owner 2026-10-12: photo and name in their own columns — click the photo to upload / change / remove
-    { id: "photo", label: "IMG", width: "72px", media: true, cell: ({ s }) => <PhotoCell person={s} size="size-12" disabled={!manage} onSave={(photo, msg) => report(saveStudent({ ...s, photo }), msg)} /> },
+    { id: "photo", label: "IMG", width: "72px", media: true, cell: ({ s }) => <PhotoCell person={s} size="size-9 sm:size-12" disabled={!manage} onSave={(photo, msg) => report(saveStudent({ ...s, photo }), msg)} /> },
     { id: "nickname", label: "ชื่อเล่น", width: "130px", min: "90px", grow: 1, sort: "nickname", required: true, cell: ({ s }) => (
       <div className="flex min-w-0 items-center gap-2">
         <EditCell value={s.nickname} display={<span className="inline-flex items-center gap-1">{nm(s.nickname)}<GenderIcon gender={s.gender} /></span>} disabled={!manage} className="flex-1 font-medium" onSave={(v) => edit(s, { nickname: v })} />
@@ -278,7 +278,7 @@ export default function StudentsPage() {
           classes, school only in the student panel. Name / nickname / grade edit in place — click the other cells to
           open. owner 2026-10-12: each person arranges the columns (drag · lock · show / hide) — DataTable */}
       <DataTable id="students" columns={columns} rows={pg.rows} rowKey={(r) => r.s.id} onRowClick={(r) => setOpenId(r.s.id)}
-        rowProps={(r) => ({ "data-focus": focusKeys(r) })} rowClassName={(r) => !!r.ex && "bg-danger-soft/40"} sort={sort} onSort={toggle} fit empty="ไม่พบนักเรียน" />
+        rowProps={(r) => ({ "data-focus": focusKeys(r) })} rowClassName={(r) => !!r.ex && "bg-danger-soft/40 [&>td.sticky]:bg-[color-mix(in_oklab,var(--danger-soft)_40%,var(--card))]"} sort={sort} onSort={toggle} fit empty="ไม่พบนักเรียน" />
       <Pager {...pg} unit="คน" />
       <StudentSheet studentId={openId} onClose={() => setOpenId(null)} />
     </ListPage>

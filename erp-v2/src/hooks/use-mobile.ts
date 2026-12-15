@@ -25,3 +25,14 @@ function subscribeSide(onChange: () => void) {
 export function useSidePanel() {
   return React.useSyncExternalStore(subscribeSide, () => window.matchMedia(sideQuery).matches, () => false)
 }
+
+// owner 2026-12-15: "phone" = below the sm breakpoint (640px) — what the pages' `max-sm:` rules use. Menus that are popovers on bigger screens open as a bottom sheet here.
+const phoneQuery = "(max-width: 639px)"
+function subscribePhone(onChange: () => void) {
+  const mql = window.matchMedia(phoneQuery)
+  mql.addEventListener("change", onChange)
+  return () => mql.removeEventListener("change", onChange)
+}
+export function useIsPhone() {
+  return React.useSyncExternalStore(subscribePhone, () => window.matchMedia(phoneQuery).matches, () => false)
+}

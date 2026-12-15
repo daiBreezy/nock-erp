@@ -193,7 +193,7 @@ function Shell({ children }: { children: ReactNode }) {
         {/* owner 2026-12-15: no top bar — the sidebar carries the toggle, language, theme, period and branch; on a phone each page header starts with ☰ (MenuButton) */}
         {/* keyed on the language: switching it re-renders every page so all t() calls pick it up */}
         {/* owner 2026-10-15: Inbox runs edge to edge — no padding around it */}
-        <main key={lang} className={cn("min-w-0 flex-1", pathname !== "/inbox" && "p-3 sm:p-6")}>{allowed ? <><FocusHighlight />{children}</> : <NoAccess />}</main>
+        <main key={lang} className={cn("min-w-0 flex-1", pathname !== "/inbox" && "p-4 sm:p-6")}>{allowed ? <><FocusHighlight />{children}</> : <NoAccess />}</main>
         {/* owner 2026-10-13: Nock, the helper — on every page, for everyone */}
         {/* owner 2026-10-15: Settings › ระบบ › AI (Nock) can turn it off for everyone */}
         {nockOn && themePrefs.showNock && <NockWidget />}
