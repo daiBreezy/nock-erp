@@ -67,6 +67,8 @@ export const NAV: { group: string; items: NavItem[] }[] = [
       { href: "/logs", label: "Logs & Timeline", icon: HistoryIcon, perm: "dashboard.view" },
       // owner 2026-11-24: what is done / still open / should be done next, in one list (src/data/checklist.ts) — the ERP map (/architecture) hangs off its header
       { href: "/checklist", label: "Checklist", icon: ListChecksIcon, perm: "calendar.view" },
+      // owner 2026-12-14: Visualize (top-down classrooms per class, src/app/visualize) is HIDDEN from the menu until the look is right — the page + code stay, add this line back to show it:
+      // { href: "/visualize", label: "Visualize", icon: BoxIcon, perm: "calendar.view" },
     ],
   },
 ]

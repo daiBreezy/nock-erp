@@ -11,7 +11,7 @@ import { useStore } from "@/store/store"
 /**
  * owner 2026-11-26 — the round button at the foot of a person's panel is "go to where this person lives", never "go to where you already are":
  *  · on Inbox (or on another person page, e.g. a child's panel opened inside a family) → that person's own page: Lead → CRM · family → ครอบครัว · child → นักเรียน
- *  · on the person's own page, or any other page (Billing, Transport …) → the chat in Inbox (disabled while they have no LINE chat)
+ *  · on the person's own page, or any other page (Billing, Transport …) → the chat in Inbox (no chat yet → the Inbox with the “ผูก LINE” helper)
  * One component for the Lead / family / student panels — the chat icon is always the two-bubble MessagesSquareIcon.
  */
 const HOME = {
@@ -35,7 +35,8 @@ export function ContactJump({ kind, id, conversationId, className }: { kind: key
   }
   // already looking at the chat itself — nothing to jump to
   if (onInbox) return null
+  // owner 2026-12-15: no chat yet is not a dead end — it opens the Inbox with the “ผูก LINE” helper for THIS person
   return conversationId
     ? <Button size="icon" variant="outline" className={className ?? "rounded-full"} aria-label={tx("เปิดแชทใน Inbox")} title={tx("เปิดแชทใน Inbox")} nativeButton={false} render={<Link href={`/inbox?conversation=${conversationId}`} />}><MessagesSquareIcon /></Button>
-    : <Button size="icon" variant="outline" className={className ?? "rounded-full"} disabled aria-label={tx("ยังไม่มีแชท")} title={tx("ยังไม่มีแชท LINE ใน Inbox")}><MessagesSquareIcon /></Button>
+    : <Button size="icon" variant="outline" className={className ?? "rounded-full"} aria-label={tx("ผูก LINE ใน Inbox")} title={tx("ยังไม่มีแชท LINE — เปิด Inbox เพื่อผูก LINE")} nativeButton={false} render={<Link href={`/inbox?linkTo=${kind}:${encodeURIComponent(id)}`} />}><MessagesSquareIcon /></Button>
 }

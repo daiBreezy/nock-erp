@@ -7,7 +7,7 @@ import { PhotoCell, PhotoField } from "@/components/app/photo-cell"
 import { LogPanel } from "@/components/logs/log-view"
 import { useMemo, useState } from "react"
 import { ArrowLeftRightIcon, PencilIcon, PlusIcon, TrashIcon, UserXIcon } from "lucide-react"
-import { PanelMore } from "@/components/app/form-shell"
+import { EntityPanel, PanelMore } from "@/components/app/form-shell"
 import { RangeStepper } from "@/components/app/page-layout"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { WorkChip } from "@/components/app/work-state"
@@ -18,7 +18,7 @@ import { Field } from "@/components/app/student-form"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
 import { addDays, dayShort, endTime, fmtDate, fmtDateTime, toDateStr } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
@@ -57,15 +57,16 @@ export function StaffPanel({ target, onClose }: { target: ID | "new" | null; onC
   const s = useStore((st) => (id ? st.staff.find((x) => x.id === id) : undefined))
   const close = () => { setCreatedId(null); setEditing(false); onClose() }
   return (
-    <Sheet open={target !== null} onOpenChange={(o) => !o && close()}>
+    // owner 2026-12-15: a bottom sheet on phones / tablet-portrait (EntityPanel)
+    <EntityPanel open={target !== null} onClose={close}>
       {/* Header · Body · Bottom — only the body scrolls (owner 2026-10-09) */}
-      <SheetContent className="flex h-full w-full flex-col gap-0 overflow-hidden p-0 data-[side=right]:sm:max-w-xl">
+      <>
         {editing || !s ? (
           <StaffEdit staff={s} onCancel={() => (s ? setEditing(false) : close())}
             onSaved={(saved) => { if (target === "new") setCreatedId(saved.id); setEditing(false) }} />
         ) : <StaffView s={s} onEdit={() => setEditing(true)} />}
-      </SheetContent>
-    </Sheet>
+      </>
+    </EntityPanel>
   )
 }
 

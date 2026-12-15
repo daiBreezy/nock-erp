@@ -16,6 +16,8 @@ import * as Doc from "@/domain/rules/documents"
 import { notAnswered, surveyRecipients, surveyWindow } from "@/domain/rules/survey"
 import type { InvoicePaperData } from "@/domain/types"
 import type { CatalogToken, CustomFormToken, FormDef, Brand, EnrollSubmission, EnrollToken, ExitResponse, ExitToken, SurveyCampaign, SurveyToken, FormLang, FormOfferSlot, FormPrefill, FormSubjectOffer, FormSubmission, FormToken, FormType, ID, Result, EnrollClassOffer, EnrollInvoiceSnap, EnrollPlan } from "@/domain/types"
+import { report } from "@/lib/feedback"
+import { tx } from "@/lib/i18n"
 import { useStore } from "@/store/store"
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
@@ -58,7 +60,19 @@ export async function sendTestTrialForm(input: {
  *  already merged into one shared 2-hour room block by `submitForm` — no cross-submission grouping is
  *  needed here since each `FormSubmission` row is already one whole child (see `groupId` for how staff
  *  can tell "these children arrived together" without approval being forced to happen together too). */
-export async function approveSubmission(sub: FormSubmission, opts?: { applyChanges?: boolean; newFamily?: boolean; referredByFamilyId?: ID; retrialReason?: string }): Promise<Result<{ sessionId: ID; studentId: ID; leadId: ID; createdLead: boolean }>> {
+/** owner 2026-12-15: the text the admin reviewed in the Confirm step — pushed to the parent's chat AFTER the booking succeeded (a failed booking never tells the parent
+ *  anything); `send: false` = only record it (a sibling covered by the same message, or a parent with no LINE). Copied to the clipboard if LINE refuses, so nothing is lost. */
+export type DecisionNotice = { text: string; sentBy: string; send?: boolean }
+async function deliverNotice(sub: FormSubmission, n: DecisionNotice): Promise<NonNullable<FormSubmission["notice"]>> {
+  let delivered = n.send === false
+  if (n.send !== false && sub.conversationId) {
+    const r = await postToChat(sub.conversationId, n.text)
+    delivered = r.ok
+    if (!r.ok) { try { await navigator.clipboard.writeText(n.text) } catch { /* clipboard may be blocked */ } report({ ok: false, error: `${r.error} — ${tx("คัดลอกข้อความไว้ให้แล้ว วางส่งในแชทเองได้")}` }, "") }
+  }
+  return { text: n.text, sentBy: n.sentBy, sentAt: new Date().toISOString(), delivered }
+}
+export async function approveSubmission(sub: FormSubmission, opts?: { applyChanges?: boolean; newFamily?: boolean; referredByFamilyId?: ID; retrialReason?: string; notice?: DecisionNotice }): Promise<Result<{ sessionId: ID; studentId: ID; leadId: ID; createdLead: boolean }>> {
   // a form sent from a chat that has no Lead (owner 2026-11-18): the answers already hold everything — make the Lead, then approve as usual
   const store = useStore.getState()
   const createdLead = !store.leads.some((l) => l.id === sub.primaryLeadId)
@@ -73,17 +87,19 @@ export async function approveSubmission(sub: FormSubmission, opts?: { applyChang
     const fid = useStore.getState().students.find((x) => x.id === r.value.studentId)?.familyId
     if (fid) useStore.getState().setFamilyReferrer(fid, opts.referredByFamilyId)
   }
-  await postJson("/api/forms/review", { id: sub.id, status: "approved", sessionId: r.value.sessionId, studentId: r.value.studentId })
+  const notice = opts?.notice ? await deliverNotice(sub, opts.notice) : undefined
+  await postJson("/api/forms/review", { id: sub.id, status: "approved", sessionId: r.value.sessionId, studentId: r.value.studentId, notice })
   return { ok: true, value: { ...r.value, createdLead } }
 }
 
 /** declining a form — `createLead` keeps what the parent filled in as a Lead first (owner 2026-11-18) */
-export async function rejectSubmission(sub: FormSubmission, opts?: { createLead?: boolean }): Promise<Result> {
+export async function rejectSubmission(sub: FormSubmission, opts?: { createLead?: boolean; notice?: DecisionNotice }): Promise<Result> {
   if (opts?.createLead) {
     const made = useStore.getState().createLeadFromSubmission(sub)
     if (!made.ok) return made
   }
-  await postJson("/api/forms/review", { id: sub.id, status: "rejected" })
+  const notice = opts?.notice ? await deliverNotice(sub, opts.notice) : undefined
+  await postJson("/api/forms/review", { id: sub.id, status: "rejected", notice })
   return { ok: true, value: undefined }
 }
 

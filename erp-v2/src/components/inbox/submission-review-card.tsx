@@ -2,26 +2,26 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { CalendarIcon, CheckIcon, EyeIcon, ClipboardListIcon, GraduationCapIcon, PencilIcon, XIcon } from "lucide-react"
+import { CalendarIcon, EyeIcon, ClipboardListIcon, GraduationCapIcon, PencilIcon } from "lucide-react"
 import { Confirmation, ConfirmationActions, ConfirmationBody, ConfirmationHeader, ConfirmationResult } from "@/components/ai-elements/confirmation"
 import { Button } from "@/components/ui/button"
-import { fmtDate } from "@/domain/dates"
+import { fmtDate, fmtDateTime } from "@/domain/dates"
+import { messageLangs, visitMessage } from "@/domain/rules/messages"
 import { FORM_TYPE_LABEL, canEditTogether, repeatTrials } from "@/domain/rules/forms"
 import { matchExistingFamily, submissionChanges } from "@/domain/rules/people"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Textarea } from "@/components/ui/textarea"
 import { TriangleAlertIcon } from "lucide-react"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import type { Assessment, FormOfferSlot, FormSubmission } from "@/domain/types"
 import { AssessmentResult } from "@/components/app/assessment-note"
-import { approveSubmission, editSubmissionSlot, rejectSubmission } from "@/lib/forms"
+import { approveSubmission, editSubmissionSlot, rejectSubmission, type DecisionNotice } from "@/lib/forms"
 import { report } from "@/lib/feedback"
 import { tx, sj } from "@/lib/i18n"
 import { useBranch, useNow } from "@/lib/hooks"
 import { can } from "@/domain/rules/permissions"
 import { useStore } from "@/store/store"
 import { SlotPicker, VisitPicker } from "./slot-picker"
-import { SubmissionPreviewDialog } from "./submission-preview"
+import { SubmissionPreviewDialog, type DecisionOpts } from "./submission-preview"
 import { ReferrerPicker } from "./referrer-picker"
 import { FamilyMatchChoice } from "@/components/app/family-match-choice"
 
@@ -66,7 +66,9 @@ export function SubmissionReviewCard({ submission: sub, onChanged, groupMates, r
   const [busy, setBusy] = useState(false)
   // owner 2026-11-18: a form can come back for a chat that has no Lead — the answers are enough to make one
   const noLead = !leads.some((l) => l.id === sub.primaryLeadId)
-  const [askLead, setAskLead] = useState(false)
+  const branches = useStore((s) => s.branches)
+  const courses = useStore((s) => s.courses)
+  const subBranch = branches.find((b) => b.id === sub.branchId)
 
   const matchedFamily = sub.status === "pending" ? matchExistingFamily(families, { lineUserId: sub.lineUserId, phones: sub.parents.map((p) => p.phone) }) : null
   // a child we already know (test → trial) or a family on file: what did the parent change in this form?
@@ -80,34 +82,40 @@ export function SubmissionReviewCard({ submission: sub, onChanged, groupMates, r
   const [referrerId, setReferrerId] = useState<string | null>(null)
 
   /** returns true when it was approved (the preview dialog closes then) */
-  const approve = async (): Promise<boolean> => {
+  const approve = async (notice?: DecisionNotice): Promise<boolean> => {
     setBusy(true)
     try {
-      if (report(await approveSubmission(sub, { applyChanges: changes.length > 0 && applyChanges, newFamily, referredByFamilyId: referrerId ?? undefined, retrialReason: repeats.length ? retrialReason.trim() : undefined }), (v) => (v.createdLead ? "อนุมัติแล้ว + สร้าง Lead จากฟอร์ม — สร้างคาบเรียนจริงแล้ว" : changes.length && applyChanges ? `อนุมัติแล้ว + อัปเดตข้อมูล ${changes.length} รายการ` : "อนุมัติแล้ว — สร้างคาบเรียนจริงแล้ว"))) { onChanged(); return true }
+      if (report(await approveSubmission(sub, { applyChanges: changes.length > 0 && applyChanges, newFamily, referredByFamilyId: referrerId ?? undefined, retrialReason: repeats.length ? retrialReason.trim() : undefined, notice }), (v) => (v.createdLead ? "อนุมัติแล้ว + สร้าง Lead จากฟอร์ม — สร้างคาบเรียนจริงแล้ว" : changes.length && applyChanges ? `อนุมัติแล้ว + อัปเดตข้อมูล ${changes.length} รายการ` : "อนุมัติแล้ว — สร้างคาบเรียนจริงแล้ว") + (notice?.send === false ? "" : notice ? " · ส่งข้อความแล้ว" : ""))) { onChanged(); return true }
       return false
     } finally {
       setBusy(false)
     }
   }
-  /** owner 2026-11-20: brothers/sisters on one Test form — approve them all in one go (they share one visit) */
-  const approveGroup = async () => {
+  const reject = async (createLead = false, notice?: DecisionNotice): Promise<boolean> => {
     setBusy(true)
     try {
-      for (const x of [sub, ...(groupMates ?? [])]) {
-        if (!report(await approveSubmission(x, { applyChanges: false }), tx("อนุมัติ {0} แล้ว", [x.studentNickname || x.studentName]))) return
-      }
-      onChanged()
+      if (report(await rejectSubmission(sub, { createLead, notice }), (createLead ? "ปฏิเสธฟอร์มแล้ว — เก็บข้อมูลไว้เป็น Lead" : "ปฏิเสธฟอร์มแล้ว") + (notice ? " · ส่งข้อความแล้ว" : ""))) { onChanged(); return true }
+      return false
     } finally {
       setBusy(false)
     }
   }
-  const reject = async (createLead = false) => {
-    setBusy(true)
-    try {
-      if (report(await rejectSubmission(sub, { createLead }), createLead ? "ปฏิเสธฟอร์มแล้ว — เก็บข้อมูลไว้เป็น Lead" : "ปฏิเสธฟอร์มแล้ว")) { setAskLead(false); onChanged() }
-    } finally {
-      setBusy(false)
-    }
+  // owner 2026-12-15: the parent's text is drafted here (same builders as every LINE text) and reviewed in the preview's second step
+  // the course the family is interested in (picked on the Lead) that teaches this subject — the Liclass text names the course, not the subject
+  const courseOfPick = (x: FormSubmission, subject: string) => {
+    const interest = leads.find((l) => l.id === x.leadId)?.interestCourseIds ?? []
+    return courses.find((c) => interest.includes(c.id) && c.subjects.includes(subject))?.name
+  }
+  const draftFor = (kind: "booked" | "cancelled", subs: FormSubmission[]) => visitMessage(subBranch?.brand, kind, sub.type,
+    subs.map((x) => ({ nickname: x.studentNickname || x.studentName, bus: x.familyBusLeg, picks: x.picks.map((p) => ({ subject: p.chosenSubject, course: p.course ?? courseOfPick(x, p.chosenSubject), date: p.chosenSlot.date, start: p.chosenSlot.start, minutes: p.chosenSlot.minutes })) })), { name: subBranch?.name ?? "" })
+  const noLine = !sub.conversationId
+  const decide = async (d: "approve" | "reject", text: string, o: DecisionOpts): Promise<boolean> => {
+    const notice: DecisionNotice | undefined = text && !noLine ? { text, sentBy: me.name } : undefined
+    if (d === "reject") return reject(o.createLead, notice)
+    if (!(await approve(notice))) return false
+    if (o.withGroup) for (const x of groupMates ?? []) { if (!report(await approveSubmission(x, { applyChanges: false, notice: notice && { ...notice, send: false } }), tx("อนุมัติ {0} แล้ว", [x.studentNickname || x.studentName]))) break }
+    onChanged()
+    return true
   }
   const onPencil = (i: number) => { if (oneVisit) setAsk(i); else startEdit(i) }
   const saveVisit = async () => {
@@ -235,15 +243,18 @@ export function SubmissionReviewCard({ submission: sub, onChanged, groupMates, r
 
       {sub.status === "pending" && idle && (
         <ConfirmationActions>
-          {/* owner 2026-11-20: the whole answer sheet, read only — on the left so ปฏิเสธ / อนุมัติ stay together on the right */}
-          <Button size="sm" variant="ghost" className="mr-auto" onClick={() => setPreviewing(true)}><EyeIcon /> Preview</Button>
-          <Button size="sm" variant="outline" className="text-danger" disabled={busy} onClick={() => (noLead ? setAskLead(true) : reject())}><XIcon /> ปฏิเสธ</Button>
-          <Button size="sm" disabled={busy || needReason} onClick={approve}><CheckIcon /> {noLead ? "อนุมัติ / สร้าง Lead" : "อนุมัติ"}</Button>
-          {!!groupMates?.length && !noLead && <Button size="sm" disabled={busy || needReason} onClick={approveGroup}><CheckIcon /> {tx("อนุมัติทั้งกลุ่ม ({0} คน)", [groupMates.length + 1])}</Button>}
+          {/* owner 2026-12-15: the card only opens the answer sheet — อนุมัติ / ปฏิเสธ live inside it (with the parent's text), so nobody decides without reading */}
+          <Button size="sm" variant="outline" className="ml-auto" onClick={() => setPreviewing(true)}><EyeIcon /> Preview</Button>
         </ConfirmationActions>
       )}
       {previewing && <SubmissionPreviewDialog sub={sub} onClose={() => setPreviewing(false)} editable={sub.status === "pending" && can(me, "session.manage")} onSaved={onChanged}
-        onApprove={async () => { if (await approve()) setPreviewing(false) }} onReject={() => { setPreviewing(false); if (noLead) setAskLead(true); else void reject() }} approveBusy={busy} approveBlocked={needReason ? "ใส่เหตุผลที่ให้ Trial ซ้ำที่การ์ดก่อน" : undefined} approveLabel={noLead ? "อนุมัติ / สร้าง Lead" : "อนุมัติ"} />}
+        compose={{ approveText: draftFor("booked", [sub, ...(groupMates ?? [])]), approveTextSolo: draftFor("booked", [sub]), rejectText: draftFor("cancelled", [sub]), noLine, lang: messageLangs(subBranch?.brand)[0] === "ja" ? "ja" : "th", mates: groupMates?.length || undefined, noLead }}
+        onDecide={decide} approveBusy={busy} approveBlocked={needReason ? "ใส่เหตุผลที่ให้ Trial ซ้ำที่การ์ดก่อน" : undefined} approveLabel={noLead ? "อนุมัติ / สร้าง Lead" : "อนุมัติ"} />}
+      {sub.notice && (
+        <p className="border-t px-3.5 py-2 text-xs text-muted-foreground">
+          {sub.notice.delivered ? tx("ส่งข้อความถึงผู้ปกครองแล้ว · {0} · {1}", [sub.notice.sentBy, fmtDateTime(sub.notice.sentAt)]) : tx("ส่งข้อความไม่สำเร็จ · {0} · {1}", [sub.notice.sentBy, fmtDateTime(sub.notice.sentAt)])}
+        </p>
+      )}
       {sub.status === "approved" && (
         <ConfirmationResult>
           <Button size="xs" variant="ghost" onClick={() => setPreviewing(true)}><EyeIcon /> Preview</Button>
@@ -265,21 +276,6 @@ export function SubmissionReviewCard({ submission: sub, onChanged, groupMates, r
         </div>
       )}
       {sub.status === "rejected" && <ConfirmationResult><span>ไม่ได้สร้างคาบเรียน</span><Button size="xs" variant="ghost" onClick={() => setPreviewing(true)}><EyeIcon /> Preview</Button></ConfirmationResult>}
-      {askLead && (
-        <Dialog open onOpenChange={(o) => !o && setAskLead(false)}>
-          <DialogContent className="lg:max-w-sm">
-            <DialogHeader>
-              <DialogTitle>เก็บข้อมูลนี้เป็น Lead ไว้ก่อนไหม?</DialogTitle>
-              <DialogDescription>แชทนี้ยังไม่มี Lead แต่ผู้ปกครองกรอกข้อมูลมาครบแล้ว — ก่อนปฏิเสธฟอร์ม จะสร้าง Lead จากข้อมูลนี้ไว้ติดตามต่อไหม</DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button variant="ghost" disabled={busy} onClick={() => setAskLead(false)}>ยกเลิก</Button>
-              <Button variant="outline" disabled={busy} onClick={() => reject(false)}>ปฏิเสธเลย ไม่สร้าง</Button>
-              <Button disabled={busy} onClick={() => reject(true)}>สร้าง Lead แล้วปฏิเสธ</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      )}
     </Confirmation>
   )
 }

@@ -1,10 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import { BellRingIcon, FlaskConicalIcon, PaletteIcon, RotateCcwIcon, UserRoundIcon } from "lucide-react"
+import { BellRingIcon, FlaskConicalIcon, RotateCcwIcon, UserRoundIcon } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { conversationType } from "@/domain/rules/inbox"
-import { openThemeTuner } from "./theme-tuner"
 import { notify } from "./noti"
 import { DEMO_NOTIS } from "@/data/demo-notis"
 import { toast } from "@/lib/toast"
@@ -20,7 +19,8 @@ import { nm } from "@/lib/i18n"
 const H = 3_600_000
 
 /** Prototype-only controls: switch person/role and move the clock to demo time-based rules. */
-export function DemoPanel() {
+/** `extra` = the person's own display controls (language · theme) that the shell hands in — they live in here so the sidebar stays quiet (owner 2026-12-15) */
+export function DemoPanel({ extra }: { extra?: React.ReactNode }) {
   const staff = useStore((s) => s.staff)
   const userId = useStore((s) => s.userId)
   const setUser = useStore((s) => s.setUser)
@@ -53,6 +53,7 @@ export function DemoPanel() {
         <span className="truncate group-data-[collapsible=icon]:hidden">โหมดสาธิต</span>
       </PopoverTrigger>
       <PopoverContent side="top" align="start" className="w-72 space-y-3">
+        {extra && <div className="flex items-center gap-2">{extra}</div>}
         <div>
           <div className="mb-1 text-xs font-medium text-muted-foreground">ใช้งานในฐานะ</div>
           <NativeSelect
@@ -101,7 +102,6 @@ export function DemoPanel() {
           </div>
         )}
         <Button size="sm" variant="outline" className="w-full" onClick={() => DEMO_NOTIS.forEach((n) => notify({ kind: n.kind, title: n.title, body: n.body, action: n.action ? { label: n.action, onClick: () => toast.success(n.action!) } : undefined }))}><BellRingIcon /> จำลอง Noti หลายใบ</Button>
-        <Button size="sm" variant="outline" className="w-full" onClick={openThemeTuner}><PaletteIcon /> ปรับสีธีม (การ์ด · พื้นหลัง)</Button>
         <Button
           size="sm"
           variant="destructive"

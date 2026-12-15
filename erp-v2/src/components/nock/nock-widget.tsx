@@ -5,7 +5,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
-import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, LibraryBigIcon, SearchIcon, Loader2Icon, ArrowUpIcon, CheckIcon, CodeXmlIcon, MapPinIcon, SendIcon, ThumbsDownIcon, ThumbsUpIcon, UserRoundCheckIcon, XIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, LibraryBigIcon, EyeOffIcon, SearchIcon, Loader2Icon, ArrowUpIcon, CheckIcon, CodeXmlIcon, MapPinIcon, SendIcon, ThumbsDownIcon, ThumbsUpIcon, UserRoundCheckIcon, XIcon } from "lucide-react"
 import { AiAvatar } from "@/components/ui/ai-avatar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Button } from "@/components/ui/button"
@@ -19,6 +19,7 @@ import { report } from "@/lib/feedback"
 import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
+import { useThemePrefs } from "@/components/app/theme-settings"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { nm } from "@/lib/i18n"
@@ -149,6 +150,7 @@ export function NockWidget() {
 type Pending = { question: string } | null
 
 function NockPanel({ onClose, corner }: { onClose: () => void; corner: Corner }) {
+  const [, setPrefs] = useThemePrefs()
   const me = useStore((s) => s.me())
   const branch = useStore((s) => s.branches.find((b) => b.id === s.branchId))
   const all = useStore((s) => s.nockQuestions)
@@ -214,6 +216,8 @@ function NockPanel({ onClose, corner }: { onClose: () => void; corner: Corner })
               ? <DropdownMenuItem onClick={() => setView("chat")}><ArrowLeftIcon /> กลับไปคุยกับ Nock</DropdownMenuItem>
               : <DropdownMenuItem onClick={() => { setDevFrom(null); setView("dev") }}><CodeXmlIcon /><span className="flex flex-col"><span>ส่งถึง Dev</span><span className="text-xs text-muted-foreground">แจ้งปัญหา ขอความช่วยเหลือ เสนอแนะ</span></span></DropdownMenuItem>}
             <DropdownMenuItem render={<Link href="/nock" onClick={onClose} />}><LibraryBigIcon /> คลังคำถาม Nock</DropdownMenuItem>
+            {/* owner 2026-12-15: hide Nock for ME — nothing floats over the page; turn it back on in ธีม › แสดงผู้ช่วย Nock */}
+            <DropdownMenuItem onClick={() => { setPrefs({ showNock: false }); onClose(); toast.info("ซ่อน Nock แล้ว — เปิดกลับได้ที่ ธีม › แสดงผู้ช่วย Nock") }}><EyeOffIcon /> ซ่อน Nock</DropdownMenuItem>
             <p className="px-2 pt-1.5 pb-1 text-2xs text-muted-foreground">{model === undefined ? "…" : model ? `ตอบด้วย ${model}` : "ตอบจากคู่มือ + คำตอบของทีม"}</p>
           </DropdownMenuContent>
         </DropdownMenu>

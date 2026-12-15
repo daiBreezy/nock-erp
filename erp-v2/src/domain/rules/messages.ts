@@ -230,6 +230,7 @@ const N: Record<MsgLang, Record<string, string>> = {
     holiday: "แจ้งวันหยุด: {0} ({1}) สถาบันปิดทำการค่ะ{2} 🙏",
     holidayCancelled: " คาบเรียนวันนั้นงดเรียน แอดมินจะติดต่อเพื่อนัดเรียนชดเชยนะคะ",
     firstClass: "พรุ่งนี้เป็นวันเรียนวันแรกของ{0}ค่ะ 🎉 {1} เวลา {2} น. · {3}\nแล้วพบกันนะคะ 😊",
+    nextClass: "นัดเรียนครั้งถัดไปของ{0}: {1} {2} เวลา {3} น. · {4}\nแล้วพบกันนะคะ 😊",
     renewal: "คอร์ส {1} ของ{0}เหลืออีก {2} คาบ (ถึง {3}) ค่ะ หากต้องการเรียนต่อ แจ้งแอดมินได้เลยนะคะ 🙏",
     pinAsk: "สวัสดีค่ะ รบกวนช่วยปักหมุดบ้านสำหรับรถรับส่งของ{0}ให้หน่อยนะคะ กดลิงก์นี้แล้วแตะแผนที่ตรงบ้านได้เลยค่ะ 🙏\n{1}",
     reqReturn: "ได้รับเรื่องอยากกลับมาเรียนของ{0}แล้วค่ะ ดีใจมากเลย 😊 แอดมินจะติดต่อกลับเพื่อจัดคลาสให้นะคะ",
@@ -259,6 +260,7 @@ const N: Record<MsgLang, Record<string, string>> = {
     holiday: "休校のお知らせ：{0}（{1}）は休校日です。{2} 🙏",
     holidayCancelled: "当日の授業はお休みです。振替日程は改めてご連絡します。",
     firstClass: "明日は{0}さんの初回授業です 🎉 {1} {2}・{3}\nお会いできるのを楽しみにしています 😊",
+    nextClass: "{0}さんの次回の授業：{1} {2} {3}・{4}\nお会いできるのを楽しみにしています 😊",
     renewal: "{0}さんの{1}は残り{2}回（{3}まで）です。ご継続をご希望の場合は、お知らせください 🙏",
     pinAsk: "{0}さんの送迎バス用に、ご自宅の位置情報（ピン）の登録をお願いします。こちらのリンクを開き、地図でご自宅をタップしてください 🙏\n{1}",
     reqReturn: "{0}さんの復学のご希望を受け付けました。とても嬉しいです 😊 クラスの手配のため、担当よりご連絡します。",
@@ -288,6 +290,7 @@ const N: Record<MsgLang, Record<string, string>> = {
     holiday: "Holiday notice: {0} ({1}) — the school is closed.{2} 🙏",
     holidayCancelled: " Classes that day are cancelled; we will contact you to arrange make-up classes.",
     firstClass: "Tomorrow is {0}'s first class 🎉 {1} at {2} · {3}\nSee you then 😊",
+    nextClass: "{0}'s next class: {1} {2} at {3} · {4}\nSee you then 😊",
     renewal: "{0}'s course {1} has {2} sessions left (until {3}). If you would like to continue, please let us know 🙏",
     pinAsk: "Hello! Could you please pin your home location for {0}'s school bus? Open this link and tap your house on the map 🙏\n{1}",
     reqReturn: "We received the request for {0} to come back. We are so happy 😊 The admin will contact you to arrange a class.",
@@ -314,6 +317,28 @@ export function notice(brand: Brand | undefined, key: NoticeKey, ...args: Arg[])
 /** the Test / Trial form link — the type word and the subjects in each language */
 export const formLinkMessage = (brand: Brand | undefined, type: "test" | "trial", subjects: string[], url: string) =>
   both(brand, (l) => fill(l, N[l].formLink, [N[l][type === "test" ? "typeTest" : "typeTrial"], subjects.map((x) => dn(l, x)).join(", "), url]))
+/** owner 2026-12-15: the text the admin reviews before approving / rejecting a Test / Trial form — wording follows the team-reviewed sheet
+ *  (parent-line-messages.xlsx "Trial / test booked" and "cancelled"); one block per child, ends with the brand + branch sign-off */
+const V: Record<MsgLang, Record<string, string>> = {
+  th: { booked: "📚 ยืนยันการนัด{0}", cancelled: "❌ ยกเลิกนัด{0}", student: "นักเรียน", subject: "วิชา", date: "วันที่", time: "เวลา", type: "ประเภท", bookedNote: "หากต้องการเปลี่ยนวันหรือเวลา กรุณาแจ้งเจ้าหน้าที่ทางแชทนี้", cancelledNote: "หากต้องการนัดใหม่ กรุณาแจ้งเจ้าหน้าที่ทางแชทนี้", test: "สอบวัดระดับ", trial: "เรียนทดลอง", course: "คอร์ส", bus: "Bus", pickup: "ไปรับ", dropoff: "ไปส่ง", both: "ไปรับ-ไปส่ง" },
+  ja: { booked: "📚 {0}のご予約を承りました", cancelled: "❌ {0}のご予約をキャンセルしました", student: "生徒", subject: "科目", date: "日付", time: "時間", type: "内容", bookedNote: "日時の変更をご希望の場合は、このチャットでお知らせください。", cancelledNote: "再度ご予約をご希望の場合は、このチャットでお知らせください。", test: "レベルテスト", trial: "体験レッスン", course: "コース", bus: "バス", pickup: "お迎え", dropoff: "お送り", both: "お迎え・お送り" },
+  en: { booked: "📚 Your {0} is booked", cancelled: "❌ Your {0} booking has been cancelled", student: "Student", subject: "Subject", date: "Date", time: "Time", type: "Type", bookedNote: "If you would like to change the date or time, please let us know in this chat.", cancelledNote: "If you would like to book again, please let us know in this chat.", test: "placement test", trial: "trial class", course: "Course", bus: "Bus", pickup: "Pick-up", dropoff: "Drop-off", both: "Pick-up & drop-off" },
+}
+/** `course` = the course the family is interested in for that subject; `bus` = what the parent chose in the form (unset → "-") */
+export type VisitMsgItem = { nickname: string; bus?: "pickup" | "dropoff" | "both"; picks: { subject: string; course?: string; date: DateStr; start: string; minutes: number }[] }
+export function visitMessage(brand: Brand | undefined, kind: "booked" | "cancelled", type: "test" | "trial", items: VisitMsgItem[], branch: Pick<Branch, "name">): string {
+  return both(brand, (l) => {
+    const w = V[l]
+    const blocks = items.map((it) => [
+      `${w.student} : ${dn(l, it.nickname)}`, `${w.type} : ${w[type]}`,
+      // owner 2026-12-15 (team note on the sheet, Liclass): the line is the COURSE name instead of the subject, and the bus the parent asked for is listed
+      ...it.picks.flatMap((p) => [brand === "liclass" ? `${w.course} : ${p.course ?? dn(l, p.subject)}` : `${w.subject} : ${dn(l, p.subject)}`, `${w.date} : ${dateIn(l, p.date, { weekday: true, year: true })}`, `${w.time} : ${p.start}–${fromMinutes(toMinutes(p.start) + p.minutes)}`]),
+      ...(brand === "liclass" ? [`${w.bus} : ${it.bus ? w[it.bus] : "-"}`] : []),
+    ].join("\n"))
+    const brandName = brand === "liclass" ? "Liclass" : "Nockacademy"
+    return [w[kind].replace("{0}", w[type]), blocks.join("\n\n"), w[kind === "booked" ? "bookedNote" : "cancelledNote"], `— ${brandName} ${dn(l, branch.name)}`].join("\n\n")
+  })
+}
 /** yearly survey link; `remind` = the one reminder 7 days later */
 export const surveyMessage = (brand: Brand | undefined, url: string, remind = false) =>
   both(brand, (l) => `${remind ? N[l].surveyRemind : ""}${fill(l, N[l].survey, [url])}`)

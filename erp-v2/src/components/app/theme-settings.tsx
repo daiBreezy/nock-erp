@@ -20,9 +20,11 @@ export interface ThemePrefs {
   /** "" = the business's brand colour */
   primary: string
   tint: boolean
+  /** owner 2026-12-15: show the Nock helper bubble for this person (Nock ⋯ › ซ่อน Nock turns it off; back on here) */
+  showNock: boolean
 }
 
-const DEFAULTS: ThemePrefs = { mode: "light", density: "comfortable", scale: "md", primary: "", tint: false }
+const DEFAULTS: ThemePrefs = { mode: "light", density: "comfortable", scale: "md", primary: "", tint: false, showNock: true }
 const KEY = "nockerp-theme-prefs"
 const SWATCHES = ["#047857", "#0369a1", "#6d28d9", "#c2410c", "#334155", "#be123c"]
 /** the hue (OKLCH) of each business's brand — used for the tint when the person hasn't picked a colour */
@@ -140,7 +142,7 @@ export function ThemeChip() {
       <PopoverTrigger render={<Button variant="outline" size="inline" type="button" aria-label="ธีม" className="flex items-center gap-1 rounded-full border bg-background px-2.5 py-1 text-xs font-medium hover:bg-muted" />}>
         <PaletteIcon className="size-3.5 text-muted-foreground" />ธีม
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 gap-4">
+      <PopoverContent side="top" align="start" className="w-80 gap-4">
         <Row label="โหมด">
           <Segmented label="โหมด" value={prefs.mode} onChange={(mode) => set({ mode })}
             options={[{ value: "light", label: "สว่าง", icon: SunIcon }, { value: "dark", label: "มืด", icon: MoonIcon }, { value: "system", label: "ระบบ", icon: MonitorIcon }]} />
@@ -172,6 +174,9 @@ export function ThemeChip() {
         </div>
         <Row label="พื้นหลังอมสี">
           <Switch checked={prefs.tint} onCheckedChange={(tint) => set({ tint })} />
+        </Row>
+        <Row label="แสดงผู้ช่วย Nock">
+          <Switch checked={prefs.showNock} onCheckedChange={(showNock) => set({ showNock })} />
         </Row>
       </PopoverContent>
     </Popover>

@@ -19,6 +19,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { FormShell, useInPanel } from "@/components/app/form-shell"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Input } from "@/components/ui/input"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { addDays, fmtDate, fmtMoney, fmtMonth, toDateStr } from "@/domain/dates"
@@ -26,10 +27,9 @@ import * as Att from "@/domain/rules/attendance"
 import { busTotal, carriedMinutes, lastNoteFor, lastPaidInvoice, familyPromotion, invoiceHours, FAMILY_PROMO_TIERS, pendingBusAddOns, classChoices, classOptionsFor, defaultAdvance, isBackdated, defaultBusLegs, setAllBusLegs, usesNoBus, entryFeeWaiver, invoiceSessionDates, invoiceTotals, validateInvoiceDraft, type LineQuote } from "@/domain/rules/billing"
 import { lastAssessmentDate } from "@/domain/rules/forms"
 import type { Holiday, SpecialPeriod, AdvanceItem, BusExtraLine, BusLeg, CourseLine, Entitlement, Family, Invoice, Klass, Leftover, Result, Seat } from "@/domain/types"
-import { isPartial } from "@/domain/rules/seats"
+import { isPartial, seatLabel } from "@/domain/rules/seats"
 import { SeatHours } from "@/components/app/seat-hours"
 import { CAPACITY, closesBranch } from "@/domain/rules/scheduling"
-import { HUE } from "@/components/app/tags"
 import { StartDatePicker } from "@/components/app/start-date-picker"
 import { Segmented } from "@/components/app/page-layout"
 import { uid } from "@/data/seed"
@@ -39,6 +39,7 @@ import { cn } from "@/lib/utils"
 import { AI_TONE, AiIcon } from "@/components/app/ai"
 import { useStore } from "@/store/store"
 import { InfoTip, IssueTip } from "@/components/app/info-tip"
+import { RangeStepper } from "@/components/app/page-layout"
 import { busZone, checkRide, distanceKm, rideTimes, type RoundCheck } from "@/domain/rules/bus"
 import { BusMap } from "./bus-map"
 import { Section } from "./section"
@@ -715,13 +716,10 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
   const staff = useStore((s) => s.staff)
   const course = quote?.course
   const [day, setDay] = useState<number | null>(null)
-  const [openPicker, setOpenPicker] = useState(false)
   const classes = choices.map((c) => c.klass)
   // any class is allowed (owner 2026-09-30) — the ones that fit show first, the rest behind one tap, with the reason
   const [showAll, setShowAll] = useState(false)
   const fits = choices.filter((c) => !c.warnings.length)
-  const chosen = classes.filter((k) => draft.classIds.includes(k.id))
-  const picking = chosen.length === 0 || openPicker
   const days = [...new Set(classes.map((k) => k.weekday))].sort()
   const toggleClass = (id: string) => onChange({ classIds: draft.classIds.includes(id) ? draft.classIds.filter((x) => x !== id) : [...draft.classIds, id] })
   const periods = Number(draft.periodsText)
@@ -749,8 +747,7 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
           2026-11-09: one row per class (a single line on a phone); the picked ones show alone, the rest open behind "เพิ่ม/เปลี่ยนคลาส" */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <Label className="mr-auto text-xs">คลาสที่จะเรียน * {chosen.length > 0 && <span className="text-muted-foreground">({chosen.length} คลาส)</span>}</Label>
-          {picking && days.length > 1 && (
+          {days.length > 1 && (
             <>
               {/* wide: the shared segmented switch · phone: a dropdown (the 8 day pills did not fit) */}
               <Segmented className="hidden @lg:inline-flex" label="วัน" value={String(day ?? "all")} onChange={(v) => setDay(v === "all" ? null : Number(v))}
@@ -759,11 +756,17 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
                 options={[{ value: "all", label: "ทุกวัน" }, ...days.map((d) => ({ value: String(d), label: WEEKDAY_SHORT[d] }))]} />
             </>
           )}
-          {chosen.length > 0 && <Button size="sm" variant="outline" onClick={() => setOpenPicker((v) => !v)}>{picking ? "เสร็จ" : "เพิ่ม / เปลี่ยนคลาส"}</Button>}
+          {/* the list's own control sits with the list's filter, not after it */}
+          {choices.length > fits.length && (
+            <div className="ml-auto flex items-center gap-1">
+              <Button size="xs" variant="outline" type="button" onClick={() => setShowAll((v) => !v)}>{showAll ? "ซ่อนคลาสที่ไม่ตรง" : `แสดงคลาสอื่น (${choices.length - fits.length})`}</Button>
+              <InfoTip text="เลือกได้ แต่ไม่ตรงวิชา / ระดับ / รูปแบบของคอร์สนี้" />
+            </div>
+          )}
         </div>
-        {fits.length === 0 && !showAll && picking && <p className="text-xs text-muted-foreground">ไม่มีคลาสที่ตรงวิชา/รูปแบบของคอร์สนี้ — กด &quot;แสดงคลาสอื่น&quot; เพื่อเลือกคลาสไหนก็ได้</p>}
-        <div className="grid gap-1.5 @3xl:grid-cols-2">
-          {choices.filter(({ klass: k, warnings }) => (picking ? ((showAll || !warnings.length || draft.classIds.includes(k.id)) && (day === null || k.weekday === day || draft.classIds.includes(k.id))) : draft.classIds.includes(k.id))).map(({ klass: k, warnings }) => {
+        {fits.length === 0 && !showAll && <p className="text-xs text-muted-foreground">ไม่มีคลาสที่ตรงวิชา/รูปแบบของคอร์สนี้ — กด &quot;แสดงคลาสอื่น&quot; เพื่อเลือกคลาสไหนก็ได้</p>}
+        <div className="divide-y overflow-hidden rounded-xl border">
+          {choices.filter(({ klass: k, warnings }) => ((showAll || !warnings.length || draft.classIds.includes(k.id)) && (day === null || k.weekday === day || draft.classIds.includes(k.id)))).map(({ klass: k, warnings }) => {
             const t = staff.find((x) => x.id === k.teacherId)
             const cap = CAPACITY[k.type]
             const over = k.studentIds.length >= cap && !k.studentIds.includes(studentId)
@@ -771,13 +774,15 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
             const notes = [...(t?.active ? [] : ["ยังไม่มีครู"]), ...(over ? [`เกินที่แนะนำ ${cap} คน`] : []), ...warnings]
             const seat = draft.seats?.[k.id] ?? { offset: 0, minutes: k.minutes }
             return (
-              <div key={k.id} className={cn("space-y-1", on && k.minutes > 60 && "@3xl:col-span-2")}>
+              <div key={k.id} className="flex items-center gap-2 pr-3">
                 <Button variant="row" size="inline" type="button" onClick={() => toggleClass(k.id)} aria-pressed={on}
-                  className={cn("flex min-h-9 w-full items-center gap-2 rounded-xl border px-3 py-1.5 text-left text-sm", on ? "border-primary bg-primary/5" : "hover:bg-muted/50", warnings.length > 0 && !on && "border-dashed")}>
+                  className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-none border-0 px-3 py-2 text-left text-sm hover:bg-muted/50 aria-pressed:bg-transparent">
                   <span className={cn("grid size-4 shrink-0 place-items-center rounded border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3" />}</span>
-                  <span className="min-w-0 flex-1 truncate"><span className="font-medium">{WEEKDAY_SHORT[k.weekday]} {k.start}</span> · {nm(k.name)}</span>
-                  <span className="hidden shrink-0 text-xs text-muted-foreground @md:inline @3xl:hidden @4xl:inline">{t?.active ? `ครู${nm(t.nickname)}` : "ยังไม่มีครู"} · {k.minutes} นาที · {k.studentIds.length} คน</span>
-                  {/* the icon slot is ALWAYS there (empty when no warning) so the meta text ends at the same x in every row */}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate"><span className="font-medium">{WEEKDAY_SHORT[k.weekday]} {k.start}</span> · {nm(k.name)}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{t?.active ? `ครู${nm(t.nickname)}` : "ยังไม่มีครู"} · {k.minutes} นาที · {k.studentIds.length} คน</span>
+                  </span>
+                  {/* the icon slot is ALWAYS there (empty when no warning) so every row ends at the same x */}
                   <span className="grid size-4 shrink-0 place-items-center text-warning">
                     {notes.length > 0 && (
                       <HoverCard>
@@ -787,47 +792,54 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
                     )}
                   </span>
                 </Button>
-                {on && k.minutes > 60 && (
-                  <div className="flex flex-wrap items-center gap-2 pl-3 text-xs">
-                    <span className="text-muted-foreground">เวลาเรียน</span>
-                    <SeatHours className="basis-full" classMinutes={k.minutes} start={k.start} value={draft.seats?.[k.id]} onChange={(v) => { const rest = { ...draft.seats }; if (v) rest[k.id] = v; else delete rest[k.id]; onChange({ seats: rest }) }} />
-                    {isPartial(seat, k.minutes) && <span className="text-special-ink">ราคาคอร์สเท่าเดิม · แพ็กชั่วโมงนับคาบตามเวลาที่เรียน</span>}
-                  </div>
-                )}
+                {/* the part-of-class button sits on the class's own row (always-reserved slot → the rows stay aligned); it opens the range in a popup */}
+                <span className="flex w-36 shrink-0 justify-end">
+                  {on && (
+                    <Popover>
+                      <PopoverTrigger render={<Button variant="ghost" size="inline" type="button"
+                        title={isPartial(seat, k.minutes) ? "เรียนเฉพาะบางส่วนของคาบ · กดเพื่อเปลี่ยน" : "กดเพื่อตั้งให้เรียนแค่บางชั่วโมง"}
+                        className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", isPartial(seat, k.minutes) ? "bg-muted text-foreground" : "border border-dashed text-muted-foreground hover:bg-muted")} />}>
+                        {seatLabel(seat, k.minutes)}
+                      </PopoverTrigger>
+                      <PopoverContent align="end" className="w-96 max-w-[calc(100vw-2rem)] space-y-2 p-3">
+                        <p className="text-sm font-medium">{WEEKDAY_SHORT[k.weekday]} {k.start} · {nm(k.name)}</p>
+                        <SeatHours classMinutes={k.minutes} start={k.start} value={draft.seats?.[k.id]} note={isPartial(seat, k.minutes) ? "ราคาคอร์สเท่าเดิม · แพ็กชั่วโมงนับคาบตามเวลาที่เรียน" : undefined} onChange={(v) => { const rest = { ...draft.seats }; if (v) rest[k.id] = v; else delete rest[k.id]; onChange({ seats: rest }) }} />
+                      </PopoverContent>
+                    </Popover>
+                  )}
+                </span>
               </div>
             )
           })}
         </div>
       </div>
 
-      {picking && choices.length > fits.length && (
-        <Button variant="link" size="inline" type="button" className="text-xs text-primary underline" onClick={() => setShowAll((v) => !v)}>
-          {showAll ? "ซ่อนคลาสที่ไม่ตรง" : `แสดงคลาสอื่น (${choices.length - fits.length}) — เลือกได้แต่ไม่ตรงวิชา/ระดับ/รูปแบบ`}
-        </Button>
-      )}
-
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 border-t pt-3">
         <div className="space-y-1">
           <Label className="text-xs">เริ่มเรียนตั้งแต่</Label>
-          <StartDatePicker value={draft.startDate} today={today} closed={closed} periods={specialPeriods} onChange={(d) => onChange({ startDate: d })} />
+          {/* the one date stepper (RangeStepper) — same look as Calendar / Sessions; the date in the middle opens the calendar */}
+          <RangeStepper full label="" onPrev={() => onChange({ startDate: addDays(draft.startDate || today, -1) })} onNext={() => onChange({ startDate: addDays(draft.startDate || today, 1) })}
+            field={<StartDatePicker centered className="rounded-none border-0 bg-transparent px-1 hover:bg-muted" value={draft.startDate} today={today} closed={closed} periods={specialPeriods} onChange={(d) => onChange({ startDate: d })} />} />
         </div>
         <div className="space-y-1">
           <Label className="text-xs">จำนวน{course.unit === "month" ? "เดือน" : "แพ็ก"} *</Label>
-          <Input type="number" min={1} step={1} value={draft.periodsText} aria-invalid={!periodsValid} onChange={(e) => onChange({ periodsText: e.target.value })} />
+          <RangeStepper full plusMinus label="" prevDisabled={periodsValid && periods <= 1}
+            onPrev={() => onChange({ periodsText: String(Math.max(1, (periodsValid ? periods : 2) - 1)) })} onNext={() => onChange({ periodsText: String((periodsValid ? periods : 0) + 1) })}
+            field={<Input type="number" min={1} step={1} value={draft.periodsText} aria-invalid={!periodsValid} className="h-full rounded-none border-0 bg-transparent px-1 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" onChange={(e) => onChange({ periodsText: e.target.value })} />} />
         </div>
       </div>
 
       {isBackdated(draft.startDate, today) && (
-        <div className="space-y-1 rounded-lg border border-warning/40 bg-warning-soft/60 p-2">
-          <p className="text-xs text-warning-ink">ใบแจ้งหนี้ย้อนหลัง — เริ่มเรียนก่อนวันนี้ ใส่เหตุผลได้เลย</p>
-          <Input value={draft.backdateRemark ?? ""} onChange={(e) => onChange({ backdateRemark: e.target.value })} placeholder="เช่น ลูกค้าจ่ายแล้ว ออกใบตามหลัง" />
+        <div className="space-y-1">
+          <Label className="text-xs">หมายเหตุ (ใบแจ้งหนี้ย้อนหลัง) <InfoTip text="เริ่มเรียนก่อนวันนี้ — ใส่เหตุผลได้เลย" /></Label>
+          <Textarea rows={2} value={draft.backdateRemark ?? ""} onChange={(e) => onChange({ backdateRemark: e.target.value })} placeholder="เช่น ลูกค้าจ่ายแล้ว ออกใบตามหลัง" />
         </div>
       )}
 
       {overlapTo && (
-        <div className="space-y-1 rounded-lg border border-warning/40 bg-warning-soft/60 p-2">
-          <p className="text-xs text-warning-ink">นักเรียนมีแพ็กเกจคอร์สนี้อยู่แล้วถึง {fmtDate(overlapTo)} — ซื้อซ้ำได้แต่ต้องใส่เหตุผล</p>
-          <Input value={draft.overlapRemark} onChange={(e) => onChange({ overlapRemark: e.target.value })} placeholder="เช่น ต่อคอร์สล่วงหน้า" />
+        <div className="space-y-1">
+          <Label className="text-xs">หมายเหตุ (ซื้อซ้ำ) * <InfoTip text={`นักเรียนมีแพ็กเกจคอร์สนี้อยู่แล้วถึง ${fmtDate(overlapTo)} — ซื้อซ้ำได้แต่ต้องใส่เหตุผล`} /></Label>
+          <Textarea rows={2} value={draft.overlapRemark} onChange={(e) => onChange({ overlapRemark: e.target.value })} placeholder="เช่น ต่อคอร์สล่วงหน้า" />
         </div>
       )}
 
@@ -859,7 +871,7 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
           </div>
           {/* owner 2026-11-25: the month falls inside an Active Special Period — the regular class does not meet, so those weeks are not billed */}
           {q.periodSkipped.length > 0 && (
-            <p className={cn("px-3 py-1.5 text-xs", HUE.teal.chip)}>
+            <p className="border-b px-3 py-1.5 text-xs text-muted-foreground">
               <SunIcon className="mr-1 inline size-3" />ช่วงพิเศษ {[...new Set(periodNamesOn(specialPeriods, q.periodSkipped))].join(", ")} — คลาสปกติหยุด {q.periodSkipped.length} วัน ไม่คิดเงินสัปดาห์เหล่านั้น{q.total === 0 ? " (รอบนี้คิด ฿0 — ถ้าผู้ปกครองต้องการเรียนช่วงนี้ ให้เลือกคอร์สของช่วงพิเศษ)" : ""}
             </p>
           )}

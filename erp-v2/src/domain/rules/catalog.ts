@@ -123,7 +123,7 @@ export function catalogInterests(
     const prev = out.get(key)
     const action = prev?.action === "trial" || meta.action === "trial" ? "trial" : "interest"
     out.set(key, {
-      id: m.id, at: m.at, action, subjects: meta.subjects ?? [], grades: meta.grades?.length ? meta.grades : k?.grades ?? course?.grades ?? [],
+      id: meta.classId ? `${m.id}:${meta.classId}` : m.id, at: m.at, action, subjects: meta.subjects ?? [], grades: meta.grades?.length ? meta.grades : k?.grades ?? course?.grades ?? [],
       course: course?.name ?? (meta.classId ? "" : meta.className ?? ""), className: meta.classId ? meta.className ?? "" : "", when: meta.classId ? meta.when ?? "" : "",
       courseId: course?.id ?? null, classId: meta.classId ?? null,
     })

@@ -3,7 +3,8 @@
 import { familyDisplay } from "@/domain/rules/people"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { ListFilterIcon, FlagIcon, BookOpenIcon, CalendarSearchIcon, ContactRoundIcon, PlusIcon, RadioIcon, ArrowUpIcon, Loader2Icon, SparklesIcon, UserSearchIcon, UserCheckIcon, ChevronDownIcon, CheckIcon, ClipboardListIcon, FileTextIcon, GraduationCapIcon, HeartHandshakeIcon, ImageIcon, LogOutIcon, MegaphoneIcon, ReceiptIcon, SearchIcon, UserPlusIcon, XIcon, GripVerticalIcon, CheckCircle2Icon, UsersIcon, BadgeCheckIcon, TargetIcon, UserRoundIcon, UsersRoundIcon, UserXIcon } from "lucide-react"
+import { MenuButton } from "@/components/app/page-layout"
+import { ArrowLeftIcon, ListFilterIcon, FlagIcon, BookOpenIcon, CalendarSearchIcon, PlusIcon, RadioIcon, ArrowUpIcon, Loader2Icon, SparklesIcon, UserSearchIcon, UserCheckIcon, ChevronDownIcon, CheckIcon, ClipboardListIcon, FileTextIcon, GraduationCapIcon, HeartHandshakeIcon, ImageIcon, LogOutIcon, MegaphoneIcon, ReceiptIcon, SearchIcon, UserPlusIcon, XIcon, GripVerticalIcon, CheckCircle2Icon, UsersIcon, BadgeCheckIcon, TargetIcon, UserRoundIcon, UsersRoundIcon, UserXIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -23,10 +24,12 @@ import { avatarTone, initial } from "@/components/app/subject-color"
 import { FOLLOW_UP_SOFT } from "@/components/app/tags"
 import { FormLinkBubble, FormRequestBubble } from "@/components/inbox/form-request-bubble"
 import { FormSubmissionBubble } from "@/components/inbox/form-submission-bubble"
+import { AllMessagesChip, SuggestionChips } from "@/components/inbox/suggestion-chips"
 import { MessageBubble } from "@/components/inbox/message-bubble"
 import { ExitFormChatCard, isExitFormMessage, ParentRequestChatCard, EnrollSubmissionChatCard, isEnrollSubmissionMessage } from "@/components/inbox/parent-cards"
 import { SendFormDialog } from "@/components/inbox/send-form-dialog"
 import { GroupSheet } from "@/components/inbox/group-sheet"
+import { LinkLineBanner, type LinkTarget } from "@/components/inbox/link-line-banner"
 import { groupMemberLabel } from "@/domain/rules/inbox"
 import { LeadDialog } from "@/components/crm/lead-dialog"
 import { LinkWhoDialog } from "@/components/inbox/link-who-dialog"
@@ -71,10 +74,20 @@ export default function InboxPage() {
   const linkLead = useStore((s) => s.linkConversationToLead)
 
   const [selectedId, setSelectedId] = useState<ID | null>(conversations[0]?.id ?? null)
+  // owner 2026-12-15 (phone, below sm): Inbox opens on the LIST alone; a tap opens that person's chat full screen, ← goes back to the list.
+  // From sm up both sit side by side as before, so this flag only matters on a phone.
+  const [chatOpen, setChatOpen] = useState(false)
   // deep link from the student modal's chat button: /inbox?conversation=<id>
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("conversation")
-    if (wanted) setSelectedId(wanted) // eslint-disable-line react-hooks/set-state-in-effect
+    if (wanted) { setSelectedId(wanted); setChatOpen(true) } // eslint-disable-line react-hooks/set-state-in-effect
+  }, [])
+  // owner 2026-12-15: /inbox?linkTo=<kind>:<id> — the chat button of a person with no LINE chat lands here with the “ผูก LINE” helper
+  const [linkTarget, setLinkTarget] = useState<LinkTarget | null>(null)
+  useEffect(() => {
+    const [kind, ...rest] = (new URLSearchParams(window.location.search).get("linkTo") ?? "").split(":")
+    const id = rest.join(":")
+    if ((kind === "lead" || kind === "family" || kind === "student") && id) setLinkTarget({ kind, id }) // eslint-disable-line react-hooks/set-state-in-effect
   }, [])
   const [search, setSearch] = useState("")
   const [searching, setSearching] = useState(false)
@@ -93,13 +106,23 @@ export default function InboxPage() {
   // list width: dragged on the divider, remembered on this device only
   const [listWidth, setListWidth] = useState(LIST_DEFAULT)
   useEffect(() => { try { const w = Number(localStorage.getItem("inbox.listWidth")); if (w) setListWidth(clampWidth(w)) } catch {} }, []) // eslint-disable-line react-hooks/set-state-in-effect
+  // owner 2026-12-15: on a TABLET only (sm–lg; not phone, not desktop) the list can be folded away so the chat gets the whole width (remembered on this device)
+  const [listHidden, setListHidden] = useState(false)
+  useEffect(() => { try { if (localStorage.getItem("inbox.listHidden") === "1") setListHidden(true) } catch {} }, []) // eslint-disable-line react-hooks/set-state-in-effect
+  const toggleList = (hide: boolean) => { setListHidden(hide); try { localStorage.setItem("inbox.listHidden", hide ? "1" : "0") } catch {} }
   const saveWidth = (w: number) => { const v = clampWidth(w); setListWidth(v); try { localStorage.setItem("inbox.listWidth", String(v)) } catch {} }
   const startResize = (e: React.PointerEvent) => {
     e.preventDefault()
     const x0 = e.clientX, w0 = listWidth
-    let last = w0
-    const move = (ev: PointerEvent) => { last = clampWidth(w0 + ev.clientX - x0); setListWidth(last) }
-    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); document.body.style.cursor = ""; saveWidth(last) }
+    let last = w0, moved = 0
+    const tablet = window.matchMedia("(min-width: 640px) and (max-width: 1023px)").matches
+    const move = (ev: PointerEvent) => { moved = Math.max(moved, Math.abs(ev.clientX - x0)); if (listHidden && tablet) return; last = clampWidth(w0 + ev.clientX - x0); setListWidth(last) }
+    const up = () => {
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); document.body.style.cursor = ""
+      // owner 2026-12-15: the handle on the divider — on a tablet a TAP opens / closes the list, a DRAG resizes it
+      if (moved < 4) { if (tablet) toggleList(!listHidden); return }
+      if (!(listHidden && tablet)) saveWidth(last)
+    }
     document.body.style.cursor = "col-resize"
     window.addEventListener("pointermove", move)
     window.addEventListener("pointerup", up)
@@ -108,6 +131,13 @@ export default function InboxPage() {
   // owner 2026-11-20: Enroll form travels with the invoice — after drafting one from the enroll dialog, come back to it with that invoice picked
   const [enrollBack, setEnrollBack] = useState(false)
   const [draft, setDraft] = useState("")
+  /** the chip the draft came from — logged when the message is really sent */
+  const [pendingSuggest, setPendingSuggest] = useState<{ key: string; kind: import("@/domain/rules/suggestions").SuggestKind; text: string }[]>([])
+  const [chipsShrink, setChipsShrink] = useState(0)
+  const logSuggested = useStore((s) => s.logSuggestedMessage)
+  // owner 2026-12-15: a chip adds its text to the composer — the first fills it, the next ones go on the following lines; a used chip stays but is disabled
+  const addToDraft = (text: string) => { setDraft((d) => (d.trim() ? `${d.replace(/\s+$/, "")}\n${text}` : text)); composer.current?.focus() }
+  const fillFromSuggestion = (s: { key: string; kind: import("@/domain/rules/suggestions").SuggestKind; text: string }) => { setPendingSuggest((p) => [...(draft.trim() ? p : []), s]); addToDraft(s.text) }
   // owner 2026-10-19: another page prepared a message for this chat (e.g. "ขอหมุดบ้าน" on Transport › Zones) — it waits in
   // the box; the admin reads it and presses send. Kept out of the URL (it names the child).
   useEffect(() => {
@@ -256,6 +286,7 @@ export default function InboxPage() {
 
   const select = (id: ID) => {
     setSelectedId(id)
+    setChatOpen(true)
     openConversation(id)
     if (isLive(id)) fetch("/api/line/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversationId: id }) }).catch(() => {})
   }
@@ -271,6 +302,8 @@ export default function InboxPage() {
         const data = await res.json()
         if (!data.ok) { report({ ok: false, error: data.error ?? "ส่งไม่สำเร็จ" }, ""); return }
         setDraft("")
+        for (const sg of pendingSuggest) if (text.includes(sg.text)) logSuggested({ conversationId: selected.id, ...sg })
+        setPendingSuggest([])
         syncLive()
         report({ ok: true, value: undefined }, "ส่งข้อความแล้ว")
       } catch {
@@ -280,21 +313,29 @@ export default function InboxPage() {
       }
       return
     }
-    if (report(send(selected.id, text), isNote ? "บันทึกโน้ตแล้ว" : "ส่งข้อความแล้ว")) setDraft("")
+    if (report(send(selected.id, text), isNote ? "บันทึกโน้ตแล้ว" : "ส่งข้อความแล้ว")) {
+      setDraft("")
+      if (!isNote) for (const sg of pendingSuggest) if (text.includes(sg.text)) logSuggested({ conversationId: selected.id, ...sg })
+      setPendingSuggest([])
+    }
   }
 
   return (
     // owner 2026-10-05: list + chat side by side, the divider between them drags to resize the list
-    // owner 2026-10-15: no margin — fills everything under the 3.5rem top bar
-    <div className="relative flex h-[calc(100vh-3.5rem)] overflow-hidden bg-card">
+    // owner 2026-10-15: no margin — fills the whole screen (the shell has no top bar since 2026-12-15)
+    <div className="relative flex h-dvh overflow-hidden bg-card">
       {formSender.dialog}
       {/* Conversation list */}
-      <div className="flex shrink-0 flex-col" style={{ width: listWidth }}>
-        <div className="space-y-2 border-b p-3">
+      <div className={cn("w-full shrink-0 flex-col sm:w-(--list-w)", "sm:flex", listHidden && "sm:max-lg:hidden", chatOpen ? "hidden" : "flex")} style={{ "--list-w": `${listWidth}px` } as React.CSSProperties}>
+        {/* owner 2026-12-15: the active tab's underline (2px, 5px below the tab) sits ON this section's bottom line — so the bottom padding is only what is left over */}
+        <div className="space-y-2 border-b px-3 pt-3 pb-px">
           <div className="flex items-center justify-between">
-            <div>
+            <div className="flex items-center gap-2">
+              <MenuButton />
+              <div>
               <h2 className="font-semibold">Inbox</h2>
               <p className="text-xs text-muted-foreground">{unreadCount(conversations) > 0 ? `${unreadCount(conversations)} ยังไม่อ่าน` : "อ่านครบแล้ว"}</p>
+              </div>
             </div>
             <div className="flex gap-1.5">
               {/* owner 2026-10-09: search is an icon like Broadcast — opens the box only when needed */}
@@ -325,6 +366,14 @@ export default function InboxPage() {
           </Tabs>
         </div>
         <div className="flex-1 space-y-1 overflow-y-auto p-2">
+          {linkTarget && (
+            <LinkLineBanner target={linkTarget} conversations={conversations} onClose={() => setLinkTarget(null)}
+              onPick={(c, familyId) => {
+                setSelectedId(c.id); setChatOpen(true)
+                if (linkTarget.kind === "lead") { if (report(linkLead(c.id, linkTarget.id), "ผูก Lead แล้ว")) setLinkTarget(null) }
+                else if (familyId) { setWhoFamily(familyId); setLinkTarget(null) }
+              }} />
+          )}
           {filtered.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">ไม่พบบทสนทนา</p>}
           {filtered.map((c) => {
             const lm = lastMessage(c.id)
@@ -363,16 +412,16 @@ export default function InboxPage() {
         </div>
       </div>
 
-      <div role="separator" aria-orientation="vertical" aria-label="ลากเพื่อปรับความกว้างรายการแชท" tabIndex={0}
+      <div role="separator" aria-orientation="vertical" aria-label="ลากเพื่อปรับความกว้างรายการแชท · แตะเพื่อเปิด/ปิดรายการ" title="ลากเพื่อปรับความกว้าง · แตะ (แท็บเล็ต) เพื่อเปิด/ปิดรายการ" tabIndex={0}
         onPointerDown={startResize} onDoubleClick={() => saveWidth(LIST_DEFAULT)}
         onKeyDown={(e) => { if (e.key === "ArrowLeft") saveWidth(listWidth - 16); if (e.key === "ArrowRight") saveWidth(listWidth + 16) }}
-        className="group relative w-px shrink-0 cursor-col-resize bg-border outline-none hover:bg-primary/40 focus-visible:bg-primary">
+        className={"group relative z-10 hidden w-px shrink-0 cursor-col-resize touch-none bg-border outline-none hover:bg-primary/40 focus-visible:bg-primary sm:block"}>
         <span className="absolute inset-y-0 -right-1.5 -left-1.5" />
-        <span className="absolute top-1/2 left-1/2 grid h-8 w-4 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border bg-background text-muted-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"><GripVerticalIcon className="size-3.5" /></span>
+        <span className={cn("absolute top-1/2 left-1/2 grid h-8 w-4 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border bg-background text-muted-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 sm:max-lg:opacity-100", listHidden && "sm:max-lg:left-0 sm:max-lg:translate-x-0")}><GripVerticalIcon className="size-3.5" /></span>
       </div>
 
       {/* Chat area */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className={cn("min-w-0 flex-1 flex-col sm:flex", chatOpen ? "flex" : "hidden")}>
         {!selected ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 text-muted-foreground">
             <UserSearchIcon className="size-8 opacity-40" />
@@ -381,9 +430,17 @@ export default function InboxPage() {
         ) : (
           <>
             {/* owner 2026-10-15: like Claude / ChatGPT — no lines between header, chat and the type box */}
-            <div className="flex items-center gap-3 px-4 py-3">
+            <div className="flex items-center gap-2 pr-4 pl-0 sm:gap-3">
+              <Button size="icon-sm" variant="ghost" type="button" aria-label="กลับไปรายการแชท" className="ml-2 shrink-0 sm:hidden" onClick={() => setChatOpen(false)}><ArrowLeftIcon /></Button>
+              {/* the ☰ lives in the list header — while the list is folded (tablet) it moves here so the app menu is never lost */}
+              {listHidden && <MenuButton className="ml-2 hidden sm:max-lg:inline-flex" />}
+              {/* owner 2026-12-15: the name bar IS the way to the person's panel (no separate contact button): tap avatar / name → lead · family · group info · link LINE */}
+              <Button variant="row" size="inline" type="button" aria-label="เปิดข้อมูลติดต่อ" title="เปิดข้อมูลติดต่อ"
+                onClick={() => { if (selected.group) setGroupInfo(true); else if (lead && conversationType(selected, leads) === "lead") setOpenLeadId(lead.id); else if (family) setOpenFamilyId(family.id); else if (lead) setOpenLeadId(lead.id); else setLinking(true) }}
+                className="flex min-w-0 flex-1 items-center justify-start gap-2 self-stretch rounded-none py-3 pl-2 text-left sm:gap-3 sm:pl-4">
+              {/* owner 2026-12-15: the avatar stays on a phone too — the room comes from the icon-only assign button + the tighter gap */}
               <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(selected.id))}>{initial(selected.name)}</span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 text-left">
                 <span className="block truncate text-sm font-semibold">{nm(selected.name)}</span>
                 {/* owner 2026-11-12: no chips in the header either — one quiet grey line like the list: channel · group · family · type */}
                 <div className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden text-xs whitespace-nowrap text-muted-foreground">
@@ -394,9 +451,10 @@ export default function InboxPage() {
                   {selected.group && family && <><span aria-hidden>·</span><span className="min-w-0 truncate">{familyDisplay(family.name)}</span></>}
                 </div>
               </div>
+              </Button>
               {/* owner 2026-11-17: someone who just added the school's LINE (still a Visitor — no Customer/Lead) gets "Add Lead" right here */}
               {!selected.group && !family && !lead && (
-                <Button size="sm" onClick={() => setCreatingLead(true)}><UserPlusIcon /> Add Lead</Button>
+                <Button size="sm" aria-label="Add Lead" className="max-sm:size-8 max-sm:px-0" onClick={() => setCreatingLead(true)}><UserPlusIcon /> <span className="max-sm:hidden">Add Lead</span></Button>
               )}
               {/* owner 2026-11-20: flag the chat "Follow-up" — a loud tag in the list tells the others to come look; press again to clear */}
               <Button size="icon-sm" variant="outline" aria-pressed={!!selected.followUp} aria-label="Follow-up" title={selected.followUp ? "เอา Follow-up ออก" : "ติดธง Follow-up ให้คนอื่นแวะมาดู"}
@@ -406,8 +464,8 @@ export default function InboxPage() {
               </Button>
               {/* owner 2026-10-05: assignee is an action next to the side-panel button, same size as the others */}
               <DropdownMenu>
-                <DropdownMenuTrigger render={<Button size="sm" variant="outline" aria-label="มอบหมายผู้ดูแล" className={cn(!selected.assigneeId && "text-muted-foreground")} />}>
-                  <UserCheckIcon /> {selected.assigneeId ? staff.find((s) => s.id === selected.assigneeId)?.nickname : "มอบหมาย"} <ChevronDownIcon className="text-muted-foreground" />
+                <DropdownMenuTrigger render={<Button size="sm" variant="outline" aria-label="มอบหมายผู้ดูแล" className={cn("max-sm:size-8 max-sm:px-0", !selected.assigneeId && "text-muted-foreground")} />}>
+                  <UserCheckIcon /> <span className="max-sm:hidden">{selected.assigneeId ? staff.find((s) => s.id === selected.assigneeId)?.nickname : <span className="hidden sm:inline">มอบหมาย</span>}</span> <ChevronDownIcon className="text-muted-foreground max-sm:hidden" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
                   {staff.filter((s) => s.active && s.branchIds.includes(branch.id) && can(s, "inbox.manage")).map((s) => (
@@ -418,17 +476,10 @@ export default function InboxPage() {
                   {selected.assigneeId && <><DropdownMenuSeparator /><DropdownMenuItem onClick={() => report(assign(selected.id, null), "ยกเลิกมอบหมายแล้ว")}>ยกเลิกมอบหมาย</DropdownMenuItem></>}
                 </DropdownMenuContent>
               </DropdownMenu>
-              <Button
-                size="icon-sm" variant="outline" className="text-muted-foreground hover:text-foreground" aria-label="ข้อมูลติดต่อ"
-                onClick={() => { if (selected.group) setGroupInfo(true); else if (lead && conversationType(selected, leads) === "lead") setOpenLeadId(lead.id); else if (family) setOpenFamilyId(family.id); else if (lead) setOpenLeadId(lead.id); else setLinking(true) }}
-              >
-                {/* owner 2026-11-20: an "ⓘ" already means "a hint" all over the app — this opens the person's contact card, so it is a contact icon */}
-                <ContactRoundIcon />
-              </Button>
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col">
-              <div ref={scroller} data-no-pan onScroll={(e) => { const el = e.currentTarget; atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80 }} className="flex-1 overflow-y-auto px-6 py-8 [mask-image:linear-gradient(to_bottom,transparent,black_2rem,black_calc(100%-2rem),transparent)] sm:px-10">
+              <div ref={scroller} data-no-pan onScroll={(e) => { const el = e.currentTarget; atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80 }} className="flex-1 overflow-y-auto px-4 py-8 [mask-image:linear-gradient(to_bottom,transparent,black_2rem,black_calc(100%-2rem),transparent)] sm:px-10">
                 {/* one centred column (max ~768 px) so long chats don't stretch across a wide screen */}
                 <div className="mx-auto w-full max-w-3xl space-y-6">
                 {thread.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">เริ่มบทสนทนา</p>}
@@ -452,13 +503,19 @@ export default function InboxPage() {
                 <div ref={threadEnd} />
                 </div>
               </div>
-              <div className="mx-auto w-full max-w-3xl space-y-1.5 px-6 pb-4 sm:px-10">
+              <div className="mx-auto w-full max-w-3xl space-y-1.5 px-4 pb-4 sm:px-10">
                 {/* AI Elements "Suggestion": one-click replies — fill the box, staff still press send */}
-                {!draft && (
-                  <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
+                {!isNote && (
+                  <div className="flex items-center gap-1.5 pb-0.5">
+                   <div onScroll={(e) => setChipsShrink(Math.min(1, e.currentTarget.scrollLeft / 120))} className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pr-8 [mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] [scrollbar-width:none]">
+                    {/* owner 2026-12-15: case chips first (first class tomorrow · sessions low · holiday) — click fills the full text, staff send it; "ข้อความทั้งหมด" = every message + Log */}
+                    {!selected.group && <SuggestionChips conversation={selected} kids={kids} branchId={selected.branchId} draft={draft} shrink={chipsShrink} onUse={fillFromSuggestion} />}
                     {QUICK_REPLIES.map((q) => (
-                      <Button key={q} size="sm" variant="ghost" className="shrink-0 rounded-full bg-muted font-normal text-muted-foreground hover:bg-muted/70" onClick={() => { setDraft(q); composer.current?.focus() }}>{q}</Button>
+                      <Button key={q} size="sm" variant="ghost" disabled={draft.includes(q)} className="shrink-0 rounded-full bg-muted font-normal text-muted-foreground hover:bg-muted/70" onClick={() => addToDraft(q)}>{q}</Button>
                     ))}
+                   </div>
+                   {/* pinned at the end — icon only, the word slides out on hover */}
+                   {!selected.group && <AllMessagesChip conversation={selected} kids={kids} branchId={selected.branchId} onUse={fillFromSuggestion} />}
                   </div>
                 )}
                 {/* one rounded box: + · text · send (Claude-style) */}

@@ -1,81 +1,84 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { PlusIcon, XIcon } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { useEffect, useRef, type PointerEvent as RPointerEvent } from "react"
+import { InfoTip } from "@/components/app/info-tip"
 import { fromMinutes, toMinutes } from "@/domain/dates"
-import { blocksOf, fmtLen, hourBlocks, isPartial, seatFromBlocks, seatTime, seatTotal, seatWindows, validateSeat } from "@/domain/rules/seats"
+import { fmtLen, isPartial, seatTime, seatTotal, seatWindows } from "@/domain/rules/seats"
 import type { Seat } from "@/domain/types"
 import { cn } from "@/lib/utils"
 
-type Row = { from: string; mins: string }
+type Win = { offset: number; minutes: number }
+const STEP = 15, MIN = 15
+
+/**
+ * The class as one bar (owner 2026-12-14): left = the class's start, right = its end; the part the student attends is a range
+ * you drag — either end to add/cut time, the middle to slide the whole range. Snaps to 15 minutes, never leaves the class,
+ * never overlaps another window of the same student.
+ */
+function RangeTrack({ classMinutes, start, windows, onChange, center }: { classMinutes: number; start: string; windows: Win[]; onChange: (w: Win[]) => void; /** shown between the class start and end times, under the bar */ center?: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ i: number; mode: "l" | "r" | "m"; x: number; orig: Win[] } | null>(null)
+  const pct = (m: number) => `${(m / classMinutes) * 100}%`
+  const grab = (e: RPointerEvent<HTMLElement>, i: number, mode: "l" | "r" | "m") => {
+    e.stopPropagation()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    drag.current = { i, mode, x: e.clientX, orig: windows.map((w) => ({ ...w })) }
+  }
+  const move = (e: RPointerEvent<HTMLElement>) => {
+    const d = drag.current, box = ref.current
+    if (!d || !box) return
+    const dm = Math.round((((e.clientX - d.x) / box.getBoundingClientRect().width) * classMinutes) / STEP) * STEP
+    const o = d.orig[d.i]
+    const lo = d.i > 0 ? d.orig[d.i - 1].offset + d.orig[d.i - 1].minutes : 0
+    const hi = d.i < d.orig.length - 1 ? d.orig[d.i + 1].offset : classMinutes
+    let a = o.offset, b = o.offset + o.minutes
+    if (d.mode === "l") a = Math.min(Math.max(a + dm, lo), b - MIN)
+    else if (d.mode === "r") b = Math.max(Math.min(b + dm, hi), a + MIN)
+    else { const len = b - a; a = Math.min(Math.max(a + dm, lo), hi - len); b = a + len }
+    if (a === windows[d.i].offset && b - a === windows[d.i].minutes) return
+    onChange(d.orig.map((w, j) => (j === d.i ? { offset: a, minutes: b - a } : w)))
+  }
+  const release = () => { drag.current = null }
+  const end = fromMinutes(toMinutes(start) + classMinutes)
+  return (
+    <div className="space-y-1">
+      <div ref={ref} data-no-pan className="relative h-9 w-full touch-none select-none rounded-full bg-muted">
+        {Array.from({ length: Math.ceil(classMinutes / 60) - 1 }, (_, k) => <i key={k} className="absolute inset-y-2 w-px bg-border" style={{ left: pct((k + 1) * 60) }} />)}
+        {windows.map((w, i) => (
+          <div key={i} className="absolute inset-y-0 flex items-center rounded-full border border-foreground/20 bg-foreground/10" style={{ left: pct(w.offset), width: pct(w.minutes) }}>
+            <span role="slider" aria-label="เริ่มเรียน" aria-valuenow={w.offset} tabIndex={0} onPointerDown={(e) => grab(e, i, "l")} onPointerMove={move} onPointerUp={release} onPointerCancel={release}
+              className="grid h-full w-4 shrink-0 cursor-ew-resize place-items-center"><i className="h-4 w-1 rounded-full bg-foreground/40" /></span>
+            <span onPointerDown={(e) => grab(e, i, "m")} onPointerMove={move} onPointerUp={release} onPointerCancel={release}
+              className="min-w-0 flex-1 cursor-grab truncate text-center text-xs font-medium tabular-nums active:cursor-grabbing">
+              {fromMinutes(toMinutes(start) + w.offset)}–{fromMinutes(toMinutes(start) + w.offset + w.minutes)} · {fmtLen(w.minutes)}
+            </span>
+            <span role="slider" aria-label="เลิกเรียน" aria-valuenow={w.offset + w.minutes} tabIndex={0} onPointerDown={(e) => grab(e, i, "r")} onPointerMove={move} onPointerUp={release} onPointerCancel={release}
+              className="grid h-full w-4 shrink-0 cursor-ew-resize place-items-center"><i className="h-4 w-1 rounded-full bg-foreground/40" /></span>
+          </div>
+        ))}
+      </div>
+      <div className="grid h-5 grid-cols-[1fr_auto_1fr] items-center px-1 text-xs tabular-nums text-muted-foreground"><span>{start}</span><span className="flex items-center justify-center gap-1">{center}</span><span className="text-right">{end}</span></div>
+    </div>
+  )
+}
 
 /**
  * Partial time (owner 2026-11-05, #54): which parts of a class the student attends — by hour chips (any set, e.g. hours
  * 1 + 3) or "กำหนดเอง" (any start time + minutes, as many windows as needed). One component for the three places that
  * set it: the invoice's course picker, the student panel and the session panel (the last two through SeatDialog).
  */
-export function SeatHours({ classMinutes, start, value, onChange, onError, className }: { classMinutes: number; start: string; value: Seat | undefined; onChange: (seat: Seat | undefined) => void; /** tells the parent when the typed windows are not valid (to disable Save) */ onError?: (error: string | null) => void; className?: string }) {
+export function SeatHours({ classMinutes, start, value, onChange, onError, note, className }: { classMinutes: number; start: string; value: Seat | undefined; onChange: (seat: Seat | undefined) => void; /** kept for callers — the range can only produce a valid seat, so it always reports null */ onError?: (error: string | null) => void; /** extra context, shown as an ⓘ hover next to the summary */ note?: string; className?: string }) {
   const seat = value ?? { offset: 0, minutes: classMinutes }
-  const picked = blocksOf(seat, classMinutes)
-  // custom when the saved windows don't line up with whole hour chips
-  const [custom, setCustom] = useState(() => !!value && seatTotal(seatFromBlocksSafe(classMinutes, picked) ?? seat) !== seatTotal(seat))
-  const [rows, setRows] = useState<Row[]>(() => seatWindows(seat).map((w) => ({ from: fromMinutes(toMinutes(start) + w.offset), mins: String(w.minutes) })))
-
-  const toggle = (i: number) => {
-    const next = picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i]
-    if (!next.length) return // at least one hour
-    const s = seatFromBlocks(classMinutes, next)
-    onChange(s && isPartial(s, classMinutes) ? s : undefined)
-  }
-
-  const rowSeat = (rs: Row[]): { seat?: Seat; error?: string } => {
-    const wins = rs.map((r) => ({ offset: toMinutes(r.from) - toMinutes(start), minutes: Number(r.mins) })).sort((a, b) => a.offset - b.offset)
-    if (!wins.length) return { error: "เพิ่มอย่างน้อย 1 ช่วง" }
+  useEffect(() => { onError?.(null) }, [onError])
+  const emitWindows = (wins: Win[]) => {
     const [first, ...more] = wins
     const s: Seat = more.length ? { ...first, more } : first
-    const error = validateSeat(s, classMinutes)
-    return error ? { error: error === "ช่วงเวลาไม่อยู่ในคาบ" ? `ต้องอยู่ในเวลาคาบ ${start}–${fromMinutes(toMinutes(start) + classMinutes)}` : error } : { seat: s }
+    onChange(isPartial(s, classMinutes) ? s : undefined)
   }
-  const setRowsAndEmit = (rs: Row[]) => {
-    setRows(rs)
-    const { seat: s } = rowSeat(rs)
-    if (s) onChange(isPartial(s, classMinutes) ? s : undefined)
-  }
-  const error = custom ? rowSeat(rows).error ?? null : null
-  useEffect(() => { onError?.(error) }, [error, onError])
-
   return (
     <div className={cn("space-y-1.5", className)}>
-      <div className="flex flex-wrap items-center gap-1.5">
-        {!custom && hourBlocks(classMinutes).map((b, i) => (
-          <Button variant="chip" size="inline" key={b.offset} type="button" aria-pressed={picked.includes(i)} onClick={() => toggle(i)}
-            className="px-3 py-1 text-xs tabular-nums">
-            ชม.ที่ {i + 1} · {seatTime(start, b)}
-          </Button>
-        ))}
-        <Button variant="chip" size="inline" type="button" aria-pressed={custom} onClick={() => { if (!custom) setRows(seatWindows(seat).map((w) => ({ from: fromMinutes(toMinutes(start) + w.offset), mins: String(w.minutes) }))); setCustom(!custom) }}
-          className="px-3 py-1 text-xs">
-          {custom ? "กลับไปเลือกตามชั่วโมง" : "กำหนดเอง"}
-        </Button>
-      </div>
-      {custom && (
-        <div className="space-y-1.5">
-          {rows.map((r, i) => (
-            <div key={i} className="flex flex-wrap items-center gap-2">
-              เริ่ม <Input type="time" step={300} className="h-8 w-28" value={r.from} onChange={(e) => setRowsAndEmit(rows.map((x, j) => (j === i ? { ...x, from: e.target.value } : x)))} />
-              เรียน <Input type="number" min={5} step={5} className="h-8 w-20" value={r.mins} onChange={(e) => setRowsAndEmit(rows.map((x, j) => (j === i ? { ...x, mins: e.target.value } : x)))} /> นาที
-              {rows.length > 1 && <Button size="icon-xs" variant="ghost" aria-label="เอาช่วงนี้ออก" onClick={() => setRowsAndEmit(rows.filter((_, j) => j !== i))}><XIcon /></Button>}
-            </div>
-          ))}
-          <Button size="xs" variant="outline" onClick={() => setRows([...rows, { from: fromMinutes(toMinutes(start) + classMinutes - 30), mins: "30" }])}><PlusIcon /> เพิ่มช่วง</Button>
-          {error && <p className="text-xs text-danger">{error}</p>}
-        </div>
-      )}
-      {!error && <p className="text-xs text-muted-foreground">เรียน {fmtLen(seatTotal(seat))} · {seatTime(start, seat)}</p>}
+      <RangeTrack classMinutes={classMinutes} start={start} windows={seatWindows(seat)} onChange={emitWindows}
+        center={<>เรียน {fmtLen(seatTotal(seat))} · {seatTime(start, seat)}{note && <InfoTip text={note} />}</>} />
     </div>
   )
 }
-
-const seatFromBlocksSafe = (classMinutes: number, picked: number[]) => (picked.length ? seatFromBlocks(classMinutes, picked) : null)

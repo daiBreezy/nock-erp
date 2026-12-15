@@ -32,6 +32,7 @@ const th = {
   schedule: (t: FormType): string => (t === "test" ? "เลือกวัน-เวลาสอบ" : "เลือกวัน-เวลาทดลองเรียน"),
   // owner 2026-11-18: the admin picks the subjects from the chat — the parent only sees them and chooses a time
   subjectsFor: (t: FormType): string => (t === "test" ? "วิชาที่ต้องการเข้า Test" : "วิชาที่ต้องการเข้า Trial"),
+  courseLabel: "คอร์ส",
   clash: "ชนกับเวลาของอีกวิชา",
   sameDay: "หลายวิชาวันเดียวกันต้องเวลาเดียวกัน (1 วิชา 1 ชม. · 2 วิชาขึ้นไป 2 ชม.)",
   summaryTitle: "ตรวจสอบข้อมูล", summarySub: "ตรวจให้ถูกต้องก่อนส่งให้สถาบัน", family: "ครอบครัว",
@@ -74,6 +75,7 @@ const en: Dict = {
   subjects: "Subjects of interest", subjectsSub: "You can choose more than one",
   schedule: (t) => (t === "test" ? "Choose test date & time" : "Choose trial date & time"),
   subjectsFor: (t) => (t === "test" ? "Subjects for the test" : "Subjects for the trial"),
+  courseLabel: "Course",
   clash: "Overlaps another subject",
   sameDay: "Several subjects on the same day share one time (1 subject 1 h · 2+ subjects 2 h)",
   summaryTitle: "Review", summarySub: "Please check before sending to the school", family: "Family",
@@ -113,6 +115,7 @@ const ja: Dict = {
   subjects: "希望科目", subjectsSub: "複数選択できます",
   schedule: (t) => (t === "test" ? "テスト日時を選択" : "体験日時を選択"),
   subjectsFor: (t) => (t === "test" ? "テストを受ける科目" : "体験する科目"),
+  courseLabel: "コース",
   clash: "他の科目と時間が重なります",
   sameDay: "同じ日の複数科目は同じ時間になります（1科目1時間・2科目以上2時間）",
   summaryTitle: "確認", summarySub: "送信前に内容をご確認ください", family: "ご家族",

@@ -148,7 +148,7 @@ export async function submitForm(input: {
       const offer = check.token.offers.find((o) => o.subject === pick.chosenSubject)
       const slot = offer?.slots.find((s) => s.id === pick.chosenSlotId)
       if (!slot) return { ok: false, error: "ช่วงเวลานี้ไม่ได้อยู่ในตัวเลือกที่เสนอ" }
-      picks.push({ chosenSubject: pick.chosenSubject, chosenSlot: slot })
+      picks.push({ chosenSubject: pick.chosenSubject, ...(offer?.course ? { course: offer.course } : {}), chosenSlot: slot })
     }
     resolvedStudents.push({ ...student, picks })
   }
@@ -188,7 +188,7 @@ export async function getAll(): Promise<Store> {
   return readStore()
 }
 
-export async function reviewSubmission(id: ID, status: "approved" | "rejected", created?: { sessionId?: ID; studentId?: ID }): Promise<void> {
+export async function reviewSubmission(id: ID, status: "approved" | "rejected", created?: { sessionId?: ID; studentId?: ID; notice?: FormSubmission["notice"] }): Promise<void> {
   await mutate((store) => {
     const sub = store.submissions.find((s) => s.id === id)
     if (sub) {
@@ -196,6 +196,7 @@ export async function reviewSubmission(id: ID, status: "approved" | "rejected", 
       sub.reviewedAt = new Date().toISOString()
       if (created?.sessionId) sub.createdSessionId = created.sessionId
       if (created?.studentId) sub.createdStudentId = created.studentId
+      if (created?.notice) sub.notice = created.notice
     }
   })
 }

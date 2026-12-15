@@ -1,12 +1,15 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CheckIcon, CircleDashedIcon, InfoIcon, PencilIcon, PlusIcon, XIcon } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { TimeColumns } from "@/components/app/time-picker"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { InfoTip } from "@/components/app/info-tip"
+import { InfoIcon, PencilIcon, PlusIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { NativeSelect } from "@/components/app/native-select"
 import { Pill } from "@/components/app/badges"
-import { fmtDate, fmtDateTime, weekdayShort } from "@/domain/dates"
+import { fmtDate, fmtDateTime, weekdayLong } from "@/domain/dates"
 import { formLinkOf } from "@/domain/rules/inbox"
 import { enrollFormReadiness } from "@/domain/rules/form-hub"
 import type { CourseWish, EnrollSubmission, FormRequestMeta, FormSubmission, ID, Lead, LeadKid, Weekday } from "@/domain/types"
@@ -81,47 +84,91 @@ export function LeadParentCard({ lead, canEdit, onOpenFamily }: { lead: Lead; ca
 }
 
 /** under each interested course of a child: the days / times the parent likes and the day they start — a new invoice starts with exactly this */
-export function CourseWishEditor({ kid, courseId, disabled, onChange }: { kid: LeadKid; courseId: ID; disabled: boolean; onChange: (w: CourseWish) => void }) {
+export function CourseWishEditor({ kid, courseId, disabled, onChange, startDate = true, bare = false, part }: { kid: LeadKid; courseId: ID; disabled: boolean; onChange: (w: CourseWish) => void; /** false = only the times (the Test / Trial send card); true = also the day they start (enrolling) */ startDate?: boolean; /** Test on the send row: no label, a tonal button — the row around it says what it is */ bare?: boolean; /** the send row shows the button on its own and the chips under the course: "chips" = only the chosen times · "button" = only the pick button */ part?: "chips" | "button" }) {
   const w = kid.wishes?.[courseId]
+  // owner 2026-12-15: in the Test / Trial send card it reads top → bottom under the course: label, the times already added, then the day · time · + row
+  // (side by side it wrapped unevenly in a narrow panel)
+  if (!startDate) {
+    return (
+      <div className="space-y-1.5 text-xs">
+        {!bare && (
+          <span className="flex items-center gap-0.5 text-muted-foreground">
+            {tx("เวลาที่ผู้ปกครองสนใจ")}
+            <InfoTip title={tx("เวลาที่ผู้ปกครองสนใจ")} text={tx("วัน/เวลาที่ผู้ปกครองบอกว่าสะดวกให้ลูกมา\nใช้เลือกช่วงให้ผู้ปกครองเลือกในฟอร์ม Test / Trial\nใส่ได้หลายช่วง · ยังไม่ระบุก็ได้")} />
+          </span>
+        )}
+        <SlotEditor tonal={bare} part={part} slots={w?.slots ?? []} disabled={disabled} onChange={(slots) => onChange({ ...w, slots })} />
+      </div>
+    )
+  }
+  // owner 2026-12-15: cramped + hard to read → a label column and a value column (same x on every course), nothing pre-filled that looks chosen,
+  // "not set yet" said in words instead of a dashed icon
   return (
-    <div className="mt-1.5 space-y-1.5 text-xs">
-      <div className="flex flex-wrap items-center gap-2">
-        {w?.slots.length ? <CheckIcon className="size-3.5 shrink-0 text-primary" /> : <CircleDashedIcon className="size-3.5 shrink-0 text-muted-foreground" />}
-        <span className="text-muted-foreground">{tx("วัน/เวลาที่สะดวก")}</span>
+    <div className="mt-2.5 space-y-3 border-t pt-2.5 text-xs">
+      <div className="space-y-1.5">
+        <p className="flex items-center gap-0.5 font-medium text-muted-foreground">
+          {tx("เวลาที่ผู้ปกครองสนใจ")}
+          <InfoTip title={tx("เวลาที่ผู้ปกครองสนใจ")} text={tx("วัน/เวลาที่ผู้ปกครองบอกว่าสะดวกให้ลูกมา\nใช้เลือกช่วงให้ผู้ปกครองเลือกในฟอร์ม Test / Trial\nใส่ได้หลายช่วง · ยังไม่ระบุก็ได้")} />
+        </p>
         <SlotEditor slots={w?.slots ?? []} disabled={disabled} onChange={(slots) => onChange({ ...w, slots })} />
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {w?.startDate ? <CheckIcon className="size-3.5 shrink-0 text-primary" /> : <CircleDashedIcon className="size-3.5 shrink-0 text-muted-foreground" />}
-        <span className="text-muted-foreground">{tx("วันเริ่มเรียน")}</span>
-        <Input key={w?.startDate} className="h-8 w-40" type="date" disabled={disabled} defaultValue={w?.startDate ?? ""} aria-label={tx("วันเริ่มเรียน")}
-          onChange={(e) => { if (e.target.value !== (w?.startDate ?? "")) onChange({ slots: w?.slots ?? [], startDate: e.target.value || undefined }) }} />
-        {w?.startDate && <span className="text-muted-foreground">{fmtDate(w.startDate, { weekday: true })}</span>}
+      {startDate && <div className="space-y-1.5">
+        <p className="font-medium text-muted-foreground">{tx("วันเริ่มเรียน")}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input key={w?.startDate} className="h-8 w-40" type="date" disabled={disabled} defaultValue={w?.startDate ?? ""} aria-label={tx("วันเริ่มเรียน")}
+            onChange={(e) => { if (e.target.value !== (w?.startDate ?? "")) onChange({ slots: w?.slots ?? [], startDate: e.target.value || undefined }) }} />
+          {w?.startDate && <span className="text-muted-foreground">{fmtDate(w.startDate, { weekday: true })}</span>}
+        </div>
         <PeriodNote date={w?.startDate} className="w-full" />
-      </div>
+      </div>}
     </div>
   )
 }
 
-/** the weekly slots a parent likes for a course: chips + one weekday / time to add */
-function SlotEditor({ slots, disabled, onChange }: { slots: { weekday: Weekday; start: string }[]; disabled: boolean; onChange: (s: { weekday: Weekday; start: string }[]) => void }) {
-  const [day, setDay] = useState<Weekday>(1)
-  const [time, setTime] = useState("17:00")
-  const add = () => { if (time && !slots.some((s) => s.weekday === day && s.start === time)) onChange([...slots, { weekday: day, start: time }]) }
+/** the weekly slots a parent likes for a course: chips, then "+ เพิ่ม" that opens one weekday / time picker (nothing is pre-filled on screen) */
+function SlotEditor({ slots, disabled, onChange, tonal, part }: { tonal?: boolean; part?: "chips" | "button"; slots: { weekday: Weekday; start: string }[]; disabled: boolean; onChange: (s: { weekday: Weekday; start: string }[]) => void }) {
+  const [open, setOpen] = useState(false)
+  const [day, setDay] = useState<Weekday | null>(null)
+  const [time, setTime] = useState("")
+  // owner 2026-12-15: ONE button "เลือกช่วงเวลาที่ผู้ปกครองสะดวก" → one popup: the day on top, hours | minutes below, then add. Nothing is pre-chosen.
+  const ready = day !== null && !!time && !slots.some((s) => s.weekday === day && s.start === time)
+  const add = () => { if (ready) { onChange([...slots, { weekday: day, start: time }]); setDay(null); setTime(""); setOpen(false) } }
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      {slots.map((s) => (
-        <span key={`${s.weekday}-${s.start}`} className="inline-flex items-center gap-1 rounded-full bg-background px-2 py-0.5 text-xs ring-1 ring-foreground/10">
-          {weekdayShort(s.weekday)} {s.start}
-          {!disabled && <Button size="icon-xs" variant="ghost" type="button" className="size-4" aria-label={tx("เอาออก")} onClick={() => onChange(slots.filter((x) => x !== s))}><XIcon className="size-3" /></Button>}
-        </span>
-      ))}
-      {!disabled && (
-        <>
-          <NativeSelect className="h-8 w-20" aria-label={tx("วัน")} value={String(day)} onChange={(e) => setDay(Number(e.target.value) as Weekday)} options={[1, 2, 3, 4, 5, 6, 0].map((d) => ({ value: String(d), label: weekdayShort(d) }))} />
-          <Input className="h-8 w-24" type="time" step={900} value={time} onChange={(e) => setTime(e.target.value)} aria-label={tx("เวลา")} />
-          <Button size="icon-xs" variant="outline" type="button" aria-label={tx("เพิ่มวัน/เวลา")} onClick={add}><PlusIcon /></Button>
-        </>
+    <div className="flex flex-col items-start gap-2">
+      {part !== "button" && slots.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {slots.map((s) => (
+            <span key={`${s.weekday}-${s.start}`} className="inline-flex h-7 items-center gap-1 rounded-full bg-background pl-2.5 pr-1 text-xs ring-1 ring-foreground/10">
+              {weekdayLong(s.weekday)} {s.start}
+              {!disabled && <Button size="icon-xs" variant="ghost" type="button" className="size-5" aria-label={tx("เอาออก")} onClick={() => onChange(slots.filter((x) => x !== s))}><XIcon className="size-3" /></Button>}
+            </span>
+          ))}
+        </div>
       )}
+      {part !== "chips" && (!disabled || part === "button") && (
+        <Popover open={open && !disabled} onOpenChange={setOpen}>
+          <PopoverTrigger render={<Button variant={tonal ? "secondary" : "outline"} size="sm" type="button" disabled={disabled} />}><PlusIcon />{tx("เลือกเวลาที่สะดวก")}</PopoverTrigger>
+          <PopoverContent align={tonal ? "end" : "start"} className="w-auto gap-2 p-3">
+            {/* owner 2026-12-15: three panels side by side — day · hours · minutes */}
+            <TimeColumns value={time} onChange={setTime} before={(
+              <div>
+                <p className="px-4 pt-1.5 text-left text-2xs font-medium text-muted-foreground">{tx("วัน")}</p>
+                <div data-no-pan role="listbox" aria-label={tx("วัน")} className="w-28 p-1">
+                  {[1, 2, 3, 4, 5, 6, 0].map((d) => (
+                    <Button key={d} type="button" variant="ghost" size="inline" role="option" aria-selected={day === d} onClick={() => setDay(d as Weekday)}
+                      className={cn("h-8 w-full justify-start rounded-xl px-3 text-sm font-normal", day === d && "bg-primary font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground")}>{weekdayLong(d)}</Button>
+                  ))}
+                </div>
+              </div>
+            )} />
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs text-muted-foreground">{day !== null || time ? `${day !== null ? weekdayLong(day) : "—"} ${time || "--:--"}` : ""}</p>
+              <Button type="button" size="sm" disabled={!ready} onClick={add}>{tx("เพิ่ม")}</Button>
+            </div>
+          </PopoverContent>
+        </Popover>
+      )}
+      {part !== "button" && !slots.length && disabled && <p className="text-muted-foreground">{tx("ยังไม่ระบุ")}</p>}
     </div>
   )
 }

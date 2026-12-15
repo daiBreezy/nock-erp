@@ -11,7 +11,7 @@ import { usePublishParentViews, useSyncRichMenus } from "@/lib/parent-app"
 import { usePublishDriverTrips } from "@/lib/driver"
 import { useLineLinkSync } from "@/lib/line-links"
 import { Fragment, useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
-import { ArrowLeftRightIcon, BellIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, ChevronsUpDownIcon, GlobeIcon, LockIcon, MapPinIcon, MenuIcon, PanelLeftIcon, SearchIcon, SunIcon } from "lucide-react"
+import { ArrowLeftRightIcon, BellIcon, CheckIcon, ChevronDownIcon, ChevronsUpDownIcon, GlobeIcon, LockIcon, MapPinIcon, PanelLeftIcon, SearchIcon, SunIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { branchShort, englishNameOf, nm, tx, UI_LANGS, useT, useUiLang } from "@/lib/i18n"
@@ -20,7 +20,6 @@ import {
   SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarProvider, useSidebar,
 } from "@/components/ui/sidebar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { navBadges } from "@/domain/rules/badges"
 import { branchHasBus } from "@/domain/rules/settings"
@@ -43,8 +42,7 @@ import { NockWidget } from "@/components/nock/nock-widget"
 import { NotiToaster } from "@/components/app/noti"
 import { ExitAlert, NoteAlert, ParentRequestWatcher } from "@/components/app/exit-alert"
 import { setNameResolver, startScreenTranslation } from "@/lib/screen-translate"
-import { ThemeTuner } from "./theme-tuner"
-import { ThemeChip } from "./theme-settings"
+import { ThemeChip, useThemePrefs } from "./theme-settings"
 import { FocusHighlight } from "./focus-banner"
 import { NotificationPeek } from "./notification-peek"
 import { peekClose, peekEnter, peekLeave } from "./noti-peek-state"
@@ -111,9 +109,9 @@ function Shell({ children }: { children: ReactNode }) {
   const me = useStore((s) => s.me())
   const branch = useBranch()
   // owner 2026-10-15: off for everyone (Settings › System) or for this branch (Settings › branch)
+  const [themePrefs] = useThemePrefs()
   const nockOn = useStore((s) => s.system.aiHelper !== false) && branch.aiHelper !== false
   const current = navFor(pathname)
-  const currentGroup = current && NAV.find((g) => g.items.includes(current))?.group
   const allowed = !current || canAny(me, current.perm)
   const now = useNow(30_000)
   // owner 2026-11-26: a class that has ended → everyone nobody marked is present (no "save attendance" step)
@@ -148,6 +146,7 @@ function Shell({ children }: { children: ReactNode }) {
             <img src="/brand/learno-icon-dark.png" alt="Learno" className="hidden size-8 dark:group-data-[collapsible=icon]:block" />
             {/* eslint-enable @next/next/no-img-element */}
           </Link>
+          <SidebarToggle />
           <SmartSearch />
           <NotificationCard />
         </SidebarHeader>
@@ -184,37 +183,20 @@ function Shell({ children }: { children: ReactNode }) {
           })}
         </SidebarContent>
         <SidebarFooter className="gap-2">
-          <DemoPanel />
+          {/* owner 2026-12-15: language + theme (what the top bar used to hold) sit inside โหมดสาธิต — the sidebar stays quiet */}
+          <DemoPanel extra={<><LanguageChip /><ThemeChip /></>} />
+          <CurrentPeriodChip />
           <UserCard />
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="min-w-0">
-        {/* owner 2026-10-16: no background — the page (and a tuned theme's gradient) shows through; blur keeps it readable */}
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b px-3 backdrop-blur-md sm:px-4 bg-background/95">
-          <HeaderMenuButton />
-          <Separator orientation="vertical" className="mx-1 h-5" />
-          {/* breadcrumb only — the page's own header carries the big title (owner 2026-10-09) ·
-              mobile: just the page title (no group prefix) so the bar stays uncluttered */}
-          <nav aria-label="breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
-            {currentGroup && <span className="hidden truncate text-muted-foreground lg:inline">{t(currentGroup)}</span>}
-            {currentGroup && <ChevronRightIcon className="hidden size-3.5 shrink-0 text-muted-foreground lg:inline" />}
-            <span className="truncate font-medium">{current ? t(current.label) : "NockERP"}</span>
-          </nav>
-          <div className="ml-auto flex items-center gap-2">
-            <CurrentPeriodChip />
-            {/* branch + its switcher live in the drawer's user card on phones — here only from md up */}
-            <span className="hidden items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary lg:flex"><MapPinIcon className="size-3.5" />{branchShort(branch)}</span>
-            <LanguageChip />
-            {/* Design System › ThemeSettings: this person's mode · density · size · colour · tint */}
-            <ThemeChip />
-          </div>
-        </header>
+        {/* owner 2026-12-15: no top bar — the sidebar carries the toggle, language, theme, period and branch; on a phone each page header starts with ☰ (MenuButton) */}
         {/* keyed on the language: switching it re-renders every page so all t() calls pick it up */}
         {/* owner 2026-10-15: Inbox runs edge to edge — no padding around it */}
         <main key={lang} className={cn("min-w-0 flex-1", pathname !== "/inbox" && "p-3 sm:p-6")}>{allowed ? <><FocusHighlight />{children}</> : <NoAccess />}</main>
         {/* owner 2026-10-13: Nock, the helper — on every page, for everyone */}
         {/* owner 2026-10-15: Settings › ระบบ › AI (Nock) can turn it off for everyone */}
-        {nockOn && <NockWidget />}
+        {nockOn && themePrefs.showNock && <NockWidget />}
         {/* owner 2026-10-15: Noti — notification popups top-right, on the Toast design */}
         <NotiToaster />
         <NotificationPeek />
@@ -224,20 +206,19 @@ function Shell({ children }: { children: ReactNode }) {
         <NoteAlert />
         <ParentRequestWatcher />
         <ScreenTranslator />
-        <ThemeTuner />
       </SidebarInset>
     </SidebarProvider>
   )
 }
 
-/** The header's menu button: a hamburger on phones (opens the drawer), the panel-toggle on desktop. */
-function HeaderMenuButton() {
+/** desktop: collapse / expand the sidebar (⌘B too). Sits at the top-right of the logo row; when the sidebar is collapsed it moves under the logo icon. Phones use the ☰ in each page header. */
+function SidebarToggle() {
   const { toggleSidebar } = useSidebar()
   const t = useT()
   return (
-    <Button variant="ghost" size="icon-sm" onClick={toggleSidebar} aria-label={t("เมนู")} data-sidebar="trigger">
-      <MenuIcon className="lg:hidden" />
-      <PanelLeftIcon className="hidden lg:block" />
+    <Button variant="ghost" size="icon-sm" type="button" onClick={toggleSidebar} aria-label={t("เมนู")} data-sidebar="trigger"
+      className="absolute top-3.5 right-2 hidden lg:inline-flex group-data-[collapsible=icon]:static group-data-[collapsible=icon]:mx-auto">
+      <PanelLeftIcon />
     </Button>
   )
 }
@@ -403,7 +384,7 @@ function CurrentPeriodChip() {
   if (!p) return null
   return (
     <Link href={`/settings/branches/${branch.id}`} title={`${nm(p.name)}: ${fmtDate(p.from)} – ${fmtDate(p.to, { year: true })} · ${periodHours(p)}`}
-      className="hidden items-center gap-1 rounded-full bg-warning-soft/60 px-2.5 py-1 text-xs font-medium text-warning-ink ring-1 ring-warning/30 lg:flex">
+      className="flex items-center gap-1 rounded-full bg-warning-soft/60 px-2.5 py-1 text-xs font-medium text-warning-ink ring-1 ring-warning/30 group-data-[collapsible=icon]:hidden">
       <SunIcon className="size-3.5 text-warning" /> {t("ช่วง")} {nm(p.name)} · {t("ถึง")} {fmtDate(p.to)}
     </Link>
   )
@@ -431,7 +412,7 @@ function LanguageChip() {
       <DropdownMenuTrigger render={<Button variant="outline" size="inline" type="button" aria-label={t("ภาษา")} className="flex items-center gap-1 rounded-full border bg-background px-2.5 py-1 text-xs font-medium hover:bg-muted" />}>
         <GlobeIcon className="size-3.5 text-muted-foreground" />{cur.short}<ChevronDownIcon className="size-3 text-muted-foreground" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-40">
+      <DropdownMenuContent side="top" align="start" className="w-40">
         <DropdownMenuGroup>
           <DropdownMenuLabel>{t("ภาษา")}</DropdownMenuLabel>
           {UI_LANGS.map((l) => (

@@ -14,6 +14,7 @@ import { entitlementRounds } from "@/domain/rules/summaries"
 import { packageCovers } from "@/domain/rules/attendance"
 import { SYSTEM_FORMS } from "@/domain/rules/form-builder"
 import { buildExamDemo } from "./exam-demo"
+import type { MessageLogEntry } from "@/domain/rules/suggestions"
 import type { CustomFormResponse, ExamResult, FormDef, SystemLogEntry } from "@/domain/types"
 import type {
   CalendarNote,
@@ -49,6 +50,8 @@ export interface DB {
   notifications: AppNotification[]
   /** owner 2026-11-24: system-level audit trail (Bank Account created / edited / deleted …) — the Log page is not built yet */
   systemLogs: SystemLogEntry[]
+  /** owner 2026-12-15: parent messages staff sent from a suggestion chip — stops the same message going out twice (domain/rules/suggestions.ts) */
+  messageLog: MessageLogEntry[]
   sessionCredits: SessionCredit[]
   /** owner 2026-11-25: `${periodId}|${familyId}` → when the Special Period message went to that family */
   periodSent: Record<string, string>
@@ -853,7 +856,7 @@ export function buildSeed(now = new Date()): DB {
   const bankAccounts = defaultBankAccounts(branches)
   system.bankAccounts = bankAccounts
   const withBank = applyBankAccounts(branches, bankAccounts).branches
-  return { branches: withBank, staff: withStaffPhotos(staff), holidays, courses: withCourseThumbs(courses), classes, sessions, attendance, summaries, courseSummaries, nockQuestions, devTickets, families, students: withKidPhotos(students), entitlements, leaves, examResults: buildExamDemo({ branches: withBank, students }, now), invoices: withBankSnapshots({ invoices: withDemoSlips({ invoices }).invoices, branches: withBank }).invoices, busAddOns, creditNotes: [] as CreditNote[], lessonBooks, lessonTopics, leads, conversations, messages, notifications: [], systemLogs: [] as SystemLogEntry[], sessionCredits: [] as SessionCredit[], periodSent: {} as Record<string, string>, taxSent: {} as Record<string, { at: string; by: string }>, system, notes, calendarNotes, busTrips: [] as BusTrip[], logs, assessments, surveyCampaigns, surveyResponses, formDefs, formResponses }
+  return { branches: withBank, staff: withStaffPhotos(staff), holidays, courses: withCourseThumbs(courses), classes, sessions, attendance, summaries, courseSummaries, nockQuestions, devTickets, families, students: withKidPhotos(students), entitlements, leaves, examResults: buildExamDemo({ branches: withBank, students }, now), invoices: withBankSnapshots({ invoices: withDemoSlips({ invoices }).invoices, branches: withBank }).invoices, busAddOns, creditNotes: [] as CreditNote[], lessonBooks, lessonTopics, leads, conversations, messages, notifications: [], systemLogs: [] as SystemLogEntry[], messageLog: [] as MessageLogEntry[], sessionCredits: [] as SessionCredit[], periodSent: {} as Record<string, string>, taxSent: {} as Record<string, { at: string; by: string }>, system, notes, calendarNotes, busTrips: [] as BusTrip[], logs, assessments, surveyCampaigns, surveyResponses, formDefs, formResponses }
 }
 
 /**
@@ -1314,6 +1317,35 @@ function buildSurveys(db: { today: string; branches: Branch[]; families: Family[
 }
 
 /** owner 2026-12-08: three Thonglor students have no gender said (เจได · ปุณ of the ศรีใหญ่ family · โอบอุ้ม of the บุญใหญ่ family) so the purple, hair-less face and the violet icon show up. Nothing else changes. */
+/** owner 2026-12-15: every case the Inbox suggestion chip knows, in one chat (สุขใจ Family — the one who asked "how many sessions left?"):
+ *  ใบเตย 4-session pack ends in 5 days (renewal, "sent" 5 days ago → can be sent again) · ภูผา pack down to 2 sessions (renewal, not sent) ·
+ *  a new child ข้าวหอม with her first class tomorrow (not sent) · a branch holiday in 2 days over ใบเตย's class (already sent today → once only).
+ *  Saved data kept; ids are fixed so it never adds twice. */
+export function withSuggestDemo<S extends { conversations: { id: string; familyId?: string | null }[]; students: Student[]; entitlements: Entitlement[]; sessions: Session[]; holidays: Holiday[]; messageLog?: MessageLogEntry[] }>(s: S, now = new Date()): S {
+  const fam = s.conversations.find((c) => c.id === "cv_1")?.familyId
+  const bay = fam ? s.students.find((k) => k.familyId === fam && k.nickname === "ใบเตย") : undefined
+  const phu = fam ? s.students.find((k) => k.familyId === fam && k.nickname === "ภูผา") : undefined
+  if (!bay || !phu) return s
+  const today = toDateStr(now)
+  const bayPack = s.entitlements.find((e) => e.studentId === bay.id && e.kind === "subscription" && e.sessionsTotal === 4)
+  const phuPack = s.entitlements.find((e) => e.studentId === phu.id && e.kind === "sessions" && e.sessionsTotal === 6)
+  const entitlements = s.entitlements.map((e) => (e.id === bayPack?.id ? { ...e, to: addDays(today, 5) } : e.id === phuPack?.id ? { ...e, sessionsTotal: 4 } : e))
+  if (s.students.some((k) => k.id === "stu_sg_new")) return { ...s, entitlements }
+  const phuSession = s.sessions.find((x) => x.studentIds.includes(phu.id))
+  const baySession = s.sessions.find((x) => x.studentIds.includes(bay.id))
+  const kid: Student = { ...phu, id: "stu_sg_new", name: "ด.ญ. ข้าวหอม สุขใจ", nickname: "ข้าวหอม", nameEn: undefined, nicknameEn: undefined, gender: "female" }
+  const sessions = [...s.sessions]
+  if (phuSession) sessions.push({ ...phuSession, id: "ses_sg_first", classId: null, date: addDays(today, 1), studentIds: [kid.id], cancelled: false, trial: false })
+  if (baySession) sessions.push({ ...baySession, id: "ses_sg_holiday", classId: null, date: addDays(today, 2), studentIds: [bay.id], cancelled: false, trial: false })
+  const holiday: Holiday = { id: "hol_sg", branchId: bay.branchId, date: addDays(today, 2), name: "วันหยุดพิเศษของสาขา", category: "branch" }
+  const at = (days: number, hm: string) => `${addDays(today, days)}T${hm}:00.000Z`
+  const log: MessageLogEntry[] = [
+    ...(bayPack ? [{ id: "mlg_sg_1", conversationId: "cv_1", key: `renewal:${bay.id}:${bayPack.id}`, kind: "renewal" as const, text: "แจ้งคอร์สใกล้หมด (ส่งไปแล้วเมื่อ 5 วันก่อน)", at: at(-5, "03:10"), by: "u_ploy" }] : []),
+    { id: "mlg_sg_2", conversationId: "cv_1", key: "holiday:-:hol_sg", kind: "holiday", text: "แจ้งวันหยุดพิเศษของสาขา", at: at(0, "01:30"), by: "u_ton" },
+  ]
+  return { ...s, entitlements, students: [...s.students, kid], sessions, holidays: [...s.holidays, holiday], messageLog: [...(s.messageLog ?? []), ...log] }
+}
+
 export function withNotSaidDemo<S extends { students: Student[]; families: Family[] }>(s: S): S {
   const familyName = new Map(s.families.map((f) => [f.id, f.name]))
   return { ...s, students: s.students.map((k) => {

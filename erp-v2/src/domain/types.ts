@@ -1391,6 +1391,8 @@ export interface LeadKid {
   subjects: string[]
   courseIds: ID[]
   note: string
+  /** owner 2026-12-15: notes about this child are a LOG — add one whenever something new is said (who · when · text); `note` above is the older single note, shown first */
+  notes?: { id: string; at: string; by: ID; text: string }[]
   /** owner 2026-11-20: the Student made / matched for this child — so an invoice made for them starts with their interested courses */
   studentId?: ID
   /** owner 2026-11-23: schools the family hopes to enter (up to 3, best first) */
@@ -1865,6 +1867,8 @@ export interface FormOfferSlot {
 
 export interface FormSubjectOffer {
   subject: string
+  /** owner 2026-12-15: the course the admin picked for this subject when sending the form — the Liclass booking text names it */
+  course?: string
   slots: FormOfferSlot[]
 }
 
@@ -1960,6 +1964,8 @@ export interface FormStudentExtras {
  *  the parent picked for that child, replacing the old one-row-per-pick shape. */
 export interface FormPick {
   chosenSubject: string
+  /** the course the admin offered for this subject (copied from the token's offer) */
+  course?: string
   /** denormalized snapshot — self-contained even if the token's offers later change */
   chosenSlot: FormOfferSlot
 }
@@ -2020,6 +2026,8 @@ export interface FormSubmission {
   reviewedAt?: string
   createdSessionId?: ID | null
   createdStudentId?: ID | null
+  /** owner 2026-12-15: the confirmation / rejection text the admin reviewed and sent with the decision — who, when, and whether LINE took it */
+  notice?: { text: string; sentBy: string; sentAt: string; delivered: boolean }
 }
 
 /** Result of any action — every action returns one so the UI can always show feedback. */

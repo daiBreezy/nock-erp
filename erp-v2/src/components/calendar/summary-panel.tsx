@@ -5,7 +5,8 @@
 import { Segmented } from "@/components/app/page-layout"
 import { useMemo, useState } from "react"
 import { AlertTriangleIcon, CheckCircle2Icon, ChevronDownIcon, InfoIcon, OctagonAlertIcon } from "lucide-react"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { EntityPanel } from "@/components/app/form-shell"
+import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { subjectColor } from "@/components/app/subject-color"
 import { dayShort, endTime, fmtDate } from "@/domain/dates"
 import { calendarSummary, groupSummaryRows, type SummaryIssue } from "@/domain/rules/calendar-summary"
@@ -53,8 +54,9 @@ export function SummaryPanel({ open, onClose, title, sessions, conflicts, now, o
   const amber = sum?.issues.filter((i) => i.level === "amber").reduce((n, i) => n + i.sessionIds.length, 0) ?? 0
 
   return (
-    <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="w-full overflow-y-auto data-[side=right]:sm:max-w-xl">
+    // owner 2026-12-15: a bottom sheet on phones / tablet-portrait (EntityPanel)
+    <EntityPanel open={open} onClose={onClose}>
+      <div className="min-h-0 flex-1 overflow-y-auto">
         <SheetHeader className="border-b pb-3">
           <SheetTitle className="text-lg">Summary</SheetTitle>
           <SheetDescription>{title} · {nm(branch.name)}</SheetDescription>
@@ -134,8 +136,8 @@ export function SummaryPanel({ open, onClose, title, sessions, conflicts, now, o
             </section>
           </div>
         )}
-      </SheetContent>
-    </Sheet>
+      </div>
+    </EntityPanel>
   )
 }
 

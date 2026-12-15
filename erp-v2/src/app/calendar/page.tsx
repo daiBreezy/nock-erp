@@ -114,8 +114,8 @@ function CalendarView() {
       const el = document.getElementById(`day-${today}`)
       if (!el) return
       if (!first && Math.abs(window.scrollY - target) > 4) return
-      // where the strip will sit once stuck: under the app bar (h-14 = 56px) + its own height (not where it is before the first scroll)
-      const pinned = 56 + (document.getElementById("calendar-pinned")?.offsetHeight ?? 160)
+      // where the strip will sit once stuck: at the very top (no app bar since 2026-12-15) + its own height (not where it is before the first scroll)
+      const pinned = (document.getElementById("calendar-pinned")?.offsetHeight ?? 160)
       target = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - pinned - 8))
       window.scrollTo({ top: target })
     }
@@ -226,9 +226,9 @@ function CalendarView() {
 
   return (
     <Page className="max-w-none">
-      {/* owner 2026-11-13: only the calendar content scrolls — header + controls stay pinned under the app bar (h-14).
+      {/* owner 2026-11-13: only the calendar content scrolls — header + controls stay pinned at the top of the screen.
           The negative margins / padding stretch the pinned strip over the page padding so nothing shows through. */}
-      <div id="calendar-pinned" className="z-[15] -mx-3 -mt-3 space-y-4 bg-background px-3 pt-3 pb-1 sm:sticky sm:top-14 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
+      <div id="calendar-pinned" className="z-[15] -mx-3 -mt-3 space-y-4 bg-background px-3 pt-3 pb-1 sm:sticky sm:top-0 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
       {/* owner 2026-10-09: same structure as every page — header (name · what's in view · CTA), then one toolbar */}
       <PageHeader title="ปฏิทิน"
         description={<span className="flex flex-wrap items-center gap-1.5">

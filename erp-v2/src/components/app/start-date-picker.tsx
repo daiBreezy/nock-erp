@@ -23,10 +23,11 @@ const LOCALES = { th, en: enUS, ja } as const
  * light orange (pickable, but they need a reason — a retroactive invoice), company holidays have their own colour and
  * name themselves on hover. `closed` = the holidays that close THIS branch's brand (domain closesBranch).
  */
-export function StartDatePicker({ value, onChange, today, closed, periods, className }: {
+export function StartDatePicker({ value, onChange, today, closed, periods, className, centered }: {
   /** "" = nothing chosen yet (the field says so; the calendar opens on today) */ value: DateStr | ""; onChange: (d: DateStr) => void; today: DateStr; closed: Pick<Holiday, "date" | "name">[]
   /** owner 2026-11-25: the branch's Special Periods (Active or not) — their days are teal with the period's name on hover; picking one is allowed with a notice */
   periods?: SpecialPeriod[]; className?: string
+  /** the date alone in the middle of the field (the caller puts ‹ › arrows at its sides) */ centered?: boolean
 }) {
   const lang = useUiLang((s) => s.lang)
   const isMobile = useIsMobile()
@@ -93,9 +94,8 @@ export function StartDatePicker({ value, onChange, today, closed, periods, class
     </div>
   )
   const trigger = cn("flex h-9 w-full items-center gap-2 rounded-3xl border px-3 text-sm tabular-nums",
-    // eslint-disable-next-line no-restricted-syntax -- ds-exception: same orange as the gone days
-    holidayName ? "border-warning/40 bg-warning-soft/60 text-warning-ink" : past ? "border-orange-300 bg-orange-50 text-orange-900" : "bg-card hover:bg-muted", className)
-  const label = <><CalendarIcon className="size-4 shrink-0" /><span className={cn("truncate", !value && "text-muted-foreground")}>{value ? fmtDate(value, { weekday: true, year: true }) : tx("เลือกวันที่")}</span>{past && <span className="ml-auto shrink-0 text-xs">{tx("ย้อนหลัง")}</span>}</>
+    holidayName ? "border-warning/40 bg-warning-soft/60 text-warning-ink" : "border-transparent bg-input/50 hover:bg-input/70", className)
+  const label = centered ? <span className={cn("flex-1 truncate text-center", !value && "text-muted-foreground")}>{value ? fmtDate(value, { weekday: true, year: true }) : tx("เลือกวันที่")}</span> : <><CalendarIcon className="size-4 shrink-0" /><span className={cn("truncate", !value && "text-muted-foreground")}>{value ? fmtDate(value, { weekday: true, year: true }) : tx("เลือกวันที่")}</span>{past && <span className="ml-auto shrink-0 text-xs">{tx("ย้อนหลัง")}</span>}</>
 
   if (isMobile) {
     return (

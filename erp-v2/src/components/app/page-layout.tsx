@@ -8,8 +8,9 @@
 // Same width and spacing everywhere; Calendar and Inbox stay full-screen work areas.
 import { Children, Fragment, isValidElement, type ReactNode } from "react"
 import { KpiGroup } from "@/components/app/kpi"
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, SearchIcon } from "lucide-react"
+import { MenuIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, MinusIcon, PlusIcon, SearchIcon } from "lucide-react"
 import Link from "next/link"
+import { useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { DateRangePicker } from "@/components/app/date-range-picker"
@@ -22,11 +23,18 @@ export function Page({ children, className }: { children: React.ReactNode; class
   return <div className={cn("mx-auto max-w-7xl space-y-4", className)}>{children}</div>
 }
 
+/** owner 2026-12-15: the app has no top bar — on a phone each page's own header starts with this ☰ (opens the menu drawer); from lg up the sidebar has its own toggle */
+export function MenuButton({ className }: { className?: string }) {
+  const { toggleSidebar } = useSidebar()
+  return <Button variant="ghost" size="icon-sm" type="button" aria-label="เมนู" onClick={toggleSidebar} className={cn("-ml-1.5 shrink-0 lg:hidden", className)}><MenuIcon /></Button>
+}
+
 export function PageHeader({ title, description, actions, back }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode
   /** owner 2026-12-08: a detail page's way back — an icon button at the start of the header row (label = hover) */
   back?: { href: string; label: string } }) {
   return (
     <div className="flex flex-wrap items-end gap-3">
+      <MenuButton className="self-center" />
       {back && <Button size="icon" variant="outline" className="shrink-0 self-center rounded-full" aria-label={back.label} title={back.label} nativeButton={false} render={<Link href={back.href} />}><ChevronLeftIcon /></Button>}
       <div className="min-w-0">
         <h1 className="text-xl font-semibold">{title}</h1>
@@ -167,7 +175,10 @@ export function Toolbar({ children, end }: { children: React.ReactNode; end?: Re
  * and Calendar. Off the current period a Tonal "วันนี้" button appears (owner 2026-11-12) — in a slot that is ALWAYS reserved
  * (hidden, not removed) on the side away from the pinned edge (`todaySide`), so the stepper never shifts. The date text keeps its colour.
  */
-export function RangeStepper({ label, current = true, onPrev, onNext, onToday, pick, todaySide = "right" }: { label: React.ReactNode; current?: boolean; /** which side the "วันนี้" slot sits on — the side AWAY from the edge the group is pinned to, so it never pushes the arrows (a right-aligned header → "left") */ todaySide?: "left" | "right"; onPrev: () => void; onNext: () => void; onToday?: () => void
+export function RangeStepper({ label, current = true, onPrev, onNext, onToday, pick, todaySide = "right", full, field, plusMinus, prevDisabled }: { label: React.ReactNode; current?: boolean; /** which side the "วันนี้" slot sits on — the side AWAY from the edge the group is pinned to, so it never pushes the arrows (a right-aligned header → "left") */ todaySide?: "left" | "right"; onPrev: () => void; onNext: () => void; onToday?: () => void
+  /** fill the row (a form field): the stepper stretches and the label takes the middle */ full?: boolean
+  /** − / + instead of ‹ › (a number stepper: months, packs) */ plusMinus?: boolean; prevDisabled?: boolean
+  /** a ready-made control for the middle (the form's single-date picker) instead of the label text */ field?: React.ReactNode
   /** click the date text to choose any range in a calendar popup (replaces the old "กำหนดเอง" button) */
   pick?: { from: DateStr; to: DateStr; onPick: (r: { from: DateStr; to: DateStr }) => void; /** one tap on any day picks its whole week (the parent app) */ week?: boolean } }) {
   // fixed-width slot, kept even when the button is hidden → no layout shift when it appears
@@ -177,14 +188,14 @@ export function RangeStepper({ label, current = true, onPrev, onNext, onToday, p
     </div>
   ) : null
   return (
-    <div className="flex items-center gap-2">
+    <div className={cn("flex items-center gap-2", full && "w-full")}>
       {todaySide === "left" && slot}
-      <div className="inline-flex h-9 items-center rounded-full border bg-background">
-        <button type="button" aria-label="ก่อนหน้า" onClick={onPrev} className="grid h-full w-9 place-items-center rounded-l-full hover:bg-muted"><ChevronLeftIcon className="size-4" /></button>
-        {pick
+      <div className={cn("inline-flex h-9 items-center rounded-full border bg-background", full && "w-full")}>
+        <button type="button" aria-label={plusMinus ? "ลด" : "ก่อนหน้า"} onClick={onPrev} disabled={prevDisabled} className="grid h-full w-9 place-items-center rounded-l-full hover:bg-muted disabled:pointer-events-none disabled:opacity-40">{plusMinus ? <MinusIcon className="size-4" /> : <ChevronLeftIcon className="size-4" />}</button>
+        {field ? <div className="min-w-0 flex-1">{field}</div> : pick
           ? <DateRangePicker labelOnly={label} week={pick.week} from={pick.from} to={pick.to} onChange={pick.onPick} />
           : <span className="min-w-36 px-1 text-center text-sm font-medium whitespace-nowrap tabular-nums">{label}</span>}
-        <button type="button" aria-label="ถัดไป" onClick={onNext} className="grid h-full w-9 place-items-center rounded-r-full hover:bg-muted"><ChevronRightIcon className="size-4" /></button>
+        <button type="button" aria-label={plusMinus ? "เพิ่ม" : "ถัดไป"} onClick={onNext} className="grid h-full w-9 place-items-center rounded-r-full hover:bg-muted">{plusMinus ? <PlusIcon className="size-4" /> : <ChevronRightIcon className="size-4" />}</button>
       </div>
       {todaySide === "right" && slot}
     </div>

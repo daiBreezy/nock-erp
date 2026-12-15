@@ -2,20 +2,19 @@
 
 import { tx, nm } from "@/lib/i18n"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
-import { PanelForm } from "@/components/app/form-shell"
+import { EntityPanel, PanelForm } from "@/components/app/form-shell"
 import { CoursePicker } from "@/components/billing/course-picker"
 import { LeadDialog } from "./lead-dialog"
-import Link from "next/link"
 import { ContactJump } from "@/components/app/contact-jump"
 import { useEffect, useState } from "react"
 import { SchoolPicker } from "@/components/app/school-picker"
-import { BookOpenIcon, CheckCircle2Icon, CircleDotIcon, CircleIcon, CalendarPlusIcon, ChevronDownIcon, ClipboardListIcon, PlusIcon, TargetIcon, XIcon, ArchiveIcon, CalendarIcon, GraduationCapIcon, MessageCircleIcon, PhoneIcon, ReceiptIcon, RotateCcwIcon, SendIcon, StickyNoteIcon, UserCheckIcon, UsersRoundIcon, PencilIcon, UserPlusIcon, UsersIcon } from "lucide-react"
+import { BookOpenIcon, CheckCircle2Icon, CircleDotIcon, CircleIcon, CalendarPlusIcon, ChevronDownIcon, ClipboardListIcon, PlusIcon, TargetIcon, XIcon, ArchiveIcon, GraduationCapIcon, MessageCircleIcon, PhoneIcon, ReceiptIcon, RotateCcwIcon, SendIcon, StickyNoteIcon, UserCheckIcon, UsersRoundIcon, PencilIcon, UserPlusIcon, UsersIcon } from "lucide-react"
 import { AssessmentNote } from "@/components/app/assessment-note"
 import { Pill } from "@/components/app/badges"
 import { LeadChildDialog } from "@/components/crm/lead-child-dialog"
 import { PanelFooter, PanelMore } from "@/components/app/form-shell"
 import { Tabs } from "@/components/app/page-layout"
-import { CourseWishEditor, LeadParentCard, ReturnsHint, SentForms, useSentForms } from "./lead-form-block"
+import { CourseWishEditor, LeadParentCard, SentForms, useSentForms } from "./lead-form-block"
 import { decideSend, FORM_LABEL } from "@/domain/rules/form-send"
 import { revokeFormLink } from "@/lib/forms"
 import { ReasonChipsDialog, type ReasonPick } from "@/components/app/reason-chips-dialog"
@@ -38,7 +37,7 @@ import { SubmissionReviewCard } from "@/components/inbox/submission-review-card"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { CHANNEL_LABEL, followUpState, REACHED, RESULT_LABEL } from "@/domain/rules/loss"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { SheetClose, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
 import { weekdayShort, fmtDate, fmtDateTime, toDateStr } from "@/domain/dates"
 import { InvoiceRows, INV_STATUS } from "@/components/billing/invoice-rows"
@@ -46,7 +45,7 @@ import { startFamilySet } from "@/lib/family-set"
 import { flatFromKids, interestCourseIdsFor, leadKids, BOARD_GROUPS, daysAgoLabel, groupOf, LEAD_SOURCE_LABEL, scheduleInfo, STAGE_FOR_GROUP, stageGroupLabel } from "@/domain/rules/crm"
 import { can, canEditLead } from "@/domain/rules/permissions"
 import { catalogInterests } from "@/domain/rules/catalog"
-import type { Assessment, FormSubmission, FormType, ID, Lead, LeadKid, LeadStage, TargetSchool } from "@/domain/types"
+import type { CourseWish, Assessment, FormSubmission, FormType, ID, Lead, LeadKid, TargetSchool } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
@@ -55,15 +54,6 @@ import { InfoTip } from "@/components/app/info-tip"
 import { leadClosing, type ClosingLink, type ClosingState } from "@/domain/rules/lead-closing"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { SpanTip } from "@/components/app/span-tip"
-
-/** Stages that now move by themselves (E2E 2026-09-28) — the sheet says what will move them instead of a button. */
-const AUTO_HINT: Partial<Record<LeadStage, string>> = {
-  test_scheduled: "เช็คชื่อ “มา” ในคาบสอบ → เป็น “สอบแล้ว” เอง",
-  tested: "ส่งฟอร์มทดลองเรียนด้านล่าง",
-  trial_scheduled: "เช็คชื่อ “มา” ในคาบทดลอง → เป็น “ทดลองเรียนแล้ว” เอง",
-  trialed: "ผู้ปกครองเลือกวันเริ่มเรียนแล้ว → ออกใบแจ้งหนี้ · ส่งแล้วเป็น “รอชำระเงิน” เอง",
-  payment_pending: "ยืนยันยอดเงินครบ → เป็นนักเรียน (“ลงทะเบียนแล้ว”) เอง พร้อมส่งใบเสร็จทาง LINE",
-}
 
 /**
  * Every side panel in the app follows the same 3-part shell: SheetHeader (pinned) → scrolling body →
@@ -77,16 +67,17 @@ export function LeadSheet({ leadId: target, onClose }: { leadId: ID | "new" | nu
   const id = target === "new" ? createdId : target
   const lead = useStore((s) => (id ? s.leads.find((x) => x.id === id) : undefined))
   return (
-    <Sheet open={target !== null} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="flex h-full w-full flex-col gap-0 overflow-hidden p-0 data-[side=right]:sm:max-w-lg">
+    // owner 2026-12-15: on a phone / tablet-portrait every panel is a bottom sheet (EntityPanel decides), not a full-screen right panel
+    <EntityPanel open={target !== null} onClose={onClose} hideClose={!editing && !!id} className="data-[side=right]:sm:max-w-lg">
+      <>
         {editing ? (
           <PanelForm>
             <LeadDialog key={lead?.id ?? "new"} lead={lead} onClose={() => (lead ? setEditing(false) : onClose())}
               onSaved={(l) => { if (target === "new") setCreatedId(l.id); setEditing(false) }} />
           </PanelForm>
         ) : id && <Body id={id} onEdit={() => setEditing(true)} />}
-      </SheetContent>
-    </Sheet>
+      </>
+    </EntityPanel>
   )
 }
 
@@ -169,7 +160,6 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
   const mySubmissions = (submissions ?? []).filter((s) => s.leadId === lead.id || s.primaryLeadId === lead.id).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))
   const groupSubIds = new Set(mySubmissions.map((s) => s.id))
   const myAssessments = assessments.filter((a) => a.leadId === lead.id || (!!a.submissionId && groupSubIds.has(a.submissionId))).sort((a, b) => a.date.localeCompare(b.date))
-  const latestAssessment = myAssessments.at(-1)
 
   // once a lead has a real Student record (trial or fully converted), its family — parents, siblings — is
   // the fuller, live contact record; show it here too so this panel never falls behind what Inbox knows
@@ -196,6 +186,9 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
   const conversation = conversations.find((c) => c.leadId === lead.id)
   // each child with their own name · grade · interests · note — the children already on the parent's forms / the family file are folded in by name
   const kids = leadKids(lead, children.map((c) => ({ name: c.key, grade: c.grade, alias: c.name !== c.key ? c.name : undefined })))
+  // owner 2026-12-15: the invoice starts with the courses staff marked for the child AND the ones the parent tapped in the Catalog (those wait un-assigned while the lead has
+  // one child — with several children we cannot know whose they are, so they are not guessed)
+  const catalogCourseIds = kids.length === 1 ? interests.map((i) => i.courseId).filter((x): x is ID => !!x) : []
 
   // owner 2026-11-30: who got what + the one next button — read by the footer menu AND the closing step, so they never disagree
   const allInvoices = useStore((st) => st.invoices)
@@ -242,9 +235,9 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
     : { label: "แก้ไข", icon: PencilIcon, onClick: onEdit }) : false
   return (
     <>
-      <SheetHeader className="gap-3 border-b pb-0">
+      <SheetHeader className="gap-3 border-b p-4 pb-0">
         {/* owner 2026-11-20: same header as the Inbox chat — avatar · name · ONE quiet grey line (type · channel · age); the two dropdowns sit under it, side by side */}
-        <div className="flex items-center gap-3 pr-10">
+        <div className="flex items-center gap-3">
           <span className={cn("grid size-12 shrink-0 place-items-center rounded-full text-lg font-semibold", avatarTone(lead.id))}>{initial(lead.name)}</span>
           <div className="min-w-0 flex-1">
             <SheetTitle className="truncate text-lg">{nm(lead.name)} {lead.childGrade && <span className={cn("ml-1 rounded px-1.5 py-0.5 align-middle text-xs", gradeTone(lead.childGrade))}>{lead.childGrade}</span>}</SheetTitle>
@@ -255,7 +248,8 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
               {lead.direct && <Pill tone="green">สมัครตรง</Pill>}
             </SheetDescription>
           </div>
-          {latestAssessment && <Button size="icon-sm" variant="outline" aria-label="ดูคาบในปฏิทิน" title="ดูคาบสอบ / ทดลองในปฏิทิน" nativeButton={false} render={<Link href={`/calendar?sessionId=${latestAssessment.sessionId}`} />}><CalendarIcon /></Button>}
+          {/* owner 2026-12-15: ✕ is part of this row (same line as the calendar button), not floating above it */}
+          <SheetClose render={<Button variant="ghost" size="icon-sm" className="shrink-0 bg-secondary" aria-label="ปิด" />}><XIcon /></SheetClose>
         </div>
         <div className="flex items-center gap-2">
           {stageEditable ? (
@@ -291,7 +285,7 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
             <Button size="xs" variant="outline" onClick={() => setArchiving(true)}><ArchiveIcon /> ปิด Lead?</Button>
           </div>
         )}
-        <Tabs className="-mx-4 border-b-0 px-3" value={tab} onChange={setTab} options={[
+        <Tabs className="-mx-4 border-b-0 px-1" value={tab} onChange={setTab} options={[
           { value: "progress", label: "ภาพรวม" },
           { value: "info", label: "ข้อมูลครอบครัว" },
         ]} />
@@ -360,10 +354,10 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
             contact={{
               summary: [kids.map((k) => [k.name, k.grade].filter(Boolean).join(" ")).filter(Boolean).join(", ") || tx("{0} คน", [kids.length]), [...new Set(kids.flatMap((k) => k.subjects))].join(", "), timeline.length ? tx("โน้ต/ติดต่อ {0}", [timeline.length]) : ""].filter(Boolean).join(" · "),
               body: (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <LeadKids lead={lead} canManage={canManage} kids={kids} interests={interests} onOpenFamily={openFamily} />
                   {canManage && (
-                    <div className="flex gap-2 border-t pt-3">
+                    <div className="flex gap-2 border-t pt-4">
                       <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="จดโน้ต / ผลคุย" rows={1} className="min-h-9 flex-1" />
                       <Button size="sm" disabled={!note.trim()} onClick={() => { if (report(addNote(lead.id, note), "บันทึกโน้ตแล้ว")) setNote("") }}>บันทึก</Button>
                     </div>
@@ -427,17 +421,16 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
                 !!lead.convertedStudentId && { label: "เปิดโปรไฟล์นักเรียน", icon: GraduationCapIcon, onClick: () => setOpenStudentId(lead.convertedStudentId!) },
               ]
             } />
+            {/* owner 2026-12-15: the jump to the chat / CRM sits next to ⋯ on the left (the right side is only for the main action) */}
+            <ContactJump kind="lead" id={lead.id} conversationId={conversation?.id} />
             <span className="ml-auto flex items-center gap-2">
               {/* owner 2026-11-30: the same "ออกใบแจ้งหนี้ ⌄" as the family panel, right here at the Lead stage — one child · the whole set · each with or without the Enroll Form */}
               {isOpen && can(me, "billing.manage") && kids.length > 0 && invoiceMenu(<Button variant="outline"><ReceiptIcon /> {tx("ออกใบแจ้งหนี้")} <ChevronDownIcon /></Button>)}
-              {/* owner 2026-10-12: what moves the stage by itself — an ⓘ to hover, not a line of text */}
-              {AUTO_HINT[lead.stage] && <InfoTip text={`อัตโนมัติ: ${AUTO_HINT[lead.stage]}`} />}
-              <ContactJump kind="lead" id={lead.id} conversationId={conversation?.id} />
             </span>
           </>
         )}
       </PanelFooter>
-      {invoice && <InvoiceSheet id={invoice} defaultStudentId={invoiceFor ?? lead.trialStudentId ?? undefined} defaultCourseIds={invoice === "new" ? interestCourseIdsFor(lead, students.find((x) => x.id === (invoiceFor ?? lead.trialStudentId))) : undefined} onClose={() => { setInvoice(null); setInvoiceFor(undefined) }} />}
+      {invoice && <InvoiceSheet id={invoice} defaultStudentId={invoiceFor ?? lead.trialStudentId ?? undefined} defaultCourseIds={invoice === "new" ? [...new Set([...interestCourseIdsFor(lead, students.find((x) => x.id === (invoiceFor ?? lead.trialStudentId))), ...catalogCourseIds])] : undefined} onClose={() => { setInvoice(null); setInvoiceFor(undefined) }} />}
 
       {childDialog && <LeadChildDialog lead={lead} onClose={() => setChildDialog(false)} />}
       {archiving && <LeadLostDialog lead={lead} onClose={() => setArchiving(false)} />}
@@ -713,6 +706,7 @@ interface NextStepProps {
  */
 function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, onSendForm, onEnroll, historyOnly }: NextStepProps & { subs: FormSubmission[]; subsReady: boolean; /** owner 2026-11-30: only the links that went out + the way to cancel a live one — no "send" buttons (the closing path owns those) */ historyOnly?: boolean }) {
   const courses = useStore((s) => s.courses)
+  const saveLeadKids = useStore((s) => s.saveLead)
   // children are ticked: everyone by default (one form, one link, they come together) — untick to send to just one child
   const [offKids, setOffKids] = useState<string[]>([])
   const [off, setOff] = useState<ID[]>([])
@@ -733,8 +727,37 @@ function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, o
   const selectable = [...new Set(rows.map((r) => r.courseId).filter((x): x is ID => !!x))]
   const ticked = selectable.filter((id) => !off.includes(id))
   const send = () => (type === "enroll" ? onEnroll(ticked) : onSendForm(type, ticked, picked))
+  // owner 2026-12-15: the times the parent likes are told when we talk about the Test / Trial → entered HERE under each ticked course (a form shows them as the slots on offer), not up in the interest card
+  // owner 2026-12-15: the wished times live under a different key per form —
+  //  · Trial: PER COURSE (key = courseId — the parent picks among times for that course, whatever classes they tapped in the Catalog)
+  //  · Test: ONE list for the whole child ("@test") — several subjects can be tested the same day at the same time
+  //  · Enroll: per course (+ start day), as before
+  const saveWish = (k: LeadKid, key: string, w: CourseWish) => report(saveLeadKids({ ...lead, ...flatFromKids(kids.map((x) => (x.id === k.id ? { ...x, wishes: { ...x.wishes, [key]: w } } : x))) }, { quick: true }), "บันทึกแล้ว")
+  const wishFor = (k: LeadKid, r: InterestRow) => {
+    if (type === "test" || !r.courseId || !ticked.includes(r.courseId)) return undefined
+    const key = r.courseId
+    // one child, one course → its pick button is on the send row; here only the times already chosen
+    return <CourseWishEditor bare={type === "trial"} part={inlineKey === key ? "chips" : undefined} kid={k} courseId={key} disabled={!canSend} startDate={type === "enroll"} onChange={(w) => saveWish(k, key, w)} />
+  }
+  // owner 2026-12-15: ONE line per COURSE for Test and Trial — the classes the parent tapped in the Catalog are only listed (day + time); the times we ask the
+  // parent to pick FROM are a separate thing (Test: one list for the child · Trial: one list per course). Enroll keeps one line per row
+  const shown = (rows: InterestRow[]): InterestRow[] => (type === "enroll" ? rows : mergeCourseRows(rows))
+  const testWish = (k: LeadKid) => type === "test" && ticked.length > 0 ? (
+    <li className="rounded-xl bg-background/60 p-2"><CourseWishEditor kid={k} courseId="@test" disabled={!canSend} startDate={false} onChange={(w) => saveWish(k, "@test", w)} /></li>
+  ) : null
+  // one child + Test → the picker lives on the send row (see below); with several children each keeps its own box in the list
+  // owner 2026-12-15: with ONE child and (Test: any courses · Trial: exactly one course) the pick button sits on the send row — Cancel far left, pick + Send far right
+  const rows0 = kids.length === 1 ? shown(kidInterestRows(kids[0], kids, interests, courses)) : []
+  // (the layout does not depend on the tick — an unticked course keeps the row, the pick button just goes grey)
+  const inlineKey: string | null = kids.length !== 1 ? null : type === "test" ? "@test" : type === "trial" && rows0.length === 1 && rows0[0].courseId ? rows0[0].courseId : null
+  const testInline = inlineKey !== null
+  const noun = type === "test" ? "สร้างฟอร์ม Test" : type === "trial" ? "สร้างฟอร์ม Trial" : "สร้างใบสมัคร" // owner 2026-12-15: "create", not "send" — the form is made here, the message goes out from the chat
+  // Test, one child: the times sit INSIDE the last course line, under its name (same left edge as the course text)
+  const testBare = (k: LeadKid) => <CourseWishEditor bare part="chips" kid={k} courseId="@test" disabled={!canSend} startDate={false} onChange={(w) => saveWish(k, "@test", w)} />
+  const sendBtn = (
+    <Button size="sm" variant="outline" disabled={!canSend} className={cn(testInline && "bg-transparent dark:bg-transparent")} onClick={() => { send(); setComposing(false) }}>{type === "trial" ? <CalendarPlusIcon /> : type === "test" ? <ClipboardListIcon /> : <UserPlusIcon />} {picked.length > 1 && type !== "enroll" ? tx("{0} ({1} คน)", [noun, picked.length]) : noun}</Button>
+  )
   const toggleKid = (id: string) => setOffKids((o) => (o.includes(id) ? o.filter((x) => x !== id) : kids.length - o.length > 1 ? [...o, id] : o))
-  const noun = type === "test" ? "ส่งฟอร์ม Test" : type === "trial" ? "ส่งฟอร์ม Trial" : "ส่งใบสมัคร"
   return (
     <div className="space-y-2">
       {/* owner 2026-11-25: a form that is already out says so (and where it stands); a NEW one is one quiet step away */}
@@ -750,8 +773,9 @@ function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, o
       )}
       {historyOnly || !sent.ready ? null : decision.action === "blocked" ? null : !open ? (
         // owner 2026-11-26: a form that is already out never turns into a faint little link — the next step is a normal button. A dead link (cancelled / expired) with nobody answering: send again, or Archive the Lead
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant={dead ? "default" : "outline"} type="button" onClick={() => setComposing(true)}><SendIcon /> {decision.action === "resend" ? tx("{0} ใหม่ (ยกเลิกลิงก์เดิม)", [tx(noun)]) : sent.everSent ? tx("{0} อีกครั้ง", [tx(noun)]) : tx(noun)}</Button>
+        // owner 2026-12-15: where the form is made from, the button that opens it sits at the same place as the "create" button inside (far right)
+        <div className={cn("flex flex-wrap items-center gap-2", inlineKey !== null && "justify-end pr-2.5")}>
+          <Button size="sm" variant={dead ? "default" : "outline"} className={cn(inlineKey !== null && !dead && "bg-transparent dark:bg-transparent")} type="button" onClick={() => setComposing(true)}><SendIcon /> {decision.action === "resend" ? tx("{0} ใหม่ (ยกเลิกลิงก์เดิม)", [tx(noun)]) : sent.everSent ? tx("{0} อีกครั้ง", [tx(noun)]) : tx(noun)}</Button>
         </div>
       ) : (
         // owner 2026-11-25: the send form is a CARD like every other box in the steps
@@ -766,7 +790,7 @@ function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, o
                 <p className="text-xs text-muted-foreground">{type === "enroll" ? tx("คอร์สที่คุยกัน") : tx("ให้ผู้ปกครองเลือกเวลาสำหรับ")}</p>
                 {mine.length > 0 ? (
                   <ul className="space-y-1.5">
-                    {mine.map((r) => <InterestItem key={r.key} r={r} ticked={ticked} toggle={(id) => setOff((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]))} />)}
+                    {shown(mine).map((r, i) => <InterestItem key={r.key} r={r} ticked={ticked} extra={wishFor(kids[0], r) ?? (inlineKey === "@test" && ticked.length > 0 && i === shown(mine).length - 1 ? testBare(kids[0]) : undefined)} toggle={(id) => setOff((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]))} />)}
                   </ul>
                 ) : kids[0].subjects.length > 0 ? (
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">{kids[0].subjects.map((x) => <span key={x} className={cn("rounded-full px-2 py-0.5 text-xs font-medium", subjectColor(x).chip)}>{x}</span>)}</div>
@@ -785,7 +809,8 @@ function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, o
                 </div>
                 {mine.length > 0 ? (
                   <ul className="space-y-1.5">
-                    {mine.map((r) => <InterestItem key={r.key} r={r} ticked={ticked} toggle={(id) => setOff((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]))} />)}
+                    {shown(mine).map((r) => <InterestItem key={r.key} r={r} ticked={ticked} extra={on ? wishFor(k, r) : undefined} toggle={(id) => setOff((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]))} />)}
+                    {on && testWish(k)}
                   </ul>
                 ) : k.subjects.length > 0 ? (
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">{tx("สนใจวิชา")} {k.subjects.map((x) => <span key={x} className={cn("rounded-full px-2 py-0.5 text-xs font-medium", subjectColor(x).chip)}>{x}</span>)}</div>
@@ -793,12 +818,25 @@ function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, o
               </div>
             )
           })}
-          <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="outline" disabled={!canSend} onClick={() => { send(); setComposing(false) }}>{type === "trial" ? <CalendarPlusIcon /> : type === "test" ? <ClipboardListIcon /> : <UserPlusIcon />} {picked.length > 1 && type !== "enroll" ? tx("{0} ({1} คน)", [noun, picked.length]) : noun}</Button>
-            <ReturnsHint type={type} />
-            {(sent.everSent || decision.action === "resend") && <Button size="sm" variant="ghost" onClick={() => setComposing(false)}>{tx("ยกเลิก")}</Button>}
-            {!canSend && <span className="text-2xs text-muted-foreground">ต้องผูก LINE ใน Inbox ก่อน</span>}
-          </div>
+          {/* owner 2026-12-15: Test with one child → the times (chips + tonal button) sit under the course, lined up with its name; this row is Cancel far LEFT · Send far RIGHT (outline, no white fill) */}
+          {testInline ? (
+            <div className="flex flex-nowrap items-center gap-2">
+              {(sent.everSent || decision.action === "resend") && <Button size="sm" variant="ghost" onClick={() => setComposing(false)}>{tx("ยกเลิก")}</Button>}
+              <div className="ml-auto flex flex-nowrap items-end gap-2">
+                <div className="flex h-8 items-center gap-2">
+                  <CourseWishEditor bare part="button" kid={kids[0]} courseId={inlineKey!} disabled={!canSend || !ticked.length} startDate={false} onChange={(w) => saveWish(kids[0], inlineKey!, w)} />
+                  {sendBtn}
+                </div>
+              </div>
+              {!canSend && <span className="text-2xs text-muted-foreground">ต้องผูก LINE ใน Inbox ก่อน</span>}
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              {sendBtn}
+              {(sent.everSent || decision.action === "resend") && <Button size="sm" variant="ghost" onClick={() => setComposing(false)}>{tx("ยกเลิก")}</Button>}
+              {!canSend && <span className="text-2xs text-muted-foreground">ต้องผูก LINE ใน Inbox ก่อน</span>}
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -810,7 +848,17 @@ function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, o
  * owner 2026-11-20: the Lead at a glance — subjects · courses · the child's grade · how many children. Everything saves the moment it is
  * changed (no edit button), so staff keep it current while they talk to the family.
  */
-type InterestRow = { key: string; courseId: ID | null; title: string; sub: string; grades: string[]; trial: boolean; at: string; manual: boolean }
+type InterestRow = { key: string; courseId: ID | null; classId?: string | null; when?: string; title: string; sub: string; grades: string[]; trial: boolean; at: string; manual: boolean }
+/** owner 2026-12-15: ONE line per COURSE — the classes the parent tapped in the Catalog are listed on that line (day + time, joined with ・) */
+function mergeCourseRows(rows: InterestRow[]): InterestRow[] {
+  const by = new Map<string, InterestRow>()
+  for (const r of rows) {
+    const g = r.courseId ? by.get(r.courseId) : undefined
+    if (g) by.set(r.courseId!, { ...g, sub: [g.sub, r.when || r.sub].filter(Boolean).join(" ・ ") })
+    else by.set(r.courseId ?? r.key, { ...r, sub: r.when || r.sub })
+  }
+  return [...by.values()]
+}
 /** a child's courses of interest: the ones staff added to THIS child — plus, when the family has just one child, what the parent tapped in the catalog (it can only be theirs) */
 function kidInterestRows(kid: LeadKid, kids: LeadKid[], interests: ReturnType<typeof catalogInterests>, courses: { id: ID; name: string }[]): InterestRow[] {
   const manual: InterestRow[] = kid.courseIds.map((cid) => ({ key: `m_${cid}`, courseId: cid, title: nm(courses.find((x) => x.id === cid)?.name ?? "—"), sub: "", grades: [], trial: false, at: "", manual: true }))
@@ -820,7 +868,7 @@ function kidInterestRows(kid: LeadKid, kids: LeadKid[], interests: ReturnType<ty
 function catalogRowsOf(kids: LeadKid[], interests: ReturnType<typeof catalogInterests>): InterestRow[] {
   const assigned = new Set(kids.flatMap((k) => k.courseIds))
   return interests.filter((i) => !(i.courseId && assigned.has(i.courseId)))
-    .map((i) => ({ key: i.id, courseId: i.courseId, title: i.course || i.className, sub: i.course && i.className ? `${i.className} · ${i.when}` : !i.className ? "ยังไม่มีรอบเรียน" : i.when, grades: i.grades, trial: i.action === "trial", at: i.at, manual: false }))
+    .map((i) => ({ key: i.id, courseId: i.courseId, classId: i.classId, when: i.when, title: i.course || i.className, sub: i.course && i.className ? `${i.className} · ${i.when}` : !i.className ? "ยังไม่มีรอบเรียน" : i.when, grades: i.grades, trial: i.action === "trial", at: i.at, manual: false }))
 }
 
 /**
@@ -847,15 +895,15 @@ function TargetSchools({ targets, canManage, province, onChange }: { targets: Ta
 }
 
 /** owner 2026-11-25: the child as a quiet summary — name · grade, subjects, each course with the days / start the parent chose, the schools they hope for, the note */
-function KidPreview({ k, index, kids, interests, canManage, province, onEdit }: { k: LeadKid; index: number; kids: LeadKid[]; interests: ReturnType<typeof catalogInterests>; canManage: boolean; province?: string; onEdit: () => void }) {
+function KidPreview({ k, index, kids, interests, canManage, province, onEdit, onAddNote }: { k: LeadKid; index: number; kids: LeadKid[]; interests: ReturnType<typeof catalogInterests>; canManage: boolean; province?: string; onEdit: () => void; onAddNote: (text: string) => void }) {
   const courses = useStore((s) => s.courses)
   const students = useStore((s) => s.students)
-  const rows = kidInterestRows(k, kids, interests, courses)
+  const rows = mergeCourseRows(kidInterestRows(k, kids, interests, courses))
   const schools = k.targetSchools ?? (k.studentId ? students.find((x) => x.id === k.studentId)?.targetSchools : undefined) ?? []
   const wishText = (cid?: ID) => {
     const w = cid ? k.wishes?.[cid] : undefined
     const parts = [w?.slots.length ? w.slots.map((x) => `${weekdayShort(x.weekday)} ${x.start}`).join(", ") : "", w?.startDate ? `${tx("เริ่ม")} ${fmtDate(w.startDate, { weekday: true })}` : ""].filter(Boolean)
-    return parts.length ? parts.join(" · ") : tx("ยังไม่ระบุวัน/เวลา · วันเริ่ม")
+    return parts.join(" · ")
   }
   void province
   const many = kids.length > 1
@@ -867,15 +915,51 @@ function KidPreview({ k, index, kids, interests, canManage, province, onEdit }: 
         {rows.length === 0 && k.subjects.map((x) => <span key={x} className={cn("rounded-full px-2 py-0.5 text-xs font-medium", subjectColor(x).chip)}>{x}</span>)}
         {canManage && <Button size="xs" variant="ghost" type="button" onClick={onEdit}><PencilIcon /> {tx("แก้ไข")}</Button>}
       </div>
-      {rows.length > 0 ? rows.map((r) => (
-        <div key={r.key} className="text-xs">
-          <p className="text-sm">{r.title}</p>
-          {r.courseId && <p className="text-muted-foreground">{wishText(r.courseId)}</p>}
-        </div>
-      )) : <p className="text-xs text-muted-foreground">{tx("ยังไม่ได้เลือกคอร์ส")}</p>}
+      {rows.length > 0 ? (
+        // owner 2026-12-15: crowded → the courses are ONE list inside the card (a hairline between them), each = name + its class time; the parent's wished times only if they exist
+        <ul className="divide-y divide-foreground/5 pt-1">
+          {rows.map((r) => (
+            <li key={r.key} className="space-y-0.5 py-2 text-xs first:pt-1 last:pb-0">
+              <p className="text-sm">{r.title}</p>
+              {r.sub && <p className="text-muted-foreground">{r.sub}</p>}
+              {r.courseId && wishText(r.courseId) && <p className="text-muted-foreground">{tx("เวลาที่ผู้ปกครองสนใจ")} · {wishText(r.courseId)}</p>}
+            </li>
+          ))}
+        </ul>
+      ) : <p className="text-xs text-muted-foreground">{tx("ยังไม่ได้เลือกคอร์ส")}</p>}
       {schools.length > 0 && <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground"><TargetIcon className="size-3.5" />{schools.map((t, j) => <span key={j}>{j + 1} {t.school}</span>)}</p>}
-      {k.note && <p className="text-xs text-muted-foreground">{k.note}</p>}
+      <KidNotes k={k} canManage={canManage} onAdd={onAddNote} />
     </section>
+  )
+}
+
+let x_seq = 0 // keeps two notes added in the same millisecond apart
+/** a child's notes as a LOG: each one = text · who · when, and a field that adds the next (Enter adds, Shift+Enter = new line) */
+function KidNotes({ k, canManage, onAdd }: { k: LeadKid; canManage: boolean; onAdd: (text: string) => void }) {
+  const staff = useStore((s) => s.staff)
+  const [text, setText] = useState("")
+  const list = [...(k.note ? [{ id: "legacy", at: "", by: "", text: k.note }] : []), ...(k.notes ?? [])]
+  const add = () => { const v = text.trim(); if (!v) return; onAdd(v); setText("") }
+  return (
+    <div className="space-y-1.5">
+      {list.length > 0 && (
+        <ul className="space-y-1.5">
+          {list.map((n) => (
+            <li key={n.id} className="rounded-xl bg-background/70 px-3 py-1.5">
+              <p className="whitespace-pre-wrap text-xs">{n.text}</p>
+              {n.at && <p className="text-2xs text-muted-foreground">{nm(staff.find((st) => st.id === n.by)?.nickname ?? "—")} · {fmtDateTime(n.at)}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {canManage && (
+        <div className="flex items-end gap-2">
+          <Textarea rows={1} value={text} onChange={(e) => setText(e.target.value)} placeholder={tx("เพิ่มโน้ตเรื่องลูกคนนี้")} aria-label={tx("เพิ่มโน้ตเรื่องลูกคนนี้")} className="min-h-8 flex-1 py-1.5"
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); add() } }} />
+          <Button size="sm" type="button" variant="outline" disabled={!text.trim()} onClick={add}>{tx("เพิ่ม")}</Button>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -884,6 +968,7 @@ function LeadKids({ lead, canManage, kids, interests, onOpenFamily }: { lead: Le
   const courses = useStore((s) => s.courses)
   const saveLead = useStore((s) => s.saveLead)
   const allStudents = useStore((s) => s.students)
+  const me = useStore((s) => s.me())
   const now = useNow()
   const [pickingFor, setPickingFor] = useState<string | null>(null)
   // owner 2026-11-25: each child is a PREVIEW by default; “แก้ไข” opens the edit form on a draft, “บันทึก” writes it once and goes back to the preview (a child with no name yet starts in edit)
@@ -896,16 +981,23 @@ function LeadKids({ lead, canManage, kids, interests, onOpenFamily }: { lead: Le
   }
   const endEdit = (id: string) => setDrafts((d) => Object.fromEntries(Object.entries(d).filter(([key]) => key !== id)))
   const saveKid = (id: string) => { if (drafts[id]) save(kids.map((k) => (k.id === id ? drafts[id] : k))); endEdit(id) }
+  // owner 2026-12-15: a note is added the moment it is written (preview or edit) — never waits for “บันทึก”, never overwrites the others
+  const addKidNote = (id: string, text: string) => {
+    const entry = { id: `kn${now.getTime().toString(36)}${(x_seq++).toString(36)}`, at: now.toISOString(), by: me?.id ?? "", text }
+    const add = (x: LeadKid) => (x.id === id ? { ...x, notes: [...(x.notes ?? []), entry] } : x)
+    if (id in drafts) setDrafts((d) => ({ ...d, [id]: add(d[id]) }))
+    save(kids.map(add))
+  }
   const unassigned = kids.length > 1 ? catalogRowsOf(kids, interests) : []
   const picking = pickingFor ? (drafts[pickingFor] ?? kids.find((k) => k.id === pickingFor)) : undefined
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {/* owner 2026-11-25: the ONE place for what we know — the guardian first, then each child (grade · courses · wished days / times · start day) */}
       <LeadParentCard lead={lead} canEdit={canManage} onOpenFamily={onOpenFamily} />
       {kids.map((kid, i) => {
         const editing = kid.id in drafts
         const k = drafts[kid.id] ?? kid
-        if (!editing) return <KidPreview key={kid.id} k={k} index={i} kids={kids} interests={interests} canManage={canManage} province={branch.province} onEdit={() => setDrafts((d) => ({ ...d, [kid.id]: kid }))} />
+        if (!editing) return <KidPreview key={kid.id} k={k} index={i} kids={kids} interests={interests} canManage={canManage} province={branch.province} onEdit={() => setDrafts((d) => ({ ...d, [kid.id]: kid }))} onAddNote={(text) => addKidNote(kid.id, text)} />
         return (
         // owner 2026-11-20: tight — three lines per child: name · grade, subjects + courses, note (labels live in the placeholders)
         <section key={k.id} className="space-y-1.5 rounded-xl bg-muted/40 p-2.5">
@@ -928,20 +1020,21 @@ function LeadKids({ lead, canManage, kids, interests, onOpenFamily }: { lead: Le
             {canManage && <Button size="xs" variant="ghost" type="button" className="text-muted-foreground" onClick={() => setPickingFor(k.id)}><PlusIcon /> {k.courseIds.length ? "คอร์ส" : "เลือกคอร์ส"}</Button>}
           </div>
           {(() => {
-            const rows = kidInterestRows(k, kids, interests, courses)
+            const rows = mergeCourseRows(kidInterestRows(k, kids, interests, courses))
             return rows.length > 0 && (
               <ul className="ml-6 divide-y rounded-xl border">
                 {rows.map((r) => (
-                  <li key={r.key} className="flex items-start gap-2 px-2.5 py-1.5">
+                  <li key={r.key} className="px-3 py-2.5">
+                    <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm">{r.title}{r.grades.length > 0 && <span className="ml-1.5 text-xs text-muted-foreground">{r.grades.join(" · ")}</span>}</p>
+                      <p className="text-sm font-medium">{r.title}{r.grades.length > 0 && <span className="ml-1.5 text-xs text-muted-foreground">{r.grades.join(" · ")}</span>}</p>
                       {r.sub && <p className="text-xs text-muted-foreground">{r.sub}</p>}
-                      {r.courseId && <CourseWishEditor kid={k} courseId={r.courseId} disabled={!canManage} onChange={(w) => patch(k.id, { wishes: { ...k.wishes, [r.courseId!]: w } })} />}
                     </div>
                     {!r.manual && <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-2xs font-medium", tagChip("interest", "catalog"))} title="ผู้ปกครองกด สนใจ ใน Catalog"><BookOpenIcon className="size-2.5" /> Catalog</span>}
                     {r.trial && <Pill tone="amber">ขอนัดทดลองเรียน</Pill>}
                     {r.at && <span className="shrink-0 text-2xs text-muted-foreground">{fmtDate(r.at.slice(0, 10), { year: true })}</span>}
                     {r.manual && canManage && <Button variant="ghost" size="icon-xs" type="button" aria-label="เอาคอร์สนี้ออก" onClick={() => patch(k.id, { courseIds: k.courseIds.filter((x) => x !== r.courseId) })}><XIcon /></Button>}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -950,16 +1043,15 @@ function LeadKids({ lead, canManage, kids, interests, onOpenFamily }: { lead: Le
           {/* owner 2026-11-23: the schools the family hopes to enter (max 3, best first) */}
           <TargetSchools targets={k.targetSchools ?? (k.studentId ? allStudents.find((x) => x.id === k.studentId)?.targetSchools : undefined) ?? []} canManage={canManage} province={branch.province}
             onChange={(t) => patch(k.id, { targetSchools: t.length ? t : undefined })} />
-          <Textarea key={`${k.id}-${k.note}`} rows={1} className="ml-6 min-h-8 w-[calc(100%-1.5rem)] py-1.5" defaultValue={k.note} disabled={!canManage} placeholder="โน้ตเรื่องลูกคนนี้" aria-label={tx("โน้ตลูกคนที่ {0}", [i + 1])}
-            onBlur={(e) => { const v = e.target.value.trim(); if (v !== k.note) patch(k.id, { note: v }) }} />
-          <div className="flex justify-end gap-2 pt-1">
-            <Button size="xs" variant="ghost" type="button" onClick={() => endEdit(kid.id)}>{tx("ยกเลิก")}</Button>
-            <Button size="xs" type="button" onClick={() => saveKid(kid.id)}>{tx("บันทึก")}</Button>
+          <div className="ml-6"><KidNotes k={k} canManage={canManage} onAdd={(text) => addKidNote(k.id, text)} /></div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button size="sm" variant="ghost" type="button" onClick={() => endEdit(kid.id)}>{tx("ยกเลิก")}</Button>
+            <Button size="sm" type="button" onClick={() => saveKid(kid.id)}>{tx("บันทึก")}</Button>
           </div>
         </section>
         )
       })}
-      {canManage && kids.length < 6 && <Button size="xs" variant="outline" type="button" onClick={() => { const nk: LeadKid = { id: `k${Date.now().toString(36)}`, name: "", grade: "", subjects: [], courseIds: [], note: "" }; save([...kids, nk]); setDrafts((d) => ({ ...d, [nk.id]: nk })) }}><PlusIcon /> เพิ่มลูก</Button>}
+      {canManage && kids.length < 6 && <Button size="sm" variant="outline" type="button" onClick={() => { const nk: LeadKid = { id: `k${Date.now().toString(36)}`, name: "", grade: "", subjects: [], courseIds: [], note: "" }; save([...kids, nk]); setDrafts((d) => ({ ...d, [nk.id]: nk })) }}><PlusIcon /> เพิ่มลูก</Button>}
       {unassigned.length > 0 && (
         <div className="space-y-1.5 border-t pt-3">
           <p className="flex items-center gap-1 text-xs font-semibold"><BookOpenIcon className="size-3.5 text-muted-foreground" /> จาก Catalog — ยังไม่ได้เลือกว่าเป็นของลูกคนไหน</p>
@@ -998,15 +1090,19 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
-function InterestItem({ r, ticked, toggle }: { r: InterestRow; ticked: ID[]; toggle: (courseId: ID) => void }) {
+function InterestItem({ r, ticked, toggle, extra }: { r: InterestRow; ticked: ID[]; toggle: (courseId: ID) => void; extra?: React.ReactNode }) {
   return (
-    <li className="flex items-start gap-2">
+    <li className={cn(extra && "rounded-xl bg-background/60 p-2")}>
+     <div className="flex items-start gap-2">
       <Checkbox className="mt-0.5" checked={!!r.courseId && ticked.includes(r.courseId)} disabled={!r.courseId} aria-label={`เลือก ${r.title}`} onCheckedChange={() => r.courseId && toggle(r.courseId)} />
       <div className="min-w-0 flex-1">
         <p className="text-sm">{r.title}{r.grades.length > 0 && <span className="ml-1.5 text-xs text-muted-foreground">{r.grades.join(" · ")}</span>}</p>
-        {r.sub && <p className="text-xs text-muted-foreground">{r.sub}</p>}
+        {r.sub && <p className="whitespace-pre-line text-xs text-muted-foreground">{r.sub}</p>}
       </div>
       {!r.manual && <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-2xs font-medium", tagChip("interest", "catalog"))}><BookOpenIcon className="size-2.5" /> Catalog</span>}
+     </div>
+     {/* the courses' times sit UNDER the whole row (full width), lined up with the course name — not squeezed beside the Catalog tag */}
+     {extra && <div className="mt-1.5 pl-6">{extra}</div>}
     </li>
   )
 }

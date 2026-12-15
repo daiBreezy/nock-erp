@@ -62,4 +62,9 @@ describe("package request (owner 2026-12-08)", () => {
     const r = catalogInterests([{ id: "m1", at: "2026-12-08T10:00:00Z", meta }], { classes: [], courses: [{ id: "c48", name: "Math 48h", grades: ["P4"] }] })
     expect(r.map((x) => [x.classId, x.course, x.when])).toEqual([["k1", "Math 48h", "ทุก จ."], ["k2", "Math 48h", "ทุก พฤ."]].sort((a, b) => 0))
   })
+  it("every line has its OWN id — two times from one message never share a React key (the “Issues” badge)", () => {
+    const meta = { formKind: "catalog_request", subjects: ["Math"], grades: ["P4"], courseId: "c48", classId: "k1", classIds: ["k1", "k2"], classNames: ["A", "B"], whens: ["ทุก จ.", "ทุก พฤ."], className: "A", when: "x" }
+    const r = catalogInterests([{ id: "m1", at: "2026-12-08T10:00:00Z", meta }], { classes: [], courses: [{ id: "c48", name: "Math 48h", grades: ["P4"] }] })
+    expect(new Set(r.map((x) => x.id)).size).toBe(r.length)
+  })
 })

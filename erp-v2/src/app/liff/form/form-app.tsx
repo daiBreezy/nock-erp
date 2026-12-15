@@ -573,6 +573,10 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
         <div className="flex flex-wrap gap-1.5">
           {s.activeSubjects.map((subject) => <span key={subject} className="rounded-full border border-primary/60 bg-primary/5 px-3 py-1.5 text-sm font-medium">{names.subject(subject)}</span>)}
         </div>
+        {/* owner 2026-12-15: the course the admin picked for the subject (shown as chosen, not tickable) */}
+        {s.activeSubjects.filter((subject) => offers.find((o) => o.subject === subject)?.course).map((subject) => (
+          <p key={subject} className="text-xs text-muted-foreground">{t.courseLabel} · {names.subject(subject)} : <span className="font-medium text-foreground">{offers.find((o) => o.subject === subject)?.course}</span></p>
+        ))}
       </div>
 
       {separate && s.activeSubjects.map((subject) => (

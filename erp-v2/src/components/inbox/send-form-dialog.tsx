@@ -159,6 +159,11 @@ export function SendFormDialog({
     ? subjects.map((s) => ({ subject: s, slots: combined.filter((c) => visitPicks.has(`${c.date} ${c.start}`)).map((c) => ({ ...c.bySubject[s], teacherId: visitTeacherOf(c) })) }))
     : offers.map((o) => ({ subject: o.subject, slots: o.slots.filter((x) => picksOf(o.subject).has(x.id)) }))
   ).map((o) => ({ ...o, slots: o.slots.map((x) => withTeacher(o.subject, x)) }))
+    // the course(s) the admin picked that teach the subject → named on the booking text sent back to the parent (Liclass)
+    .map((o) => {
+      const names = by === "course" ? courseIds.map((id) => courses.find((c) => c.id === id)).filter((c) => c?.subjects.includes(o.subject)).map((c) => c!.name) : []
+      return names.length ? { ...o, course: names.join(" / ") } : o
+    })
   /** teachers free for a time (a 2-hour stretch when the subjects come in one visit) */
   const freeAt = (subject: string, date: string, start: string, minutes: number) => freeTeachersAt(staff, sessions, branchId, subject, date, start, oneVisit ? COMBINED_MINUTES : minutes)
   const freeCount = (subject: string, date: string, start: string, minutes: number) => freeAt(subject, date, start, minutes).length
