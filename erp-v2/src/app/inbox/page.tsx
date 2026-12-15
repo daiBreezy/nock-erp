@@ -52,6 +52,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { nm } from "@/lib/i18n"
 
 const LIST_DEFAULT = 288
+/** tablet: dragging the list narrower than this folds it */
+const FOLD_AT = 170
 const clampWidth = (w: number) => Math.min(480, Math.max(240, Math.round(w)))
 
 export default function InboxPage() {
@@ -113,15 +115,19 @@ export default function InboxPage() {
   const saveWidth = (w: number) => { const v = clampWidth(w); setListWidth(v); try { localStorage.setItem("inbox.listWidth", String(v)) } catch {} }
   const startResize = (e: React.PointerEvent) => {
     e.preventDefault()
-    const x0 = e.clientX, w0 = listWidth
-    let last = w0, moved = 0
+    // owner 2026-12-15: DRAG only (no tap). On a tablet, dragging the list narrower than FOLD_AT folds it away; dragging the handle out from the edge opens it again
     const tablet = window.matchMedia("(min-width: 640px) and (max-width: 1023px)").matches
-    const move = (ev: PointerEvent) => { moved = Math.max(moved, Math.abs(ev.clientX - x0)); if (listHidden && tablet) return; last = clampWidth(w0 + ev.clientX - x0); setListWidth(last) }
+    const x0 = e.clientX, w0 = tablet && listHidden ? 0 : listWidth
+    let last = listWidth, hide = tablet && listHidden
+    const move = (ev: PointerEvent) => {
+      const raw = w0 + ev.clientX - x0
+      if (tablet) { hide = raw < FOLD_AT; setListHidden(hide) }
+      if (!hide) { last = clampWidth(raw); setListWidth(last) }
+    }
     const up = () => {
       window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); document.body.style.cursor = ""
-      // owner 2026-12-15: the handle on the divider — on a tablet a TAP opens / closes the list, a DRAG resizes it
-      if (moved < 4) { if (tablet) toggleList(!listHidden); return }
-      if (!(listHidden && tablet)) saveWidth(last)
+      if (tablet) toggleList(hide)
+      if (!hide) saveWidth(last)
     }
     document.body.style.cursor = "col-resize"
     window.addEventListener("pointermove", move)
@@ -412,7 +418,7 @@ export default function InboxPage() {
         </div>
       </div>
 
-      <div role="separator" aria-orientation="vertical" aria-label="ลากเพื่อปรับความกว้างรายการแชท · แตะเพื่อเปิด/ปิดรายการ" title="ลากเพื่อปรับความกว้าง · แตะ (แท็บเล็ต) เพื่อเปิด/ปิดรายการ" tabIndex={0}
+      <div role="separator" aria-orientation="vertical" aria-label="ลากเพื่อปรับความกว้างรายการแชท" title="ลากเพื่อปรับความกว้าง · แท็บเล็ต: ลากจนแคบสุดเพื่อหุบ / ลากออกมาเพื่อเปิด" tabIndex={0}
         onPointerDown={startResize} onDoubleClick={() => saveWidth(LIST_DEFAULT)}
         onKeyDown={(e) => { if (e.key === "ArrowLeft") saveWidth(listWidth - 16); if (e.key === "ArrowRight") saveWidth(listWidth + 16) }}
         className={"group relative z-10 hidden w-px shrink-0 cursor-col-resize touch-none bg-border outline-none hover:bg-primary/40 focus-visible:bg-primary sm:block"}>
@@ -432,8 +438,8 @@ export default function InboxPage() {
             {/* owner 2026-10-15: like Claude / ChatGPT — no lines between header, chat and the type box */}
             <div className="flex items-center gap-2 pr-4 pl-0 sm:gap-3">
               <Button size="icon-sm" variant="ghost" type="button" aria-label="กลับไปรายการแชท" className="ml-2 shrink-0 sm:hidden" onClick={() => setChatOpen(false)}><ArrowLeftIcon /></Button>
-              {/* the ☰ lives in the list header — while the list is folded (tablet) it moves here so the app menu is never lost */}
-              {listHidden && <MenuButton className="ml-2 hidden sm:max-lg:inline-flex" />}
+              {/* owner 2026-12-15: like the phone — while the list is folded (tablet) the chat header starts with ← back to the list; the ☰ stays in the list header */}
+              {listHidden && <Button size="icon-sm" variant="ghost" type="button" aria-label="กลับไปรายการแชท" className="ml-2 hidden shrink-0 sm:max-lg:inline-flex" onClick={() => toggleList(false)}><ArrowLeftIcon /></Button>}
               {/* owner 2026-12-15: the name bar IS the way to the person's panel (no separate contact button): tap avatar / name → lead · family · group info · link LINE */}
               <Button variant="row" size="inline" type="button" aria-label="เปิดข้อมูลติดต่อ" title="เปิดข้อมูลติดต่อ"
                 onClick={() => { if (selected.group) setGroupInfo(true); else if (lead && conversationType(selected, leads) === "lead") setOpenLeadId(lead.id); else if (family) setOpenFamilyId(family.id); else if (lead) setOpenLeadId(lead.id); else setLinking(true) }}

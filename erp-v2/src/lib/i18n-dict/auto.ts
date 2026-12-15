@@ -26,8 +26,7 @@ export const AUTO: Record<string, Entry> = {
   "สีสถานะ (เขียว · เหลือง · แดง) ไม่เปลี่ยนตาม": { en: "Status colours (green · amber · red) stay the same", ja: "ステータス色（緑・黄・赤）は変わりません" },
   "พื้นหลังอมสี": { en: "Tinted background", ja: "背景に色を付ける" },
   "แสดงผู้ช่วย Nock": { en: "Show the Nock helper", ja: "Nockアシスタントを表示" },
-  "ลากเพื่อปรับความกว้างรายการแชท · แตะเพื่อเปิด/ปิดรายการ": { en: "Drag to resize the chat list · tap to open / close it", ja: "ドラッグで一覧の幅を変更・タップで開閉" },
-  "ลากเพื่อปรับความกว้าง · แตะ (แท็บเล็ต) เพื่อเปิด/ปิดรายการ": { en: "Drag to resize · tap (tablet) to open / close the list", ja: "ドラッグで幅を変更・タップ（タブレット）で一覧を開閉" },
+  "ลากเพื่อปรับความกว้าง · แท็บเล็ต: ลากจนแคบสุดเพื่อหุบ / ลากออกมาเพื่อเปิด": { en: "Drag to resize · tablet: drag to the narrowest to fold / drag out to open", ja: "ドラッグで幅を変更・タブレット：最小までドラッグで閉じる／引き出して開く" },
   "ซ่อน Nock": { en: "Hide Nock", ja: "Nockを非表示" },
   "ซ่อน Nock แล้ว — เปิดกลับได้ที่ ธีม › แสดงผู้ช่วย Nock": { en: "Nock hidden — turn it back on in Theme › Show the Nock helper", ja: "Nockを非表示にしました。テーマ › Nockアシスタントを表示 で戻せます" },
   // owner 2026-11-02: session panel + attendance/summary timing
