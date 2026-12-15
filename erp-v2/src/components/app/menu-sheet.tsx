@@ -16,7 +16,7 @@ type TriggerComp = ComponentType<{ render: ReactElement; children?: ReactNode }>
  * (dim layer, title, close ×). The page passes its trigger as a function so the button keeps its own look: `trigger={(T) => <T render={<Button …/>}>…</T>}`.
  * `className` is the popover's (width, padding); `bodyClassName` is the sheet body's.
  */
-export function MenuSheet({ trigger, title, hint, footer, align = "end", className, bodyClassName, children }: {
+export function MenuSheet({ trigger, title, hint, footer, align = "end", side, open, onOpenChange, className, bodyClassName, children }: {
   trigger: (T: TriggerComp) => ReactNode
   /** the sheet's title (phones only — the popover has none) */
   title: ReactNode
@@ -25,6 +25,11 @@ export function MenuSheet({ trigger, title, hint, footer, align = "end", classNa
   /** the sheet's bottom CTA bar (phones only): pinned under the scrolling body */
   footer?: ReactNode
   align?: "start" | "center" | "end"
+  /** the popover's side (from 640px up) */
+  side?: "top" | "right" | "bottom" | "left"
+  /** controlled open state — for a pick that closes the menu itself */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   className?: string
   bodyClassName?: string
   children: ReactNode
@@ -32,7 +37,7 @@ export function MenuSheet({ trigger, title, hint, footer, align = "end", classNa
   const phone = useIsPhone()
   if (phone) {
     return (
-      <Sheet>
+      <Sheet open={open} onOpenChange={onOpenChange}>
         {trigger(SheetTrigger as TriggerComp)}
         <SheetContent side="bottom" showCloseButton={false} className="max-h-[85svh] rounded-t-3xl">
           {/* header = one 64px+ row: 16px sides, title and the 40px close button share the centre line (12px above/below the button) */}
@@ -50,15 +55,16 @@ export function MenuSheet({ trigger, title, hint, footer, align = "end", classNa
     )
   }
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={onOpenChange}>
       {trigger(PopoverTrigger as TriggerComp)}
-      <PopoverContent align={align} className={className}>{children}</PopoverContent>
+      <PopoverContent align={align} side={side} className={className}>{children}</PopoverContent>
     </Popover>
   )
 }
 
 /* ---- rows for a phone sheet: the WHOLE row is the tap area, 48px tall, hairline between rows ---- */
-const ROW = "flex h-12 w-full shrink-0 items-center gap-3 border-b text-base last:border-b-0"
+// a Button carries `border border-transparent`, so the line is set per side: no left/right/top, a visible bottom (a lighter line in light mode, a clearer one in dark)
+const ROW = "flex h-12 w-full shrink-0 items-center gap-3 border-x-0 border-t-0 border-b border-b-border text-base last:border-b-0"
 
 /** a small caption above a group of rows */
 export function SheetSection({ children }: { children: ReactNode }) {
@@ -107,5 +113,16 @@ export function SheetPickRow({ label, icon: Icon, on, disabled, onSelect }: { la
       </span>
       {on && <CheckIcon className="size-5 shrink-0" />}
     </SheetClose>
+  )
+}
+
+/** a taller pick row (min 56px) for lists with a picture / two lines (people, branches): whole row is the tap area, a visible line under it, ✓ on the right */
+export function SheetRow({ on, onClick, children }: { on?: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <Button variant="ghost" type="button" aria-pressed={on} onClick={onClick}
+      className="flex h-auto min-h-14 w-full shrink-0 items-center gap-3 rounded-none border-x-0 border-t-0 border-b border-b-border px-3.5 py-2 text-left text-base font-normal last:border-b-0 hover:bg-transparent">
+      <span className="flex min-w-0 flex-1 items-center gap-3">{children}</span>
+      <CheckIcon className={cn("size-5 shrink-0", !on && "invisible")} />
+    </Button>
   )
 }

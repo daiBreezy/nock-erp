@@ -30,7 +30,7 @@ export function ActivityButton({ events, today, branchIds, studentIds }: { event
         <HoverCardContent>{tx("ความเคลื่อนไหว")}</HoverCardContent>
       </HoverCard>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto lg:max-w-4xl">
+        <DialogContent className="max-h-[85vh] grid-cols-[minmax(0,1fr)] overflow-y-auto lg:max-w-4xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><ActivityIcon className="size-5" /> {tx("ความเคลื่อนไหว")}</DialogTitle>
             <DialogDescription>{tx("สิ่งที่เกิดขึ้นล่าสุดตามสิทธิ์และสาขาของคุณ")} · <Link href="/logs" className="underline underline-offset-2" onClick={() => setOpen(false)}>Logs &amp; Timeline</Link></DialogDescription>

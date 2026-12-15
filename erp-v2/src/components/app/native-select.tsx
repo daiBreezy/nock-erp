@@ -1,6 +1,6 @@
 "use client"
 
-import type { ComponentProps, ComponentType } from "react"
+import { Fragment, type ComponentProps, type ComponentType } from "react"
 import { ChevronDownIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { MenuSheet, SheetPickRow, SheetSection } from "@/components/app/menu-sheet"
@@ -51,10 +51,10 @@ export function NativeSelect({ options, placeholder, className, value, defaultVa
           </T>
         )}>
           {groupsOf(items).map(([group, list], index) => (
-            <div key={group ?? index} className="flex flex-col">
+            <Fragment key={group ?? index}>
               {group && <SheetSection>{group}</SheetSection>}
               {list.map((o) => <SheetPickRow key={o.value} label={o.label} icon={o.icon} disabled={o.disabled} on={o.value === current?.value} onSelect={() => onChange?.({ target: { value: o.value } })} />)}
-            </div>
+            </Fragment>
           ))}
         </MenuSheet>
       </div>

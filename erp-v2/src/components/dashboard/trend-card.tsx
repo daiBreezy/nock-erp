@@ -2,6 +2,7 @@
 
 import { useId } from "react"
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react"
+import { useIsPhone } from "@/hooks/use-mobile"
 import { Area, AreaChart, ReferenceDot, Tooltip, XAxis, YAxis } from "recharts"
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
 import { fmtDate } from "@/domain/dates"
@@ -35,6 +36,7 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
   className?: string
 }) {
   const gid = useId().replace(/:/g, "")
+  const phone = useIsPhone()
   const last = points[points.length - 1]
   const hasPrev = points.some((p) => typeof p.prev === "number" && p.prev > 0)
   const vals = points.flatMap((p) => (hasPrev && typeof p.prev === "number" ? [p.value, p.prev] : [p.value]))
@@ -54,7 +56,8 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
           </defs>
           <XAxis dataKey="date" hide />
           <YAxis hide domain={[Math.max(0, lo - (hi - lo) * 0.2), hi + (hi - lo) * 0.15]} />
-          <Tooltip cursor={{ stroke: "currentColor", strokeOpacity: 0.35, strokeDasharray: "3 3" }} isAnimationActive={false}
+          {/* owner 2026-12-15: on a phone the finger would cover the tip — it is pinned to the top-left of the card, always above the curve */}
+          <Tooltip cursor={{ stroke: "currentColor", strokeOpacity: 0.35, strokeDasharray: "3 3" }} isAnimationActive={false} position={phone ? { x: 8, y: -28 } : undefined} allowEscapeViewBox={phone ? { x: false, y: true } : undefined}
             content={({ active, payload }) => {
               const p = active ? (payload?.[0]?.payload as TrendPoint | undefined) : undefined
               if (!p) return null

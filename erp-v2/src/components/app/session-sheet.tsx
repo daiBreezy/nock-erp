@@ -84,7 +84,7 @@ export function SessionSheet({ sessionId, onClose }: { sessionId: ID | null; onC
   const setStudentView = (studentId: ID | null) => setView(studentId ? { sessionId, studentId } : null)
   return (
     <Sheet open={!!sessionId} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side={sidePanel ? "right" : "bottom"}
+      <SheetContent side={sidePanel ? "right" : "bottom"} showCloseButton={!studentView}
         style={sidePanel ? undefined : { height: "92dvh" }}
         className={cn("flex w-full flex-col gap-0 p-0", sidePanel ? "data-[side=right]:sm:max-w-2xl" : "rounded-t-2xl")}>
         {sessionId && (

@@ -101,7 +101,7 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
   return (
     <>
       {parentApp && f && <ParentPreview family={f} onClose={() => setParentApp(false)} />}
-      <EntityPanel open={target !== null} onClose={onClose} wide={!!studentOpen}>
+      <EntityPanel open={target !== null} onClose={onClose} wide={!!studentOpen} hideClose={!!studentOpen}>
           {studentOpen ? (
             // owner 2026-11-20: a child opens IN PLACE — this same panel swaps to the student (Back returns here), no second sheet on top
             <StudentPanelContent studentId={studentOpen} familyId={f?.id} startEditing={studentEdit} onClose={() => setStudentOpen(null)} back={f ? { label: familyDisplay(f.name), onBack: () => setStudentOpen(null) } : undefined} />

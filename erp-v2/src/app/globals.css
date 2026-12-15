@@ -141,47 +141,49 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
+  --background: oklch(0.19 0 0);
   --foreground: oklch(0.985 0 0);
   /* on dark surfaces depth comes mostly from the ring; keep shadow pure black and faint */
   --shadow-color: oklch(0 0 0);
-  --card: oklch(0.205 0 0);
+  /* owner 2026-12-15 (phone test): cards / lines were lost in the page on a dark screen — surfaces a step lighter, lines clearly visible */
+  --card: oklch(0.255 0 0);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.28 0 0);
   --popover-foreground: oklch(0.985 0 0);
   /* Design System: dark keeps the brand hue (was neutral grey) — lighter fill, dark text on it */
   --primary: oklch(0.72 0.16 302.5);
   --primary-foreground: oklch(0.2 0.02 302.5);
-  --secondary: oklch(0.269 0 0);
+  --secondary: oklch(0.3 0 0);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
+  --muted: oklch(0.3 0 0);
   --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
+  --accent: oklch(0.3 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --border: oklch(1 0 0 / 17%);
+  --input: oklch(1 0 0 / 20%);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
+  --sidebar: oklch(0.225 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   /* was shadcn's default blue — follows the brand now */
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent: oklch(0.3 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-border: oklch(1 0 0 / 14%);
   --sidebar-ring: oklch(0.556 0 0);
   --success-soft: #022c22; --success-ink: #a7f3d0;
   --warning-soft: #451a03; --warning-ink: #fde68a;
-  --danger-soft: #450a0a;  --danger-ink: #fecaca;
+  /* red on black is alarming (owner 2026-12-15): a muted, low-chroma wine for fills — the ink keeps the signal */
+  --danger-soft: #2e1a1c;  --danger-ink: #f4b8b8;
   --info-soft: #082f49;    --info-ink: #bae6fd;
   --special-soft: #2e1065; --special-ink: #ddd6fe;
-  --today-soft: #450a0a;
+  --today-soft: #2e1a1c;
 }
 
 /* ---- Brand layer (Design System › ธีมและแบรนด์) ----

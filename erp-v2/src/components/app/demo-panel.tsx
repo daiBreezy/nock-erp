@@ -8,7 +8,7 @@ import { notify } from "./noti"
 import { DEMO_NOTIS } from "@/data/demo-notis"
 import { toast } from "@/lib/toast"
 import { Button } from "@/components/ui/button"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { MenuSheet } from "./menu-sheet"
 import { fmtDateTime } from "@/domain/dates"
 import { ROLE_LABEL } from "@/domain/rules/permissions"
 import { useNow } from "@/lib/hooks"
@@ -47,16 +47,18 @@ export function DemoPanel({ extra }: { extra?: React.ReactNode }) {
   }
 
   return (
-    <Popover>
-      <PopoverTrigger render={<Button variant="outline" size="sm" className="w-full justify-start gap-2 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0" />}>
+    // owner 2026-12-15: a bottom sheet on a phone, the popover above the button from 640px up
+    <MenuSheet title="โหมดสาธิต" side="top" align="start" className="w-72 space-y-3" bodyClassName="gap-4"
+      trigger={(T) => (
+        <T render={<Button variant="outline" size="sm" className="w-full justify-start gap-2 max-lg:h-12 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0" />}>
         <FlaskConicalIcon />
         <span className="truncate group-data-[collapsible=icon]:hidden">โหมดสาธิต</span>
-      </PopoverTrigger>
-      <PopoverContent side="top" align="start" className="w-72 space-y-3">
+        </T>
+      )}>
         {extra && <div className="flex items-center gap-2">{extra}</div>}
         <div>
           <div className="mb-1 text-xs font-medium text-muted-foreground">ใช้งานในฐานะ</div>
-          <NativeSelect
+          <NativeSelect sheet
             value={userId}
             onChange={(e) => {
               setUser(e.target.value)
@@ -113,7 +115,6 @@ export function DemoPanel({ extra }: { extra?: React.ReactNode }) {
         >
           <RotateCcwIcon /> รีเซ็ตข้อมูลตัวอย่าง
         </Button>
-      </PopoverContent>
-    </Popover>
+    </MenuSheet>
   )
 }

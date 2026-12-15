@@ -22,7 +22,7 @@ import { ArchiveRestoreIcon, CalendarDaysIcon, DoorOpenIcon, GraduationCapIcon, 
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { startFamilySet } from "@/lib/family-set"
-import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { SheetClose, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { EntityPanel, PanelFooter, PanelForm, PanelMore } from "./form-shell"
 import { Segmented, Tabs } from "./page-layout"
 import { daysBetween, endTime, fmtDate, fmtDateTime, fmtMoney, fmtMonth, TH_DAYS_FULL, toDateStr, weekdayShort } from "@/domain/dates"
@@ -48,7 +48,7 @@ import { busDaysOf } from "@/domain/rules/parent-view"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import * as Seats from "@/domain/rules/seats"
 import { RescheduleDialog, SessionSheet, StudentSessionMenu } from "./session-sheet"
-import { CalendarClockIcon, EllipsisIcon, RefreshCwIcon } from "lucide-react"
+import { CalendarClockIcon, EllipsisIcon, RefreshCwIcon, XIcon } from "lucide-react"
 import { AssessmentNote } from "./assessment-note"
 import { LeaveDialog } from "./leave-dialog"
 import { RenewalFollowUpSection } from "./renewal-followup"
@@ -89,7 +89,7 @@ const SEGS: { id: Seg; label: string }[] = [
  */
 export function StudentSheet({ studentId, familyId, onClose, back, startEditing }: { studentId: ID | "new" | null; familyId?: ID; startEditing?: boolean; onClose: () => void; /** owner 2026-11-20: opened from another panel (e.g. the family) → a Back button that returns there */ back?: { label: string; onBack: () => void } }) {
   return (
-    <EntityPanel open={!!studentId} onClose={onClose} wide>
+    <EntityPanel open={!!studentId} onClose={onClose} wide hideClose>
       <StudentPanelContent studentId={studentId} familyId={familyId} onClose={onClose} back={back} startEditing={startEditing} />
     </EntityPanel>
   )
@@ -158,12 +158,13 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
 
   return (
     <>
-      <SheetHeader className="shrink-0 gap-3 border-b pb-0">
-        <div className="flex items-center gap-3 pr-10">
+      {/* owner 2026-12-15: the header is the person only; the tabs are their own bar under it. ✕ sits in the info row (no background), same centre line as the name */}
+      <SheetHeader className="shrink-0 gap-3">
+        <div className="flex items-center gap-3">
           {/* owner 2026-11-20: Back sits in front of the thumb — no extra row of its own; the name of where it goes is its tooltip */}
           {back && <Button variant="ghost" size="icon" className="-ml-2 shrink-0 text-muted-foreground" aria-label={`ย้อนกลับ · ${back.label}`} title={`ย้อนกลับ · ${back.label}`} onClick={back.onBack}><ChevronLeftIcon /></Button>}
           <PhotoCell person={stu} size="size-11" disabled={!can(me, "student.manage")} onSave={(photo, msg) => report(saveStudent({ ...stu, photo }), msg)} />
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <SheetTitle className="truncate text-lg">{nm(stu.nickname)} <span className="font-normal text-muted-foreground">{nm(stu.name)}</span></SheetTitle>
             <SheetDescription className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
               {/* owner 2026-11-20: like the Inbox chat header — the type is a quiet grey word in the line under the name, not a pill */}
@@ -176,9 +177,12 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
               <InfoTip text={stateDetail(state, today) || "สถานะคำนวณอัตโนมัติจากแพ็กเกจและการลา"} />
             </SheetDescription>
           </div>
+          <SheetClose render={<Button variant="ghost" size="icon" className="-mr-2 shrink-0 text-muted-foreground" aria-label="ปิด" />}><XIcon /></SheetClose>
         </div>
-        <Tabs className="-mx-4 border-b-0 px-3" value={seg} onChange={setSeg} options={SEGS.filter((x) => x.id !== "billing" || can(me, "billing.view")).map((x) => ({ value: x.id, label: x.label }))} />
       </SheetHeader>
+      <div className="shrink-0 border-b px-3">
+        <Tabs className="border-b-0" value={seg} onChange={setSeg} options={SEGS.filter((x) => x.id !== "billing" || can(me, "billing.view")).map((x) => ({ value: x.id, label: x.label }))} />
+      </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         {stu.exit && <div className="mb-4"><ExitPanel stu={stu} /></div>}

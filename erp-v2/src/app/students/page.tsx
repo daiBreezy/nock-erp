@@ -278,7 +278,7 @@ export default function StudentsPage() {
           classes, school only in the student panel. Name / nickname / grade edit in place — click the other cells to
           open. owner 2026-10-12: each person arranges the columns (drag · lock · show / hide) — DataTable */}
       <DataTable id="students" columns={columns} rows={pg.rows} rowKey={(r) => r.s.id} onRowClick={(r) => setOpenId(r.s.id)}
-        rowProps={(r) => ({ "data-focus": focusKeys(r) })} rowClassName={(r) => !!r.ex && "bg-danger-soft/40 [&>td.sticky]:bg-[color-mix(in_oklab,var(--danger-soft)_40%,var(--card))]"} sort={sort} onSort={toggle} fit empty="ไม่พบนักเรียน" />
+        rowProps={(r) => ({ "data-focus": focusKeys(r) })} rowClassName={(r) => !!r.ex && "bg-danger-soft/40 [&>td.sticky]:bg-[color-mix(in_oklab,var(--danger-soft)_40%,var(--card))] max-sm:[&>td.sticky]:bg-[color-mix(in_oklab,var(--danger-soft)_40%,var(--background))]"} sort={sort} onSort={toggle} fit empty="ไม่พบนักเรียน" />
       <Pager {...pg} unit="คน" />
       <StudentSheet studentId={openId} onClose={() => setOpenId(null)} />
     </ListPage>

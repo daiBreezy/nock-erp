@@ -48,7 +48,7 @@ export function PileCard({ pile, children, className, hero, cell, leading, foote
         {/* owner 2026-12-01: on the hero desk what is URGENT comes first, the rows are bigger and in full colour, and an urgent row is washed in a faint red */}
         {(hero ? [...pile.stages].sort((a, b) => Number(b.red) - Number(a.red)) : pile.stages).map((st) => (
           <li key={st.key}>
-            <Link href={focusHref(st.href, st.key)} title={st.detail || undefined} className={cn("flex items-center gap-2 rounded-lg px-1.5 hover:bg-muted/60", hero ? "py-2 sm:py-1.5" : "py-1", hero && st.red && "bg-danger-soft/50 hover:bg-danger-soft/70")}>
+            <Link href={focusHref(st.href, st.key)} title={st.detail || undefined} className={cn("flex items-center gap-2 rounded-lg px-1.5 hover:bg-muted/60", hero ? "py-2 sm:py-1.5 max-sm:h-12 max-sm:rounded-[0.5rem] max-sm:py-0" : "py-1", hero && st.red && "bg-danger-soft/50 hover:bg-danger-soft/70")}>
               <span className={cn("size-1.5 shrink-0 rounded-full", st.red ? "bg-danger" : "bg-muted-foreground/40")} />
               <span className={cn("min-w-0 flex-1 truncate", hero ? "text-sm sm:text-base" : "text-sm")}>{st.title}{st.urgent > 0 && <span className="text-muted-foreground"> · {tx("ด่วน {0}", [st.urgent])}</span>}{st.sub && <span className="text-muted-foreground"> · {st.sub}</span>}</span>
               <span className={cn("shrink-0 font-medium tabular-nums", hero ? "text-sm sm:text-base" : "text-sm", st.red ? "text-danger-ink" : "text-foreground", hero && st.red && "font-semibold")}>{st.count}</span>

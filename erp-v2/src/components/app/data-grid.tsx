@@ -345,7 +345,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
   }, [maxHeight, rows.length])
 
   const sticky = (c: Column<R>) => lockedIds.includes(c.id)
-  const stickyCls = (c: Column<R>, head: boolean) => sticky(c) && cn("sticky z-10", head ? "bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))]" : "bg-card group-hover/row:shadow-[inset_0_0_0_100vmax_color-mix(in_oklab,var(--muted)_40%,transparent)]", c.id === lastLocked && (!phone || scrolled) && (phone ? "after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-foreground/10" : "border-r"))
+  const stickyCls = (c: Column<R>, head: boolean) => sticky(c) && cn("sticky z-10", head ? "bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))]" : "bg-card max-sm:bg-background group-hover/row:shadow-[inset_0_0_0_100vmax_color-mix(in_oklab,var(--muted)_40%,transparent)]", c.id === lastLocked && (!phone || scrolled) && (phone ? "after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-border" : "border-r"))
 
   // owner 2026-12-15: on a phone the table has no frame — edge to edge, rows divided by lines
   return (

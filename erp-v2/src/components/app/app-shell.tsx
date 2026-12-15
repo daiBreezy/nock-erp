@@ -46,7 +46,8 @@ import { ThemeChip, useThemePrefs } from "./theme-settings"
 import { FocusHighlight } from "./focus-banner"
 import { NotificationPeek } from "./notification-peek"
 import { peekClose, peekEnter, peekLeave } from "./noti-peek-state"
-import { useSidePanel } from "@/hooks/use-mobile"
+import { useIsPhone, useSidePanel } from "@/hooks/use-mobile"
+import { MenuSheet, SheetRow, SheetSection } from "./menu-sheet"
 
 const noopSubscribe = () => () => {}
 
@@ -238,7 +239,7 @@ function SmartSearch() {
   return (
     <>
       <Button variant="outline" size="inline" type="button" onClick={() => setOpen(true)} title={`${t("ค้นหา")} (⌘K)`}
-        className="flex h-9 w-full items-center gap-2 rounded-full border bg-card px-3 text-sm text-muted-foreground shadow-xs hover:bg-muted group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+        className="flex h-9 max-lg:h-12 w-full items-center gap-2 rounded-full border bg-card px-3 text-sm text-muted-foreground shadow-xs hover:bg-muted group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
         <SearchIcon className="size-4 shrink-0" />
         <span className="truncate group-data-[collapsible=icon]:hidden">{t("ค้นหานักเรียน / ครอบครัว / Lead")}</span>
         <kbd className="ml-auto rounded border px-1 text-2xs group-data-[collapsible=icon]:hidden">⌘K</kbd>
@@ -294,6 +295,7 @@ function UserCard() {
   const mine = branches.filter((b) => inBranch(me, b.id) && (b.active || b.id === branchId)).sort((a, b) => a.name.localeCompare(b.name, "th"))
   const [open, setOpen] = useState(false)
   const [roleOpen, setRoleOpen] = useState(false)
+  const phone = useIsPhone()
   const staff = useStore((s) => s.staff)
   const setUser = useStore((s) => s.setUser)
   const t = useT()
@@ -301,8 +303,9 @@ function UserCard() {
     <div className="rounded-2xl border bg-background p-2.5 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0"
       title={`${nm(me.name)} · ${me.roles.map((r) => ROLE_LABEL[r]).join(", ")} · สาขา${nm(branch.name)}`}>
       {/* owner 2026-11-26: tap the person to switch role (the demo switch, one tap away — no need to open the demo panel) */}
-      <Popover open={roleOpen} onOpenChange={setRoleOpen}>
-        <PopoverTrigger render={<Button variant="row" size="inline" type="button" className="flex w-full items-center rounded-xl text-left group-data-[collapsible=icon]:justify-center" aria-label="สลับผู้ใช้งาน / บทบาท" title="สลับผู้ใช้งาน / บทบาท" />}>
+      <MenuSheet open={roleOpen} onOpenChange={setRoleOpen} title="ใช้งานในฐานะ" side="right" align="start" className="w-72 p-1.5"
+        trigger={(T) => (
+          <T render={<Button variant="row" size="inline" type="button" className="flex w-full items-center rounded-xl text-left group-data-[collapsible=icon]:justify-center" aria-label="สลับผู้ใช้งาน / บทบาท" title="สลับผู้ใช้งาน / บทบาท" />}>
           <div className="flex w-full items-center gap-2.5">
             <span className={cn("grid size-9 shrink-0 place-items-center rounded-full font-semibold group-data-[collapsible=icon]:size-8", avatarTone(me.id))}>{initial(me.nickname)}</span>
             <div className="min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
@@ -311,35 +314,64 @@ function UserCard() {
             </div>
             <ChevronsUpDownIcon className="size-3.5 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden" />
           </div>
-        </PopoverTrigger>
-        <PopoverContent side="right" align="start" className="w-72 p-1.5">
-          <p className="px-2 py-1 text-xs text-muted-foreground">ใช้งานในฐานะ</p>
-          <ul className="max-h-96 overflow-y-auto">
-            {staff.filter((x) => x.active && x.canLogin).map((x) => (
-              <li key={x.id}>
-                <Button variant="row" size="inline" type="button"
-                  onClick={() => { setUser(x.id); setRoleOpen(false); toast.info(`สลับเป็น ${x.nickname} (${x.roles.map((r) => ROLE_LABEL[r]).join(", ")})`) }}
-                  className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted", x.id === me.id && "bg-primary/10 font-medium text-primary")}>
-                  <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold", avatarTone(x.id))}>{initial(x.nickname)}</span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="block truncate">{nm(x.nickname)}</span>
-                    <span className="flex flex-wrap gap-1">{x.roles.map((r) => <span key={r} className={cn("rounded-full px-1.5 text-2xs font-medium", ROLE_TONE[r])}>{ROLE_LABEL[r]}</span>)}</span>
-                  </span>
-                  <CheckIcon className={cn("size-4 shrink-0", x.id !== me.id && "invisible")} />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </PopoverContent>
-      </Popover>
+          </T>
+        )}>
+        {phone ? (
+          // owner 2026-12-15: on a phone the person list is a bottom sheet — taller rows, a line between them
+          staff.filter((x) => x.active && x.canLogin).map((x) => (
+            <SheetRow key={x.id} on={x.id === me.id} onClick={() => { setUser(x.id); setRoleOpen(false); toast.info(`สลับเป็น ${x.nickname} (${x.roles.map((r) => ROLE_LABEL[r]).join(", ")})`) }}>
+              <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(x.id))}>{initial(x.nickname)}</span>
+              <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="block truncate">{nm(x.nickname)}</span>
+                <span className="flex flex-wrap gap-1">{x.roles.map((r) => <span key={r} className={cn("rounded-full px-1.5 text-2xs font-medium", ROLE_TONE[r])}>{ROLE_LABEL[r]}</span>)}</span>
+              </span>
+            </SheetRow>
+          ))
+        ) : (
+          <>
+            <p className="px-2 py-1 text-xs text-muted-foreground">ใช้งานในฐานะ</p>
+            <ul className="max-h-96 overflow-y-auto">
+              {staff.filter((x) => x.active && x.canLogin).map((x) => (
+                <li key={x.id}>
+                  <Button variant="row" size="inline" type="button"
+                    onClick={() => { setUser(x.id); setRoleOpen(false); toast.info(`สลับเป็น ${x.nickname} (${x.roles.map((r) => ROLE_LABEL[r]).join(", ")})`) }}
+                    className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted", x.id === me.id && "bg-primary/10 font-medium text-primary")}>
+                    <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold", avatarTone(x.id))}>{initial(x.nickname)}</span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="block truncate">{nm(x.nickname)}</span>
+                      <span className="flex flex-wrap gap-1">{x.roles.map((r) => <span key={r} className={cn("rounded-full px-1.5 text-2xs font-medium", ROLE_TONE[r])}>{ROLE_LABEL[r]}</span>)}</span>
+                    </span>
+                    <CheckIcon className={cn("size-4 shrink-0", x.id !== me.id && "invisible")} />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </MenuSheet>
       <div className="mt-2 space-y-1 group-data-[collapsible=icon]:hidden">
         {mine.length > 1 ? (
-          <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger render={<Button variant="row" size="inline" type="button" className="flex w-full items-start gap-1.5 rounded-xl px-1 py-0.5 text-left text-sm font-medium text-primary hover:bg-primary/10" />}>
+          <MenuSheet open={open} onOpenChange={setOpen} title={t("เลือกสาขา")} side="right" align="end" className="w-64 p-1.5"
+            trigger={(T) => (
+              <T render={<Button variant="row" size="inline" type="button" className="flex w-full items-start gap-1.5 rounded-xl px-1 py-0.5 text-left text-sm font-medium text-primary hover:bg-primary/10 max-lg:min-h-12 max-lg:items-center" />}>
               <MapPinIcon className="mt-0.5 size-4 shrink-0" /><span className="break-words">{branchShort(branch)}</span>
               <ArrowLeftRightIcon className="mt-0.5 ml-auto size-3.5 shrink-0" />
-            </PopoverTrigger>
-            <PopoverContent side="right" align="end" className="w-64 p-1.5">
+              </T>
+            )}>
+            {phone ? (
+              [...new Set(mine.map((b) => b.province))].sort().map((r) => (
+                <Fragment key={r}>
+                  <SheetSection>{tx("สาขา {0}", [r])}</SheetSection>
+                  {mine.filter((b) => b.province === r).sort((a, b) => a.brand.localeCompare(b.brand) || a.code.localeCompare(b.code)).map((b) => (
+                    <SheetRow key={b.id} on={b.id === branchId} onClick={() => { setBranch(b.id); setOpen(false) }}>
+                      <BranchTitle b={b} className="min-w-0 flex-1 break-words" />
+                      {!b.active && <Pill className="px-1 py-0 text-2xs">{t("ปิด")}</Pill>}
+                    </SheetRow>
+                  ))}
+                </Fragment>
+              ))
+            ) : (
+              <>
               <p className="px-2 py-1 text-xs text-muted-foreground">{t("เลือกสาขา")} ({mine.length})</p>
               {/* owner 2026-10-12: same structure as the branch filter — grouped by region, "LIS · ทองหล่อ" + code */}
               <div className="max-h-80 overflow-y-auto">
@@ -361,8 +393,9 @@ function UserCard() {
                   </div>
                 ))}
               </div>
-            </PopoverContent>
-          </Popover>
+              </>
+            )}
+          </MenuSheet>
         ) : (
           <div className="flex items-start gap-1.5 text-sm font-medium text-primary"><MapPinIcon className="mt-0.5 size-4 shrink-0" /><span className="break-words">{branchShort(branch)}</span></div>
         )}

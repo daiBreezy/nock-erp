@@ -1,16 +1,40 @@
 "use client"
 
 import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card"
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 
-function HoverCard({ ...props }: PreviewCardPrimitive.Root.Props) {
-  return <PreviewCardPrimitive.Root data-slot="hover-card" {...props} />
+// owner 2026-12-15: a phone has no hover — a TAP on the trigger opens the card (a tap anywhere else closes it)
+const TouchTap = createContext<(() => void) | null>(null)
+
+function HoverCard({ open: openProp, onOpenChange, ...props }: PreviewCardPrimitive.Root.Props) {
+  const [open, setOpen] = useState(false)
+  const controlled = openProp !== undefined
+  const shown = controlled ? openProp : open
+  const change: NonNullable<PreviewCardPrimitive.Root.Props["onOpenChange"]> = (v, ev) => { if (!controlled) setOpen(v); onOpenChange?.(v, ev) }
+  const tap = useCallback(() => { setOpen(true) }, [])
+  useEffect(() => {
+    if (!shown || controlled) return
+    const close = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") return
+      if ((e.target as Element | null)?.closest("[data-slot=hover-card-content], [data-slot=hover-card-trigger]")) return
+      setOpen(false)
+    }
+    document.addEventListener("pointerdown", close, true)
+    return () => document.removeEventListener("pointerdown", close, true)
+  }, [shown, controlled])
+  return <TouchTap.Provider value={tap}><PreviewCardPrimitive.Root data-slot="hover-card" open={shown} onOpenChange={change} {...props} /></TouchTap.Provider>
 }
 
 // owner 2026-10-15: every hover hint in the app is a Hover Card — opens quickly (it replaces the old tooltips)
-function HoverCardTrigger({ delay = 150, closeDelay = 100, ...props }: PreviewCardPrimitive.Trigger.Props) {
+function HoverCardTrigger({ delay = 150, closeDelay = 100, onPointerDown, onClick, ...props }: PreviewCardPrimitive.Trigger.Props) {
+  const tap = useContext(TouchTap)
+  const touch = useRef(false)
   return (
-    <PreviewCardPrimitive.Trigger data-slot="hover-card-trigger" delay={delay} closeDelay={closeDelay} {...props} />
+    <PreviewCardPrimitive.Trigger data-slot="hover-card-trigger" delay={delay} closeDelay={closeDelay}
+      onPointerDown={(e) => { touch.current = e.pointerType === "touch"; onPointerDown?.(e) }}
+      onClick={(e) => { if (touch.current) tap?.(); onClick?.(e) }}
+      {...props} />
   )
 }
 
