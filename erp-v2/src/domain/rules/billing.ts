@@ -40,6 +40,10 @@ export interface CourseQuote {
   slots: QuoteSlot[]
   /** dates skipped because of holidays */
   skipped: DateStr[]
+  /** owner 2026-12-17: set when the admin picked the sessions by hand (CourseLine.pickSlots) — what the package needs vs what was picked */
+  manual?: { pickedMinutes: number; pickedCount: number; needMinutes?: number; needCount?: number }
+  /** the sessions the system would pick on its own from the start date (the default of the hand-pick calendar) */
+  autoSlots?: QuoteSlot[]
   /** owner 2026-11-25: dates a REGULAR class does not meet because a Special Period is Active — not billed (a monthly month fully inside one costs 0) */
   periodSkipped: DateStr[]
   from: DateStr
@@ -86,6 +90,17 @@ function classSlots(klasses: QuoteClass[], from: DateStr, holidays: Holiday[], s
   return { slots, skipped: [...new Set(skipped)], periodSkipped: [...new Set(periodSkipped)] }
 }
 
+/**
+ * The window a hand-pick may use (owner 2026-12-17): a monthly pack = its own month(s), a weekly pack = its own weeks; hour / session packs have no fixed end (null).
+ */
+export function pickWindow(opts: { course: Pick<Course, "unit" | "duration">; klasses: QuoteClass[]; startDate: DateStr; periods: number }): { from: DateStr; to: DateStr } | null {
+  if (!opts.klasses.length) return null
+  const first = opts.klasses.map((k) => nextWeekday(opts.startDate, k.weekday)).sort()[0]
+  if (opts.course.unit === "month") return { from: monthKey(first) + "-01", to: endOfMonth(addMonths(first, opts.periods - 1)) }
+  if (opts.course.unit === "week") return { from: first, to: addDays(first, opts.course.duration * 7 * opts.periods - 1) }
+  return null
+}
+
 export function quoteCourse(opts: {
   course: Pick<Course, "unit" | "duration" | "price">
   /** one or more classes (one course can run on several classes — each counted as its own class) */
@@ -102,12 +117,54 @@ export function quoteCourse(opts: {
   leftover?: Leftover
   /** owner 2026-11-25: the branch's Special Periods — a regular class does not meet (and is not billed) on days an Active one covers */
   specialPeriods?: SpecialPeriod[]
+  /** owner 2026-12-17: the sessions picked by hand (`${date}|${classId}`) — replaces the automatic pick */
+  pickSlots?: string[]
 }): Result<CourseQuote> {
   const { course, klasses, startDate, holidays } = opts
   if (!Number.isInteger(opts.periods) || opts.periods < 1) return { ok: false, error: "จำนวนงวดต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป" } // BL-5
   if (!klasses.length) return { ok: false, error: "เลือกคลาสอย่างน้อย 1 คลาส" }
   const openDays = opts.openDays ?? ([0, 1, 2, 3, 4, 5, 6] as Weekday[])
   const first = klasses.map((k) => nextWeekday(startDate, k.weekday)).sort()[0]
+
+  // owner 2026-12-17 — sessions picked BY HAND (calendar): exactly these meetings, no automatic fill-up. Only real meetings count (right weekday, not a holiday,
+  // not a regular class inside an Active Special Period). Monthly / weekly packs stay inside their own window; hour / session packs say how far from "complete" it is.
+  if (opts.pickSlots?.length) {
+    const win = pickWindow(opts)
+    const picked: QuoteSlot[] = []
+    for (const key of new Set(opts.pickSlots)) {
+      const [date, classId] = key.split("|")
+      const k = klasses.find((c) => c.id === classId)
+      if (!k || weekdayOf(date) !== k.weekday || isHoliday(date, k.branchId, holidays)) continue
+      if (!k.periodId && activePeriodOn(opts.specialPeriods, date)) continue
+      if (date < startDate || (win && date > win.to)) continue
+      picked.push({ date, classId, start: k.start, minutes: k.minutes })
+    }
+    picked.sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start))
+    const from = picked[0]?.date ?? first
+    const until = picked[picked.length - 1]?.date ?? first
+    const pickedMinutes = picked.reduce((a, x) => a + x.minutes, 0)
+    const res = (r: Result<CourseQuote>, need: { needMinutes?: number; needCount?: number }) => (r.ok ? { ok: true as const, value: { ...r.value, manual: { pickedMinutes, pickedCount: picked.length, ...need } } } : r)
+    if (course.unit === "month") {
+      const months = Array.from({ length: opts.periods }, (_, i) => monthKey(addMonths(first, i)))
+      const monthOf = (d: DateStr) => { const m = monthKey(weekKey(d, openDays)); return m < months[0] ? months[0] : m }
+      const periods = months.map((m) => {
+        const inMonth = picked.filter((x) => monthOf(x.date) === m)
+        const weeks = [...new Set(inMonth.map((x) => weekKey(x.date, openDays)))]
+        const factor = prorateFactor(weeks.length)
+        return { month: m, sessions: inMonth.map((x) => x.date), weeks, factor, amount: Math.round(course.price * factor) }
+      })
+      return res(done(picked, [], from, win?.to ?? until, periods, 0, 0), {})
+    }
+    if (course.unit === "week") {
+      return res(done(picked, [], from, win?.to ?? until, [{ month: monthKey(from), sessions: picked.map((x) => x.date), factor: opts.periods, amount: course.price * opts.periods }], 0, 0), {})
+    }
+    if (course.unit === "session") {
+      const need = course.duration * opts.periods
+      return res(done(picked, [], from, until, [{ month: monthKey(from), sessions: picked.map((x) => x.date), factor: opts.periods, amount: course.price * opts.periods }], 0, 0), { needCount: need })
+    }
+    const bought = course.duration * 60 * opts.periods + (opts.carryIn ?? 0) + (opts.bonusMinutes ?? 0)
+    return res(done(picked, [], from, until, [{ month: monthKey(from), sessions: picked.map((x) => x.date), factor: opts.periods, amount: course.price * opts.periods }], Math.max(0, bought - pickedMinutes), 0), { needMinutes: bought })
+  }
 
   if (course.unit === "month") {
     // months count from the first real session, not the typed start date (E2E 2026-09-28)
@@ -300,8 +357,12 @@ export function quoteLine(line: CourseLine, ctx: { branch: Branch; courses: Cour
   const bonus = course && purchase && promotions ? bestBonusHours(ctx.branch, purchase, line.startDate) : null
   let quote: CourseQuote | null = null
   if (course && klasses.length) {
-    const r = quoteCourse({ course, klasses, startDate: line.startDate, periods: line.periods, holidays: ctx.holidays, openDays: openDaysOf(ctx.branch), carryIn: line.carryIn, bonusMinutes: bonus?.minutes, leftover: line.leftover, specialPeriods: ctx.branch.specialPeriods })
-    if (r.ok) quote = r.value
+    // hand-picked sessions may come from other related classes (one-off) — they are quoted with their own class data
+    const extra = [...new Set((line.pickSlots ?? []).map((k) => k.split("|")[1]))].filter((id) => !klasses.some((k) => k.id === id)).map((id) => ctx.classes.find((c) => c.id === id)).filter((k): k is Klass => !!k)
+    const base = { course, klasses: [...klasses, ...extra], startDate: line.startDate, periods: line.periods, holidays: ctx.holidays, openDays: openDaysOf(ctx.branch), carryIn: line.carryIn, bonusMinutes: bonus?.minutes, leftover: line.leftover, specialPeriods: ctx.branch.specialPeriods }
+    const auto = quoteCourse({ ...base, klasses }) // the automatic pick only ever uses the chosen classes
+    const r = line.pickSlots?.length ? quoteCourse({ ...base, pickSlots: line.pickSlots }) : auto
+    if (r.ok) quote = { ...r.value, autoSlots: auto.ok ? auto.value.slots : r.value.slots }
   }
   const amount = quote?.total ?? 0
   // each course gets its own best promotion (a promotion is per package type + duration)

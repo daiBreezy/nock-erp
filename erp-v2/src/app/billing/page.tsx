@@ -7,7 +7,6 @@ import { useIsPhone } from "@/hooks/use-mobile"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Kpi, kpiMoney } from "@/components/app/kpi"
 import { usePeriod } from "@/components/app/period-control"
-import { InfoTip } from "@/components/app/info-tip"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { SalesTaxDialog } from "@/components/billing/sales-tax-dialog"
 import { AmountCell, FACET_ICON, ItemCell } from "@/components/billing/invoice-facts-ui"
@@ -75,7 +74,7 @@ function BillingPage() {
   const togglePick = (f: Facet) => setPicked(picked.includes(f) ? picked.filter((x) => x !== f) : [...picked, f])
   const [taxOpen, setTaxOpen] = useState(false)
   // owner 2026-11-15: date range like Sessions / Attendance / Summaries (usePeriod) — by day created, or by day the money arrived
-  const period = usePeriod("month")
+  const period = usePeriod("month", { modes: [] })
   const [basis, setBasis] = useQueryState<DateBasis>("by", "created")
   const [showVoid, setShowVoid] = useQueryState<"0" | "1">("void", "0")
   const [showDone, setShowDone] = useQueryState<"0" | "1">("done", "1")
@@ -291,7 +290,7 @@ function BillingPage() {
       </KpiRow>
 
       {/* owner 2026-11-15: All / Pending sit before Search (status slot, like Summaries); "by day created / paid" is folded into the แสดง menu */}
-      <ListBar period={<>{period.control}<InfoTip text="ช่วงวันที่กรองตามวันที่สร้างใบ หรือวันที่เงินเข้า (เลือกในเมนู แสดง) · ใช้กับมุมมอง All / Done / Void — Pending และการ์ดที่รอดำเนินการแสดงทุกใบที่ค้างเสมอ ไม่ว่าสร้างเมื่อไหร่" className="max-sm:hidden" /></>} search={<SearchBox value={q} onChange={setQ} placeholder="ค้นหาเลขที่ / ชื่อนักเรียน" />}
+      <ListBar period={<>{period.control}</>} search={<SearchBox value={q} onChange={setQ} placeholder="ค้นหาเลขที่ / ชื่อนักเรียน" />}
         status={<Segmented label="สถานะ" value={filter} onChange={(v) => setFilter(v)}
           options={[{ value: "all" as Filter, label: "All" }, { value: "pending" as Filter, label: <>Pending{pendingCount > 0 && <span className="rounded-full bg-warning-soft px-1.5 text-xs text-warning-ink tabular-nums">{pendingCount}</span>}</> }]} />}>
         <FilterMenu label="รายการในใบ" onClear={() => setPicked([])}

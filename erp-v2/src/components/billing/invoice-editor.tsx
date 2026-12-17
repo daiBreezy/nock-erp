@@ -24,9 +24,11 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { addDays, fmtDate, fmtMoney, fmtMonth, toDateStr } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
+import { quoteLine } from "@/domain/rules/billing"
+import { SessionPickDialog } from "./session-pick-dialog"
 import { busTotal, carriedMinutes, lastNoteFor, lastPaidInvoice, familyPromotion, invoiceHours, FAMILY_PROMO_TIERS, pendingBusAddOns, classChoices, classOptionsFor, defaultAdvance, isBackdated, defaultBusLegs, setAllBusLegs, usesNoBus, entryFeeWaiver, invoiceSessionDates, invoiceTotals, validateInvoiceDraft, type LineQuote } from "@/domain/rules/billing"
 import { lastAssessmentDate } from "@/domain/rules/forms"
-import type { Holiday, SpecialPeriod, AdvanceItem, BusExtraLine, BusLeg, CourseLine, Entitlement, Family, Invoice, Klass, Leftover, Result, Seat } from "@/domain/types"
+import type { Holiday, SpecialPeriod, AdvanceItem, BusExtraLine, BusLeg, Course, CourseLine, Entitlement, Family, Invoice, Klass, Leftover, Result, Seat } from "@/domain/types"
 import { isPartial, seatLabel } from "@/domain/rules/seats"
 import { SeatHours } from "@/components/app/seat-hours"
 import { CAPACITY, closesBranch } from "@/domain/rules/scheduling"
@@ -52,7 +54,7 @@ const PAPER_INSET = { x: 16, top: 64, bottom: 16 }
 // eslint-disable-next-line no-restricted-syntax -- ds-exception: the printed paper sits on a paper-grey backdrop (same grey as ZoomPaper)
 const PAPER_BACKDROP = "@[48rem]:bg-neutral-200/70"
 
-export type LineDraft = { id: string; courseId: string; classIds: string[]; startDate: string; periodsText: string; overlapRemark: string; backdateRemark?: string; leftover?: Leftover; seats?: Record<string, Seat>; creditId?: string }
+export type LineDraft = { id: string; courseId: string; classIds: string[]; startDate: string; periodsText: string; overlapRemark: string; backdateRemark?: string; leftover?: Leftover; seats?: Record<string, Seat>; creditId?: string; pickSlots?: string[] }
 
 /** owner 2026-12-01: on a wide editor the eye button shows / hides the paper preview beside the form (no modal); remembered, and shared by every tab of a set */
 const PAPER_KEY = "nockerp-invoice-paper-hidden"
@@ -126,7 +128,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
   const [newId] = useState(() => invoice?.id ?? uid("inv"))
   const [studentId, setStudentId] = useState(invoice?.studentId ?? renewFrom?.studentId ?? defaultStudentId ?? "")
   const [lines, setLines] = useState<LineDraft[]>(() =>
-    invoice ? invoice.lines.map((l) => ({ id: l.id, courseId: l.courseId, classIds: l.classIds, startDate: l.startDate, periodsText: String(l.periods), overlapRemark: l.overlapRemark ?? "", backdateRemark: l.backdateRemark, leftover: l.leftover, seats: l.seats, creditId: l.creditId }))
+    invoice ? invoice.lines.map((l) => ({ id: l.id, courseId: l.courseId, classIds: l.classIds, startDate: l.startDate, periodsText: String(l.periods), overlapRemark: l.overlapRemark ?? "", backdateRemark: l.backdateRemark, leftover: l.leftover, seats: l.seats, creditId: l.creditId, pickSlots: l.pickSlots }))
       : renewFrom ? [{ id: uid("ln"), courseId: renewFrom.courseId, classIds: renewFrom.classIds, startDate: renewStart(renewFrom), periodsText: "1", overlapRemark: "" }]
         : [])
   const [bus, setBus] = useState<BusLeg[]>(invoice?.bus ?? [])
@@ -249,7 +251,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
     // hour packs: minutes this student kept from the previous package of this course come in automatically
     const course = courses.find((c) => c.id === l.courseId)
     const carryIn = !l.creditId && course?.unit === "hour" && studentId ? carriedMinutes(studentId, l.courseId, entitlements, invoices, invoice?.id) : 0
-    return { id: l.id, courseId: l.courseId, classIds: l.classIds, startDate: l.startDate, periods: Number.isInteger(periods) && periods >= 1 ? periods : 0, overlapRemark: overlap ? l.overlapRemark : undefined, backdateRemark: isBackdated(l.startDate, today) ? (l.creditId ? "Credit Course — เรียนก่อนจ่าย" : l.backdateRemark) : undefined, carryIn: carryIn || undefined, leftover: l.leftover, seats: pickSeats(l), creditId: l.creditId }
+    return { id: l.id, courseId: l.courseId, classIds: l.classIds, startDate: l.startDate, periods: Number.isInteger(periods) && periods >= 1 ? periods : 0, overlapRemark: overlap ? l.overlapRemark : undefined, backdateRemark: isBackdated(l.startDate, today) ? (l.creditId ? "Credit Course — เรียนก่อนจ่าย" : l.backdateRemark) : undefined, carryIn: carryIn || undefined, leftover: l.leftover, seats: pickSeats(l), creditId: l.creditId, pickSlots: l.pickSlots?.length ? l.pickSlots : undefined }
   })
   const base: Invoice = {
     id: newId,
@@ -524,7 +526,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
           ) : (
             <LineCard key={l.id} index={i} draft={l} quote={totals.lines[i]} studentId={studentId} studentGrade={student?.grade}
               choices={classChoices(totals.lines[i]?.course, classes, branch.id, staff, student?.grade)}
-              today={today} closed={holidays.filter((h) => closesBranch(h, branch.id))} specialPeriods={branch.specialPeriods} overlapTo={studentId ? Att.activeEntitlements(studentId, entitlements, l.startDate).find((e) => e.courseId === l.courseId)?.to : undefined}
+              today={today} closed={holidays.filter((h) => closesBranch(h, branch.id))} specialPeriods={branch.specialPeriods} ctx={ctx} overlapTo={studentId ? Att.activeEntitlements(studentId, entitlements, l.startDate).find((e) => e.courseId === l.courseId)?.to : undefined}
               onChange={(patch) => patchLine(l.id, patch)} onRemove={() => removeLine(l.id)} />
           ))}
           {pickingCourses && (
@@ -709,8 +711,10 @@ function periodNamesOn(periods: SpecialPeriod[] | undefined, dates: string[]) {
   return dates.flatMap((d) => (periods ?? []).filter((p) => p.active && p.from <= d && d <= p.to).map((p) => p.name))
 }
 
-export function LineCard({ index, draft, quote, studentId, studentGrade, choices, overlapTo, today, closed, specialPeriods, onChange, onRemove }: {
+export function LineCard({ index, draft, quote, studentId, studentGrade, choices, overlapTo, today, closed, specialPeriods, ctx, onChange, onRemove }: {
   index: number; draft: LineDraft; quote?: LineQuote; studentId: string; studentGrade?: string; choices: { klass: Klass; warnings: string[] }[]; overlapTo?: string; today: string; closed: Holiday[]; specialPeriods?: SpecialPeriod[]
+  /** pricing context — the hand-pick calendar re-quotes live with it (owner 2026-12-17) */
+  ctx?: Parameters<typeof quoteLine>[1]
   onChange: (patch: Partial<LineDraft>) => void; onRemove: () => void
 }) {
   const staff = useStore((s) => s.staff)
@@ -719,6 +723,8 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
   const classes = choices.map((c) => c.klass)
   // any class is allowed (owner 2026-09-30) — the ones that fit show first, the rest behind one tap, with the reason
   const [showAll, setShowAll] = useState(false)
+  // owner 2026-12-17: advanced — the auto-picked meetings as a list; un-tick the ones the student will not attend
+  const [adv, setAdv] = useState(false)
   const fits = choices.filter((c) => !c.warnings.length)
   const days = [...new Set(classes.map((k) => k.weekday))].sort()
   const toggleClass = (id: string) => onChange({ classIds: draft.classIds.includes(id) ? draft.classIds.filter((x) => x !== id) : [...draft.classIds, id] })
@@ -906,6 +912,19 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
               )}
             </tbody>
           </table>
+          <div className="border-t">
+            <Button variant="ghost" size="inline" type="button" onClick={() => setAdv(true)}
+              className="flex min-h-10 w-full items-center gap-2 rounded-none px-3 text-left text-xs text-muted-foreground hover:bg-muted/40">
+              <CalendarIcon className="size-4 shrink-0" />
+              <span className="font-medium text-foreground">เลือกคาบเรียนเอง (ขั้นสูง)</span>
+              <span className="ml-auto">{draft.pickSlots?.length ? `เลือกเอง ${q.sessions.length} คาบ` : "ระบบเลือกให้"}</span>
+              <ChevronRightIcon className="size-4 shrink-0" />
+            </Button>
+          </div>
+          {ctx && quote && (
+            <SessionPickDialog open={adv} onClose={() => setAdv(false)} course={course} klasses={classes.filter((k) => draft.classIds.includes(k.id))} candidates={[...fits.map((c) => c.klass), ...classes.filter((k) => draft.classIds.includes(k.id))]} line={quote.line}
+              auto={{ ...q, slots: q.autoSlots ?? q.slots }} ctx={ctx} onSave={(pickSlots) => onChange({ pickSlots })} />
+          )}
         </div>
       )}
     </div>

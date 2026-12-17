@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
-type ChipOption<T extends string> = { value: T; label: string; count?: number }
+type ChipOption<T extends string> = { value: T; label: React.ReactNode; count?: number }
 
 /**
  * Single-select pill filter row, each option showing an optional count (e.g. "ของฉัน 5").

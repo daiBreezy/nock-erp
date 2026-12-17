@@ -1702,6 +1702,8 @@ export interface CourseLine {
   /** hour packs that don't divide into whole sessions (owner 2026-09-30): keep the minutes for the next package,
    *  add one more session free, or drop them */
   leftover?: Leftover
+  /** owner 2026-12-17 (advanced session pick): the sessions chosen by hand in the calendar, `${date}|${classId}` — replaces the automatic pick from the start date (unset = automatic) */
+  pickSlots?: string[]
 }
 
 export type Leftover = "carry" | "extra" | "drop"

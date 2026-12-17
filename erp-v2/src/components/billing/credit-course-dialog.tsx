@@ -61,7 +61,7 @@ export function CreditCourseDialog({ studentId, onClose, preset }: { studentId: 
   const toLine = (l: LineDraft): CourseLine => {
     const periods = Number(l.periodsText)
     const seats = Object.fromEntries(Object.entries(l.seats ?? {}).filter(([cid, seat]) => { const k = classes.find((x) => x.id === cid); return l.classIds.includes(cid) && !!k && isPartial(seat, k.minutes) }))
-    return { id: l.id, courseId: l.courseId, classIds: l.classIds, startDate: l.startDate, periods: Number.isInteger(periods) && periods >= 1 ? periods : 0, backdateRemark: isBackdated(l.startDate, today) ? "Credit Course — เรียนก่อนจ่าย" : undefined, leftover: l.leftover, seats: Object.keys(seats).length ? seats : undefined }
+    return { id: l.id, courseId: l.courseId, classIds: l.classIds, startDate: l.startDate, periods: Number.isInteger(periods) && periods >= 1 ? periods : 0, backdateRemark: isBackdated(l.startDate, today) ? "Credit Course — เรียนก่อนจ่าย" : undefined, leftover: l.leftover, seats: Object.keys(seats).length ? seats : undefined, pickSlots: l.pickSlots?.length ? l.pickSlots : undefined }
   }
   const priced = lines.map((l) => quoteLine(toLine(l), ctx))
   const owed = priced.reduce((a, p) => a + Math.max(0, p.amount + p.courseFee - p.promotion), 0)
@@ -104,7 +104,7 @@ export function CreditCourseDialog({ studentId, onClose, preset }: { studentId: 
         {lines.map((l, i) => (
           <LineCard key={l.id} index={i} draft={l} quote={priced[i]} studentId={studentId} studentGrade={stu.grade}
             choices={classChoices(priced[i]?.course, classes, branch.id, staff, stu.grade)}
-            today={today} closed={holidays.filter((h) => closesBranch(h, branch.id))} overlapTo={undefined}
+            today={today} closed={holidays.filter((h) => closesBranch(h, branch.id))} overlapTo={undefined} ctx={ctx}
             onChange={(patch) => setLines((ls) => ls.map((x) => (x.id === l.id ? { ...x, ...patch } : x)))} onRemove={() => setLines((ls) => ls.filter((x) => x.id !== l.id))} />
         ))}
         {picking && (
