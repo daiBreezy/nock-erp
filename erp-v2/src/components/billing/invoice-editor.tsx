@@ -10,19 +10,19 @@ import { CoursePicker } from "./course-picker"
 import { autoCredits } from "@/domain/rules/refunds"
 import { PackageBadge } from "@/components/app/package-badge"
 import { branchHasBus, busRate } from "@/domain/rules/settings"
-import { useSidePanel } from "@/hooks/use-mobile"
+import { useIsPhone, useSidePanel } from "@/hooks/use-mobile"
+import { BottomSheet, BottomSheetBody, BottomSheetContent, BottomSheetHeader } from "@/components/ui/bottom-sheet"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { AlertTriangleIcon, BusIcon, CalendarIcon, CheckIcon, ChevronRightIcon, EyeIcon, HistoryIcon, MapPinIcon, PlusIcon, SunIcon, UserRoundSearchIcon, XIcon } from "lucide-react"
+import { AlertTriangleIcon, BusIcon, CalendarIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, ClockIcon, SaveIcon, EyeIcon, HistoryIcon, MapPinIcon, PlusIcon, SunIcon, Trash2Icon, UserRoundSearchIcon, XIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { FormShell, useInPanel } from "@/components/app/form-shell"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Input } from "@/components/ui/input"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { addDays, fmtDate, fmtMoney, fmtMonth, toDateStr } from "@/domain/dates"
+import { addDays, fmtDate, fmtMoney, fmtMonth, toDateStr, weekdayLong, weekdayOf } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
 import { quoteLine } from "@/domain/rules/billing"
 import { SessionPickDialog } from "./session-pick-dialog"
@@ -45,6 +45,7 @@ import { RangeStepper } from "@/components/app/page-layout"
 import { busZone, checkRide, distanceKm, rideTimes, type RoundCheck } from "@/domain/rules/bus"
 import { BusMap } from "./bus-map"
 import { Section } from "./section"
+import { MenuSheet, SheetAction } from "@/components/app/menu-sheet"
 import { CreditTag } from "@/components/app/credit-tag"
 import { creditAgeDays, creditsAvailable } from "@/domain/rules/credit"
 import { familyDisplay } from "@/domain/rules/people"
@@ -340,9 +341,15 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
         {/* owner 2026-11-24: Cancel sits on the left; the preview button is an icon only (tonal) */}
         <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>
         <IssueTip lines={[...createErrors, ...(!wasCreated && noBank ? [noBank] : [])]} />
-        <Button variant={paperHidden ? "outline" : "tonal"} size="icon" className={createErrors.length > 0 ? undefined : "ml-auto"} aria-label="ดูตัวอย่าง" title={paperHidden ? "แสดงตัวอย่าง" : "ดูตัวอย่าง"} disabled={!studentId} onClick={togglePreview}><EyeIcon /></Button>
-        {!wasCreated && <Button variant="outline" disabled={errors.length > 0} onClick={() => submit(false)}>บันทึกร่าง</Button>}
-        <Button disabled={createErrors.length > 0 || (!wasCreated && !!noBank)} onClick={() => submit(true)}>{wasCreated ? "บันทึก" : "สร้างใบแจ้งหนี้"}</Button>
+        <Button variant={paperHidden ? "outline" : "tonal"} size="icon" className={cn("max-sm:hidden", createErrors.length > 0 ? undefined : "ml-auto")} aria-label="ดูตัวอย่าง" title={paperHidden ? "แสดงตัวอย่าง" : "ดูตัวอย่าง"} disabled={!studentId} onClick={togglePreview}><EyeIcon /></Button>
+        {!wasCreated && <Button variant="outline" className="max-sm:hidden" disabled={errors.length > 0} onClick={() => submit(false)}>บันทึกร่าง</Button>}
+        <Button className="max-sm:hidden" disabled={createErrors.length > 0 || (!wasCreated && !!noBank)} onClick={() => submit(true)}>{wasCreated ? "บันทึก" : "สร้างใบแจ้งหนี้"}</Button>
+        {/* owner 2026-12-17: on a phone create / save draft / preview are ONE button — it opens the actions as a bottom sheet */}
+        <MenuSheet title="ดำเนินการ" trigger={(T) => <T render={<Button className="ml-auto sm:hidden" />}>ดำเนินการ <ChevronDownIcon /></T>}>
+          <SheetAction icon={CheckIcon} disabled={createErrors.length > 0 || (!wasCreated && !!noBank)} onClick={() => submit(true)}>{wasCreated ? "บันทึก" : "สร้างใบแจ้งหนี้"}</SheetAction>
+          {!wasCreated && <SheetAction icon={SaveIcon} disabled={errors.length > 0} onClick={() => submit(false)}>บันทึกร่าง</SheetAction>}
+          <SheetAction icon={EyeIcon} disabled={!studentId} onClick={togglePreview}>ดูตัวอย่าง</SheetAction>
+        </MenuSheet>
       </div>}>
         {previewing && <InvoicePreview draft={full} onClose={() => setPreviewing(false)} />}
         <div data-invoice-editor className="@container h-full">
@@ -483,21 +490,23 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
         </Section>
 
         <Section n={3} open={openSec === 3} onToggle={() => setOpenSec(openSec === 3 ? 0 : 3)} summary={lines.length ? `${lines.length} คอร์ส · ${fmtMoney(totals.course + totals.courseFee)}` : "ยังไม่ได้เลือก"} title="Course">
-        <div className="space-y-2">
+        <div className="space-y-2 max-sm:space-y-4">
           <div className="flex items-center gap-2">
-            <Label className="text-xs">คอร์ส {lines.length > 0 && `(${lines.length})`}</Label>
+            <Label className="text-xs max-sm:text-sm">คอร์ส {lines.length > 0 && `(${lines.length})`}</Label>
             <Button size="xs" variant="outline" className="ml-auto" onClick={() => setPickingCourses(true)}><PlusIcon /> เลือกคอร์ส</Button>
           </div>
-          {pastPackages.length > 0 && !invoice && (
-            <div className="space-y-1">
+          {/* owner 2026-12-17: a past course already picked into this invoice leaves the list; remove the line and it comes back */}
+          {!invoice && pastPackages.some((e) => !lines.some((l) => l.courseId === e.courseId && l.classIds.join("+") === e.classIds.join("+"))) && (
+            <div className="space-y-1 max-sm:space-y-2">
               <p className="flex items-center gap-1 text-xs text-muted-foreground"><HistoryIcon className="size-3" /> คอร์สที่เคยสมัคร — กดเพื่อต่ออายุ / ซื้อซ้ำ</p>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5 max-sm:gap-2">
                 {pastPackages.map((e) => {
                   const c = courses.find((x) => x.id === e.courseId)
                   const on = lines.some((l) => l.courseId === e.courseId && l.classIds.join("+") === e.classIds.join("+"))
+                  if (on) return null
                   return (
                     <Button variant="ghost" size="inline" key={e.id} type="button" onClick={() => renewPackage(e)}
-                      className={cn("rounded-full border px-2.5 py-1 text-xs", on ? "border-primary bg-primary/10 text-primary" : "hover:bg-muted")}>
+                      className={cn("rounded-full border px-2.5 py-1 text-xs max-sm:min-h-9 max-sm:px-3 max-sm:text-left", on ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted")}>
                       {nm(c?.name ?? "คอร์ส")} · {classes.filter((k) => e.classIds.includes(k.id)).map((k) => k.name).join(" + ") || "—"} · {e.to < today ? "หมด" : "ถึง"} {fmtDate(e.to)}
                     </Button>
                   )
@@ -723,10 +732,16 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
   const classes = choices.map((c) => c.klass)
   // any class is allowed (owner 2026-09-30) — the ones that fit show first, the rest behind one tap, with the reason
   const [showAll, setShowAll] = useState(false)
+  const phone = useIsPhone()
+  const [daysOf, setDaysOf] = useState<string | null>(null)   // phone: the period whose day list is open in a bottom sheet
   // owner 2026-12-17: advanced — the auto-picked meetings as a list; un-tick the ones the student will not attend
   const [adv, setAdv] = useState(false)
+  // owner 2026-12-17: every picked course can fold to its header (name + one line of what was chosen)
+  const [open, setOpen] = useState(true)
   const fits = choices.filter((c) => !c.warnings.length)
   const days = [...new Set(classes.map((k) => k.weekday))].sort()
+  // owner 2026-12-17: each day says how many classes it has
+  const dayOptions = [{ value: "all", label: `ทุกวัน (${classes.length})` }, ...days.map((d) => ({ value: String(d), label: `${WEEKDAY_SHORT[d]} (${classes.filter((k) => k.weekday === d).length} คลาส)` }))]
   const toggleClass = (id: string) => onChange({ classIds: draft.classIds.includes(id) ? draft.classIds.filter((x) => x !== id) : [...draft.classIds, id] })
   const periods = Number(draft.periodsText)
   const periodsValid = Number.isInteger(periods) && periods >= 1
@@ -735,19 +750,25 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
   if (!course) return null
   // container queries (@…): the card reacts to ITS OWN width — a narrow side panel on a wide screen stays one row per class
   return (
-    <div className="@container space-y-3 rounded-2xl border p-3">
-      <div className="flex items-start gap-2">
-        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">{index + 1}</span>
-        <div className="min-w-0 flex-1">
+    <div className={cn("@container space-y-3 rounded-2xl border p-3 max-sm:rounded-none max-sm:border-0 max-sm:p-0 max-sm:pb-4 max-sm:not-last:border-b", !open && "max-sm:pb-1 [&>*:not(:first-child)]:hidden")}>
+      <div className="flex items-start gap-2 max-sm:items-center">
+        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold max-sm:size-10 max-sm:text-sm">{draft.classIds.length > 0 ? <CheckIcon className="size-4 text-success max-sm:size-5" /> : index + 1}</span>
+        <div className="min-w-0 flex-1 cursor-pointer" onClick={() => setOpen((v) => !v)}>
           <div className="flex flex-wrap items-center gap-2 font-medium">{nm(course.name)} <PackageBadge course={course} /></div>
-          <p className="truncate text-xs text-muted-foreground">
-            {fmtMoney(course.price)} {priceUnitSuffix(course)}
-            {course.courseFee > 0 && ` · Course fee ${fmtMoney(course.courseFee)}`} · {course.kind === "bundle" ? "Bundle" : "Single"} · เรียน{COURSE_FORMAT_LABEL[course.format]}
+          <p className="text-xs text-muted-foreground">
+            {/* owner 2026-12-17: the header reads the same open or closed (the price/format detail moved into the body) */}
+            {draft.classIds.length ? `เลือก ${draft.classIds.length} คลาส` : "ยังไม่ได้เลือกคลาส"}
+            {draft.startDate && ` · เริ่ม ${fmtDate(draft.startDate)}`} · {draft.periodsText || 1} {course.unit === "month" ? "เดือน" : "แพ็ก"} · {fmtMoney(course.price)}
           </p>
           {mismatch && <p className="flex items-center gap-1 text-xs text-warning"><AlertTriangleIcon className="size-3" /> เกรด {studentGrade} ไม่ตรงกับคอร์ส ({course.grades.join(", ")})</p>}
         </div>
-        <Button size="icon-xs" variant="ghost" aria-label="เอาคอร์สนี้ออก" onClick={onRemove}><XIcon /></Button>
+        <Button size="icon-xs" variant="ghost" aria-label={open ? "ย่อคอร์สนี้" : "ขยายคอร์สนี้"} aria-expanded={open} className="aria-expanded:bg-transparent" onClick={() => setOpen((v) => !v)}><ChevronDownIcon className={cn("transition-transform", open && "rotate-180")} /></Button>
       </div>
+
+      <p className="text-xs text-muted-foreground max-sm:-mt-1 max-sm:pl-12">
+        {fmtMoney(course.price)} {priceUnitSuffix(course)}
+        {course.courseFee > 0 && ` · Course fee ${fmtMoney(course.courseFee)}`} · {course.kind === "bundle" ? "Bundle" : "Single"} · เรียน{COURSE_FORMAT_LABEL[course.format]}
+      </p>
 
       {/* one course, several classes (อ. + พฤ.) — each counted as its own class (owner 2026-09-30).
           2026-11-09: one row per class (a single line on a phone); the picked ones show alone, the rest open behind "เพิ่ม/เปลี่ยนคลาส" */}
@@ -757,21 +778,13 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
             <>
               {/* wide: the shared segmented switch · phone: a dropdown (the 8 day pills did not fit) */}
               <Segmented className="hidden @lg:inline-flex" label="วัน" value={String(day ?? "all")} onChange={(v) => setDay(v === "all" ? null : Number(v))}
-                options={[{ value: "all", label: "ทุกวัน" }, ...days.map((d) => ({ value: String(d), label: WEEKDAY_SHORT[d] }))]} />
-              <NativeSelect className="w-36 @lg:hidden" aria-label="วัน" value={String(day ?? "all")} onChange={(e) => setDay(e.target.value === "all" ? null : Number(e.target.value))}
-                options={[{ value: "all", label: "ทุกวัน" }, ...days.map((d) => ({ value: String(d), label: WEEKDAY_SHORT[d] }))]} />
+                options={dayOptions} />
+              <NativeSelect className="ml-auto w-36 @lg:hidden" aria-label="วัน" value={String(day ?? "all")} onChange={(e) => setDay(e.target.value === "all" ? null : Number(e.target.value))}
+                options={dayOptions} />
             </>
           )}
-          {/* the list's own control sits with the list's filter, not after it */}
-          {choices.length > fits.length && (
-            <div className="ml-auto flex items-center gap-1">
-              <Button size="xs" variant="outline" type="button" onClick={() => setShowAll((v) => !v)}>{showAll ? "ซ่อนคลาสที่ไม่ตรง" : `แสดงคลาสอื่น (${choices.length - fits.length})`}</Button>
-              <InfoTip text="เลือกได้ แต่ไม่ตรงวิชา / ระดับ / รูปแบบของคอร์สนี้" />
-            </div>
-          )}
         </div>
-        {fits.length === 0 && !showAll && <p className="text-xs text-muted-foreground">ไม่มีคลาสที่ตรงวิชา/รูปแบบของคอร์สนี้ — กด &quot;แสดงคลาสอื่น&quot; เพื่อเลือกคลาสไหนก็ได้</p>}
-        <div className="divide-y overflow-hidden rounded-xl border">
+        <div className="divide-y overflow-hidden rounded-xl border max-sm:rounded-none max-sm:border-x-0">
           {choices.filter(({ klass: k, warnings }) => ((showAll || !warnings.length || draft.classIds.includes(k.id)) && (day === null || k.weekday === day || draft.classIds.includes(k.id)))).map(({ klass: k, warnings }) => {
             const t = staff.find((x) => x.id === k.teacherId)
             const cap = CAPACITY[k.type]
@@ -780,47 +793,54 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
             const notes = [...(t?.active ? [] : ["ยังไม่มีครู"]), ...(over ? [`เกินที่แนะนำ ${cap} คน`] : []), ...warnings]
             const seat = draft.seats?.[k.id] ?? { offset: 0, minutes: k.minutes }
             return (
-              <div key={k.id} className="flex items-center gap-2 pr-3">
+              <div key={k.id} className="flex flex-wrap items-center gap-x-2 pr-3 max-sm:pr-0">
                 <Button variant="row" size="inline" type="button" onClick={() => toggleClass(k.id)} aria-pressed={on}
-                  className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-none border-0 px-3 py-2 text-left text-sm hover:bg-muted/50 aria-pressed:bg-transparent">
-                  <span className={cn("grid size-4 shrink-0 place-items-center rounded border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3" />}</span>
+                  className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-none border-0 px-3 py-2 text-left text-sm hover:bg-muted/50 aria-pressed:bg-transparent max-sm:gap-3 max-sm:pr-0 max-sm:pl-0">
+                  <span className={cn("grid size-4 shrink-0 place-items-center rounded border max-sm:size-6 max-sm:rounded-md", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3 max-sm:size-4" />}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate"><span className="font-medium">{WEEKDAY_SHORT[k.weekday]} {k.start}</span> · {nm(k.name)}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{t?.active ? `ครู${nm(t.nickname)}` : "ยังไม่มีครู"} · {k.minutes} นาที · {k.studentIds.length} คน</span>
+                    <span className="block truncate max-sm:whitespace-normal"><span className="font-medium">{WEEKDAY_SHORT[k.weekday]} {k.start}</span> · {nm(k.name)}</span>
+                    <span className="block truncate text-xs text-muted-foreground max-sm:whitespace-normal">{t?.active ? `ครู${nm(t.nickname)}` : "ยังไม่มีครู"} · {k.minutes} นาที · {k.studentIds.length} คน</span>
                   </span>
                   {/* the icon slot is ALWAYS there (empty when no warning) so every row ends at the same x */}
-                  <span className="grid size-4 shrink-0 place-items-center text-warning">
+                  <span className="grid size-4 shrink-0 place-items-center text-warning max-sm:size-10">
                     {notes.length > 0 && (
                       <HoverCard>
-                        <HoverCardTrigger render={<span className="grid place-items-center" />}><AlertTriangleIcon className="size-4" /></HoverCardTrigger>
+                        <HoverCardTrigger onClick={(e) => e.stopPropagation()} render={<span className="grid place-items-center max-sm:size-10" />}><AlertTriangleIcon className="size-4 max-sm:size-5" /></HoverCardTrigger>
                         <HoverCardContent className="w-auto max-w-64 space-y-0.5 text-xs">{notes.map((n) => <p key={n}>{n}</p>)}</HoverCardContent>
                       </HoverCard>
                     )}
                   </span>
                 </Button>
-                {/* the part-of-class button sits on the class's own row (always-reserved slot → the rows stay aligned); it opens the range in a popup */}
-                <span className="flex w-36 shrink-0 justify-end">
+                {/* the part-of-class button sits on the class's own row (always-reserved slot → the rows stay aligned); it opens the range — a bottom sheet on a phone (owner 2026-12-17), a popover from 640px up */}
+                <span className="flex w-36 shrink-0 justify-end max-sm:w-auto max-sm:basis-full max-sm:justify-start max-sm:pb-2.5 max-sm:pl-9 empty:hidden">
                   {on && (
-                    <Popover>
-                      <PopoverTrigger render={<Button variant="ghost" size="inline" type="button"
+                    <MenuSheet title={`${WEEKDAY_SHORT[k.weekday]} ${k.start} · ${nm(k.name)}`} align="end" className="w-96 max-w-[calc(100vw-2rem)] space-y-2 p-3"
+                      trigger={(T) => (
+                        <T render={<Button variant="ghost" size="inline" type="button"
                         title={isPartial(seat, k.minutes) ? "เรียนเฉพาะบางส่วนของคาบ · กดเพื่อเปลี่ยน" : "กดเพื่อตั้งให้เรียนแค่บางชั่วโมง"}
-                        className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", isPartial(seat, k.minutes) ? "bg-muted text-foreground" : "border border-dashed text-muted-foreground hover:bg-muted")} />}>
-                        {seatLabel(seat, k.minutes)}
-                      </PopoverTrigger>
-                      <PopoverContent align="end" className="w-96 max-w-[calc(100vw-2rem)] space-y-2 p-3">
-                        <p className="text-sm font-medium">{WEEKDAY_SHORT[k.weekday]} {k.start} · {nm(k.name)}</p>
+                        className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium max-sm:w-full max-sm:h-9 max-sm:gap-1.5 max-sm:px-3.5 max-sm:text-sm", isPartial(seat, k.minutes) ? "bg-muted text-foreground" : "border border-dashed text-muted-foreground hover:bg-muted max-sm:border-solid max-sm:border-border max-sm:bg-background max-sm:text-foreground")} />}>
+                          <ClockIcon className="hidden size-4 text-muted-foreground max-sm:block" />{seatLabel(seat, k.minutes)}<ChevronDownIcon className="hidden size-4 text-muted-foreground max-sm:block" />
+                        </T>
+                      )}>
+                        <p className="text-sm font-medium max-sm:hidden">{WEEKDAY_SHORT[k.weekday]} {k.start} · {nm(k.name)}</p>
                         <SeatHours classMinutes={k.minutes} start={k.start} value={draft.seats?.[k.id]} note={isPartial(seat, k.minutes) ? "ราคาคอร์สเท่าเดิม · แพ็กชั่วโมงนับคาบตามเวลาที่เรียน" : undefined} onChange={(v) => { const rest = { ...draft.seats }; if (v) rest[k.id] = v; else delete rest[k.id]; onChange({ seats: rest }) }} />
-                      </PopoverContent>
-                    </Popover>
+                    </MenuSheet>
                   )}
                 </span>
               </div>
             )
           })}
+          {/* owner 2026-12-17: more / fewer lives at the foot of the list it expands */}
+          {choices.length > fits.length && (
+            <Button variant="ghost" size="inline" type="button" onClick={() => setShowAll((v) => !v)} className="flex min-h-10 w-full items-center justify-center gap-1.5 rounded-none text-sm text-muted-foreground hover:text-foreground">
+              {showAll ? "ดูน้อยลง" : `ดูคลาสอื่นเพิ่ม (${choices.length - fits.length})`}
+              <ChevronDownIcon className={cn("size-4 transition-transform", showAll && "rotate-180")} />
+            </Button>
+          )}
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 border-t pt-3">
+      <div className="grid grid-cols-1 gap-3 border-t pt-3 max-sm:border-t-0 max-sm:pt-0 @sm:grid-cols-2 @sm:gap-2">
         <div className="space-y-1">
           <Label className="text-xs">เริ่มเรียนตั้งแต่</Label>
           {/* the one date stepper (RangeStepper) — same look as Calendar / Sessions; the date in the middle opens the calendar */}
@@ -881,15 +901,18 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
               <SunIcon className="mr-1 inline size-3" />ช่วงพิเศษ {[...new Set(periodNamesOn(specialPeriods, q.periodSkipped))].join(", ")} — คลาสปกติหยุด {q.periodSkipped.length} วัน ไม่คิดเงินสัปดาห์เหล่านั้น{q.total === 0 ? " (รอบนี้คิด ฿0 — ถ้าผู้ปกครองต้องการเรียนช่วงนี้ ให้เลือกคอร์สของช่วงพิเศษ)" : ""}
             </p>
           )}
-          <table className="w-full text-sm">
+          {/* owner 2026-12-17: on a phone each row stacks — label · amount on one line, the "see all days" link under it (the 4-column table wrapped every cell) */}
+          <table className="w-full text-sm max-sm:block max-sm:[&_tbody]:block max-sm:[&_tr]:flex max-sm:[&_tr]:flex-wrap max-sm:[&_tr]:items-baseline max-sm:[&_tr]:gap-x-3 max-sm:[&_tr]:gap-y-1 max-sm:[&_tr]:px-3 max-sm:[&_tr]:py-3 max-sm:[&_td]:p-0">
             <tbody>
               {q.periods.map((p) => (
-                <tr key={p.month} className="border-b last:border-0">
-                  <td className="px-3 py-1.5">{course.unit === "month" ? fmtMonth(p.month + "-01") : `${packageLabel(course)} × ${periods}`}</td>
-                  <td className="px-3 py-1.5 text-xs text-muted-foreground">
-                    {p.sessions.length === 0 ? "—" : (
+                <tr key={p.month} className="border-b last:border-0 max-sm:cursor-pointer max-sm:active:bg-muted/40" onClick={() => { if (phone && p.sessions.length) setDaysOf(p.month) }}>
+                  <td className="px-3 py-1.5 max-sm:min-w-0 max-sm:flex-1">{course.unit === "month" ? fmtMonth(p.month + "-01") : `${packageLabel(course)} × ${periods}`}</td>
+                  <td className="px-3 py-1.5 text-xs text-muted-foreground max-sm:shrink-0 max-sm:text-sm">
+                    {/* phone: just "48 คาบ ›" — the whole row opens the full day list in a bottom sheet */}
+                    <span className="hidden items-center gap-0.5 max-sm:flex">{p.sessions.length === 0 ? "—" : <>{p.sessions.length} คาบ</>}</span>
+                    {p.sessions.length === 0 ? <span className="max-sm:hidden">—</span> : (
                       <HoverCard>
-                        <HoverCardTrigger render={<Button variant="link" size="inline" type="button" className="cursor-default underline decoration-dotted underline-offset-4" />}>
+                        <HoverCardTrigger render={<Button variant="link" size="inline" type="button" className="cursor-default underline decoration-dotted underline-offset-4 max-sm:hidden" />}>
                           {course.unit === "month" ? `${fmtDate(p.sessions[0])} → ${fmtDate(p.sessions[p.sessions.length - 1])} · ${p.sessions.length} คาบ` : `ดูวันเรียนทั้ง ${p.sessions.length} คาบ`}
                         </HoverCardTrigger>
                         <HoverCardContent align="start" className="max-h-72 w-52 overflow-y-auto">
@@ -901,11 +924,11 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
                     )}
                   </td>
                   {course.unit === "month" && <td className="hidden px-3 py-1.5 text-right text-xs text-muted-foreground @md:table-cell">{`${p.weeks?.length ?? 0} สัปดาห์ → ${Math.round(p.factor * 100)}%`}</td>}
-                  <td className="px-3 py-1.5 text-right font-medium tabular-nums">{fmtMoney(p.amount)}</td>
+                  <td className="px-3 py-1.5 text-right font-medium tabular-nums max-sm:whitespace-nowrap">{fmtMoney(p.amount)}{/* phone: the arrow is the LAST thing on the row */}<ChevronRightIcon className="ml-1 hidden size-4 align-middle text-muted-foreground max-sm:inline" /></td>
                 </tr>
               ))}
               {quote!.promotion > 0 && (
-                <tr className="text-success"><td className="px-3 py-1.5" colSpan={3}>โปรโมชัน · {quote!.promotionName}</td><td className="px-3 py-1.5 text-right tabular-nums">−{fmtMoney(quote!.promotion)}</td></tr>
+                <tr className="text-success"><td className="px-3 py-1.5 max-sm:min-w-0 max-sm:flex-1" colSpan={3}>โปรโมชัน · {quote!.promotionName}</td><td className="px-3 py-1.5 text-right tabular-nums max-sm:whitespace-nowrap">−{fmtMoney(quote!.promotion)}</td></tr>
               )}
               {quote!.bonusMinutes > 0 && (
                 <tr className="text-success"><td className="px-3 py-1.5" colSpan={4}>โปรโมชัน · {quote!.bonusName} — แถมเวลาเรียนเพิ่ม {quote!.bonusMinutes / 60} ชม. (ราคาเท่าเดิม)</td></tr>
@@ -921,12 +944,40 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
               <ChevronRightIcon className="size-4 shrink-0" />
             </Button>
           </div>
+          {/* phone: every class day of the tapped period, columns aligned (# · weekday · date) */}
+          <BottomSheet open={daysOf !== null} onOpenChange={(o) => { if (!o) setDaysOf(null) }}>
+            <BottomSheetContent className="max-h-[85svh]">
+              {(() => {
+                const per = q.periods.find((x) => x.month === daysOf)
+                return (
+                  <>
+                    <BottomSheetHeader title="วันเรียนทั้งหมด" description={per ? `${per.sessions.length} คาบ · ${course.unit === "month" ? fmtMonth(per.month + "-01") : `${packageLabel(course)} × ${periods}`}` : undefined} />
+                    <BottomSheetBody>
+                      <ol className="-mx-4 divide-y border-t">
+                        {(per?.sessions ?? []).map((d, i) => {
+                          return (
+                            <li key={`${d}-${i}`} className="grid h-12 grid-cols-[2rem_5.5rem_1fr] items-center px-4 text-base tabular-nums">
+                              <span className="text-sm text-muted-foreground">{i + 1}</span>
+                              <span className="text-muted-foreground">{weekdayLong(weekdayOf(d))}</span>
+                              <span>{fmtDate(d)}</span>
+                            </li>
+                          )
+                        })}
+                      </ol>
+                    </BottomSheetBody>
+                  </>
+                )
+              })()}
+            </BottomSheetContent>
+          </BottomSheet>
           {ctx && quote && (
             <SessionPickDialog open={adv} onClose={() => setAdv(false)} course={course} klasses={classes.filter((k) => draft.classIds.includes(k.id))} candidates={[...fits.map((c) => c.klass), ...classes.filter((k) => draft.classIds.includes(k.id))]} line={quote.line}
               auto={{ ...q, slots: q.autoSlots ?? q.slots }} ctx={ctx} onSave={(pickSlots) => onChange({ pickSlots })} />
           )}
         </div>
       )}
+      {/* owner 2026-12-17: removing a course is a button at the bottom of its own block (not an ✕ in the header) */}
+      <Button variant="ghost" type="button" className="w-full justify-center text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={onRemove}><Trash2Icon /> ลบคอร์สนี้ออกจากใบ</Button>
     </div>
   )
 }

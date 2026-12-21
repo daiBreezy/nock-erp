@@ -31,22 +31,23 @@ type Props = Pick<ComponentProps<"button">, "id" | "disabled" | "className" | "a
   options: Option[]
   placeholder?: string
   onChange?: (event: { target: { value: string } }) => void
-  /** owner 2026-12-15: on a phone the list opens as a bottom sheet (48px rows, tap = choose + close) instead of a floating popup */
+  /** kept for old call sites — since 2026-12-17 EVERY select opens as a bottom sheet on a phone (48px rows, tap = choose + close) */
   sheet?: boolean
 }
 
 /** Shared Luma select. Keep the existing call-site API while using shadcn for the popup. */
-export function NativeSelect({ options, placeholder, className, value, defaultValue, onChange, name, required, disabled, sheet, ...props }: Props) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- `sheet` is accepted for old call sites but ignored (every select is a sheet on a phone)
+export function NativeSelect({ options, placeholder, className, value, defaultValue, onChange, name, required, disabled, sheet: _sheet, ...props }: Props) {
   const items = placeholder === undefined ? options : [{ value: "", label: placeholder }, ...options.filter((o) => o.value !== "")]
   const phone = useIsPhone()
-  if (sheet && phone) {
+  if (phone) {
     const current = items.find((o) => o.value === (value ?? defaultValue ?? ""))
     const title = props["aria-label"] ?? placeholder ?? ""
     return (
       <div className={cn("relative h-9 rounded-3xl", className)}>
         <MenuSheet title={title} trigger={(T) => (
           <T render={<Button variant="ghost" type="button" data-slot="select-trigger" disabled={disabled} aria-label={title} className="h-full w-full justify-between gap-1.5 rounded-3xl bg-input/50 px-3 text-sm font-normal hover:bg-input/70" />}>
-            <span className="min-w-0 truncate">{current?.label}</span>
+            {current ? <OptionLabel o={current} /> : null}
             <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
           </T>
         )}>

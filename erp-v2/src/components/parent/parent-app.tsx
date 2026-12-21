@@ -174,7 +174,7 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
   // a course summary belongs to ONE child — no child tabs above it (owner 2026-11-09)
   const showChildTabs = view.children.length > 1 && cur === "overview"
   const childTabs = showChildTabs ? (
-    <Tabs className="border-b-0" value={childId} onChange={(id) => { setChildId(id); setCourse("") }} options={[{ value: "", label: t.all }, ...view.children.map((c) => ({ value: c.id, label: nick(c) }))]} />
+    <Tabs className="shadow-none" value={childId} onChange={(id) => { setChildId(id); setCourse("") }} options={[{ value: "", label: t.all }, ...view.children.map((c) => ({ value: c.id, label: nick(c) }))]} />
   ) : null
   // a course summary belongs to ONE child: the header's name BECOMES the child's name with a back arrow in front (owner 2026-11-09)
   // an open Catalog course carries its back arrow on this header too (same as the course summary)

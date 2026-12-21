@@ -3802,7 +3802,8 @@ describe("Catalog interests on a Lead", () => {
       msg("m3", "2026-11-19T12:00:00Z", { action: "interest", classId: "", courseId: "c2", className: "วิทย์ ม.ต้น", subjects: ["วิทย์"], grades: ["ม.1"], when: "ยังไม่มีรอบเรียน" }),
       { id: "x", at: "2026-11-19T09:00:00Z" },
     ], lookup)
-    expect(r.map((x) => x.id)).toEqual(["m3", "m2"])
+    // a class line is id'd "<message>:<class>" — one message can carry several classes (owner 2026-12-08)
+    expect(r.map((x) => x.id)).toEqual(["m3", "m2:k1"])
     expect(r[1]).toMatchObject({ action: "trial", grades: ["ป.5"], course: "คณิต ป.5 รายเดือน", className: "คณิต ป.5 (ส.)" })
     expect(r[0]).toMatchObject({ grades: ["ม.1"], className: "", subjects: ["วิทย์"] })
   })

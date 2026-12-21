@@ -134,7 +134,7 @@ export function SalesTaxDialog({ open, onOpenChange, onOpenInvoice }: { open?: b
       {open === undefined && <DialogTrigger render={<Button variant="outline" />}><FileSpreadsheetIcon /> รายงานภาษีขาย</DialogTrigger>}
       {/* owner 2026-11-15: Header · Body · CTA bottom — only the body scrolls, the buttons never leave the screen */}
       <DialogContent className="flex h-[90vh] flex-col gap-0 overflow-hidden p-0 lg:max-w-4xl">
-        <div className="shrink-0 p-6 pr-14 pb-4">
+        <div className="shrink-0 p-4 pb-3 lg:p-6 lg:pr-14 lg:pb-4">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-1.5">ส่งบัญชี (Accounting)
               <InfoTip text={<>ทั้งบริษัท ({s.system.company.nameTh}) · {branches.map((b) => b.name).join(", ")}<br />รายงานภาษีขายเรียงตามวันที่เงินเข้า · ใบลดหนี้เป็นแถวติดลบในเดือนที่ออก</>} />
@@ -234,7 +234,7 @@ export function SalesTaxDialog({ open, onOpenChange, onOpenInvoice }: { open?: b
       </DialogContent>
       <Dialog open={showOpen} onOpenChange={setShowOpen}>
         <DialogContent className="flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 lg:max-w-xl">
-          <div className="shrink-0 space-y-3 p-6 pr-14 pb-4">
+          <div className="shrink-0 space-y-3 p-4 pb-3 lg:p-6 lg:pr-14 lg:pb-4">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2"><TriangleAlertIcon className="size-4 text-warning-ink" /> {tx("ค้าง {0} ใบ — ยังไม่เข้าไฟล์เดือนนี้", [outstanding.length])}</DialogTitle>
               <DialogDescription>รายงานนับตามวันที่ลูกค้าโอนจริง ใบเหล่านี้ยังไม่มีเงินเข้า (หรือเงินเข้าแล้วแต่ยังไม่ยืนยัน) จึงไม่ถูก Export เดือนนี้</DialogDescription>

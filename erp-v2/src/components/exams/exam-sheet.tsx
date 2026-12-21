@@ -6,8 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { tx, nm } from "@/lib/i18n"
-import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { EntityPanel, PanelBody, PanelFooter } from "@/components/app/form-shell"
+import {EntityPanel, PanelBody, PanelFooter, PanelHeader } from "@/components/app/form-shell"
 import { Kpi } from "@/components/app/kpi"
 import { KpiRow, RangeStepper, Segmented } from "@/components/app/page-layout"
 import { InfoTip } from "@/components/app/info-tip"
@@ -114,16 +113,13 @@ export function ExamSheet({ studentId, initial, onClose }: { studentId: ID | nul
     <EntityPanel open={!!studentId && !!stu} onClose={onClose}>
       {stu && (
         <>
-          <SheetHeader className="shrink-0 border-b pb-3">
-            <div className="flex items-center gap-2 pr-8">
-              <SheetTitle className="min-w-0 flex-1 truncate text-lg">ผลสอบโรงเรียน · {nm(stu.nickname)}</SheetTitle>
-              <InfoTip text="กรอกคะแนนที่ได้และคะแนนเต็มของแต่ละวิชา (เว้นวิชาที่ไม่ได้สอบไว้ว่าง) — ระบบคิดเป็น % ให้ เทียบกับครั้งก่อนอัตโนมัติ" />
-            </div>
-            <SheetDescription className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <PanelHeader title={<>ผลสอบโรงเรียน · {nm(stu.nickname)}</>}
+            info={<InfoTip text="กรอกคะแนนที่ได้และคะแนนเต็มของแต่ละวิชา (เว้นวิชาที่ไม่ได้สอบไว้ว่าง) — ระบบคิดเป็น % ให้ เทียบกับครั้งก่อนอัตโนมัติ" />}
+            descriptionClassName="flex flex-wrap items-center gap-x-2 gap-y-0.5"
+            description={<>
               <span>{nm(stu.name)} · {stu.grade}</span>
               {stu.school && <span className="inline-flex items-center gap-1"><SchoolIcon className="size-3.5" />{stu.school}</span>}
-            </SheetDescription>
-          </SheetHeader>
+            </>} />
           <PanelBody>
             <div className="flex flex-wrap items-center gap-2">
               <RangeStepper label={`ปีการศึกษา ${year + 543}`} current={year === thisYear} onPrev={() => setYear(year - 1)} onNext={() => setYear(year + 1)} onToday={() => setYear(thisYear)} />

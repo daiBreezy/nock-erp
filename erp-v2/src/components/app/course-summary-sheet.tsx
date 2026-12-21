@@ -10,13 +10,12 @@ import { useState } from "react"
 import { CheckIcon, LayersIcon, PencilIcon, SaveIcon, SendIcon, ShieldAlertIcon, SparklesIcon, Undo2Icon } from "lucide-react"
 import { Pill } from "./badges"
 import { gradeTone, subjectColor } from "./subject-color"
-import { EntityPanel, PanelBody, PanelFooter, PanelMore } from "./form-shell"
+import {EntityPanel, PanelBody, PanelFooter, PanelMore, PanelHeader } from "./form-shell"
 import { MetaGrid } from "./images"
 import { Segmented } from "./page-layout"
 import { InfoTip } from "./info-tip"
 import { Field } from "./student-form"
 import { Button } from "@/components/ui/button"
-import { SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
 import { fmtDate, fmtDateTime, toDateStr } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
@@ -135,21 +134,15 @@ function Body({ round }: { round: Sum.EntitlementRound }) {
 
   return (
     <>
-      <SheetHeader className="shrink-0 border-b pb-3">
-        <div className="flex items-center gap-3 pr-8">
-          <PersonAvatar person={student} className="size-11" />
-          <div className="min-w-0 flex-1">
-            <SheetTitle className="flex items-center gap-1.5 text-lg">
-              <span className="truncate">{nm(student.nickname)}</span>
-              <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", gradeTone(student.grade))}>{student.grade}</span>
-            </SheetTitle>
-            <p className="truncate text-sm text-muted-foreground">{mode === "edit" ? "เขียน Course Summary · " : "Course Summary · "}{nm(course?.name ?? "คอร์ส")}</p>
-          </div>
+      <PanelHeader leading={<PersonAvatar person={student} className="size-11" />}
+        title={nm(student.nickname)}
+        badges={<>
+          <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", gradeTone(student.grade))}>{student.grade}</span>
           <Pill tone={status === "sent" ? "green" : status === "approved" ? "blue" : status === "submitted" ? "amber" : status === "draft" ? "special" : "red"}>
             {status ? SUMMARY_STATUS_LABEL[status] : "ยังไม่เขียน"}
           </Pill>
-        </div>
-      </SheetHeader>
+        </>}
+        description={<>{mode === "edit" ? "เขียน Course Summary · " : "Course Summary · "}{nm(course?.name ?? "คอร์ส")}</>} />
 
       <PanelBody>
         <MetaGrid rows={[

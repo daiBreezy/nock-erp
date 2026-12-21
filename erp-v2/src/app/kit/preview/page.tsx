@@ -15,7 +15,7 @@ import {
   FilterBar, KpiRow, Page, PageHeader, RangeStepper, SearchBox, Segmented, ShowChip, Tabs, Toolbar,
   type SegmentOption,
 } from "@/components/app/page-layout"
-import { EntityPanel, FormShell, PanelBody, PanelFooter, PanelForm, PanelMore } from "@/components/app/form-shell"
+import { EntityPanel, FormShell, PanelBody, PanelFooter, PanelForm, PanelHeader, PanelMore } from "@/components/app/form-shell"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { useSort } from "@/components/app/data-table"
 import { Kpi } from "@/components/app/kpi"
@@ -23,7 +23,6 @@ import { GradeChips } from "@/components/app/grade-chips"
 import { PackageBadge, PACKAGE_LEGEND } from "@/components/app/package-badge"
 import { Pill, RoleChip, SessionStateBadge } from "@/components/app/badges"
 import { HUE, TAG_HUE, tagChip } from "@/components/app/tags"
-import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -237,10 +236,7 @@ function PanelDemo() {
 
       {/* View panel: Header · Body (เลื่อน) · Bottom — ทั้งหมดอยู่ใน Sheet.Root ที่ EntityPanel สร้างให้ */}
       <EntityPanel open={view} onClose={() => setView(false)} wide>
-        <SheetHeader className="shrink-0 border-b pb-3">
-          <SheetTitle className="text-lg">แผงรายละเอียด</SheetTitle>
-          <SheetDescription>Header · Body (เลื่อน) · Bottom</SheetDescription>
-        </SheetHeader>
+        <PanelHeader title="แผงรายละเอียด" description="Header · Body (เลื่อน) · Bottom" />
         <PanelBody>
           {Array.from({ length: 14 }, (_, i) => (
             <div key={i} className="rounded-2xl bg-muted/40 px-3 py-2 text-sm">แถวข้อมูล {i + 1}</div>

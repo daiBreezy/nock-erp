@@ -53,6 +53,11 @@ function useSidebar() {
   return context
 }
 
+/** like useSidebar, but null outside a SidebarProvider (e.g. a component gallery) */
+function useSidebarOptional() {
+  return React.useContext(SidebarContext)
+}
+
 function SidebarProvider({
   defaultOpen = true,
   open: openProp,
@@ -705,6 +710,7 @@ function SidebarMenuSubButton({
 }
 
 export {
+  useSidebarOptional,
   Sidebar,
   SidebarContent,
   SidebarFooter,

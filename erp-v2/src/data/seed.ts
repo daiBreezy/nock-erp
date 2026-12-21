@@ -330,7 +330,7 @@ export function buildSeed(now = new Date()): DB {
     k("cl_sci", "br_thl", "วิทย์ ม.ต้น", "วิทย์", ["ม.1", "ม.2"], "u_dai", "rm_2", 6, "10:00", 120, ["stu_2", "stu_5", "stu_17", "stu_18", "stu_19"]),
     // owner 2026-12-09 demo: ใบเตย = 2 courses over 3 days (math Tue+Thu, English Wed) · ภูผา = 1 course over 2 days (science Wed+Sat)
     k("cl_sci_wed", "br_thl", "วิทย์ ม.ต้น (พ.)", "วิทย์", ["ม.1", "ม.2"], "u_prae", "rm_3", 3, "16:00", 120, ["stu_2"]),
-    k("cl_math_sat", "br_thl", "คณิต ป.5 (ส.)", "คณิต", ["ป.5"], null, "rm_1", 6, "13:00", 60, ["stu_4", "stu_24"]), // no teacher → must still be visible
+    k("cl_math_sat", "br_thl", "คณิต ป.5 (ส.)", "คณิต", ["ป.5"], "u_jo", "rm_1", 6, "13:00", 60, ["stu_4", "stu_24"]), // owner 2026-12-21: every class has a teacher
     k("cl_eng_thu", "br_thl", "อังกฤษ ป.6", "อังกฤษ", ["ป.6"], "u_mint", "rm_1", 4, "16:00", 60, ["stu_6", "stu_13", "stu_14", "stu_15", "stu_25"]),
     k("cl_math_jo", "br_thl", "คณิต ป.4", "คณิต", ["ป.4"], "u_jo", "rm_3", 1, "16:30", 60, ["stu_20", "stu_21"]),
     // NockAcademy's usual layout (owner ref 2026-09-30): a teacher's 2-hour block, students of different subjects/books
@@ -866,6 +866,14 @@ export function buildSeed(now = new Date()): DB {
  * "คอร์สที่พัก" / "Returning Course" have a history. Hash-based (not the seeded random) so the rest of the demo stays
  * the same; check-ins marked "present" stop 3 weeks ago and carry a sent one-line summary (nothing left owed).
  */
+/** owner 2026-12-21: every invoice number ends in 3 digits — the running number restarts each day per branch, and never repeats one already used */
+function freeNo(invoices: { number?: string | null }[], branch: Branch, d: string) {
+  const used = new Set(invoices.map((i) => i.number))
+  let n = 1
+  while (used.has(documentNumber("INV", branch, d, n))) n++
+  return documentNumber("INV", branch, d, n)
+}
+
 function buildCourseHistory(db: { today: string; branches: Branch[]; courses: Course[]; classes: Klass[]; students: Student[]; invoices: Invoice[]; entitlements: Entitlement[]; sessions: Session[]; attendance: Attendance[]; summaries: LessonSummary[]; holidays: Holiday[] }) {
   const h = (k: string) => { let x = 2166136261; for (const c of k) x = Math.imul(x ^ c.charCodeAt(0), 16777619); return (x >>> 0) / 4294967296 }
   const classOf = (c: Course) => db.classes.find((k) => k.branchId === c.branchId && k.active && !k.periodId && k.kind === "learning" && c.subjects.includes(k.subject))
@@ -873,7 +881,6 @@ function buildCourseHistory(db: { today: string; branches: Branch[]; courses: Co
   for (const x of db.sessions) if (x.classId && (!firstSession.has(x.classId) || x.date < firstSession.get(x.classId)!)) firstSession.set(x.classId, x.date)
   const byKey = new Map<string, Session>()
   const iso = (d: string, hr = 10) => new Date(`${d}T${String(hr).padStart(2, "0")}:00:00`).toISOString()
-  let running = 90000
   for (const st of db.students) {
     if (!st.id.startsWith("stu_h") || st.archived) continue
     const r = h(st.id)
@@ -903,7 +910,7 @@ function buildCourseHistory(db: { today: string; branches: Branch[]; courses: Co
         if (from > db.today) break
         const periods = Math.min(2, count - k)
         const id = `inv_c${st.id.slice(5)}_${spans.length}`
-        const no = documentNumber("INV", branch, from, ++running)
+        const no = freeNo(db.invoices, branch, from)
         const inv: Invoice = {
           id, branchId: branch.id, studentId: st.id, number: no, lines: [{ id: `ln_${id}`, courseId: course.id, classIds: [klass.id], startDate: from, periods }],
           bus: [], bookFee: 0, advance: [], concession: null, noteToParent: "", status: "paid", pdf: "ready", createdBy: "u_ploy", createdAt: iso(addDays(from, -2)), approvedBy: "u_nock",
@@ -1039,7 +1046,6 @@ function buildHistory(db: { today: string; branches: Branch[]; courses: Course[]
   const notSaid = (branchId: string, nick: string, surname: string) => branchId === "br_thl" && ((nick === "ปุณ" && surname.startsWith("ศรีใหญ่")) || (nick === "โอบอุ้ม" && surname.startsWith("บุญใหญ่")))
   const iso = (d: string, h = 10) => new Date(`${d}T${String(h).padStart(2, "0")}:00:00`).toISOString()
   const startAt = addDays(db.today, -456)
-  let running = 5000
   const classFor = (c: Course) => db.classes.find((k) => k.branchId === c.branchId && k.courseId === c.id)
     ?? db.classes.find((k) => k.branchId === c.branchId && k.active && !k.periodId && k.kind === "learning" && c.subjects.includes(k.subject) && (!k.grades.length || k.grades.some((g) => c.grades.includes(g))))
     ?? db.classes.find((k) => k.branchId === c.branchId && k.active && !k.periodId && k.kind === "learning" && c.subjects.includes(k.subject))
@@ -1114,8 +1120,7 @@ function buildHistory(db: { today: string; branches: Branch[]; courses: Course[]
       const paidOn = addDays(at, Math.floor(rnd() * 3))
       if (paidOn > db.today) break
       const id = `inv_h${i}_${k}`
-      const n = ++running
-      const no = documentNumber("INV", branch, paidOn, n)
+      const no = freeNo(db.invoices, branch, paidOn)
       db.invoices.push({
         id, branchId: branch.id, studentId: sid, number: no, lines: [{ id: `ln_h${i}_${k}`, courseId: course.id, classIds: [klass.id], startDate: at, periods: 1 }],
         bus: [], bookFee: k === 0 && rnd() < 0.4 ? 350 : 0, advance: [], concession: rnd() < 0.1 ? { amount: 200, remark: "ส่วนลดพี่น้อง" } : null,

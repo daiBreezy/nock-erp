@@ -596,7 +596,7 @@ export function shortNumbers(numbers: (string | null | undefined)[]): string {
   const days: { ymd: string; seqs: number[] }[] = []
   const odd: string[] = []
   for (const n of numbers.filter((x): x is string => !!x).sort()) {
-    const m = /^[A-Z]{2,3}-[A-Z]+-[A-Z]+-(\d{6})-(\d{3})$/.exec(n)
+    const m = /^[A-Z]{2,3}-[A-Z]+-[A-Z]+-(\d{6})-(\d{3,})$/.exec(n)
     if (!m) { odd.push(n); continue }
     const day = days.find((d) => d.ymd === m[1]) ?? (days.push({ ymd: m[1], seqs: [] }), days[days.length - 1])
     day.seqs.push(Number(m[2]))
@@ -614,7 +614,7 @@ export function shortNumbers(numbers: (string | null | undefined)[]): string {
  * A number of another shape has just itself.
  */
 export function numberVariants(n: string): string[] {
-  const m = /^([A-Z]{2,3})-[A-Z]+-[A-Z]+-(\d{6})-(\d{3})$/.exec(n)
+  const m = /^([A-Z]{2,3})-[A-Z]+-[A-Z]+-(\d{6})-(\d{3,})$/.exec(n)
   return m ? [n, `${m[1]}…${m[2]}-${m[3]}`, `${m[2]}-${m[3]}`, m[3]] : [n]
 }
 
@@ -910,7 +910,7 @@ export const dueTone = (days: number): "red" | "amber" | "gray" => (days < 3 ? "
  */
 export function dueCountdown(days: number): { text: string; tone: "red" | "amber" } | null {
   if (days >= 7) return null
-  const text = days < 0 ? `เกิน ${-days} วัน` : days === 0 ? "วันนี้" : days === 1 ? "พรุ่งนี้" : `อีก ${days} วัน`
+  const text = days < 0 ? `เกิน ${-days} ว.` : days === 0 ? "วันนี้" : days === 1 ? "พรุ่งนี้" : `อีก ${days} ว.`
   return { text, tone: days < 3 ? "red" : "amber" }
 }
 

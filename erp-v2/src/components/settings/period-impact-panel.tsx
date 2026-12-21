@@ -3,8 +3,7 @@
 import { useMemo, useState } from "react"
 import { ChevronRightIcon, SendIcon, SunIcon, TriangleAlertIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { EntityPanel, PanelBody, PanelFooter } from "@/components/app/form-shell"
+import {EntityPanel, PanelBody, PanelFooter, PanelHeader } from "@/components/app/form-shell"
 import { Kpi } from "@/components/app/kpi"
 import { KpiRow, Segmented } from "@/components/app/page-layout"
 import { Pill } from "@/components/app/badges"
@@ -94,17 +93,14 @@ export function PeriodImpactPanel({ period, branchId, open, onClose }: { period:
   return (
     <>
       <EntityPanel open={open} onClose={onClose}>
-        <SheetHeader className="shrink-0 border-b pb-3">
-          <div className="flex items-center gap-2 pr-8">
-            <SunIcon className="size-4 shrink-0 text-muted-foreground" />
-            <SheetTitle className="min-w-0 flex-1 truncate text-lg">{tx("ผลกระทบ")} · {nm(period.name)}</SheetTitle>
-          </div>
-          <SheetDescription className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <PanelHeader leading={<SunIcon className="size-4 shrink-0 text-muted-foreground" />}
+          title={<>{tx("ผลกระทบ")} · {nm(period.name)}</>}
+          descriptionClassName="flex flex-wrap items-center gap-x-2 gap-y-0.5"
+          description={<>
             <span>{fmtDate(period.from, { year: true })} – {fmtDate(period.to, { year: true })}</span>
             <Pill tone={period.active ? "green" : "gray"}>{period.active ? "Active" : "Inactive"}</Pill>
             {period.to >= today && <span className={cn(short && "font-medium text-warning-ink")}>{days === 0 ? tx("เริ่มแล้ว") : <SpanTip days={days} phrase="เริ่มอีก {0}" date={period.from} />}</span>}
-          </SheetDescription>
-        </SheetHeader>
+          </>} />
         <PanelBody>
           {short && (
             <p className="flex items-start gap-2 rounded-xl bg-warning-soft/60 p-2.5 text-xs text-warning-ink">

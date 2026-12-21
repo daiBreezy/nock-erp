@@ -317,6 +317,19 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
   // scroll), which breaks CSS `position: sticky` against the page — so the header is slid down by hand: translateY = how far the table's top has gone
   // above the visible top (the app header on a page; the scrolling box in a dialog / panel), never past the last rows. A `maxHeight` table scrolls itself.
   const theadRef = useRef<HTMLTableSectionElement>(null)
+  // owner 2026-12-21: when the table fits its card (no sideways scroll) nothing needs an overflow box — so the header is pinned by plain CSS
+  // `position: sticky` (no per-frame JS, no lag / bounce while scrolling); only a table that scrolls sideways uses the hand-slid header below
+  const scrollBoxRef = useRef<HTMLDivElement>(null)
+  const [fits, setFits] = useState(false)
+  useEffect(() => {
+    const box = scrollBoxRef.current, table = box?.querySelector("table")
+    if (!box || !table || maxHeight) return
+    const measure = () => { const t = box.querySelector("table"); if (t) setFits(t.scrollWidth <= box.clientWidth + 1) }
+    const ro = new ResizeObserver(measure)
+    ro.observe(box); ro.observe(table)
+    measure()
+    return () => ro.disconnect()
+  }, [maxHeight, rows.length, columns.length])
   useEffect(() => {
     const card = cardRef.current, head = theadRef.current
     if (!card || !head || maxHeight) return
@@ -330,7 +343,18 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
       // owner 2026-12-15: on a phone the page header is pinned (PageHeader `data-page-pin`) — the table header meets it and stays right under it
       const pin = document.querySelector("[data-page-pin]")
       const pinBottom = pin && getComputedStyle(pin).position === "sticky" ? pin.getBoundingClientRect().bottom : 0
-      const top = sp ? sp.getBoundingClientRect().top : Math.max(document.querySelector("header.sticky")?.getBoundingClientRect().bottom ?? 0, pinBottom)
+      // owner 2026-12-21: a page with its own pinned control strip (`data-sticky-top`, e.g. the Calendar header + toolbar) — the table header stops right under it
+      const strip = document.querySelector("[data-sticky-top]")
+      const stripBottom = strip && getComputedStyle(strip).position === "sticky" ? strip.getBoundingClientRect().bottom : 0
+      const top = Math.max(sp ? sp.getBoundingClientRect().top : Math.max(document.querySelector("header.sticky")?.getBoundingClientRect().bottom ?? 0, pinBottom), stripBottom)
+      if (fits) {
+        // CSS sticky does the pinning — only tell it where (just under the app header / control strip) and when it is stuck
+        head.style.transform = ""
+        head.style.top = `${Math.max(0, top - (sp ? sp.getBoundingClientRect().top : 0))}px`
+        if (tb.top < top - 0.5) head.setAttribute("data-stuck", ""); else head.removeAttribute("data-stuck")
+        return
+      }
+      head.style.top = ""
       const dy = Math.max(0, Math.min(top - tb.top, tb.height - head.offsetHeight - 48))
       head.style.transform = dy ? `translateY(${dy}px)` : ""
       if (dy) head.setAttribute("data-stuck", ""); else head.removeAttribute("data-stuck")
@@ -342,18 +366,18 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
     window.addEventListener("resize", queue)
     queue()
     return () => { target.removeEventListener("scroll", queue); if (sp) window.removeEventListener("scroll", queue); window.removeEventListener("resize", queue); if (raf) cancelAnimationFrame(raf) }
-  }, [maxHeight, rows.length])
+  }, [maxHeight, rows.length, fits])
 
   const sticky = (c: Column<R>) => lockedIds.includes(c.id)
   const stickyCls = (c: Column<R>, head: boolean) => sticky(c) && cn("sticky z-10", head ? "bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))]" : "bg-card max-sm:bg-background group-hover/row:shadow-[inset_0_0_0_100vmax_color-mix(in_oklab,var(--muted)_40%,transparent)]", c.id === lastLocked && (!phone || scrolled) && (phone ? "after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-border" : "border-r"))
 
   // owner 2026-12-15: on a phone the table has no frame — edge to edge, rows divided by lines
   return (
-    <div ref={cardRef} className="overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5 max-sm:-mx-4 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0">
-      <div className={maxHeight ? "overflow-auto" : "overflow-x-auto"} style={maxHeight ? { maxHeight } : undefined} onScroll={phone ? (e) => setScrolled(e.currentTarget.scrollLeft > 0) : undefined}>
+    <div ref={cardRef} className={cn(fits ? "overflow-clip" : "overflow-hidden", "rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5 max-sm:-mx-4 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0")}>
+      <div ref={scrollBoxRef} className={maxHeight ? "overflow-auto" : fits ? "overflow-clip" : "overflow-x-auto"} style={maxHeight ? { maxHeight } : undefined} onScroll={phone ? (e) => setScrolled(e.currentTarget.scrollLeft > 0) : undefined}>
         <table className={cn("text-sm [&_td]:align-middle [&_th]:align-middle", fixed || live ? "table-fixed" : "w-full")} style={fixed ? { width: totalWidth - L.widths![cols[cols.length - 1].id], minWidth: "100%" } : live ? { width: sumW > cardW ? sumW : "100%" } : { minWidth: fit ? cols.reduce((a, c) => a + (parseInt(c.width ?? "", 10) || 120), 0) : minWidth }}>
           <colgroup>{cols.map((c) => <col key={c.id} style={fixed ? (c.id === cols[cols.length - 1].id && cols.length > 1 ? { minWidth: 120 } : { width: L.widths![c.id] }) : live ? { width: W[c.id] } : c.width ? { width: c.width } : undefined} />)}</colgroup>
-          <thead ref={theadRef} className={cn(HEAD, maxHeight ? "sticky top-0 z-20" : "relative z-20", "bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] [&_th]:border-b [&_th]:border-border")}>
+          <thead ref={theadRef} className={cn(HEAD, maxHeight ? "sticky top-0 z-20" : fits ? "sticky z-20" : "relative z-20", "bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))] [&_th]:border-b [&_th]:border-border data-[stuck]:[&_th:first-child]:rounded-tl-3xl data-[stuck]:[&_th:last-child]:rounded-tr-3xl")}>
             <tr>
               {cols.map((c) => {
                 const active = !!sort?.custom && sort.key === c.sort

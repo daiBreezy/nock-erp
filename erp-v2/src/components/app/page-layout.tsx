@@ -36,7 +36,9 @@ export function MenuButton({ className }: { className?: string }) {
  * the page's `actions` (filters, branch chip, CTA) drop to a row UNDER it and scroll away with the page. From sm up it is one row, as before.
  * (`max-sm:contents` takes the wrapper out of the layout on a phone so the pinned row is a direct child of the page and can stick for its whole height; the page's `space-y` no longer reaches it, so the gap under the header is set here: `mb-4` under the actions row, `mb-1` under a bare title row.)
  */
-export function PageHeader({ title, description, actions, back, pinned = true }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode
+export function PageHeader({ title, description, actions, phoneNav, back, pinned = true }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode
+  /** phone only: replaces the title + description + actions with ONE Nav row (☰ then this) */
+  phoneNav?: React.ReactNode
   /** a page that has its own pinned bar can turn the phone pin off */
   pinned?: boolean
   /** owner 2026-12-08: a detail page's way back — an icon button at the start of the header row (label = hover) */
@@ -47,14 +49,15 @@ export function PageHeader({ title, description, actions, back, pinned = true }:
         <MenuButton className={cn("self-center max-sm:ml-0 max-sm:h-12 max-sm:w-10", back && "max-sm:hidden")} />
         {/* owner 2026-12-15: on a phone a detail page's ← sits where the ☰ would (same 48px box, no ring) */}
         {back && <Button size="icon" variant="outline" className="shrink-0 self-center rounded-full max-sm:h-12 max-sm:w-10 max-sm:border-0 max-sm:bg-transparent" aria-label={back.label} title={back.label} nativeButton={false} render={<Link href={back.href} />}><ChevronLeftIcon /></Button>}
-        <div className="min-w-0">
+        {phoneNav && <div className="flex min-w-0 flex-1 self-center sm:hidden">{phoneNav}</div>}
+        <div className={cn("min-w-0", phoneNav && "max-sm:hidden")}>
           <h1 className="text-xl font-semibold">{title}</h1>
           {description && <p className="mt-0.5 text-sm text-muted-foreground max-sm:truncate">{description}</p>}
         </div>
         {/* a detail page's actions (info · ⋯) share the pinned row on a phone, at its right end */}
         {actions && back && <div className="flex shrink-0 items-center gap-2 self-center max-sm:ml-auto sm:ml-auto sm:justify-end">{actions}</div>}
       </div>
-      {actions && !back && <div className="flex flex-wrap items-center justify-between gap-2 max-sm:mb-4 max-sm:pt-2 sm:ml-auto sm:justify-end">{actions}</div>}
+      {actions && !back && <div className={cn("flex flex-wrap items-center justify-between gap-2 max-sm:mb-3 max-sm:pt-5 sm:ml-auto sm:justify-end", phoneNav && "max-sm:hidden")}>{actions}</div>}
     </div>
   )
 }
@@ -257,7 +260,7 @@ export function RangeStepper({ label, current = true, onPrev, onNext, onToday, p
   pick?: { from: DateStr; to: DateStr; onPick: (r: { from: DateStr; to: DateStr }) => void; /** one tap on any day picks its whole week (the parent app) */ week?: boolean } }) {
   // fixed-width slot, kept even when the button is hidden → no layout shift when it appears
   const slot = onToday ? (
-    <div className={cn("flex w-[4.5rem] shrink-0", todaySide === "left" && "justify-end", current && "max-sm:hidden")}>
+    <div className={cn("flex w-[4.5rem] shrink-0", todaySide === "left" && "justify-end", "max-sm:hidden")}>
       <Button variant="tonal" type="button" onClick={onToday} aria-hidden={current} tabIndex={current ? -1 : 0} className={cn("rounded-full", current && "invisible")}>วันนี้</Button>
     </div>
   ) : null
@@ -266,9 +269,13 @@ export function RangeStepper({ label, current = true, onPrev, onNext, onToday, p
       {todaySide === "left" && slot}
       <div className={cn("inline-flex h-9 items-center rounded-full border bg-background max-sm:h-12 max-sm:min-w-0 max-sm:flex-1", full && "w-full")}>
         <button type="button" aria-label={plusMinus ? "ลด" : "ก่อนหน้า"} onClick={onPrev} disabled={prevDisabled} className="grid h-full w-9 place-items-center rounded-l-full hover:bg-muted disabled:pointer-events-none disabled:opacity-40 max-sm:w-12">{plusMinus ? <MinusIcon className="size-4" /> : <ChevronLeftIcon className="size-4" />}</button>
-        {field ? <div className="min-w-0 flex-1">{field}</div> : pick
-          ? <DateRangePicker labelOnly={label} week={pick.week} from={pick.from} to={pick.to} onChange={pick.onPick} />
-          : <span className="min-w-36 px-1 text-center text-sm font-medium whitespace-nowrap tabular-nums">{label}</span>}
+        {/* owner 2026-12-21 (phone): "วันนี้" sits INSIDE the pill, right of the date text (the outside slot is hidden on a phone) */}
+        <div className="flex min-w-0 flex-1 items-center justify-center gap-1 sm:contents">
+          {field ? <div className="min-w-0 flex-1">{field}</div> : pick
+            ? <DateRangePicker labelOnly={label} week={pick.week} from={pick.from} to={pick.to} onChange={pick.onPick} />
+            : <span className={cn("min-w-36 px-1 text-center text-sm font-medium whitespace-nowrap tabular-nums max-sm:min-w-0", !(onToday && !current) && "max-sm:flex-1")}>{label}</span>}
+          {onToday && !current && <Button variant="tonal" size="sm" type="button" onClick={onToday} className="relative shrink-0 rounded-full after:absolute after:-inset-y-2 after:-left-1 after:right-0 after:content-[''] sm:hidden">วันนี้</Button>}
+        </div>
         <button type="button" aria-label={plusMinus ? "เพิ่ม" : "ถัดไป"} onClick={onNext} className="grid h-full w-9 place-items-center rounded-r-full hover:bg-muted max-sm:w-12">{plusMinus ? <PlusIcon className="size-4" /> : <ChevronRightIcon className="size-4" />}</button>
       </div>
       {todaySide === "right" && slot}
@@ -419,10 +426,12 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
  *  Different from Segmented on purpose: underline = change topic, grey box = change view / range. */
 export function Tabs<T extends string>({ value, onChange, options, className }: { value: T; onChange: (v: T) => void; options: SegmentOption<T>[]; className?: string }) {
   return (
-    <div role="tablist" className={cn("flex gap-1 overflow-x-auto border-b", className)}>
+    // sideways only: `overflow-x-auto` alone makes the other axis scroll too, and the old `-mb-px` tab overlapped the border by 1px → a vertical scroll + scrollbars.
+    // The baseline is an inset line UNDER the tabs (the active tab's 2px underline covers it), nothing sticks out, scrollbars hidden on a phone (swipe)
+    <div role="tablist" className={cn("flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--border)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden", className)}>
       {options.map((o) => (
         <button key={o.value} type="button" role="tab" aria-selected={value === o.value} title={o.title} onClick={() => onChange(o.value)}
-          className={cn("-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm whitespace-nowrap", value === o.value ? "border-primary font-medium text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
+          className={cn("flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm whitespace-nowrap", value === o.value ? "border-primary font-medium text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
           {o.icon && <o.icon className="size-4" />}{o.label}
         </button>
       ))}

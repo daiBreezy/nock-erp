@@ -249,7 +249,7 @@ export default function StudentsPage() {
           // owner 2026-11-13: the two header buttons folded into one dropdown, like the other pages
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button />}><PlusIcon /> เพิ่ม / ส่งออก <ChevronDownIcon /></DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-auto min-w-48">
+            <DropdownMenuContent title="เพิ่ม / ส่งออก" align="end" className="w-auto min-w-48">
               {can(me, "student.manage") && <DropdownMenuItem onClick={() => setOpenId("new")}><PlusIcon /> เพิ่มนักเรียน</DropdownMenuItem>}
               {rollovers.filter((n) => n.due && !n.auto).map((n) => <DropdownMenuItem key={n.branchId} onClick={() => setRolloverOpen(n.branchId)}><GraduationCapIcon /> เลื่อนชั้นประจำปี {n.count} คน{rollovers.length > 1 ? ` · ${nm(branchList.find((b) => b.id === n.branchId)?.name ?? "")}` : ""}</DropdownMenuItem>)}
               {can(me, "student.export") && <DropdownMenuItem onClick={exportCsv}><DownloadIcon /> ส่งออก</DropdownMenuItem>}

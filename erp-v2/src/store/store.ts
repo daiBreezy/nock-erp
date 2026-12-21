@@ -91,6 +91,8 @@ type Store = DB & UIState & {
   addSession: (s: Omit<Session, "id" | "customized" | "cancelled">) => Result<Session>
   editSession: (id: ID, patch: Partial<Pick<Session, "date" | "start" | "minutes" | "teacherId" | "roomId">>) => Result
   cancelSession: (id: ID, reason: string) => Result<{ students: number }>
+  /** owner 2026-12-21: a cancelled session can be taken back (e.g. the clash it was merged for is gone) */
+  restoreSession: (id: ID) => Result
   updateSessionTeachers: (id: ID, teacherId: ID | null, coTeacherIds: ID[], scope: Sch.MoveScope) => Result<{ changed: number; kept: number }>
   addStudentToSession: (id: ID, studentId: ID, scope: Sch.MoveScope) => Result<{ changed: number }>
 
@@ -198,7 +200,7 @@ type Store = DB & UIState & {
   /** present but only part of the time (came 1 of 2 hours) — null = their usual part */
   setAttendedMinutes: (sessionId: ID, studentId: ID, minutes: number | null) => Result
   /** which part of the class the student attends: this session only, or every time (class) — null = the whole class */
-  setSeat: (scope: "session" | "class", id: ID, studentId: ID, seat: Seat | null) => Result
+  setSeat: (scope: "session" | "class", id: ID, studentId: ID, seat: Seat | null, from?: DateStr) => Result
   /** free-form reminder for a student in this session ("Math Book Lesson 1 Page 2-6") — empty text removes it */
   setSessionNote: (sessionId: ID, studentId: ID, text: string) => Result
   /** teacher header menu (owner 2026-10-01): one substitute for every session of this teacher on that day */
@@ -1434,7 +1436,7 @@ export const useStore = create<Store>()(
         const guard = canDeactivateStaff(target, s.me(), s.staff)
         if (!guard.ok) return guard
         const future = People.futureSessionsOf(id, s.sessions, toDateStr(s.now()))
-        if (future.length && replacementId === undefined) return fail(`ยังมี ${future.length} คาบในอนาคต — เลือกครูแทนก่อน`)
+        if (future.length && !replacementId) return fail(`ยังมี ${future.length} คาบในอนาคต — เลือกครูแทนก่อน`)
         const ids = new Set(future.map((x) => x.id))
         const swap = (x: { teacherId: ID | null; coTeacherIds: ID[] }) => ({
           teacherId: x.teacherId === id ? replacementId : x.teacherId,
@@ -1884,6 +1886,17 @@ export const useStore = create<Store>()(
         return { ok: true, value: { students: cur.studentIds.length } }
       },
 
+      restoreSession: (id) => {
+        const s = get()
+        const perm = requirePerm(s.me(), "session.manage")
+        if (!perm.ok) return perm
+        const cur = s.sessions.find((x) => x.id === id)
+        if (!cur || !cur.cancelled) return fail("คาบนี้ไม่ได้ถูกยกเลิก")
+        if (Sum.sessionLocked(cur.id, s.summaries)) return fail("คาบนี้ส่งสรุปให้ผู้ปกครองแล้ว แก้ไขไม่ได้")
+        set({ sessions: s.sessions.map((x) => (x.id === id ? { ...x, cancelled: false, cancelReason: undefined } : x)) })
+        return OK
+      },
+
       // ---------------- attendance ----------------
       setAttendedMinutes: (sessionId, studentId, minutes) => {
         const s = get()
@@ -2098,7 +2111,7 @@ export const useStore = create<Store>()(
         return OK
       },
 
-      setSeat: (scope, id, studentId, seat) => {
+      setSeat: (scope, id, studentId, seat, from) => {
         const s = get()
         if (!can(s.me(), "session.manage")) return fail("คุณไม่มีสิทธิ์จัดเวลาเรียนของนักเรียน")
         const len = scope === "class" ? s.classes.find((k) => k.id === id)?.minutes : s.sessions.find((x) => x.id === id)?.minutes
@@ -2111,9 +2124,25 @@ export const useStore = create<Store>()(
           else delete seats[studentId]
           return { ...x, seats }
         }
-        if (scope === "class") set({ classes: s.classes.map((k) => (k.id === id ? put(k) : k)) })
-        else set({ sessions: s.sessions.map((x) => (x.id === id ? put(x) : x)) })
-        log("class", [studentId], "ตั้งเวลาเรียนในคลาส", `${scope === "class" ? "ทุกคาบ" : "คาบนี้"} · ${seat ? Seats.seatLabel(seat, len) : "เต็มคลาส"}`)
+        if (scope === "class") {
+          const klass = s.classes.find((k) => k.id === id)!
+          // owner 2026-12-21: "from this date on" (can be back-dated) — sessions before the date keep the old seat (frozen as
+          // a per-session seat), sessions on/after it follow the new class seat (own per-session seat dropped)
+          const sessions = from ? s.sessions.map((x) => {
+            if (x.classId !== id || !x.studentIds.includes(studentId)) return x
+            if (x.date < from) {
+              if (x.seats?.[studentId]) return x
+              const old = klass.seats?.[studentId]
+              return old ? { ...x, seats: { ...x.seats, [studentId]: old } } : x
+            }
+            if (!x.seats?.[studentId]) return x
+            const seats = { ...x.seats }
+            delete seats[studentId]
+            return { ...x, seats }
+          }) : s.sessions
+          set({ classes: s.classes.map((k) => (k.id === id ? put(k) : k)), sessions })
+        } else set({ sessions: s.sessions.map((x) => (x.id === id ? put(x) : x)) })
+        log("class", [studentId], "ตั้งเวลาเรียนในคลาส", `${scope === "class" ? (from ? `ทุกคาบตั้งแต่ ${fmtDate(from, { year: true })}` : "ทุกคาบ") : "คาบนี้"} · ${seat ? Seats.seatLabel(seat, len) : "เต็มคลาส"}`)
         return OK
       },
 
@@ -5357,6 +5386,7 @@ const TRACKED: Partial<Record<keyof Store, Tracker>> = {
   updateSessionTeachers: ((id: ID) => ({ ids: [id], what: "เปลี่ยนครู" })) as Tracker,
   addStudentToSession: ((id: ID) => ({ ids: [id], what: "เพิ่มนักเรียน" })) as Tracker,
   cancelSession: ((id: ID) => ({ ids: [id], what: "ยกเลิกคาบ" })) as Tracker,
+  restoreSession: ((id: ID) => ({ ids: [id], what: "กู้คืนคาบที่ยกเลิก" })) as Tracker,
   setSessionNote: ((id: ID) => ({ ids: [id], what: "แก้โน้ตนักเรียน" })) as Tracker,
   setSeat: ((scope: "session" | "class", id: ID) => ({ ids: scope === "session" ? [id] : [`class:${id}`], what: "เปลี่ยนเวลาเรียนของนักเรียน" })) as Tracker,
   teacherLeave: ((id: ID) => ({ ids: [id], what: "ครูลา" })) as Tracker,

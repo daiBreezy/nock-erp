@@ -11,9 +11,9 @@ import { Fragment, useEffect, useState } from "react"
 import { AlertTriangleIcon, CheckIcon, ChevronDownIcon, CopyIcon, CreditCardIcon, FileTextIcon, LayersIcon, PencilIcon, MessagesSquareIcon, PlusIcon, SendIcon, UploadIcon, XCircleIcon, Trash2Icon, UnlinkIcon, Undo2Icon } from "lucide-react"
 import { Pill } from "@/components/app/badges"
 import { Button } from "@/components/ui/button"
+import { MenuSheet, SheetAction } from "@/components/app/menu-sheet"
 import { Label } from "@/components/ui/label"
-import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { EntityPanel, PanelBody, PanelFooter, PanelForm, PanelMore } from "@/components/app/form-shell"
+import { EntityPanel, PanelBody, PanelHeader, PanelFooter, PanelForm, PanelMore } from "@/components/app/form-shell"
 import { InvoiceEditor, useInvoicePanelShrink } from "./invoice-editor"
 import { Textarea } from "@/components/ui/textarea"
 import { fmtDate, fmtDateTime, fmtMoney, fmtMonth, toDateStr } from "@/domain/dates"
@@ -433,19 +433,15 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
   const stepList = (list: typeof steps) => <StepList steps={list} />
   return (
     <>
-      <SheetHeader className="shrink-0 border-b pb-3">
-        <div className="flex items-center gap-2 pr-8">
-          <SheetTitle className="min-w-0 flex-1 truncate text-lg">{inv.number ?? "ใบแจ้งหนี้ (ยังไม่มีเลข)"}</SheetTitle>
+      <PanelHeader title={inv.number ?? "ใบแจ้งหนี้ (ยังไม่มีเลข)"}
+        description={<>{nm(stu?.nickname)} ({stu?.grade}) · {fam ? familyDisplay(fam.name) : "ยังไม่ผูกครอบครัว"}</>}
+        badges={<>
           {/* "no LINE" is an icon everywhere (owner 2026-10-12) — hover explains */}
           {inv.delivery === "no_line" && <UnlinkIcon role="img" aria-label="ไม่มี LINE" className="size-4 shrink-0 text-warning"><title>ไม่มีผู้ปกครองที่ผูก LINE — ส่งใบแจ้งหนี้/สรุปทาง LINE ไม่ได้</title></UnlinkIcon>}
           {inv.delivery === "failed" && <UnlinkIcon role="img" aria-label="ส่ง LINE ไม่สำเร็จ" className="size-4 shrink-0 text-danger"><title>ส่ง LINE ไม่สำเร็จ</title></UnlinkIcon>}
           {ccOfInvoice.length > 0 && <CreditTag kind="cc" hint={ccDue?.text} />}
           <Pill tone={invoiceTone(inv)}>{Bill.invoiceStatusLabel(inv)}</Pill>
-        </div>
-        <SheetDescription>
-          {nm(stu?.nickname)} ({stu?.grade}) · {fam ? familyDisplay(fam.name) : "ยังไม่ผูกครอบครัว"}
-        </SheetDescription>
-      </SheetHeader>
+        </>} />
       {tabs}
 
       <PanelBody>
@@ -622,10 +618,25 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
             manage && canDeleteSet && { label: `ลบใบแจ้งหนี้ทั้งชุด (${setMembers.length} ใบ)`, icon: Trash2Icon, destructive: true, onClick: () => setDeleting("set") },
             manage && !voiding && !Bill.hasNoRunNo(inv) && { label: "ยกเลิกใบแจ้งหนี้", icon: XCircleIcon, destructive: true, onClick: () => setVoiding(true) },
           ]} />
-          {manage && (inv.status === "draft" || inv.status === "pending_approval" || (inv.status === "approved" && !inv.number)) && <Button className="ml-auto" variant="outline" onClick={onEdit}><PencilIcon /> {inv.status === "draft" ? "แก้ไข" : inv.status === "approved" ? "แก้ (ต้องอนุมัติใหม่)" : "แก้"}</Button>}
+          {/* owner 2026-12-17: on a phone the action buttons collapse into ONE button → popup list to pick the action */}
+          {(() => {
+            const items = [
+              manage && (inv.status === "draft" || inv.status === "pending_approval" || (inv.status === "approved" && !inv.number)) && { label: inv.status === "draft" ? "แก้ไข" : inv.status === "approved" ? "แก้ (ต้องอนุมัติใหม่)" : "แก้", icon: PencilIcon, onClick: onEdit },
+              inv.status === "approved" && !inv.number && manage && creditCourseOn(ccSettings) && inv.lines.some((l) => !l.creditId) && { label: "ให้เข้าเรียนก่อนชำระ", icon: CheckIcon, onClick: () => setStudyFirst(true) },
+              inv.status === "approved" && !inv.number && manage && { label: "ออกเลข Official", icon: FileTextIcon, onClick: issue, disabled: !!noBank, title: noBank ?? undefined },
+            ].filter(Boolean) as { label: string; icon: typeof PencilIcon; onClick: () => void; disabled?: boolean; title?: string }[]
+            if (!items.length) return null
+            if (items.length === 1) { const it = items[0]; return <Button className="ml-auto sm:hidden" variant={it.label === "ออกเลข Official" ? "default" : "outline"} disabled={it.disabled} title={it.title} onClick={it.onClick}><it.icon /> {it.label}</Button> }
+            return (
+              <MenuSheet title="ดำเนินการ" trigger={(T) => <T render={<Button className="ml-auto sm:hidden" />}>ดำเนินการ <ChevronDownIcon /></T>}>
+                {items.map((it) => <SheetAction key={it.label} icon={it.icon} disabled={it.disabled} title={it.title} onClick={it.onClick}>{it.label}</SheetAction>)}
+              </MenuSheet>
+            )
+          })()}
+          {manage && (inv.status === "draft" || inv.status === "pending_approval" || (inv.status === "approved" && !inv.number)) && <Button className="ml-auto max-sm:hidden" variant="outline" onClick={onEdit}><PencilIcon /> {inv.status === "draft" ? "แก้ไข" : inv.status === "approved" ? "แก้ (ต้องอนุมัติใหม่)" : "แก้"}</Button>}
           {inv.status === "pending_approval" && approveCheck.ok && <Button className={manage ? undefined : "ml-auto"} onClick={() => report(act.approve(inv.id), "อนุมัติแล้ว — Admin ออกเลข Official ได้")}><CheckIcon /> อนุมัติ</Button>}
-          {inv.status === "approved" && !inv.number && manage && creditCourseOn(ccSettings) && inv.lines.some((l) => !l.creditId) && <Button variant="outline" onClick={() => setStudyFirst(true)}><CheckIcon /> ให้เข้าเรียนก่อนชำระ</Button>}
-          {inv.status === "approved" && !inv.number && manage && <Button disabled={!!noBank} title={noBank ?? undefined} onClick={issue}><FileTextIcon /> ออกเลข Official</Button>}
+          {inv.status === "approved" && !inv.number && manage && creditCourseOn(ccSettings) && inv.lines.some((l) => !l.creditId) && <Button className="max-sm:hidden" variant="outline" onClick={() => setStudyFirst(true)}><CheckIcon /> ให้เข้าเรียนก่อนชำระ</Button>}
+          {inv.status === "approved" && !inv.number && manage && <Button className="max-sm:hidden" disabled={!!noBank} title={noBank ?? undefined} onClick={issue}><FileTextIcon /> ออกเลข Official</Button>}
           {canSendNote && (
             <Button className="ml-auto" variant={sentToParent ? "outline" : "default"} disabled={!note.trim() || !!noBank} title={noBank ?? undefined} onClick={() => (enrollConv && newcomer && inv.status !== "sent" ? setSendChoice(true) : sendAlone())}>
               <SendIcon /> {inv.status === "sent" ? "ส่งอีกครั้ง" : "ส่งผู้ปกครอง"}

@@ -3,10 +3,35 @@
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { cn } from "cn"
-import { ChevronRightIcon, CheckIcon } from "lucide-react"
+import { ChevronDownIcon, ChevronRightIcon, CheckIcon } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Sheet, SheetTrigger } from "@/components/ui/sheet"
+import { BottomSheetBody, BottomSheetContent, BottomSheetHeader } from "@/components/ui/bottom-sheet"
+import { useIsPhone } from "@/hooks/use-mobile"
 
-function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
-  return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+/**
+ * owner 2026-12-17 — EVERY menu with actions is a bottom sheet on a phone (< 640px): one place, so no page decides it by itself.
+ * From 640px up it is the normal popup. Phone: dim layer · title · ✕ · 48px rows (whole row = tap area) · a submenu expands in place.
+ * Pass `title` to <DropdownMenuContent> to name the sheet (default: "เลือกการทำงาน").
+ */
+const PhoneCtx = React.createContext<{ phone: boolean; close: () => void }>({ phone: false, close: () => {} })
+const usePhoneMenu = () => React.useContext(PhoneCtx)
+
+// a row of the phone sheet: 48px, hairline under it (a Button carries `border border-transparent`, so the line is set per side)
+const SHEET_ROW = "flex h-12 w-full shrink-0 items-center justify-start gap-3 rounded-none border-x-0 border-t-0 border-b border-b-border px-3.5 text-base font-normal last:border-b-0 hover:bg-transparent [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*=text-])]:text-muted-foreground"
+
+function DropdownMenu({ open, defaultOpen, onOpenChange, ...props }: MenuPrimitive.Root.Props) {
+  const phone = useIsPhone()
+  const [inner, setInner] = React.useState(!!defaultOpen)
+  const set = (o: boolean, ev?: unknown) => { setInner(o); (onOpenChange as ((o: boolean, ev?: unknown) => void) | undefined)?.(o, ev) }
+  if (phone) {
+    return (
+      <PhoneCtx.Provider value={{ phone: true, close: () => set(false) }}>
+        <Sheet open={open ?? inner} onOpenChange={(o) => set(o)}>{props.children}</Sheet>
+      </PhoneCtx.Provider>
+    )
+  }
+  return <MenuPrimitive.Root data-slot="dropdown-menu" open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} {...props} />
 }
 
 function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
@@ -14,6 +39,7 @@ function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
 }
 
 function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
+  if (usePhoneMenu().phone) return <SheetTrigger {...(props as React.ComponentProps<typeof SheetTrigger>)} />
   return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
 }
 
@@ -23,12 +49,21 @@ function DropdownMenuContent({
   side = "bottom",
   sideOffset = 4,
   className,
+  title = "เลือกการทำงาน",
   ...props
 }: MenuPrimitive.Popup.Props &
   Pick<
     MenuPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
-  >) {
+  > & { /** the sheet's title on a phone */ title?: React.ReactNode }) {
+  if (usePhoneMenu().phone) {
+    return (
+      <BottomSheetContent className="max-h-[85svh]">
+        <BottomSheetHeader title={title} bordered={false} />
+        <BottomSheetBody>{props.children as React.ReactNode}</BottomSheetBody>
+      </BottomSheetContent>
+    )
+  }
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
@@ -49,6 +84,7 @@ function DropdownMenuContent({
 }
 
 function DropdownMenuGroup({ ...props }: MenuPrimitive.Group.Props) {
+  if (usePhoneMenu().phone) return <div role="group" data-slot="dropdown-menu-group">{props.children as React.ReactNode}</div>
   return <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
 }
 
@@ -59,6 +95,7 @@ function DropdownMenuLabel({
 }: MenuPrimitive.GroupLabel.Props & {
   inset?: boolean
 }) {
+  if (usePhoneMenu().phone) return <div data-slot="dropdown-menu-label" className={cn("flex items-center gap-1.5 pt-4 pb-1 text-sm text-muted-foreground first:pt-0", className as string)}>{props.children as React.ReactNode}</div>
   return (
     <MenuPrimitive.GroupLabel
       data-slot="dropdown-menu-label"
@@ -81,6 +118,15 @@ function DropdownMenuItem({
   inset?: boolean
   variant?: "default" | "destructive"
 }) {
+  const menu = usePhoneMenu()
+  if (menu.phone) {
+    const { onClick, closeOnClick, render, disabled, title, children } = props as { onClick?: (e: React.MouseEvent) => void; closeOnClick?: boolean; render?: React.ReactElement; disabled?: boolean; title?: string; children?: React.ReactNode }
+    return (
+      <Button variant="ghost" type="button" role="menuitem" nativeButton={!render} render={render} disabled={disabled} title={title}
+        className={cn(SHEET_ROW, "text-left [&_span]:text-left", variant === "destructive" && "text-destructive hover:text-destructive [&_svg]:text-destructive", className as string)}
+        onClick={(e) => { onClick?.(e); if (closeOnClick !== false) menu.close() }}>{children}</Button>
+    )
+  }
   return (
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
@@ -95,7 +141,12 @@ function DropdownMenuItem({
   )
 }
 
+// phone: a submenu is not a second sheet — its trigger expands the rows in place
+const SubCtx = React.createContext<{ open: boolean; toggle: () => void }>({ open: false, toggle: () => {} })
+
 function DropdownMenuSub({ ...props }: MenuPrimitive.SubmenuRoot.Props) {
+  const [open, setOpen] = React.useState(false)
+  if (usePhoneMenu().phone) return <SubCtx.Provider value={{ open, toggle: () => setOpen((o) => !o) }}>{props.children as React.ReactNode}</SubCtx.Provider>
   return <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />
 }
 
@@ -107,6 +158,15 @@ function DropdownMenuSubTrigger({
 }: MenuPrimitive.SubmenuTrigger.Props & {
   inset?: boolean
 }) {
+  const sub = React.useContext(SubCtx)
+  if (usePhoneMenu().phone) {
+    return (
+      <Button variant="ghost" type="button" role="menuitem" aria-expanded={sub.open} disabled={props.disabled} className={cn(SHEET_ROW, className as string)} onClick={sub.toggle}>
+        {children}
+        <ChevronDownIcon className={cn("ml-auto transition-transform", sub.open && "rotate-180")} />
+      </Button>
+    )
+  }
   return (
     <MenuPrimitive.SubmenuTrigger
       data-slot="dropdown-menu-sub-trigger"
@@ -131,6 +191,8 @@ function DropdownMenuSubContent({
   className,
   ...props
 }: React.ComponentProps<typeof DropdownMenuContent>) {
+  const sub = React.useContext(SubCtx)
+  if (usePhoneMenu().phone) return sub.open ? <div data-slot="dropdown-menu-sub-content" className="ml-4 flex flex-col border-l pl-2">{props.children as React.ReactNode}</div> : null
   return (
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
@@ -153,6 +215,17 @@ function DropdownMenuCheckboxItem({
 }: MenuPrimitive.CheckboxItem.Props & {
   inset?: boolean
 }) {
+  const menu = usePhoneMenu()
+  if (menu.phone) {
+    const { onCheckedChange, closeOnClick, disabled } = props as { onCheckedChange?: (c: boolean, ev?: unknown) => void; closeOnClick?: boolean; disabled?: boolean }
+    return (
+      <Button variant="ghost" type="button" role="menuitemcheckbox" aria-checked={!!checked} disabled={disabled} className={cn(SHEET_ROW, "justify-between", className as string)}
+        onClick={() => { onCheckedChange?.(!checked); if (closeOnClick) menu.close() }}>
+        <span className="flex min-w-0 items-center gap-3">{children}</span>
+        <CheckIcon className={cn("size-5", !checked && "invisible")} />
+      </Button>
+    )
+  }
   return (
     <MenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
@@ -178,7 +251,10 @@ function DropdownMenuCheckboxItem({
   )
 }
 
+const RadioCtx = React.createContext<{ value?: unknown; onValueChange?: (v: unknown) => void }>({})
+
 function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
+  if (usePhoneMenu().phone) return <RadioCtx.Provider value={{ value: props.value, onValueChange: props.onValueChange as ((v: unknown) => void) | undefined }}><div role="radiogroup" data-slot="dropdown-menu-radio-group">{props.children as React.ReactNode}</div></RadioCtx.Provider>
   return (
     <MenuPrimitive.RadioGroup
       data-slot="dropdown-menu-radio-group"
@@ -195,6 +271,19 @@ function DropdownMenuRadioItem({
 }: MenuPrimitive.RadioItem.Props & {
   inset?: boolean
 }) {
+  const radio = React.useContext(RadioCtx)
+  const menu = usePhoneMenu()
+  if (menu.phone) {
+    const { value, closeOnClick, disabled } = props as { value?: unknown; closeOnClick?: boolean; disabled?: boolean }
+    const on = radio.value === value
+    return (
+      <Button variant="ghost" type="button" role="menuitemradio" aria-checked={on} disabled={disabled} className={cn(SHEET_ROW, "justify-between", on && "font-medium", className as string)}
+        onClick={() => { radio.onValueChange?.(value); if (closeOnClick) menu.close() }}>
+        <span className="flex min-w-0 items-center gap-3">{children}</span>
+        <CheckIcon className={cn("size-5", !on && "invisible")} />
+      </Button>
+    )
+  }
   return (
     <MenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
@@ -223,6 +312,7 @@ function DropdownMenuSeparator({
   className,
   ...props
 }: MenuPrimitive.Separator.Props) {
+  if (usePhoneMenu().phone) return <div role="separator" data-slot="dropdown-menu-separator" className="h-2 shrink-0" />
   return (
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"

@@ -45,7 +45,7 @@ describe("invoice follow-up", () => {
 
 describe("dueCountdown (Billing list)", () => {
   it("7+ days: no countdown", () => { expect(dueCountdown(7)).toBeNull(); expect(dueCountdown(30)).toBeNull() })
-  it("3–6 days: yellow, counted in days", () => { expect(dueCountdown(6)).toEqual({ text: "อีก 6 วัน", tone: "amber" }); expect(dueCountdown(3)).toEqual({ text: "อีก 3 วัน", tone: "amber" }) })
-  it("under 3 days: red — tomorrow / today", () => { expect(dueCountdown(2)).toEqual({ text: "อีก 2 วัน", tone: "red" }); expect(dueCountdown(1)).toEqual({ text: "พรุ่งนี้", tone: "red" }); expect(dueCountdown(0)).toEqual({ text: "วันนี้", tone: "red" }) })
-  it("overdue: red, how many days late", () => expect(dueCountdown(-4)).toEqual({ text: "เกิน 4 วัน", tone: "red" }))
+  it("3–6 days: yellow, counted in days", () => { expect(dueCountdown(6)).toEqual({ text: "อีก 6 ว.", tone: "amber" }); expect(dueCountdown(3)).toEqual({ text: "อีก 3 ว.", tone: "amber" }) })
+  it("under 3 days: red — tomorrow / today", () => { expect(dueCountdown(2)).toEqual({ text: "อีก 2 ว.", tone: "red" }); expect(dueCountdown(1)).toEqual({ text: "พรุ่งนี้", tone: "red" }); expect(dueCountdown(0)).toEqual({ text: "วันนี้", tone: "red" }) })
+  it("overdue: red, how many days late", () => expect(dueCountdown(-4)).toEqual({ text: "เกิน 4 ว.", tone: "red" }))
 })

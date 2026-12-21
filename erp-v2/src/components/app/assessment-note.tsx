@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { ClipboardCheckIcon, PencilIcon } from "lucide-react"
+import { PencilIcon } from "lucide-react"
+import { KIND_ICON } from "@/components/calendar/session-meta"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -73,8 +74,8 @@ export function AssessmentNote({ a, editable, showWhen = false, compact = false,
   return (
     <div className={cn("space-y-1.5 rounded-2xl bg-special-soft/50 p-2.5 text-sm", className)}>
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
-        <ClipboardCheckIcon className="size-3.5 text-special-ink" />
-        <Pill tone="special">{FORM_TYPE_LABEL[a.type]}</Pill>
+        {/* the icon lives INSIDE the tag (same as the calendar chip) — never beside it */}
+        <Pill tone="special">{(() => { const K = KIND_ICON[a.type === "trial" ? "trial" : "test"]; return <K.icon className="size-3" /> })()}{FORM_TYPE_LABEL[a.type]}</Pill>
         {child && <b className="font-semibold">{child}</b>}
         <span className="text-muted-foreground">{sj(a.subject)}{showWhen && ` · ${fmtDate(a.date, { weekday: true })} ${a.start}`}</span>
         {a.notedAt && !(a.result || a.note) && <span className="ml-auto text-muted-foreground">บันทึกโดย {who ?? "—"} · {fmtDateTime(a.notedAt)}</span>}

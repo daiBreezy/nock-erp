@@ -8,11 +8,10 @@ import { familyDisplay } from "@/domain/rules/people"
 import { useMemo, useState } from "react"
 import { LinkIcon, UsersIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { NativeSelect } from "@/components/app/native-select"
 import { Pill } from "@/components/app/badges"
 import { CustomerPicker } from "@/components/app/customer-picker"
-import { EntityPanel, PanelBody, PanelFooter } from "@/components/app/form-shell"
+import {EntityPanel, PanelBody, PanelFooter, PanelHeader } from "@/components/app/form-shell"
 import { InfoTip } from "@/components/app/info-tip"
 import { avatarTone, initial } from "@/components/app/subject-color"
 import { groupFamilyCandidates, groupMemberLabel, groupSenders, MEMBER_ROLE_LABEL } from "@/domain/rules/inbox"
@@ -59,15 +58,10 @@ export function GroupSheet({ conversationId, onClose }: { conversationId: string
   return (
     <>
       <EntityPanel open onClose={onClose}>
-        <SheetHeader className="shrink-0 border-b pb-3">
-          <div className="flex items-center gap-2">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><UsersIcon className="size-4" /></span>
-            <SheetTitle className="truncate text-lg">{nm(conv.name)}</SheetTitle>
-            <Pill tone="gray">แชทกลุ่ม</Pill>
-            {family && <Pill tone="green">{familyDisplay(family.name)}</Pill>}
-          </div>
-          <SheetDescription>{senders.length ? `มีคนพิมพ์ ${senders.length} คน` : "ยังไม่มีใครพิมพ์ในกลุ่ม"}</SheetDescription>
-        </SheetHeader>
+        <PanelHeader leading={<span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><UsersIcon className="size-4" /></span>}
+          title={nm(conv.name)}
+          badges={<><Pill tone="gray">แชทกลุ่ม</Pill>{family && <Pill tone="green">{familyDisplay(family.name)}</Pill>}</>}
+          description={senders.length ? `มีคนพิมพ์ ${senders.length} คน` : "ยังไม่มีใครพิมพ์ในกลุ่ม"} />
 
         <PanelBody>
           <section className="space-y-2">

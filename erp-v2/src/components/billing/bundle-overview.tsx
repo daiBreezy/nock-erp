@@ -9,12 +9,11 @@ import { PaymentRefInput } from "./payment-ref"
 import { MathGate } from "@/components/app/math-gate"
 import { PaymentMenu, RejectedPayments } from "./payment-actions"
 import { StepList, type InvoiceStep } from "./step-list"
-import { PanelBody, PanelFooter, PanelMore } from "@/components/app/form-shell"
+import {PanelBody, PanelFooter, PanelMore, PanelHeader } from "@/components/app/form-shell"
 import { Pill } from "@/components/app/badges"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
-import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
 import { fmtDateTime, fmtMoney } from "@/domain/dates"
 import { mainLineAccount, familyDisplay } from "@/domain/rules/people"
@@ -244,13 +243,8 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
 
   return (
     <>
-      <SheetHeader className="shrink-0 border-b pb-3">
-        <div className="flex items-center gap-2 pr-8">
-          <SheetTitle className="min-w-0 flex-1 truncate text-lg">{famLabel} · {members.length} ใบ</SheetTitle>
-          <span className="font-semibold tabular-nums">{fmtMoney(grand)}</span>
-        </div>
-        <SheetDescription>ชุดเดียวกัน — ส่ง อนุมัติ และรับเงินพร้อมกัน · แท็บของแต่ละคนอยู่ด้านบน</SheetDescription>
-      </SheetHeader>
+      <PanelHeader title={<>{famLabel} · {members.length} ใบ</>} badges={<span className="shrink-0 font-semibold tabular-nums">{fmtMoney(grand)}</span>}
+        description="ชุดเดียวกัน — ส่ง อนุมัติ และรับเงินพร้อมกัน · แท็บของแต่ละคนอยู่ด้านบน" />
       {tabs}
 
       <PanelBody>

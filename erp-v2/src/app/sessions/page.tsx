@@ -1,5 +1,4 @@
 "use client"
-import { KindChip } from "@/components/calendar/session-meta"
 
 import { usePeriod } from "@/components/app/period-control"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
@@ -11,15 +10,12 @@ import { matchesQuery } from "@/domain/rules/people"
 import { Kpi } from "@/components/app/kpi"
 import { FilterMenu } from "@/components/app/filter-menu"
 import { SessionSheet } from "@/components/app/session-sheet"
-import { SessionLine } from "@/components/app/session-line"
-import { WORK_ORDER, WorkChip } from "@/components/app/work-state"
-import { fmtDate } from "@/domain/dates"
-import { WORK_LABEL, workState, type WorkState } from "@/domain/rules/scheduling"
+import { WORK_ORDER } from "@/components/app/work-state"
+import { WORK_LABEL, findConflicts, workState, type WorkState } from "@/domain/rules/scheduling"
+import { SessionListTable } from "@/components/calendar/session-list-table"
 import { useBranch, useLookup, useNow, useQueryState } from "@/lib/hooks"
-import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { removedWithClass } from "@/domain/rules/scheduling"
-import { Empty } from "@/components/app/empty"
 import { nm } from "@/lib/i18n"
 
 
@@ -61,7 +57,7 @@ export default function SessionsPage() {
   const counts: Partial<Record<WorkState, number>> = {}
   withState.forEach(({ w }) => (counts[w.state] = (counts[w.state] ?? 0) + 1))
   const shown = withState.filter(({ w }) => !work || w.state === work)
-  const dates = [...new Set(shown.map(({ s }) => s.date))]
+  const conflictIds = new Set(findConflicts(shown.map(({ s }) => s).filter((x) => x.branchId === branch.id), branch, staff).flatMap((c) => c.sessionIds))
 
   const pick = (w: WorkState) => setWork(work === w ? null : w)
 
@@ -87,26 +83,8 @@ export default function SessionsPage() {
         ]} />
       </>}>
 
-      {shown.length === 0 && <Empty>ไม่มีคาบในช่วงนี้</Empty>}
-      {dates.map((d) => (
-        <section key={d}>
-          {period.mode !== "day" && <h3 className="mb-1 text-sm font-semibold">{fmtDate(d, { weekday: true })}</h3>}
-          <div className="divide-y overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5">
-            {shown.filter(({ s }) => s.date === d).map(({ s, w }) => {
-              const t = L.teacher(s.teacherId)
-              // owner 2026-11-04: a teacher's own sessions stand out from the rest of the branch's
-              const mine = s.teacherId === me.id || s.coTeacherIds.includes(me.id)
-              return (
-                <SessionLine key={s.id} s={s} onOpen={() => setOpenId(s.id)}
-                  className={cn(mine && "bg-primary/[0.04]")}
-                  title={<>{mine && <span className="mr-1.5 rounded-full bg-primary/15 px-1.5 py-px align-middle text-2xs font-semibold text-primary">ฉัน</span>}{nm(classes.find((k) => k.id === s.classId)?.name ?? s.subject)}<KindChip s={s} klass={classes.find((k) => k.id === s.classId)} className="ml-2" />{scope.multi && <span className="ml-2 align-middle"><BranchCode code={scope.code(s.branchId)} /></span>}</>}
-                  sub={<><span className={cn(mine ? "font-medium text-primary" : t.missing && "text-warning")}>{t.label}</span> · {L.room(s.roomId)} · {s.studentIds.length} คน</>}
-                  status={<WorkChip w={w} students={s.studentIds.length} />} />
-              )
-            })}
-          </div>
-        </section>
-      ))}
+      {/* owner 2026-12-21: the same table as Calendar › List */}
+      <SessionListTable sessions={shown.map(({ s }) => s)} conflictIds={conflictIds} now={now} classes={classes} onOpen={setOpenId} mineId={me.id} id="sessions-list" />
       <SessionSheet sessionId={openId} onClose={() => setOpenId(null)} />
     </ListPage>
   )

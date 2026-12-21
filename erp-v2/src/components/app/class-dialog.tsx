@@ -345,7 +345,7 @@ function Field({ label, hint, children, className, issue, action }: { label: str
 }
 
 /** block = red ban · override = amber triangle · warn = grey info, or red / amber triangle when the rule gives it a tone */
-function IssueLine({ issue: i }: { issue: Issue }) {
+export function IssueLine({ issue: i }: { issue: Issue }) {
   const tone = i.level === "block" || i.tone === "red" ? "text-danger" : i.level === "override" || i.tone === "amber" ? "text-warning" : "text-muted-foreground"
   return <IssueRow icon={i.level === "block" ? <BanIcon /> : i.level === "override" || i.tone ? <AlertTriangleIcon /> : <InfoIcon />} tone={tone} text={i.message} />
 }

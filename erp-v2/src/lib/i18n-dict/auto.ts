@@ -127,6 +127,7 @@ export const AUTO: Record<string, Entry> = {
   "จุด — กดเพื่อดู": { en: "dots — click to view", ja: "点 — クリックで表示" },
   "ชนกัน": { en: "Clash", ja: "重複" },
   "ซ่อนวันที่ไม่มีคลาส": { en: "Hide days without classes", ja: "授業のない日を隠す" },
+  "มุมมองและวันที่": { en: "View and dates", ja: "表示と日付" },
   "ตัวกรองปฏิทิน": { en: "Calendar filters", ja: "カレンダーの絞り込み" },
   "ตารางครูทั้งสัปดาห์": { en: "Teachers' week", ja: "講師の週間予定" },
   "ทุกสถานะ ({0})": { en: "All statuses ({0})", ja: "全ステータス（{0}）" },

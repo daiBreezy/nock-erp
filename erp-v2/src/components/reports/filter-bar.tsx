@@ -132,10 +132,11 @@ export function ReportFilterBar({ today, years, state, onChange, filter }: {
         </PopoverContent>
       </Popover>
 
-      <span className="flex items-center gap-2 text-xs text-muted-foreground">
-        {tx("เทียบกับ")}
+      <span className="flex items-center gap-2 text-xs text-muted-foreground max-sm:min-w-0 max-sm:flex-1">
+        {/* on a phone the period and the comparison share ONE row — the select names itself ("ปีก่อน (YoY)"), so the word is dropped there */}
+        <span className="shrink-0 max-sm:sr-only">{tx("เทียบกับ")}</span>
         {/* tonal alone (quiet text) while nothing is compared · tonal + outline + medium dark text once a comparison is chosen (the default one counts) */}
-        <NativeSelect className={cn("w-44", compare !== "none" && "[&_[data-slot=select-trigger]]:border-border [&_[data-slot=select-trigger]]:font-medium [&_[data-slot=select-trigger]]:text-foreground")} aria-label={tx("เทียบกับ")} value={String(compare)}
+        <NativeSelect className={cn("w-44 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1", compare !== "none" && "[&_[data-slot=select-trigger]]:border-border [&_[data-slot=select-trigger]]:font-medium [&_[data-slot=select-trigger]]:text-foreground")} aria-label={tx("เทียบกับ")} value={String(compare)}
           onChange={(e) => set({ cmp: e.target.value === "none" || e.target.value === "prev" ? e.target.value : Number(e.target.value) }, false)} options={compareOptions} />
       </span>
 

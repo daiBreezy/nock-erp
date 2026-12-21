@@ -251,6 +251,29 @@ export function introducedConflicts(before: Session[], after: Session[], changed
   return { added: now.filter((c) => !old.has(key(c))), remaining: now.filter((c) => old.has(key(c))) }
 }
 
+/**
+ * Students who would be double-booked by a change (owner 2026-12-21): for the changed sessions in `after`, every other
+ * live session the same day that overlaps in time and shares a student. Grouped by student with the dates, so an edit
+ * dialog can say "ใบเตย ชนกับ ภาษาอังกฤษ 22 ธ.ค." before anything is saved.
+ */
+export function studentClashes(after: Session[], changedIds: ID[]): { studentId: ID; dates: DateStr[]; withSubject: string }[] {
+  const out = new Map<ID, { dates: DateStr[]; withSubject: string }>()
+  const changed = after.filter((x) => changedIds.includes(x.id) && !x.cancelled)
+  for (const c of changed) {
+    const [cs, ce] = span(c)
+    for (const o of after) {
+      if (o.id === c.id || o.cancelled || o.date !== c.date || o.branchId !== c.branchId) continue
+      if (!overlaps(cs, ce, ...span(o))) continue
+      for (const sid of c.studentIds.filter((x) => o.studentIds.includes(x))) {
+        const cur = out.get(sid) ?? { dates: [], withSubject: o.subject }
+        if (!cur.dates.includes(c.date)) cur.dates.push(c.date)
+        out.set(sid, cur)
+      }
+    }
+  }
+  return [...out].map(([studentId, v]) => ({ studentId, ...v }))
+}
+
 // ---------- class validation (A3, A4, A5, A6, A7) ----------
 
 export interface ClassDraft {
@@ -313,7 +336,7 @@ export function validateClass(d: ClassDraft, ctx: { branch: Branch; staff: Staff
     if (t?.active && t.assignments?.length && !worksOn(t, d.branchId, d.weekday))
       issues.push({ field: "teacherId", message: `${t.nickname} ไม่ได้ทำงานที่สาขานี้วัน${["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"][d.weekday]}`, level: "warn", tone: "amber" })
   }
-  if (!d.teacherId) issues.push({ field: "teacherId", message: allTeachers.length ? "ยังไม่ได้เลือกครูหลัก" : "ยังไม่ได้กำหนดครู", level: allTeachers.length ? "block" : "warn" })
+  if (!d.teacherId) issues.push({ field: "teacherId", message: "ต้องเลือกครูหลัก — คลาสที่ไม่มีครูสอนไม่ได้", level: "block" }) // owner 2026-12-21: a class always has a teacher
 
   // check every date the class will occupy
   const first = nextWeekday(d.startDate, d.weekday)
@@ -617,6 +640,69 @@ export function holidayImpact(date: DateStr, branchId: ID | null, sessions: Sess
 const PRIO = { high: 3, medium: 2, low: 1 } as const
 
 /** Active special periods covering a date, most important first (equal → the one added later). */
+/** owner 2026-12-21: the days each brand really teaches — what the calendar shows (Liclass Mon–Fri · Nockacademy Wed–Sun) */
+export const BRAND_WEEKDAYS: Record<Brand, Weekday[]> = { liclass: [1, 2, 3, 4, 5], nockacademy: [3, 4, 5, 6, 0] }
+
+/** owner 2026-12-21: when a brand's classes normally run — the calendar's time axis starts / ends here (minutes from midnight; it widens to fit any class outside) */
+export const BRAND_HOURS: Record<Brand, { start: number; end: number }> = { liclass: { start: 16 * 60, end: 19 * 60 }, nockacademy: { start: 10 * 60, end: 20 * 60 } }
+
+/** Does the calendar show this day? The brand's teaching days, plus every day inside an active Special Period (it can run any day). */
+export function showsDay(branch: Pick<Branch, "brand" | "specialPeriods">, date: DateStr): boolean {
+  return BRAND_WEEKDAYS[branch.brand].includes(weekdayOf(date) as Weekday) || periodsOn(branch, date).length > 0
+}
+
+/** The time axis for a set of sessions: the brand's usual hours, widened (whole hours) so every class in view fits. */
+export function dayRange(brand: Brand, sessions: Pick<Session, "start" | "minutes" | "cancelled">[]): { start: number; end: number } {
+  let { start, end } = BRAND_HOURS[brand]
+  for (const x of sessions) {
+    if (x.cancelled) continue
+    start = Math.min(start, Math.floor(toMinutes(x.start) / 60) * 60)
+    end = Math.max(end, Math.ceil((toMinutes(x.start) + x.minutes) / 60) * 60)
+  }
+  return { start: Math.max(0, start), end: Math.min(24 * 60, end) }
+}
+
+/** The range cut down to the first / last hour a class really uses (folded view). No class → unchanged. */
+export function usedRange(range: { start: number; end: number }, sessions: Pick<Session, "start" | "minutes" | "cancelled">[]): { start: number; end: number } {
+  const live = sessions.filter((x) => !x.cancelled)
+  if (!live.length) return range
+  return {
+    start: Math.max(range.start, Math.floor(Math.min(...live.map((x) => toMinutes(x.start))) / 60) * 60),
+    end: Math.min(range.end, Math.ceil(Math.max(...live.map((x) => toMinutes(x.start) + x.minutes)) / 60) * 60),
+  }
+}
+
+/** Whole hours inside the range that no class touches, merged into runs — the "fold" view cuts these out of the time axis. */
+export function emptyRuns(range: { start: number; end: number }, sessions: Pick<Session, "start" | "minutes" | "cancelled">[]): { start: number; end: number }[] {
+  const runs: { start: number; end: number }[] = []
+  for (let h = range.start; h < range.end; h += 60) {
+    const used = sessions.some((x) => !x.cancelled && toMinutes(x.start) < h + 60 && toMinutes(x.start) + x.minutes > h)
+    if (used) continue
+    const last = runs[runs.length - 1]
+    if (last && last.end === h) last.end = h + 60
+    else runs.push({ start: h, end: h + 60 })
+  }
+  return runs
+}
+
+/** The time axis as pixels: every folded run shrinks to a thin `gap` strip. `y` = minute → px, `at` = px → minute (a point inside a strip snaps to its start). */
+export function timeAxis(range: { start: number; end: number }, runs: { start: number; end: number }[], hourPx: number, gap: number) {
+  const y = (min: number) => {
+    let px = ((min - range.start) / 60) * hourPx
+    for (const r of runs) {
+      if (min >= r.end) px -= ((r.end - r.start) / 60) * hourPx - gap
+      else if (min > r.start) return ((r.start - range.start) / 60) * hourPx - runs.filter((q) => q.end <= r.start).reduce((a, q) => a + ((q.end - q.start) / 60) * hourPx - gap, 0)
+    }
+    return px
+  }
+  const at = (px: number) => {
+    let lo = range.start, hi = range.end
+    for (let i = 0; i < 20; i++) { const mid = (lo + hi) / 2; if (y(mid) <= px) lo = mid; else hi = mid }
+    return lo
+  }
+  return { y, at, height: y(range.end), runs, gap }
+}
+
 export function periodsOn(branch: Pick<Branch, "specialPeriods">, date: DateStr) {
   return branch.specialPeriods
     .map((p, i) => ({ p, i }))

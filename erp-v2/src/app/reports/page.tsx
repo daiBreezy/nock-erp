@@ -1726,11 +1726,18 @@ function NpsSplit({ responses }: { responses: SurveyResponse[] }) {
       </div>
       {/* owner 2026-10-22: a line drops from where each part starts, the label sits after it — number first, then the name */}
       <div className="flex text-xs">
-        {([[pro, NPS_HEX.promoter, "แนะนำ"], [pas, NPS_HEX.passive, "เฉยๆ"], [det, NPS_HEX.detractor, "ไม่แนะนำ"]] as const).map(([c, color, label]) => c ? (
-          <div key={label} className="flex h-6 min-w-0 items-end border-l pl-1.5 whitespace-nowrap" style={{ width: `${(c / n) * 100}%`, borderColor: color, color }}>
-            <span className="leading-none"><span className="font-semibold tabular-nums">{c}</span> {tx(label)}</span>
-          </div>
-        ) : null)}
+        {(() => {
+          const parts = ([[pro, NPS_HEX.promoter, "แนะนำ"], [pas, NPS_HEX.passive, "เฉยๆ"], [det, NPS_HEX.detractor, "ไม่แนะนำ"]] as const).filter(([c]) => c)
+          return parts.map(([c, color, label], i) => {
+            // the LAST part of a short bar is too narrow for its label — the label hangs off the card's edge. Pin it to the bar's right end instead (the line stays at the part's start)
+            const edge = i === parts.length - 1 && (c / n) * 100 < 30
+            return (
+              <div key={label} className={cn("flex h-6 min-w-0 items-end border-l pl-1.5 whitespace-nowrap", edge && "relative")} style={{ width: `${(c / n) * 100}%`, borderColor: color, color }}>
+                <span className={cn("leading-none", edge && "absolute right-0 bottom-0")}><span className="font-semibold tabular-nums">{c}</span> {tx(label)}</span>
+              </div>
+            )
+          })
+        })()}
       </div>
     </div>
   )

@@ -33,13 +33,12 @@ export function DeactivateDialog({ s, onClose }: { s: Staff; onClose: () => void
         {future.length > 0 ? (
           <div className="space-y-2 text-sm">
             <p>ยังมี <b>{future.length} คาบ</b> ตั้งแต่ {fmtDate(future.map((x) => x.date).sort()[0])} ที่ {nm(s.nickname)} สอนอยู่ — เลือกครูที่จะรับแทน</p>
-            <NativeSelect value={replacement} onChange={(e) => setReplacement(e.target.value)} placeholder="ยังไม่มีครู (ไปจัดทีหลัง)" options={candidates.map((t) => ({ value: t.id, label: `${nm(t.nickname)}${t.subjects.length ? ` · ${t.subjects.join(", ")}` : ""}` }))} />
-            {!replacement && <p className="text-xs text-warning">คาบเหล่านี้จะไปอยู่ช่อง &quot;ยังไม่มีครู&quot; ในปฏิทิน</p>}
+            <NativeSelect value={replacement} onChange={(e) => setReplacement(e.target.value)} placeholder="เลือกครูที่จะรับแทน" options={candidates.map((t) => ({ value: t.id, label: `${nm(t.nickname)}${t.subjects.length ? ` · ${t.subjects.join(", ")}` : ""}` }))} />
           </div>
         ) : <p className="text-sm text-muted-foreground">ไม่มีคาบในอนาคต</p>}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>
-          <Button variant="destructive" onClick={() => report(deactivate(s.id, replacement || null), (v) => `ปิดบัญชีแล้ว${v.reassigned ? ` · ย้าย ${v.reassigned} คาบ` : ""}`) && onClose()}>ยืนยันปิดบัญชี</Button>
+          <Button variant="destructive" disabled={future.length > 0 && !replacement} onClick={() => report(deactivate(s.id, replacement || null), (v) => `ปิดบัญชีแล้ว${v.reassigned ? ` · ย้าย ${v.reassigned} คาบ` : ""}`) && onClose()}>ยืนยันปิดบัญชี</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

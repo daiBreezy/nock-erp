@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button"
 import { SpanTip } from "@/components/app/span-tip"
 import { HUE } from "@/components/app/tags"
 import { PeriodImpactPanel, usePeriodImpact } from "@/components/settings/period-impact-panel"
-import { toDateStr } from "@/domain/dates"
+import { daysBetween, fmtDate, toDateStr } from "@/domain/dates"
+import { fmtSpan, fmtSpanFull } from "@/lib/span"
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { periodCountdown, type CountdownTone, type PeriodCountdown } from "@/domain/rules/period-impact"
 import { useNow } from "@/lib/hooks"
 import { tx, nm } from "@/lib/i18n"
@@ -64,15 +66,30 @@ export function CountdownRows({ items, branchId }: { items: PeriodCountdown[]; b
   return <>{items.map((c) => <CountdownRow key={c.period.id} c={c} branchId={branchId} />)}</>
 }
 
-/** Calendar sub-header — a pill per period */
+/**
+ * Calendar sub-header (owner 2026-12-21): compact — icon · "เริ่มใน 7 ว" (or "จบใน 12 ว" while it runs). The period's name,
+ * the full wording and its dates are in the hover popup.
+ */
 export function CountdownPills({ items, branchId }: { items: PeriodCountdown[]; branchId: string }) {
+  const today = toDateStr(useNow(60_000))
   return (
     <>
-      {items.map((c) => (
-        <Link key={c.period.id} href={`/settings/branches/${branchId}`} className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", c.opened ? HUE.teal.chip : TONE[c.tone].chip)}>
-          <SunIcon className="size-3" /> <CountdownLabel c={c} />
-        </Link>
-      ))}
+      {items.map((c) => {
+        const phrase = c.running ? "จบใน {0}" : "เริ่มใน {0}"
+        const n = c.running ? Math.max(0, daysBetween(today, c.period.to)) : c.days
+        return (
+          <HoverCard key={c.period.id}>
+            <HoverCardTrigger render={<Link href={`/settings/branches/${branchId}`} className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", c.opened ? HUE.teal.chip : TONE[c.tone].chip)} />}>
+              <SunIcon className="size-3" /> {tx(phrase, [fmtSpan(n)])}
+            </HoverCardTrigger>
+            <HoverCardContent side="top" align="start" className="w-auto max-w-64 px-3 py-2 text-xs">
+              <span className="block font-medium">{nm(c.period.name)}</span>
+              <span className="block">{tx(phrase, [fmtSpanFull(n)])}</span>
+              <span className="block text-muted-foreground">{fmtDate(c.period.from, { weekday: true })} – {fmtDate(c.period.to, { weekday: true, year: true })}</span>
+            </HoverCardContent>
+          </HoverCard>
+        )
+      })}
     </>
   )
 }

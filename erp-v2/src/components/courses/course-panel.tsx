@@ -8,12 +8,11 @@ import { Pill } from "@/components/app/badges"
 import { InfoTip } from "@/components/app/info-tip"
 import { MathGate } from "@/components/app/math-gate"
 import { ReasonDialog } from "@/components/app/reason-dialog"
-import { EntityPanel, PanelBody, PanelFooter, PanelForm, PanelMore } from "@/components/app/form-shell"
+import {EntityPanel, PanelBody, PanelFooter, PanelForm, PanelMore, PanelHeader } from "@/components/app/form-shell"
 import { PackageBadge } from "@/components/app/package-badge"
 import { gradeTone, subjectColor } from "@/components/app/subject-color"
 import { Button } from "@/components/ui/button"
 import { CourseThumb } from "@/components/app/course-thumb"
-import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { endTime, fmtDate, fmtMoney, TH_DAYS_FULL } from "@/domain/dates"
 import { canDeleteCourse, priceUnitSuffix } from "@/domain/rules/course"
 import { can } from "@/domain/rules/permissions"
@@ -80,20 +79,14 @@ function CourseView({ c, st, onEdit, onClose }: { c: Course; st?: CourseStats; o
   const delBlock = canDeleteCourse(c, { entitlements, invoices, classes })
   return (
     <>
-      <SheetHeader className="shrink-0 border-b pb-3">
-        <div className="flex items-center gap-3">
-          <CourseThumb course={c} className="size-11" />
-          <div className="min-w-0">
-            <SheetTitle className="text-lg">{nm(c.name)}</SheetTitle>
-            <SheetDescription className="truncate">{c.subjects.join(" + ")} · {nm(br?.name)}</SheetDescription>
-          </div>
-        </div>
+      <PanelHeader leading={<CourseThumb course={c} className="size-11" />} title={nm(c.name)}
+        description={<span className="block truncate">{c.subjects.join(" + ")} · {nm(br?.name)}</span>}>
         <div className="flex flex-wrap items-center gap-1">
           <Pill tone={c.kind === "bundle" ? "special" : "gray"}>{c.kind === "bundle" ? <><LayersIcon className="size-3" /> Bundle</> : "Single"}</Pill>
           <Pill tone={c.active ? "green" : "gray"}>{c.active ? "เปิดขาย" : "เก็บเข้าคลัง"}</Pill>
           <PackageBadge course={c} />
         </div>
-      </SheetHeader>
+      </PanelHeader>
       <PanelBody>
         <div className="flex divide-x rounded-2xl bg-muted/50 py-2 text-center">
           <div className="flex-1"><p className="text-2xs text-muted-foreground">นักเรียนที่เรียนอยู่</p><p className="text-lg font-semibold tabular-nums">{st?.students ?? 0}</p></div>

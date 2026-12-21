@@ -19,11 +19,10 @@ import { startFamilySet } from "@/lib/family-set"
 import { Tabs } from "@/components/app/page-layout"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { FamilyBillingTab, FamilyClassTab, FamilyOverview, FamilyNotesTab } from "@/components/app/family-tabs"
-import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { can } from "@/domain/rules/permissions"
 import { creditCourseOn } from "@/domain/rules/credit"
 import { CreditCourseDialog } from "@/components/billing/credit-course-dialog"
-import { EntityPanel, PanelBody, PanelFooter, PanelForm, PanelMore } from "./form-shell"
+import {EntityPanel, PanelBody, PanelFooter, PanelForm, PanelMore, PanelHeader } from "./form-shell"
 import { FamilyForm, type FamilyFormOnly } from "./family-form"
 import { FamilyEditItems, type EditTarget } from "./family-edit-menu"
 import { FamilyForms } from "@/components/forms/family-forms"
@@ -101,7 +100,7 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
   return (
     <>
       {parentApp && f && <ParentPreview family={f} onClose={() => setParentApp(false)} />}
-      <EntityPanel open={target !== null} onClose={onClose} wide={!!studentOpen} hideClose={!!studentOpen}>
+      <EntityPanel open={target !== null} onClose={onClose} wide={!!studentOpen}>
           {studentOpen ? (
             // owner 2026-11-20: a child opens IN PLACE — this same panel swaps to the student (Back returns here), no second sheet on top
             <StudentPanelContent studentId={studentOpen} familyId={f?.id} startEditing={studentEdit} onClose={() => setStudentOpen(null)} back={f ? { label: familyDisplay(f.name), onBack: () => setStudentOpen(null) } : undefined} />
@@ -112,25 +111,20 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
             </PanelForm>
           ) : f && (
             <>
-              <SheetHeader className="shrink-0 gap-3 border-b pb-0">
-                {/* owner 2026-11-20: like the Inbox chat header — the type is a quiet grey word under the name, not a pill */}
-                {/* owner 2026-11-20: the thumb belongs in the Header — like the student and the lead: thumb · name · one quiet line (type · children · main parent) */}
-                <div className="flex items-center gap-3 pr-10">
-                  <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(f.id))}>{initial(familyCore(f.name))}</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <SheetTitle className="truncate text-lg">{/* owner 2026-11-24: always "[name] Family" — no Thai "ครอบครัว" prefix */}{familyDisplay(f.name)}{f.nameEn && <span className="ml-1.5 font-normal text-muted-foreground">({f.nameEn})</span>}</SheetTitle>
-                      <Pill tone={STATUS_PILL[famStatus].tone}>{STATUS_PILL[famStatus].label}</Pill>
-                      {bdayNames.length > 0 && <span title={`${tx("วันเกิดวันนี้")}: ${bdayNames.join(", ")}`} className={cn("inline-grid size-5 shrink-0 place-items-center opacity-70", tagInk("birthday", "today"))}><CakeIcon className="size-4" aria-label={tx("วันเกิดวันนี้")} /></span>}
-                    </div>
-                    {/* h-5 = the same line height as the student's (its status pills / ⓘ are 20px) — the two panel headers are the same height (owner 2026-11-20) */}
-                    <SheetDescription className="mt-0.5 flex h-5 flex-wrap items-center gap-x-1.5 overflow-hidden text-xs">
-                      <span className="inline-flex items-center gap-1"><UsersIcon className="size-3" /> {f.archived ? `เก็บเข้าคลัง · ${f.archived.reason}` : tx("ลูก {0} คน", [kids.length])}</span>
-                      <FamilyNps familyId={f.id} />
-                    </SheetDescription>
-                  </div>
-                </div>
-                <Tabs className="-mx-4 border-b-0 px-3" value={tab} onChange={setTab} options={[
+              {/* owner 2026-11-20: thumb · name · one quiet line (type · children · main parent), like the student and the lead */}
+              <PanelHeader
+                leading={<span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(f.id))}>{initial(familyCore(f.name))}</span>}
+                title={<>{/* owner 2026-11-24: always "[name] Family" — no Thai "ครอบครัว" prefix */}{familyDisplay(f.name)}{f.nameEn && <span className="ml-1.5 font-normal text-muted-foreground">({f.nameEn})</span>}</>}
+                badges={<>
+                  <Pill tone={STATUS_PILL[famStatus].tone}>{STATUS_PILL[famStatus].label}</Pill>
+                  {bdayNames.length > 0 && <span title={`${tx("วันเกิดวันนี้")}: ${bdayNames.join(", ")}`} className={cn("inline-grid size-5 shrink-0 place-items-center opacity-70", tagInk("birthday", "today"))}><CakeIcon className="size-4" aria-label={tx("วันเกิดวันนี้")} /></span>}
+                </>}
+                descriptionClassName="flex h-5 flex-wrap items-center gap-x-1.5 overflow-hidden text-xs"
+                description={<>
+                  <span className="inline-flex items-center gap-1"><UsersIcon className="size-3" /> {f.archived ? `เก็บเข้าคลัง · ${f.archived.reason}` : tx("ลูก {0} คน", [kids.length])}</span>
+                  <FamilyNps familyId={f.id} />
+                </>}
+                tabs={<Tabs className="shadow-none px-3" value={tab} onChange={setTab} options={[
                   { value: "overview", label: tx("ภาพรวม") },
                   { value: "info", label: tx("ข้อมูลครอบครัว") },
                   { value: "billing", label: tx("การเงิน") },
@@ -139,8 +133,7 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
                   { value: "notes", label: tx("โน้ต") },
                   { value: "activity", label: tx("ความเคลื่อนไหว") },
                   { value: "forms", label: tx("ฟอร์มทั้งหมด") },
-                ]} />
-              </SheetHeader>
+                ]} />} />
               <PanelBody>
                 {tab === "overview" && <FamilyOverview family={f} kids={kids} onOpen={setStudentOpen} onGoBilling={() => setTab("billing")} onGoto={setTab} formActions={formActions} />}
                 {tab === "info" && <FamilyInfoTab f={f} kids={kids} onOpenStudent={setStudentOpen} onAddParent={() => pick({ kind: "newParent" })} onGoBilling={() => setTab("billing")} />}
@@ -168,7 +161,7 @@ export function FamilySheet({ id: target, onClose, initialTab }: { id: ID | "new
                 {!f.archived && can(me, "billing.manage") && kids.length > 0 && (
                   <DropdownMenu>
                     <DropdownMenuTrigger render={<Button variant="outline" />}><ReceiptIcon /> {tx("ออกใบแจ้งหนี้")} <ChevronDownIcon /></DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" side="top" className="w-max min-w-64">
+                    <DropdownMenuContent title="ออกใบแจ้งหนี้" align="end" side="top" className="w-max min-w-64">
                       <DropdownMenuGroup>
                         <DropdownMenuLabel className="flex items-center gap-1.5">{tx("ออกใบแจ้งหนี้เท่านั้น")} <InfoTip title={tx("ออกใบแจ้งหนี้เท่านั้น")} text={tx("ส่งเฉพาะใบแจ้งหนี้ให้ผู้ปกครอง\nใช้กับลูกค้าเดิม · ต่ออายุ · ซื้อคอร์สเพิ่ม")} /></DropdownMenuLabel>
                       {kids.map((k) => <DropdownMenuItem key={k.id} onClick={() => { setInvoiceFor(k.id); setInvoice("new") }}>{nm(k.nickname)} · {k.grade}</DropdownMenuItem>)}

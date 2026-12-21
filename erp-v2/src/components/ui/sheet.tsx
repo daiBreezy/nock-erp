@@ -89,10 +89,13 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  overlay = true,
   resizeKey,
   style,
   ...props
 }: SheetPrimitive.Popup.Props & {
+  /** false = no dim layer of its own (the page paints a spotlight instead — the clash fixer) */
+  overlay?: boolean
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
   /** panels sharing a key share their dragged width — defaults to the panel's max-w size */
@@ -103,7 +106,7 @@ function SheetContent({
   const resizable = side === "right"
   return (
     <SheetPortal>
-      <SheetOverlay />
+      {overlay && <SheetOverlay />}
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         data-side={side}

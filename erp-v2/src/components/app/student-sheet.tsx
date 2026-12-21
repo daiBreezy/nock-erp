@@ -22,8 +22,7 @@ import { ArchiveRestoreIcon, CalendarDaysIcon, DoorOpenIcon, GraduationCapIcon, 
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { startFamilySet } from "@/lib/family-set"
-import { SheetClose, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { EntityPanel, PanelFooter, PanelForm, PanelMore } from "./form-shell"
+import {EntityPanel, PanelFooter, PanelForm, PanelMore, PanelHeader } from "./form-shell"
 import { Segmented, Tabs } from "./page-layout"
 import { daysBetween, endTime, fmtDate, fmtDateTime, fmtMoney, fmtMonth, TH_DAYS_FULL, toDateStr, weekdayShort } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
@@ -89,7 +88,7 @@ const SEGS: { id: Seg; label: string }[] = [
  */
 export function StudentSheet({ studentId, familyId, onClose, back, startEditing }: { studentId: ID | "new" | null; familyId?: ID; startEditing?: boolean; onClose: () => void; /** owner 2026-11-20: opened from another panel (e.g. the family) → a Back button that returns there */ back?: { label: string; onBack: () => void } }) {
   return (
-    <EntityPanel open={!!studentId} onClose={onClose} wide hideClose>
+    <EntityPanel open={!!studentId} onClose={onClose} wide>
       <StudentPanelContent studentId={studentId} familyId={familyId} onClose={onClose} back={back} startEditing={startEditing} />
     </EntityPanel>
   )
@@ -158,30 +157,27 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
 
   return (
     <>
-      {/* owner 2026-12-15: the header is the person only; the tabs are their own bar under it. ✕ sits in the info row (no background), same centre line as the name */}
-      <SheetHeader className="shrink-0 gap-3">
-        <div className="flex items-center gap-3">
+      {/* owner 2026-12-15: the header is the person only; the tabs are their own bar under it */}
+      <PanelHeader bordered={false}
+        leading={<>
           {/* owner 2026-11-20: Back sits in front of the thumb — no extra row of its own; the name of where it goes is its tooltip */}
           {back && <Button variant="ghost" size="icon" className="-ml-2 shrink-0 text-muted-foreground" aria-label={`ย้อนกลับ · ${back.label}`} title={`ย้อนกลับ · ${back.label}`} onClick={back.onBack}><ChevronLeftIcon /></Button>}
           <PhotoCell person={stu} size="size-11" disabled={!can(me, "student.manage")} onSave={(photo, msg) => report(saveStudent({ ...stu, photo }), msg)} />
-          <div className="min-w-0 flex-1">
-            <SheetTitle className="truncate text-lg">{nm(stu.nickname)} <span className="font-normal text-muted-foreground">{nm(stu.name)}</span></SheetTitle>
-            <SheetDescription className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
-              {/* owner 2026-11-20: like the Inbox chat header — the type is a quiet grey word in the line under the name, not a pill */}
-              <span className="inline-flex items-center gap-1"><GraduationCapIcon className="size-3" /> Student</span>
-              <span aria-hidden>·</span>
-              {stu.grade && <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", gradeTone(stu.grade))}>{stu.grade}</span>}
-              <StudentStatusPill studentId={stu.id} status={state.status} />
-              {owed.length > 0 && <CreditTag />}
-              {/* owner 2026-10-29: helper text on hover only */}
-              <InfoTip text={stateDetail(state, today) || "สถานะคำนวณอัตโนมัติจากแพ็กเกจและการลา"} />
-            </SheetDescription>
-          </div>
-          <SheetClose render={<Button variant="ghost" size="icon" className="-mr-2 shrink-0 text-muted-foreground" aria-label="ปิด" />}><XIcon /></SheetClose>
-        </div>
-      </SheetHeader>
+        </>}
+        title={<>{nm(stu.nickname)} <span className="font-normal text-muted-foreground max-sm:hidden">{nm(stu.name)}</span></>}
+        descriptionClassName="flex flex-wrap items-center gap-1.5 text-xs"
+        description={<>
+          {/* owner 2026-11-20: like the Inbox chat header — the type is a quiet grey word in the line under the name, not a pill */}
+          <span className="inline-flex items-center gap-1"><GraduationCapIcon className="size-3" /> Student</span>
+          <span aria-hidden>·</span>
+          {stu.grade && <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", gradeTone(stu.grade))}>{stu.grade}</span>}
+          <StudentStatusPill studentId={stu.id} status={state.status} />
+          {owed.length > 0 && <CreditTag />}
+          {/* owner 2026-10-29: helper text on hover only */}
+          <InfoTip text={stateDetail(state, today) || "สถานะคำนวณอัตโนมัติจากแพ็กเกจและการลา"} />
+        </>} />
       <div className="shrink-0 border-b px-3">
-        <Tabs className="border-b-0" value={seg} onChange={setSeg} options={SEGS.filter((x) => x.id !== "billing" || can(me, "billing.view")).map((x) => ({ value: x.id, label: x.label }))} />
+        <Tabs className="shadow-none" value={seg} onChange={setSeg} options={SEGS.filter((x) => x.id !== "billing" || can(me, "billing.view")).map((x) => ({ value: x.id, label: x.label }))} />
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
@@ -212,7 +208,7 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
           {can(me, "billing.manage") && (siblings.length > 0 ? (
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="outline" />}><ReceiptIcon /> ออกใบแจ้งหนี้ <ChevronDownIcon /></DropdownMenuTrigger>
-              <DropdownMenuContent align="end" side="top">
+              <DropdownMenuContent title="ออกใบแจ้งหนี้" align="end" side="top">
                 <DropdownMenuItem onClick={() => setInvoice("new")}>{nm(stu.nickname)} · {stu.grade}</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => { const r = startFamilySet({ familyId: stu.familyId! }); if (report(r, "สร้างชุดครอบครัวแล้ว — เติมคอร์สให้ลูกแต่ละคน")) setInvoice(r.value.firstId) }}><UsersRoundIcon /> ทั้งครอบครัว ({siblings.length + 1} คน)</DropdownMenuItem>

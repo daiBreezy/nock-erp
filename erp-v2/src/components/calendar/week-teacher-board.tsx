@@ -2,10 +2,12 @@
 
 import { WEEKDAY_TONE } from "@/components/app/tags"
 import { staffAt } from "@/domain/rules/permissions"
-import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { AlertTriangleIcon, ClockFadingIcon, CalendarOffIcon, CircleDashedIcon, XIcon, ArrowLeftRightIcon, ChevronLeftIcon, ChevronRightIcon, BanIcon, EllipsisIcon, CheckIcon, RotateCcwIcon, PencilLineIcon, PinIcon, PlusIcon, Trash2Icon, UserIcon, UsersIcon } from "lucide-react"
 import type { ClassPrefill } from "@/components/app/class-dialog"
 import { ConflictResolver, liveConflicts } from "@/components/app/conflict-resolver"
+import { useConflictFix } from "@/store/conflict-fix"
+import { useSidePanel } from "@/hooks/use-mobile"
 import { avatarTone, subjectColor } from "@/components/app/subject-color"
 import { Badge } from "@/components/ui/badge"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
@@ -51,7 +53,13 @@ type Row = { start: TimeStr; end: TimeStr; block: boolean }
  * (avatar, subjects, number of classes), a Room line and a row per standard block, and in each block a class card in
  * the subject's colour with the students in two columns: nickname, free-form note, result, grade. Days stack down.
  */
-export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, dayCount = 7, onlyBusy = false }: {
+export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, dayCount = 7, onlyBusy = false, hideEmpty = false, showDay, blockRows = false }: {
+  /** owner 2026-12-21: one day, but with the week board's time-block rows instead of plain hours */
+  blockRows?: boolean
+  /** owner 2026-12-21: the fold button on the week board — hide days without a class, and the time rows nobody teaches in */
+  hideEmpty?: boolean
+  /** owner 2026-12-21: which days of the week to show (the brand's teaching days) — unset = all */
+  showDay?: (d: DateStr) => boolean
   from: DateStr
   /** day view: only the hours that have classes — the switch sits with the calendar filters (owner 2026-10-15) */
   onlyBusy?: boolean
@@ -78,13 +86,14 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
   const today = toDateStr(now)
   const nowMin = now.getHours() * 60 + now.getMinutes()
   const L = useLookup()
-  const days = Array.from({ length: dayCount }, (_, i) => addDays(from, i))
-  const live = sessions.filter((s) => !s.cancelled)
-  const plain = dayCount === 1
+  const live = useMemo(() => sessions.filter((s) => !s.cancelled), [sessions])
+  const days = Array.from({ length: dayCount }, (_, i) => addDays(from, i)).filter((d) => dayCount === 1 || !showDay || showDay(d))
+    .filter((d) => dayCount === 1 || !hideEmpty || live.some((s) => s.date === d))
+  const plain = dayCount === 1 && !blockRows
 
   // same teacher columns every day of the week, so the eye can follow a teacher down the page
   const teacherIds = useMemo(() => {
-    const ids = [...new Set(live.map((s) => s.teacherId ?? ""))]
+    const ids = [...new Set(live.map((s) => s.teacherId).filter((x): x is string => !!x))]
     const name = (id: string) => staff.find((t) => t.id === id)?.nickname ?? "~"
     const sorted = ids.sort((a, b) => (a === "" ? 1 : b === "" ? -1 : name(a).localeCompare(name(b), "th")))
     // owner 2026-11-20: a teacher who opens the calendar always finds their OWN column first (even a week with no classes) — no sideways hunting
@@ -118,7 +127,8 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
     const looseRow: Row[] = loose.length
       ? [{ start: loose.map((s) => s.start).sort()[0], end: loose.map((s) => endTime(s.start, s.minutes)).sort().at(-1)!, block: false }]
       : []
-    return [...blocks.map((b) => ({ start: b.start, end: b.end, block: true })), ...looseRow].sort((a, b) => a.start.localeCompare(b.start))
+    const all = [...blocks.map((b) => ({ start: b.start, end: b.end, block: true })), ...looseRow].sort((a, b) => a.start.localeCompare(b.start))
+    return hideEmpty && dayCount > 1 && ofDay.length ? all.filter((r) => ofDay.some((s) => (r.block ? blockFor(blocks, s.start)?.start === r.start : !blockFor(blocks, s.start)))) : all
   }
   const cellSessions = (date: DateStr, teacherId: string, row: Row) => {
     if (plain) return live.filter((s) => s.date === date && (s.teacherId ?? "") === teacherId && s.start >= row.start && s.start < row.end).sort((a, b) => a.start.localeCompare(b.start))
@@ -131,9 +141,14 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
   // clashes still ahead (past ones can't be fixed) — red outline + ⚠ to fix them from the cell
   const clashIds = useMemo(() => new Set(liveConflicts(live.map((x) => x.id), allSessions.filter((x) => x.branchId === branch.id), { branch, staff, now }).flatMap((c) => c.sessionIds)), [live, allSessions, branch, staff, now])
   const [resolving, setResolving] = useState<string[] | null>(null)
+  const docked = useConflictFix((st) => st.docked)
+  const wide = useSidePanel()
+  const dockFix = docked && wide
+  const openFix = useConflictFix((st) => st.open)
   const [moving, setMoving] = useState<{ from: string; studentId: string; to: string } | null>(null)
   const [dayAction, setDayAction] = useState<{ mode: "substitute" | "cancel"; teacherId: string; date: DateStr } | null>(null)
-  const cols = `5.5rem repeat(${Math.max(1, teacherIds.length)}, minmax(17rem, 1fr))`
+  // owner 2026-12-21: the time column is the same width (3rem) and font (text-2xs) as the week calendar's time gutter
+  const cols = `3rem repeat(${Math.max(1, teacherIds.length)}, minmax(17rem, 1fr))`
 
   return (
     <div className="space-y-5">
@@ -145,16 +160,16 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
         const closed = !branch.hours[weekdayOf(date)]
         const holiday = isHoliday(date, branch.id, holidays)
         return (
-          <HScrollSection key={date} id={`day-${date}`} className="scroll-mt-32 rounded-3xl bg-card shadow-sm ring-1 ring-foreground/10">
+          <HScrollSection key={date} id={`day-${date}`} className="scroll-mt-32 rounded-3xl border bg-card max-sm:-mx-4 max-sm:rounded-none max-sm:border-0">
             {(sc) => (
             <div className="min-w-fit">
-              <div data-pan className={cn("flex items-center gap-2 px-4 py-2 text-sm font-semibold", dayTone(date, today))}>
+              <div data-pan className={cn("relative z-[12] flex items-center gap-2 rounded-t-3xl max-sm:rounded-none px-4 py-2 text-sm font-semibold", dayTone(date, today))} style={{ transform: "translateY(var(--stick, 0px))" }}>
                 {/* the band spans the whole table; the text sticks to the left edge so a sideways scroll never moves it */}
                 <span className="sticky left-4">{DAY_FULL[weekdayOf(date)]} {fmtDate(date, { year: true })}{date === today ? " · วันนี้" : date < today ? " · ผ่านไปแล้ว" : ""}{holiday ? " · วันหยุด" : closed ? " · สาขาปิด" : ""}</span>
                 {periodsOn(branch, date)[0] && <span className="rounded-full bg-special-soft px-2 py-0.5 text-2xs font-medium text-special-ink">ช่วง {nm(periodsOn(branch, date)[0].name)}</span>}
                 {/* owner 2026-11-20: mouse users — step the table sideways with the arrows (also: drag or wheel on this band / the teacher names, or Shift + wheel) */}
                 {(sc.canLeft || sc.canRight) && (
-                  <span className="sticky right-4 ml-auto flex gap-1">
+                  <span className="sticky right-4 ml-auto flex gap-1 max-sm:hidden">
                     <Button size="icon-xs" variant="outline" type="button" aria-label="เลื่อนไปทางซ้าย" disabled={!sc.canLeft} onClick={() => sc.by(-1)}><ChevronLeftIcon /></Button>
                     <Button size="icon-xs" variant="outline" type="button" aria-label="เลื่อนไปทางขวา" disabled={!sc.canRight} onClick={() => sc.by(1)}><ChevronRightIcon /></Button>
                   </span>
@@ -163,9 +178,9 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
               {rows.length === 0 || teacherIds.length === 0 ? (
                 <p className="p-6 text-center text-sm text-muted-foreground">{closed || holiday ? "ไม่มีคลาส" : "ยังไม่มีคลาสวันนี้"}</p>
               ) : (
-                <div className="grid bg-muted/40 text-sm" style={{ gridTemplateColumns: cols }}>
+                <div className="grid bg-muted/40 text-sm" style={{ gridTemplateColumns: cols, gridTemplateRows: "4.25rem" }}>
                   {/* teacher headers: avatar · name · subjects · classes that day */}
-                  <div data-pan className="sticky left-0 z-10 border-r border-b bg-card" />
+                  <div data-pan className="sticky left-0 z-[12] self-start border-b bg-card transition-[height] duration-200 h-17 group-data-[stuck=true]/sec:h-12" style={{ transform: "translateY(var(--stick, 0px))" }} />
 
                   {teacherIds.map((tid) => {
                     const t = staff.find((x) => x.id === tid)
@@ -177,13 +192,13 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                     const upcoming = date >= today
                     const firstSlot = rows.find((r) => r.block)?.start ?? branch.hours[weekdayOf(date)]?.open
                     return (
-                      <div key={tid || "none"} data-pan className="group/head relative flex items-center gap-3 border-b border-l bg-card px-4 py-3">
+                      <div key={tid || "none"} data-pan className="group/head relative z-[12] flex h-17 items-center gap-3 self-start border-b border-l bg-card px-4 transition-[height,box-shadow] duration-200 group-data-[stuck=true]/sec:h-12 group-data-[stuck=true]/sec:shadow-sm" style={{ transform: "translateY(var(--stick, 0px))" }}>
                         {/* owner 2026-10-15: the same picture as on the Staff page (photo, else the initial) */}
-                        {t ? <PersonAvatar person={t} className="size-11 text-base" /> : <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-base font-semibold", avatarTone("none"))}>?</span>}
+                        {t ? <PersonAvatar person={t} className="size-11 text-base transition-all duration-200 group-data-[stuck=true]/sec:size-8 group-data-[stuck=true]/sec:text-sm" /> : <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-base font-semibold transition-all duration-200 group-data-[stuck=true]/sec:size-8 group-data-[stuck=true]/sec:text-sm", avatarTone("none"))}>?</span>}
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-semibold">{tid ? L.teacher(tid).label : "ยังไม่มีครู"}</p>
                           {/* owner 2026-10-15: subject codes (En · Ma · Sc) — the full names on hover */}
-                          <p className="truncate text-xs text-muted-foreground" title={t?.subjects.join(" · ")}>{t?.subjects.map((x) => subjectAbbr(x, subjectNames)).join(" · ") || "—"}</p>
+                          <p className="truncate text-xs text-muted-foreground transition-all duration-200 group-data-[stuck=true]/sec:max-h-0 group-data-[stuck=true]/sec:opacity-0" title={t?.subjects.join(" · ")}>{t?.subjects.map((x) => subjectAbbr(x, subjectNames)).join(" · ") || "—"}</p>
                         </div>
                         {away.length > 0 && (
                           <span className="shrink-0 rounded-full bg-warning-soft px-2 py-0.5 text-2xs font-medium text-warning-ink"
@@ -191,7 +206,7 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                             {away.every((x) => !x.teacherLeave!.substituteId) ? "ลา · ยกเลิกคลาส" : "ลา · เปลี่ยนครู"}
                           </span>
                         )}
-                        <Badge variant="secondary" className="rounded-full tabular-nums">{n}</Badge>
+                        <Badge variant="secondary" className="rounded-full bg-transparent px-1 tabular-nums">{n}</Badge>
                         {canMenu && (
                           <DropdownMenu>
                             {/* owner 2026-10-12: takes no room until the header is hovered — then it slides in and pushes the count aside */}
@@ -238,7 +253,7 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                     return (
                       <Fragment key={row.start}>
                         {/* owner 2026-10-15: no Room bar — the room sits inside each class card, the same in both views */}
-                        <div className={cn("sticky left-0 z-10 flex flex-col items-center gap-1 border-r border-b bg-card px-2 py-3 text-sm tabular-nums", plain ? "justify-start" : "justify-center", past && "text-muted-foreground", nowHere && "font-semibold text-primary")}>
+                        <div className={cn("sticky left-0 z-10 flex flex-col items-center gap-1 border-b bg-card px-1 py-3 text-2xs text-muted-foreground tabular-nums", plain ? "justify-start" : "justify-center", past && "text-muted-foreground", nowHere && "font-semibold text-primary")}>
                           {/* the "outside the blocks" row has no hour of its own — just its name */}
                           <span>{row.block || plain ? row.start : "นอกช่วง"}</span>
                           {!plain && row.block && <span>{row.end}</span>}
@@ -261,7 +276,7 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                                   onClick={(e) => { if (!(e.target as HTMLElement).closest("button, a, input, textarea, [role=menu], [role=menuitem], [role=dialog]")) onOpen(s.id) }}>
                                 <SessionBlock s={s}
                                   room={<RoomLine inCell sessions={[s]} classes={classes}
-                                    clash={clashIds.has(s.id) ? [s.id] : []} onResolve={canCreate ? setResolving : undefined} />}
+                                    clash={clashIds.has(s.id) ? [s.id] : []} onResolve={canCreate ? (ids: string[]) => (dockFix ? openFix(ids) : setResolving(ids)) : undefined} />}
                                   state={workState(s, now, attendance, summaries).state}
                                   ended={sessionEnded(s)} dayDate={dayDate}
                                   canEdit={canCreate || s.teacherId === me || s.coTeacherIds.includes(me)}
@@ -272,7 +287,7 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                               ))}
                               {cell.length === 0 && canCreate && (row.block || plain) && tid && !closed && !holiday && !past && (
                                 <Button variant="ghost" size="inline" type="button" onClick={() => onSlot({ date, start: row.start, teacherId: tid })}
-                                  className="absolute inset-0 flex items-center justify-center gap-1.5 text-sm text-transparent transition group-hover/cell:bg-card group-hover/cell:text-muted-foreground">
+                                  className="absolute inset-0 flex items-center justify-center gap-1.5 rounded-none text-sm text-transparent transition group-hover/cell:bg-card group-hover/cell:text-muted-foreground">
                                   <PlusIcon className="size-4" /> สร้างคลาส
                                 </Button>
                               )}
@@ -470,8 +485,9 @@ export function SessionBlock({ s, room, state, ended, dayDate, canEdit, onOpen, 
       {dot && <span className="absolute top-2 right-2 size-2.5 rounded-full bg-danger ring-2 ring-card" title={`${s.changed!.what} · เปิดคาบเพื่อดู`} />}
       <div className="flex items-center gap-2">
         <span className={cn("size-2 shrink-0 rounded-full", c.bar)} />
-        <Button variant="row" size="inline" type="button" onClick={() => onOpen(s.id)} className="min-w-0 truncate text-left text-sm font-semibold text-foreground hover:underline">
-          {subjectsOf(s).join(" + ")}
+        <Button variant="row" size="inline" type="button" onClick={() => onOpen(s.id)} title={subjectsOf(s).join(" + ")} className="min-w-0 truncate text-left text-sm font-semibold text-foreground hover:underline">
+          {/* owner 2026-12-21: the card's title is the CLASS name; the subject is the colour dot (and the fallback for a one-off session) */}
+          {klass?.name || subjectsOf(s).join(" + ")}
         </Button>
         {klass?.periodId && <span className="shrink-0 rounded-full bg-special-soft px-1.5 text-2xs font-medium text-special-ink" title="คลาสพิเศษของช่วงนี้">{periodName(klass.periodId)}</span>}
         {s.teacherLeave?.substituteId && (
@@ -643,6 +659,32 @@ function HScrollSection({ id, className, children }: { id: string; className?: s
     el.addEventListener("wheel", onWheel, { passive: false })
     return () => { ro.disconnect(); el.removeEventListener("wheel", onWheel) }
   }, [el, measure])
+  // owner 2026-12-21: while the page scrolls, this day's band + teacher names stay pinned under the calendar header (`overflow-x` on the section
+  // breaks CSS sticky, so the offset is computed here and applied as a transform: --stick). Once pinned, the teacher row shrinks (data-stuck).
+  const nodeRef = useRef<HTMLElement | null>(null)
+  const [stuck, setStuck] = useState(false)
+  useEffect(() => {
+    const node = nodeRef.current
+    if (!el || !node) return
+    let raf = 0
+    const update = () => {
+      raf = 0
+      // whatever is pinned at the top right now: the calendar's header block (desktop) or the title row (phone, where the block scrolls away)
+      const top = Math.max(0, ...[document.getElementById("calendar-pinned"), document.querySelector<HTMLElement>("[data-page-pin]")]
+        .filter((x): x is HTMLElement => !!x && getComputedStyle(x).position === "sticky").map((x) => x.getBoundingClientRect().bottom))
+      const r = node.getBoundingClientRect()
+      const off = Math.min(Math.max(0, top - r.top), Math.max(0, r.height - 100))
+      node.style.setProperty("--stick", `${off}px`)
+      // the box itself is cut to start at the pinned band (same corner radius) — nothing of the scrolled-away top shows behind the curve
+      node.style.clipPath = off > 0 ? `inset(${off}px 0 0 0 round 1.5rem)` : ""
+      setStuck(off > 0)
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(update) }
+    update()
+    document.addEventListener("scroll", on, { capture: true, passive: true })
+    window.addEventListener("resize", on)
+    return () => { document.removeEventListener("scroll", on, { capture: true }); window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf) }
+  }, [el])
   const [drag, setDrag] = useState<{ x: number; left: number } | null>(null)
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0 || !el || !(e.target as HTMLElement).closest("[data-pan]") || (e.target as HTMLElement).closest("button, a, input, select, textarea, [role=menuitem]")) return
@@ -653,8 +695,8 @@ function HScrollSection({ id, className, children }: { id: string; className?: s
   const onPointerUp = (e: React.PointerEvent) => { if (drag && el) { setDrag(null); el.releasePointerCapture(e.pointerId) } }
   const by = (dir: -1 | 1) => el?.scrollBy({ left: dir * 272, behavior: "smooth" })
   return (
-    <section ref={setEl} id={id} onScroll={measure} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
-      className={cn("overflow-x-auto [&_[data-pan]]:cursor-grab", drag && "select-none [&_[data-pan]]:cursor-grabbing", className)}>
+    <section ref={(n) => { nodeRef.current = n; setEl(n) }} id={id} data-stuck={stuck} onScroll={measure} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
+      className={cn("group/sec overflow-x-auto [&_[data-pan]]:cursor-grab", drag && "select-none [&_[data-pan]]:cursor-grabbing", className)}>
       {children({ ...edge, by })}
     </section>
   )

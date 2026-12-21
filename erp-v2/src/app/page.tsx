@@ -139,7 +139,6 @@ export default function DashboardPage() {
 
   const next7 = branchSessions.filter((s) => s.date >= today && s.date <= addDays(today, 7) && sessionState(s, now) === "upcoming")
   const clashes = findConflicts(next7.filter(mine), branch, staff).length
-  const noTeacher = next7.filter(mine).filter((s) => !s.teacherId || !staff.find((t) => t.id === s.teacherId)?.active).length
 
   // ---------- current-state numbers ----------
   const statusOf = new Map(students.map((s) => [s.id, Att.studentStatus(s, entitlements, leaves, today)]))
@@ -220,7 +219,6 @@ export default function DashboardPage() {
       { key: "renewal", group: "customers" as const, title: tx("รอต่อคอร์ส"), detail: tx("แพ็กใกล้หมด / เหลือน้อย · ด่วน = หมดใน 2 วัน"), count: renewals.length, urgent: renewalUrgent, href: "/students?status=renewal" },
       { key: "lead_new", group: "customers" as const, title: tx("ลีดใหม่รอติดต่อ"), detail: tx("กำลังตามทั้งหมด {0} ราย", [activeLeads.length]), count: newLeads.length, href: "/crm?view=table" },
       { key: "conflict", group: "teaching" as const, title: tx("คาบชน"), detail: tx("7 วันข้างหน้า"), count: clashes, href: "/calendar?view=list" },
-      { key: "no_teacher", group: "teaching" as const, title: tx("คาบยังไม่มีครู"), detail: tx("7 วันข้างหน้า"), count: noTeacher, href: "/calendar?view=list&teacher=none" },
     ],
     // suggestions (not work): only for people who can write summaries
     ...(can(me, "summary.write") ? [

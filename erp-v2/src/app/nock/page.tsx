@@ -10,7 +10,7 @@ import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { VoteBadge } from "@/components/nock/vote-badge"
 import { useSort } from "@/components/app/data-table"
-import { EntityPanel, PanelBody, PanelFooter, PanelMore } from "@/components/app/form-shell"
+import { EntityPanel, PanelBody, PanelFooter, PanelHeader, PanelMore } from "@/components/app/form-shell"
 import { InfoTip } from "@/components/app/info-tip"
 import { ImageAttach, ImageGallery, MetaGrid } from "@/components/app/images"
 import { Kpi } from "@/components/app/kpi"
@@ -21,7 +21,6 @@ import { OPEN_STATUSES, visibleTickets } from "@/domain/rules/dev-tickets"
 import { Field } from "@/components/app/student-form"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
 import { fmtDate, toDateStr } from "@/domain/dates"
 import { answerScore, bestAnswer, canAnswerNock, helpfulRate, knowledgeOf, locationLabel, NOCK_LOCATIONS, NOCK_STATUS_LABEL, visibleAnswer } from "@/domain/rules/nock"
@@ -236,10 +235,8 @@ function QuestionPanel({ id, onClose }: { id: ID; onClose: () => void }) {
   return (
     <>
       {/* owner 2026-10-13: tidy — chips + question in the header, the facts as a label / value grid */}
-      <SheetHeader className="shrink-0 border-b pb-3">
-        <div className="flex flex-wrap items-center gap-1.5 pr-8"><Pill tone={STATUS_TONE[x.status]}>{NOCK_STATUS_LABEL[x.status]}</Pill>{x.helpful === false && <Pill tone="red"><ThumbsDownIcon className="size-3" /> คนถามบอกว่า Nock ตอบไม่ตรง</Pill>}</div>
-        <SheetTitle className="text-lg leading-snug">{x.question}</SheetTitle>
-      </SheetHeader>
+      <PanelHeader wrapTitle title={x.question}
+        eyebrow={<div className="flex flex-wrap items-center gap-1.5"><Pill tone={STATUS_TONE[x.status]}>{NOCK_STATUS_LABEL[x.status]}</Pill>{x.helpful === false && <Pill tone="red"><ThumbsDownIcon className="size-3" /> คนถามบอกว่า Nock ตอบไม่ตรง</Pill>}</div>} />
       <PanelBody>
         <MetaGrid rows={[
           [x.manual ? "เขียนโดย" : "ถามโดย", <><b>{who(x.askedBy)}</b>{x.roles.map((r) => <RoleChip key={r} role={r} />)}</>],
@@ -292,9 +289,7 @@ function CreatePanel({ onClose }: { onClose: () => void }) {
   const [f, setF] = useState<{ question: string; answer: string; audience: Role[]; locations: string[]; questionImages: string[]; answerImages: string[] }>({ question: "", answer: "", audience: [], locations: [], questionImages: [], answerImages: [] })
   return (
     <>
-      <SheetHeader className="shrink-0 border-b pb-3">
-        <SheetTitle className="flex items-center gap-1.5 text-lg">สร้างคลังความรู้<InfoTip text="เขียนความรู้ให้ Nock ล่วงหน้า โดยไม่ต้องรอมีคนถาม — เขียนคำถามแบบที่คนมักถาม และคำตอบเป็นขั้นตอน" /></SheetTitle>
-      </SheetHeader>
+      <PanelHeader title="สร้างคลังความรู้" info={<InfoTip text="เขียนความรู้ให้ Nock ล่วงหน้า โดยไม่ต้องรอมีคนถาม — เขียนคำถามแบบที่คนมักถาม และคำตอบเป็นขั้นตอน" />} />
       <PanelBody>
         <Field label="คำถาม"><Input value={f.question} onChange={(e) => setF({ ...f, question: e.target.value })} placeholder="เช่น ผู้ปกครองโอนเงินเกิน ต้องคืนยังไง" /></Field>
         <Field label="รูปประกอบคำถาม (ไม่บังคับ)" hint="เช่น ภาพหน้าจอที่คนมักสงสัย"><ImageAttach value={f.questionImages} onChange={(questionImages) => setF({ ...f, questionImages })} /></Field>

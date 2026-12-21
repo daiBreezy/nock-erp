@@ -1,9 +1,13 @@
 "use client"
 
+import { PanelHeader } from "@/components/app/form-shell"
+import { ResponsiveSheetContent } from "@/components/ui/bottom-sheet"
 import { tx, nm, sj } from "@/lib/i18n"
 import { SeatHours } from "@/components/app/seat-hours"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
-import { staffAt } from "@/domain/rules/permissions"
+import { staffAt, subjectsAt } from "@/domain/rules/permissions"
+import { useRouter } from "next/navigation"
+import { IssueLine } from "@/components/app/class-dialog"
 import { familyDisplay } from "@/domain/rules/people"
 import { ForceApprove } from "./force-approve"
 import { Tabs, Segmented } from "./page-layout"
@@ -11,18 +15,18 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import {
   AlertTriangleIcon, BanIcon, CalendarClockIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockFadingIcon, EllipsisVerticalIcon, FlameIcon,
   GraduationCapIcon, LogOutIcon, PencilIcon, SendIcon, StarIcon, Trash2Icon, UserMinusIcon, UserPlusIcon, UsersRoundIcon, XIcon,
-  RotateCcwIcon,
+  RotateCcwIcon, CheckCircle2Icon,
   CalendarDaysIcon, Clock3Icon, DoorOpenIcon, UserIcon, UsersIcon, HistoryIcon, BusIcon, ChevronDownIcon, LinkIcon, UnlinkIcon, NotebookPenIcon, BookOpenIcon } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { Sheet } from "@/components/ui/sheet"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { CountStepper, LongLeaveFields } from "@/components/app/leave-dialog"
+import { CountStepper, LongLeaveFields, SessionPickList, type LeaveRun } from "@/components/app/leave-dialog"
 import { BusAddOns } from "@/components/billing/bus-addons"
 import { branchHasBus } from "@/domain/rules/settings"
 import { addDays, endTime, fmtDate, fmtDateTime, TH_DAYS_FULL, toDateStr } from "@/domain/dates"
@@ -37,15 +41,16 @@ import type { SummaryLesson } from "@/store/store"
 import { CatalogCombo, CatalogManager } from "./lesson-picker"
 import { assessmentIn, FORM_TYPE_LABEL, isAssessmentSession } from "@/domain/rules/forms"
 import { can } from "@/domain/rules/permissions"
-import { canChangeTeachers, canMoveToClass, canUndoClassMove, canRescheduleStudent, findConflicts, hasEnded, mondayOf, movesOf, MOVE_UNDO_ACTION, RESCHEDULE_WEEKS, sessionState, subjectsOf, classCapacity, workState, WORK_LABEL, branchUsesSummary, branchLocksRescheduleWeek } from "@/domain/rules/scheduling"
+import { canChangeTeachers, canMoveToClass, canUndoClassMove, canRescheduleStudent, findConflicts, hasEnded, mondayOf, movesOf, MOVE_UNDO_ACTION, RESCHEDULE_WEEKS, sessionState, subjectsOf, classCapacity, workState, WORK_LABEL, branchUsesSummary, branchLocksRescheduleWeek, closesBranch, introducedConflicts, isHoliday, slotProblem, studentClashes } from "@/domain/rules/scheduling"
 import * as Sum from "@/domain/rules/summaries"
 import { SUMMARY_STATUS_LABEL } from "@/domain/rules/summaries"
-import type { ID, LessonSummary, Seat, Session, Student } from "@/domain/types"
+import type { DateStr, ID, LessonSummary, Seat, Session, Student } from "@/domain/types"
 import { creditCourseOn, creditDue } from "@/domain/rules/credit"
 import { CreditTag } from "@/components/app/credit-tag"
 import { CreditCourseDialog } from "@/components/billing/credit-course-dialog"
 import { report } from "@/lib/feedback"
-import { useBranch, useEntitlements, useLookup, useNow } from "@/lib/hooks"
+import { useBranch, useEntitlements, useLookup, useNow, useToday } from "@/lib/hooks"
+import { StartDatePicker } from "@/components/app/start-date-picker"
 import { useSidePanel } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 import { WORK_ICON, WORK_ICON_TONE, workDetail } from "@/components/app/work-state"
@@ -59,6 +64,7 @@ import { ClassSheet } from "./class-sheet"
 import { NativeSelect } from "./native-select"
 import { StudentSearch } from "./student-search"
 import { ConflictResolver } from "./conflict-resolver"
+import { useConflictFix } from "@/store/conflict-fix"
 import { StudentPanelContent } from "./student-sheet"
 import { avatarTone, gradeTone, initial } from "./subject-color"
 import { TeacherPicker } from "./teacher-picker"
@@ -84,16 +90,14 @@ export function SessionSheet({ sessionId, onClose }: { sessionId: ID | null; onC
   const setStudentView = (studentId: ID | null) => setView(studentId ? { sessionId, studentId } : null)
   return (
     <Sheet open={!!sessionId} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side={sidePanel ? "right" : "bottom"} showCloseButton={!studentView}
-        style={sidePanel ? undefined : { height: "92dvh" }}
-        className={cn("flex w-full flex-col gap-0 p-0", sidePanel ? "data-[side=right]:sm:max-w-2xl" : "rounded-t-2xl")}>
+      <ResponsiveSheetContent sidePanel={sidePanel} bottomHeight="92dvh" rightClassName="data-[side=right]:sm:max-w-2xl">
         {sessionId && (
           <>
             <div className={studentView ? "hidden" : "contents"}><Body id={sessionId} onClose={onClose} onOpenStudent={setStudentView} /></div>
             {studentView && <StudentPanelContent studentId={studentView} onClose={() => setStudentView(null)} back={{ label: "คาบเรียน", onBack: () => setStudentView(null) }} />}
           </>
         )}
-      </SheetContent>
+      </ResponsiveSheetContent>
     </Sheet>
   )
 }
@@ -118,6 +122,11 @@ function Body({ id, onClose, onOpenStudent }: { id: ID; onClose: () => void; onO
   const L = useLookup()
   const [tab, setTab] = useState<"students" | "info">("students")
   const [resolving, setResolving] = useState(false)
+  // owner 2026-12-21: desktop + calendar page → the fixer floats over the calendar instead of a dialog
+  const docked = useConflictFix((st) => st.docked)
+  const wide = useSidePanel()
+  const dockFix = docked && wide
+  const openFix = useConflictFix((st) => st.open)
   const [adding, setAdding] = useState(false)
   const [teachersOpen, setTeachersOpen] = useState(false)
   const [postponing, setPostponing] = useState(false)
@@ -130,6 +139,7 @@ function Body({ id, onClose, onOpenStudent }: { id: ID; onClose: () => void; onO
   const [picked, setPicked] = useState<Set<ID>>(new Set())
   const [capHidden, setCapHidden] = useState(false)
   const undoTeacherLeave = useStore((st) => st.undoTeacherLeave)
+  const restoreSession = useStore((st) => st.restoreSession)
 
   const conflicts = useMemo(() => (s ? findConflicts(allSessions.filter((x) => x.date === s.date), branch, staff).filter((c) => c.sessionIds.includes(s.id)) : []), [allSessions, s, branch, staff])
   if (!s) return null
@@ -187,19 +197,8 @@ function Body({ id, onClose, onOpenStudent }: { id: ID; onClose: () => void; onO
 
   return (
     <>
-      {/* phones: a grab handle on the bottom-sheet; harmless on desktop (hidden) */}
-      <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-muted sm:hidden" />
-      <SheetHeader className="border-b px-4 pb-3 pt-3 sm:px-5 sm:pt-5">
-        {/* phones: no leading icon (saves width), status chips wrap under the title instead of squeezing it;
-            pr-12 keeps the title clear of the close button (owner 2026-11-02) */}
-        <div className="flex items-start gap-3 pr-12">
-          <GraduationCapIcon className="mt-1 hidden size-5 shrink-0 sm:block" />
-          <div className="min-w-0 flex-1 space-y-2">
-            {/* title, then time + date only — room / teacher / grade / status become chips below */}
-            <div className="space-y-0.5">
-              <SheetTitle className="text-lg leading-tight">{nm(klass?.name ?? `${subjectsOf(s).join(" + ")} (คาบเดี่ยว)`)}</SheetTitle>
-              <SheetDescription>{s.start}–{endTime(s.start, s.minutes)} · {fmtDate(s.date, { weekday: true, year: true })}</SheetDescription>
-            </div>
+      <PanelHeader leading={<GraduationCapIcon className="hidden size-5 shrink-0 sm:block" />}
+        title={nm(klass?.name ?? `${subjectsOf(s).join(" + ")} (คาบเดี่ยว)`)} description={<>{s.start}–{endTime(s.start, s.minutes)} · {fmtDate(s.date, { weekday: true, year: true })}</>}>
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"><DoorOpenIcon className="size-3" />{L.room(s.roomId)}</span>
               <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", teacher.missing ? "bg-warning-soft text-warning-ink" : "bg-muted text-muted-foreground")}><StarIcon className="size-3" />{teacher.label}</span>
@@ -211,9 +210,15 @@ function Body({ id, onClose, onOpenStudent }: { id: ID; onClose: () => void; onO
               {s.studentIds.length >= cap && <Pill tone={s.studentIds.length > cap ? "red" : "amber"}>เต็ม</Pill>}
               {s.customized && s.classId && <Pill>แก้เฉพาะคาบนี้</Pill>}
             </div>
-          </div>
-        </div>
-        {s.cancelled && <p className="text-sm text-danger">ยกเลิกแล้ว: {s.cancelReason}</p>}
+        {s.cancelled && (
+          <p className="flex flex-wrap items-center gap-2 text-sm text-danger">
+            <span>ยกเลิกแล้ว: {s.cancelReason}</span>
+            {/* owner 2026-12-21: a cancelled session can be taken back */}
+            {canManage && !s.teacherLeave && !locked && (
+              <Button variant="outline" onClick={() => report(restoreSession(s.id), "กู้คืนคาบแล้ว")}><RotateCcwIcon /> กู้คืนคาบ</Button>
+            )}
+          </p>
+        )}
         {s.teacherLeave && (
           <p className="flex flex-wrap items-center gap-2 text-sm text-warning-ink">
             <span>{L.teacher(s.teacherLeave.teacherId).label}ลา ({s.teacherLeave.reason}){s.teacherLeave.substituteId ? ` · ${L.teacher(s.teacherLeave.substituteId).label} สอนแทน` : " · เลื่อนวันจบคอร์สให้นักเรียนแล้ว"}</span>
@@ -230,7 +235,7 @@ function Body({ id, onClose, onOpenStudent }: { id: ID; onClose: () => void; onO
               className={cn("rounded-none border-x-0 border-t-0 border-b-2 px-3 pb-2.5 pt-1 text-sm transition hover:bg-transparent", tab === k ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>{label}</Button>
           ))}
         </div>
-      </SheetHeader>
+      </PanelHeader>
 
       {/* owner 2026-11-13: padding lives on this INNER wrapper, not the scrolling box itself — a sticky child's `top`
           offset is measured against the scroll container's own padding edge, so keeping that box padding-free is what
@@ -245,7 +250,7 @@ function Body({ id, onClose, onOpenStudent }: { id: ID; onClose: () => void; onO
             <AlertTitle>คาบนี้ชนกับคาบอื่น</AlertTitle>
             <AlertDescription className="space-y-2">
               <div>{[...new Set(conflicts.map((c) => c.message))].join(" · ")}</div>
-              {canManage && <Button variant="destructive" onClick={() => setResolving(true)}>แก้ปัญหา</Button>}
+              {canManage && <Button variant="destructive" onClick={() => (dockFix ? (openFix([s.id]), onClose()) : setResolving(true))}>แก้ปัญหา</Button>}
             </AlertDescription>
           </Alert>
         )}
@@ -299,7 +304,6 @@ function Body({ id, onClose, onOpenStudent }: { id: ID; onClose: () => void; onO
                 )}
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {!s.teacherId && <Pill tone="amber">ยังไม่มีครู</Pill>}
                 {s.teacherId && <Pill tone="blue"><StarIcon className="size-3 fill-current" /> {L.teacher(s.teacherId).label} · ครูหลัก</Pill>}
                 {s.coTeacherIds.map((t) => <Pill key={t}>{L.teacher(t).label} · ผู้ช่วย</Pill>)}
               </div>
@@ -603,14 +607,8 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
       {open === "leave" && <LeaveDialog s={s} studentId={sid} onClose={() => setOpen(null)} />}
       {/* phones: a bottom sheet (consistent with the session panel); desktop: the right-hand panel */}
       <Sheet open={historyOpen} onOpenChange={(o) => !o && setHistoryOpen(false)}>
-        <SheetContent side={sidePanel ? "right" : "bottom"}
-          style={sidePanel ? undefined : { height: "85dvh" }}
-          className={cn("flex w-full flex-col gap-0 p-0", sidePanel ? "data-[side=right]:sm:max-w-lg" : "rounded-t-2xl")}>
-          <SheetHeader className="border-b px-4 pb-3 pt-3 sm:px-5 sm:pt-5">
-            <div className="mx-auto mb-1 h-1.5 w-10 shrink-0 rounded-full bg-muted sm:hidden" />
-            <SheetTitle>{`ประวัติสรุปของ ${nm(stu?.nickname ?? "")}`}</SheetTitle>
-            <SheetDescription>{`สรุปการเรียนที่ผ่านมาทั้งหมด ${pastSummaries.length} ครั้ง`}</SheetDescription>
-          </SheetHeader>
+        <ResponsiveSheetContent sidePanel={sidePanel} bottomHeight="85dvh" rightClassName="data-[side=right]:sm:max-w-lg">
+          <PanelHeader title={`ประวัติสรุปของ ${nm(stu?.nickname ?? "")}`} description={`สรุปการเรียนที่ผ่านมาทั้งหมด ${pastSummaries.length} ครั้ง`} />
           <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-4 py-4 sm:px-5">
             {pastSummaries.map(({ x, se }) => (
               <div key={x.id} className="rounded-xl border p-3 text-sm">
@@ -624,7 +622,7 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
               </div>
             ))}
           </div>
-        </SheetContent>
+        </ResponsiveSheetContent>
       </Sheet>
       <SessionSheet sessionId={otherSession} onClose={() => setOtherSession(null)} />
     </li>
@@ -737,6 +735,10 @@ function LeaveDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onC
   const sessions = useStore((st) => st.sessions)
   const rawEnts = useStore((st) => st.entitlements)
   const allClassesForLeave = useStore((st) => st.classes)
+  const storeLeaves = useStore((st) => st.leaves)
+  const storeHolidays = useStore((st) => st.holidays)
+  const storeBranches = useStore((st) => st.branches)
+  const storeCourses = useStore((st) => st.courses)
   const markLeave = useStore((st) => st.markLeave)
   const markLeavePicked = useStore((st) => st.markLeavePicked)
   const now = useNow(60_000)
@@ -746,6 +748,7 @@ function LeaveDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onC
   const [reason, setReason] = useState("")
   const [longFrom, setLongFrom] = useState(s.date)
   const [longTo, setLongTo] = useState(s.date)
+  const [longRuns, setLongRuns] = useState<LeaveRun[] | null>(null)
   const cur = attendance.find((a) => a.sessionId === s.id && a.studentId === studentId)
   const group = cur?.leaveGroup ? attendance.filter((a) => a.studentId === studentId && a.leaveGroup === cur.leaveGroup) : cur?.status === "leave" ? [cur] : []
   const byId = new Map(sessions.map((x) => [x.id, x]))
@@ -780,13 +783,24 @@ function LeaveDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onC
   const capped = !unlimited
   const maxCount = capped ? Math.min(60, left) : 60
   const pickedCount = [...picked].filter((id) => pickable.some((x) => x.id === id)).length
+  // the summary: the sessions this leave covers and what it does to the package (the engine itself works out the last day, before → after)
+  const chosenSessions = pickMode ? pickable.filter((x) => picked.has(x.id)) : run
+  const nSel = chosenSessions.length
+  const extendN = unlimited ? (ent?.kind === "sessions" ? nSel : 0) : Math.min(nSel, left)
+  const endCtx = { sessions, classes: allClassesForLeave, holidays: storeHolidays, branches: storeBranches }
+  const baseAtt = attendance.filter((a) => !(a.studentId === studentId && groupIds.has(a.sessionId)))
+  const endBefore = ent ? Att.resolveEntitlements([ent], storeLeaves, { ...endCtx, attendance: baseAtt })[0].to : ""
+  const endAfter = ent ? Att.resolveEntitlements([ent], storeLeaves, { ...endCtx, attendance: [...baseAtt, ...chosenSessions.map((x) => ({ sessionId: x.id, studentId, status: "leave" as const, markedBy: me.id, markedAt: "" }))] })[0].to : ""
   const okSave = pickMode ? pickedCount >= 1 && (!capped || pickedCount <= left) : ok && count <= maxCount && !(capped && left < 1)
   // owner 2026-10-12: "ลาไม่หักโควตา" IS ลาพักยาว — one record on the student (date range, from this session to the last
   // one picked), the same as ⋯ › ลาพักยาว: shows on the student's card, status Inactive meanwhile, every package extended
   const longOk = Att.canSaveLeave(me, longFrom, longTo, reason)
   const save = (n: number) => {
     if (n && noQuota) {
-      if (!report(saveLongLeave({ studentId, from: longFrom, to: longTo, reason }), "บันทึกการลาแล้ว")) return
+      // "เลือกคาบเอง": one leave per run of neighbouring sessions
+      const list = longRuns ?? [{ from: longFrom, to: longTo }]
+      if (list.length === 0) return
+      if (!list.map((x) => report(saveLongLeave({ studentId, from: x.from, to: x.to, reason }), "บันทึกการลาแล้ว")).every(Boolean)) return
       // an older per-session "ไม่หักโควตา" leave on these sessions is replaced by the ลาพักยาว record
       if (group.length) markLeave(s.id, studentId, { count: 0, noQuota: false })
       onClose()
@@ -825,10 +839,10 @@ function LeaveDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onC
         <Tabs<"quota" | "long"> value={noQuota ? "long" : "quota"} onChange={(v) => setNoQuota(v === "long")} className="px-6"
           options={[{ value: "quota", label: "ลา · หักโควตา", title: modeHint }, { value: "long", label: "ลาพักยาว · ไม่หักโควตา", title: modeHint }]} />
         {/* a FIXED body height — both tabs are the same size, the dialog never jumps when switching */}
-        <div className="h-[30rem] max-h-[70vh] space-y-4 overflow-y-auto px-6 py-4">
+        <div className="h-[40rem] max-h-[78vh] space-y-4 overflow-y-auto px-6 py-4">
           {/* owner 2026-10-12: ลาพักยาว here = the same form as the student's ⋯ › ลาพักยาว (LongLeaveFields) */}
           {noQuota ? (
-            <LongLeaveFields studentId={studentId} from={longFrom} to={longTo} reason={reason} afterSwitch={studentInfo}
+            <LongLeaveFields studentId={studentId} from={longFrom} to={longTo} reason={reason} afterSwitch={studentInfo} onRuns={setLongRuns}
               onChange={(v) => { if (v.from !== undefined) setLongFrom(v.from); if (v.to !== undefined) setLongTo(v.to); if (v.reason !== undefined) setReason(v.reason) }} />
           ) : (
             <>
@@ -854,25 +868,11 @@ function LeaveDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onC
               </div>
               {/* a FIXED height — the list used to grow / shrink with the count and made the dialog jump on every change */}
               {pickMode ? (
-                <ul className="h-48 space-y-0.5 overflow-y-auto rounded-xl bg-muted/40 p-1.5 text-xs">
-                  {pickable.length === 0 && <li className="p-1.5 text-muted-foreground">{tx("ไม่มีคาบให้ลา")}</li>}
-                  {pickable.map((x, i) => {
-                    // already on leave from another entry — shown ticked + locked, so nothing is taken twice
-                    const already = !groupIds.has(x.id) && attendance.some((a) => a.studentId === studentId && a.sessionId === x.id && a.status === "leave")
-                    const on = already || picked.has(x.id)
-                    const full = already || (capped && !on && pickedCount >= left)
-                    return (
-                      <li key={x.id}>
-                        <label className={cn("flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 hover:bg-muted/60", full && "cursor-not-allowed opacity-50")}>
-                          <Checkbox checked={on} disabled={full || blocked || already} onCheckedChange={(v) => setPicked((cur) => { const n = new Set(cur); if (v) n.add(x.id); else n.delete(x.id); return n })} />
-                          <span className="w-6 shrink-0 text-muted-foreground">#{i + 1}</span>
-                          <span className="min-w-0 flex-1 truncate">{fmtDate(x.date, { weekday: true })} {x.start} · {sj(x.subject)}</span>
-                          <span className={cn("shrink-0", on && !already ? "text-success" : "text-muted-foreground")}>{already ? tx("ลาแล้ว") : on ? (unlimited ? "ยืดวันจบ" : "ใช้โควตา · ยืดวันจบ") : ""}</span>
-                        </label>
-                      </li>
-                    )
-                  })}
-                </ul>
+                <SessionPickList sessions={pickable} picked={picked}
+                  locked={new Set(pickable.filter((x) => !groupIds.has(x.id) && attendance.some((a) => a.studentId === studentId && a.sessionId === x.id && a.status === "leave")).map((x) => x.id))}
+                  isFull={(_id, on) => blocked || (capped && !on && pickedCount >= left)}
+                  onToggle={(id, on) => setPicked((cur) => { const n = new Set(cur); if (on) n.add(id); else n.delete(id); return n })}
+                  tag={(on, lock) => (lock ? tx("ลาแล้ว") : on ? (unlimited ? "ยืดวันจบ" : "ใช้โควตา · ยืดวันจบ") : "")} />
               ) : (
                 <ul className="h-48 space-y-1 overflow-y-auto rounded-xl bg-muted/40 p-2 text-xs">
                   {run.length === 0 && <li className="text-muted-foreground">{ok ? "ไม่มีคาบให้ลา" : "ใส่จำนวนคาบ 1–60"}</li>}
@@ -885,13 +885,32 @@ function LeaveDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onC
                   {ok && run.length < count && <li className="text-muted-foreground">มีคาบให้ลาแค่ {run.length} คาบในตาราง</li>}
                 </ul>
               )}
+              {/* summary: from → to, how many sessions, and what it does to the package */}
+              <div className="space-y-1.5 rounded-xl bg-muted/40 px-3 py-2.5 text-xs">
+                {nSel === 0 ? <p className="text-muted-foreground">{pickMode ? "ยังไม่ได้เลือกคาบ" : "ใส่จำนวนคาบ 1–60"}</p> : (
+                  <>
+                    <p className="font-medium">ลา {fmtDate(chosenSessions[0].date, { weekday: true })} → {fmtDate(chosenSessions[nSel - 1].date, { weekday: true, year: true })} · รวม {nSel} คาบ</p>
+                    {!ent ? <p className="text-muted-foreground">ไม่มีแพ็กเกจที่ใช้คาบนี้ — ไม่มีโควตาและไม่มีวันจบให้ยืด</p> : (
+                      <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                        <span className="min-w-0 truncate">{nm(storeCourses.find((c) => c.id === ent.courseId)?.name ?? "")}{!unlimited && ` · ใช้โควตา ${usedElsewhere + Math.min(nSel, left)}/${quota}`}</span>
+                        <span className="text-muted-foreground tabular-nums">
+                          {endAfter !== endBefore
+                            ? <>ชดเชย {extendN} คาบ · จบ {fmtDate(endBefore, { year: true })} → <b className="text-success">{fmtDate(endAfter, { year: true })}</b></>
+                            : unlimited && ent.kind !== "sessions" ? "แพ็กเกจรายสัปดาห์/เดือนไม่ยืดวันจบ" : `ไม่ยืดวันจบ · จบ ${fmtDate(endAfter, { year: true })}`}
+                        </span>
+                      </p>
+                    )}
+                    {!unlimited && nSel > left && <p className="text-warning-ink">เกินโควตา {nSel - left} คาบ — ไม่ชดเชย</p>}
+                  </>
+                )}
+              </div>
             </>
           )}
         </div>
         <DialogFooter className="items-center border-t px-6 py-4">
           {group.length > 0 && <Button variant="ghost" className="mr-auto text-danger" onClick={() => save(0)}>ยกเลิกการลา (มาเรียน)</Button>}
           <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>
-          <Button disabled={noQuota ? !longOk.ok : !okSave} title={noQuota && !longOk.ok ? longOk.error : undefined} onClick={() => save(noQuota ? 1 : count)}>บันทึก</Button>
+          <Button disabled={noQuota ? !longOk.ok || (!!longRuns && longRuns.length === 0) : !okSave} title={noQuota && !longOk.ok ? longOk.error : undefined} onClick={() => save(noQuota ? 1 : count)}>บันทึก</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -908,6 +927,11 @@ function SeatDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onCl
   const [error, setError] = useState<string | null>(null)
   const chosen = pick
   const [scope, setScope] = useState<"session" | "class">(s.seats?.[studentId] || !klass ? "session" : "class")
+  // owner 2026-12-21: "every session of this class" can start from any day — back-dated too
+  const today = useToday()
+  const [from, setFrom] = useState<DateStr>(s.date)
+  const holidays = useStore((st) => st.holidays)
+  const branchId = s.branchId
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-md">
@@ -933,9 +957,16 @@ function SeatDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onCl
             ))}
           </div>
         )}
+        {klass && scope === "class" && (
+          <div className="space-y-1.5">
+            <Label className="text-xs">เริ่มตั้งแต่วันที่</Label>
+            <StartDatePicker value={from} onChange={setFrom} today={today} closed={holidays.filter((h) => closesBranch(h, branchId))} />
+            {from < today && <p className="text-xs text-warning-ink">ย้อนหลัง — คาบก่อนวันนี้ที่ยังไม่เคยตั้งเวลาเอง จะนับตามเวลาใหม่ตั้งแต่วันที่เลือก</p>}
+          </div>
+        )}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>
-          <Button disabled={!!error} onClick={() => report(setSeat(scope, scope === "class" ? klass!.id : s.id, studentId, chosen), "บันทึกเวลาเรียนแล้ว") && onClose()}>บันทึก</Button>
+          <Button disabled={!!error} onClick={() => report(setSeat(scope, scope === "class" ? klass!.id : s.id, studentId, chosen, scope === "class" ? from : undefined), "บันทึกเวลาเรียนแล้ว") && onClose()}>บันทึก</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1105,7 +1136,7 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1"><Label className="text-xs">เวลาเริ่ม</Label><Input type="time" step={300} value={nStart} onChange={(e) => setNStart(e.target.value)} /></div>
                   <div className="space-y-1"><Label className="text-xs">ความยาว (นาที)</Label><Input type="number" min={5} step={5} value={nMinutes} onChange={(e) => setNMinutes(Number(e.target.value))} /></div>
-                  <div className="space-y-1"><Label className="text-xs">ครู</Label><NativeSelect value={nTeacher} onChange={(e) => setNTeacher(e.target.value)} placeholder="ยังไม่มีครู" options={teachers.map((t) => ({ value: t.id, label: nm(t.nickname) }))} /></div>
+                  <div className="space-y-1"><Label className="text-xs">ครู</Label><NativeSelect value={nTeacher} onChange={(e) => setNTeacher(e.target.value)} placeholder="เลือกครู" options={teachers.map((t) => ({ value: t.id, label: nm(t.nickname) }))} /></div>
                   <div className="space-y-1"><Label className="text-xs">ห้อง</Label><NativeSelect value={nRoom} onChange={(e) => setNRoom(e.target.value)} placeholder="ยังไม่ระบุ" options={branch.rooms.map((r) => ({ value: r.id, label: nm(r.name) }))} /></div>
                 </div>
                 <label className="flex items-start gap-2 text-xs"><Checkbox checked={agreed} onCheckedChange={(v) => setAgreed(!!v)} className="mt-0.5" /> ตกลงวัน/เวลากับครูและผู้ปกครองแล้ว <InfoTip text="ระบบตรวจครู/ห้องชน และวันหยุดให้ · คาบใหม่เป็นคาบเดี่ยว ใช้แพ็กเกจเดิมของนักเรียน" className="-mt-0.5" /></label>
@@ -1119,7 +1150,7 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
           {mode === "always"
             ? <Button disabled={!toClass} onClick={() => toClass && report(moveToClass(from.id, studentId, toClass, moveCount), (v) => `ย้ายแล้ว · ออก ${v.removed} คาบ · เข้า ${v.added} คาบ`) && onClose()}><CheckIcon /> {moveAll ? "ย้ายคลาสถาวร" : `ย้าย ${moveCount} คาบ`}</Button>
             : creating
-            ? <Button disabled={!agreed || nMinutes < 5} onClick={createAndMove}><CheckIcon /> สร้างคาบและย้าย</Button>
+            ? <Button disabled={!agreed || nMinutes < 5 || !nTeacher} onClick={createAndMove}><CheckIcon /> สร้างคาบและย้าย</Button>
             : <Button disabled={!pick} onClick={() => pick && report(move(from.id, studentId, pick), "ย้ายคาบแล้ว") && onClose()}><CheckIcon /> ยืนยัน</Button>}
         </DialogFooter>
       </DialogContent>
@@ -1641,6 +1672,29 @@ function EditSessionDialog({ id, onClose }: { id: ID; onClose: () => void }) {
   const [start, setStart] = useState(s.start)
   const [teacherId, setTeacherId] = useState(s.teacherId ?? "")
   const [roomId, setRoomId] = useState(s.roomId ?? "")
+  // owner 2026-12-21: say what the change runs into BEFORE saving (teacher / room clash, closed day, students double-booked)
+  const allSessions = useStore((st) => st.sessions)
+  const holidays = useStore((st) => st.holidays)
+  const L = useLookup()
+  const router = useRouter()
+  const dirty = date !== s.date || start !== s.start || (teacherId || null) !== s.teacherId || (roomId || null) !== s.roomId
+  const next = { ...s, date, start, teacherId: teacherId || null, roomId: roomId || null }
+  const after = allSessions.map((x) => (x.id === id ? next : x))
+  const sbranch = useStore((st) => st.branches.find((b) => b.id === s.branchId)) ?? branch
+  const found: { text: string; level: "block" | "warn" | "override" }[] = []
+  if (dirty) {
+    for (const c of introducedConflicts(allSessions, after, [id], sbranch, staff, ["teacher", "room", "rooms_full"]).added) found.push({ text: c.message, level: "block" })
+    if (isHoliday(date, s.branchId, holidays)) found.push({ text: "วันนี้เป็นวันหยุดของสาขา", level: "override" })
+    else { const p = slotProblem(sbranch, date, start, s.minutes); if (p) found.push({ text: `${p} — ${fmtDate(date, { weekday: true })} ${start}`, level: "override" }) }
+    if (teacherId && teacherId !== s.teacherId) {
+      const t = staff.find((x) => x.id === teacherId)
+      if (t && !subjectsAt(t, s.branchId).includes(s.subject)) found.push({ text: `${t.nickname} ไม่ได้สอนวิชา ${s.subject}`, level: "override" })
+    }
+    for (const c of studentClashes(after, [id])) found.push({ text: `${nm(L.student(c.studentId)?.nickname)} เรียน ${c.withSubject} เวลาเดียวกัน`, level: "override" })
+    if (s.studentIds.length > 0 && (date !== s.date || start !== s.start)) found.push({ text: `เวลาเรียนเปลี่ยนสำหรับนักเรียน ${s.studentIds.length} คน — อย่าลืมแจ้งผู้ปกครอง`, level: "warn" })
+  }
+  if (!teacherId) found.push({ text: "ต้องเลือกครู — คาบที่ไม่มีครูสอนไม่ได้", level: "block" })
+  const blocked = found.some((x) => x.level === "block")
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="lg:max-w-md">
@@ -1653,7 +1707,7 @@ function EditSessionDialog({ id, onClose }: { id: ID; onClose: () => void }) {
           <div className="space-y-1"><Label>เวลาเริ่ม</Label><Input type="time" step={300} value={start} onChange={(e) => setStart(e.target.value)} /></div>
           <div className="space-y-1">
             <Label>ครู</Label>
-            <NativeSelect value={teacherId} onChange={(e) => setTeacherId(e.target.value)} placeholder="ยังไม่มีครู"
+            <NativeSelect value={teacherId} onChange={(e) => setTeacherId(e.target.value)} placeholder="เลือกครู"
               options={staff.map((t) => staffAt(t, branch.id)).filter((t) => t.active && t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, label: nm(t.nickname) }))} />
           </div>
           <div className="space-y-1">
@@ -1662,9 +1716,17 @@ function EditSessionDialog({ id, onClose }: { id: ID; onClose: () => void }) {
           </div>
         </div>
         <p className="text-xs text-muted-foreground">เดิม: {fmtDate(s.date, { weekday: true })} {s.start} → ใหม่: {fmtDate(date, { weekday: true })} {start}</p>
+        {dirty && (
+          <ul className="space-y-1.5 rounded-2xl border p-3 text-sm">
+            {found.length === 0
+              ? <li className="flex items-center gap-2 text-success"><CheckCircle2Icon className="size-4" /> ไม่พบคาบชน ไม่มีผลกระทบที่ต้องระวัง</li>
+              : found.map((x, i) => <IssueLine key={i} issue={{ field: "", message: x.text, level: x.level }} />)}
+          </ul>
+        )}
         <DialogFooter>
+          <Button variant="outline" className="mr-auto" onClick={() => { onClose(); router.push(`/calendar?sessionId=${id}`) }}><CalendarDaysIcon /> ดูในปฏิทิน</Button>
           <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>
-          <Button onClick={() => report(edit(id, { date, start, teacherId: teacherId || null, roomId: roomId || null }), "แก้คาบนี้แล้ว") && onClose()}>บันทึก</Button>
+          <Button disabled={!dirty || blocked} onClick={() => report(edit(id, { date, start, teacherId: teacherId || null, roomId: roomId || null }), "แก้คาบนี้แล้ว") && onClose()}>บันทึก</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

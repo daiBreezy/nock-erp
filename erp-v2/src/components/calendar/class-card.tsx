@@ -51,7 +51,7 @@ export function ClassCard({ s, d }: { s: Session; d: CardData }) {
         live ? c.strong : c.soft,
         w.state === "done" && "opacity-60 saturate-50",
         w.state === "cancelled" && "opacity-50 grayscale",
-        conflicts && "outline-2 outline-offset-1 outline-red-600 outline-dashed",
+        conflicts && "outline outline-offset-1 outline-red-600 outline-dashed",
         d.dim(s) && "opacity-25",
         canDrag && "active:cursor-grabbing",
       )}
@@ -76,7 +76,6 @@ export function ClassCard({ s, d }: { s: Session; d: CardData }) {
         <div className={cn("mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs", live ? "text-white/85" : "text-muted-foreground")}>
           <span className="inline-flex items-center gap-1"><DoorOpenIcon className="size-3.5" />{L.room(s.roomId)}</span>
           <span className={cn("inline-flex items-center gap-1", s.studentIds.length > cap && "font-semibold text-danger")}><UsersIcon className="size-3.5" />{s.studentIds.length}/{cap}</span>
-          {teachers.length === 0 && <span className="font-medium text-warning">ยังไม่มีครู</span>}
           {teachers.map((t, i) => (
             <span key={t} className="inline-flex items-center gap-0.5">
               {i === 0 && <StarIcon className="size-3 fill-current" />}

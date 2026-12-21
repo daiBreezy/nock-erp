@@ -5,7 +5,7 @@ import { Page, PageHeader } from "@/components/app/page-layout"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { AlertTriangleIcon, BellIcon, ChevronRightIcon, ClipboardPenIcon, CalendarDaysIcon, CheckCheckIcon, ClipboardListIcon, FileTextIcon, MessageSquareIcon, MessageSquarePlusIcon, NotebookPenIcon, ReceiptIcon, RefreshCwIcon, SendIcon, ShieldAlertIcon, UserXIcon, WalletIcon, XIcon } from "lucide-react"
+import { AlertTriangleIcon, BellIcon, ChevronRightIcon, ClipboardPenIcon, CalendarDaysIcon, CheckCheckIcon, ClipboardListIcon, FileTextIcon, MessageSquareIcon, MessageSquarePlusIcon, NotebookPenIcon, ReceiptIcon, RefreshCwIcon, SendIcon, ShieldAlertIcon, WalletIcon, XIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -80,8 +80,6 @@ export default function NotificationsPage() {
     if (pay.length) alerts.push({ topic: "approval", key: "pay", icon: WalletIcon, tone: "text-special-ink", title: `ยอดเงินรอยืนยัน ${pay.length} ใบ`, detail: "คนบันทึกยืนยันเองไม่ได้", href: "/billing" })
   }
   if (!mineOnly) {
-    const noTeacher = s.sessions.filter((x) => x.branchId === branch.id && !x.cancelled && x.date >= today && x.date <= addDays(today, 7) && !s.staff.find((t) => t.id === x.teacherId)?.active)
-    if (noTeacher.length) alerts.push({ topic: "schedule", key: "nt", icon: UserXIcon, tone: "text-warning", title: `${noTeacher.length} คาบใน 7 วันยังไม่มีครู`, detail: noTeacher.slice(0, 3).map((x) => `${fmtDate(x.date, { weekday: true })} ${x.start}`).join(" · "), href: "/calendar" })
     // owner 2026-10-14: students who gave notice and are still open — talk to the family, then close it
     const exiting = s.students.filter((x) => x.branchId === branch.id && Att.exitPending(x, today))
     if (exiting.length) alerts.push({ topic: "renewal", key: "exit", icon: AlertTriangleIcon, tone: "text-danger", title: `นักเรียนแจ้งออก ${exiting.length} คน — รอคุย / ปิดเรื่อง`,

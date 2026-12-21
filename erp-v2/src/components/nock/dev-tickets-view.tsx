@@ -9,7 +9,7 @@ import { Pill, RoleChip, STATUS, type Tone } from "@/components/app/badges"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { useSort } from "@/components/app/data-table"
-import { EntityPanel, PanelBody, PanelFooter } from "@/components/app/form-shell"
+import {EntityPanel, PanelBody, PanelFooter, PanelHeader } from "@/components/app/form-shell"
 import { InfoTip } from "@/components/app/info-tip"
 import { ImageAttach, ImageGallery, MetaGrid } from "@/components/app/images"
 import { Field } from "@/components/app/student-form"
@@ -18,7 +18,6 @@ import { Kpi } from "@/components/app/kpi"
 import { NativeSelect } from "@/components/app/native-select"
 import { FilterBar, KpiRow, SearchBox, Segmented, ShowChip, Toolbar } from "@/components/app/page-layout"
 import { Button } from "@/components/ui/button"
-import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
 import { fmtDate, toDateStr } from "@/domain/dates"
 import { DEV_KIND_LABEL, DEV_SET_STATUSES, DEV_STATUS_LABEL, DONE_STATUSES, OPEN_STATUSES, seesAllTickets, visibleTickets, canReplyTicket } from "@/domain/rules/dev-tickets"
@@ -140,10 +139,8 @@ function CreateTicketPanel({ onSent }: { onSent: (id: ID) => void }) {
   const pageUrl = typeof window === "undefined" ? "/nock" : `${window.location.pathname}${window.location.search}`
   return (
     <>
-      <SheetHeader className="shrink-0 border-b pb-3">
-        <SheetTitle className="flex items-center gap-1.5 text-lg">ส่งเรื่องถึง Dev<InfoTip text="ทีมพัฒนาตอบกลับในเรื่องนี้ — คุณได้แจ้งเตือนทุกครั้งที่มีความคืบหน้า · เรื่องที่ส่งเห็นเฉพาะคุณกับ Developer" /></SheetTitle>
-        <SheetDescription>ส่งในนาม {nm(me.nickname)} · {me.roles.map((r) => ROLE_LABEL[r]).join(", ")} · สาขา{nm(branch?.name)}</SheetDescription>
-      </SheetHeader>
+      <PanelHeader title="ส่งเรื่องถึง Dev" info={<InfoTip text="ทีมพัฒนาตอบกลับในเรื่องนี้ — คุณได้แจ้งเตือนทุกครั้งที่มีความคืบหน้า · เรื่องที่ส่งเห็นเฉพาะคุณกับ Developer" />}
+        description={<>ส่งในนาม {nm(me.nickname)} · {me.roles.map((r) => ROLE_LABEL[r]).join(", ")} · สาขา{nm(branch?.name)}</>} />
       <PanelBody>
         <Field label="ประเภท">
           <div className="grid gap-1.5 sm:grid-cols-4">
@@ -195,14 +192,12 @@ function TicketPanel({ id }: { id: ID }) {
   return (
     <>
       {/* owner 2026-10-13: tidy — chips + title in the header, the facts as a label / value grid, then the story */}
-      <SheetHeader className="shrink-0 border-b pb-3">
-        <div className="flex flex-wrap items-center gap-1.5 pr-8">
+      <PanelHeader wrapTitle title={t.title}
+        eyebrow={<div className="flex flex-wrap items-center gap-1.5">
           <span className="font-mono text-xs text-muted-foreground">{t.number}</span>
           <KindChip kind={t.kind} />
           <Pill tone={STATUS_TONE[t.status]}>{DEV_STATUS_LABEL[t.status]}</Pill>
-        </div>
-        <SheetTitle className="text-lg leading-snug">{t.title}</SheetTitle>
-      </SheetHeader>
+        </div>} />
       <PanelBody>
         <MetaGrid rows={[
           ["แจ้งโดย", <><b>{nm(who(t.by)?.nickname)}</b>{t.roles.map((r) => <RoleChip key={r} role={r} />)}</>],

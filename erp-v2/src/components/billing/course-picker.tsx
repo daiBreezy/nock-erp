@@ -16,9 +16,10 @@ import { can } from "@/domain/rules/permissions"
 import { brandPriceUnits, branchLabel } from "@/domain/rules/settings"
 import type { Branch, Course, ID } from "@/domain/types"
 import { cn } from "@/lib/utils"
-import { HEAD } from "@/components/app/data-table"
 import { useStore } from "@/store/store"
 import { SearchBox } from "@/components/app/page-layout"
+import { FilterMenu } from "@/components/app/filter-menu"
+import { DataTable, type Column } from "@/components/app/data-grid"
 import { nm } from "@/lib/i18n"
 
 const PAGE = 24
@@ -61,6 +62,40 @@ export function CoursePicker({ branch, today, studentGrade, studentId, onInvoice
   const packs = [...new Map(branchCourses.map((c) => [packKey(c), packageLabel(c)])).entries()].map(([value, label]) => ({ value, label }))
   const toggle = (id: ID) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
 
+  // what a row is right now: already on the invoice / ticked / can't take a new student (a renewing one is fine)
+  const state = (c: Course) => {
+    const already = onInvoice.includes(c.id)
+    const on = already || picked.includes(c.id)
+    const seats = courseSeats(c, entitlements, today, studentId)
+    return { already, on, seats, blocked: already || (seats.full && !on), gradeOff: !!studentGrade && c.grades.length > 0 && !c.grades.includes(studentGrade) }
+  }
+  const columns: Column<Course>[] = [
+    { id: "pick", label: "", width: "44px", min: "44px", max: "44px", defaultLocked: true, required: true,
+      cell: (c) => { const t = state(c); return <span className={cn("grid size-5 place-items-center rounded-md border", t.on ? "border-primary bg-primary text-primary-foreground" : "bg-background")}>{t.on && <CheckIcon className="size-3" />}</span> } },
+    { id: "course", label: "คอร์ส", width: "300px", min: "280px", defaultLocked: true, required: true, cell: (c) => {
+      const t = state(c)
+      return (
+        <span className="flex items-center gap-2">
+          <span className={cn("grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold", subjectColor(c.subjects[0]).chip)}>{c.kind === "bundle" ? <LayersIcon className="size-3.5" /> : initial(c.subjects[0])}</span>
+          <span className="min-w-0">
+            <span className="flex items-center gap-1.5"><span className="truncate font-medium">{nm(c.name)}</span>
+              {asked.has(c.id) && <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-2xs font-medium", tagChip("interest", "catalog"))}><BookOpenIcon className="size-2.5" /> ผู้ปกครองสนใจ</span>}
+            </span>
+            {t.already ? <span className="block truncate text-xs text-muted-foreground">{forForm ? "เลือกไว้แล้ว" : "อยู่ในใบแล้ว"}</span>
+              : t.gradeOff ? <span className="flex items-center gap-1 text-xs text-warning"><AlertTriangleIcon className="size-3" /> อาจไม่ตรงชั้น {studentGrade}</span> : null}
+          </span>
+        </span>
+      )
+    } },
+    { id: "grades", label: "ชั้น", width: "150px", cell: (c) => <GradeChips grades={c.grades} size="xs" max={3} className="flex-nowrap" /> },
+    { id: "type", label: "ประเภท", width: "130px", cell: (c) => <span className="text-xs text-muted-foreground">{c.kind === "bundle" ? "Bundle" : "Single"} · {COURSE_FORMAT_LABEL[c.format]}</span> },
+    { id: "package", label: "Package", width: "120px", cell: (c) => <PackageBadge course={c} /> },
+    { id: "period", label: "ช่วงเปิดขาย", width: "170px", cell: (c) => <span className="text-xs text-muted-foreground">{c.from || c.to ? `${c.from ? fmtDate(c.from) : "…"} – ${c.to ? fmtDate(c.to) : "…"}` : "เปิดตลอด"}</span> },
+    { id: "classes", label: "คลาส", width: "80px", align: "right", cell: (c) => { const n = classes.filter((k) => k.courseId === c.id && k.active).length; return <span className="tabular-nums">{n || <span className="text-muted-foreground">—</span>}</span> } },
+    { id: "students", label: "นักเรียน", width: "110px", align: "right", cell: (c) => { const { seats } = state(c); return <span className="tabular-nums">{seats.max === null ? seats.enrolled : <span className={cn(seats.full && "font-medium text-danger")}>{seats.enrolled}/{seats.max}{seats.full && " · เต็ม"}</span>}</span> } },
+    { id: "price", label: "ราคา", width: "150px", align: "right", cell: (c) => <span><span className="font-semibold tabular-nums">{fmtMoney(c.price)}</span> <span className="text-xs text-muted-foreground">{priceUnitSuffix(c)}</span></span> },
+  ]
+
   return (
     <>
       <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -70,7 +105,17 @@ export function CoursePicker({ branch, today, studentGrade, studentId, onInvoice
             <DialogDescription>{forForm ? "เลือกได้หลายคอร์ส · เฉพาะคอร์สของสาขา" : "เลือกได้หลายคอร์สในใบเดียว · เฉพาะคอร์สของสาขา"}{branchLabel(branch)}</DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_1fr_1.4fr]">
+          {/* phone (owner 2026-12-17): search + ONE "ตัวกรอง" button (the same FilterMenu as every list page) instead of four stacked dropdowns */}
+          <div className="flex items-center gap-2 sm:hidden">
+            <div className="min-w-0 flex-1"><SearchBox value={f.q} onChange={(v) => { setF({ ...f, q: v }); setLimit(PAGE) }} placeholder="ค้นหาชื่อคอร์ส / วิชา / ชั้น" block /></div>
+            <FilterMenu fields={[
+              { id: "grade", label: "ชั้น", value: grade, onChange: (v) => { setGrade(v); setLimit(PAGE) }, placeholder: "ทุกชั้น", options: branch.grades.map((g) => ({ value: g, label: g })) },
+              { id: "subject", label: "วิชา", value: f.subject, onChange: (v) => { setF({ ...f, subject: v }); setLimit(PAGE) }, placeholder: "ทุกวิชา", options: branch.subjects.map((x) => ({ value: x, label: x })) },
+              { id: "format", label: "ประเภท", value: f.format, onChange: (v) => { setF({ ...f, format: v as CourseFilter["format"] }); setLimit(PAGE) }, placeholder: "เดี่ยว + กลุ่ม", options: [{ value: "group", label: "กลุ่ม" }, { value: "single", label: "เดี่ยว" }] },
+              { id: "pack", label: "แพ็กเกจ", value: f.pack, onChange: (v) => { setF({ ...f, pack: v }); setLimit(PAGE) }, placeholder: "ทุกแพ็กเกจ", options: packs },
+            ]} />
+          </div>
+          <div className="grid gap-2 max-sm:hidden sm:grid-cols-[1fr_1fr_1fr_1fr_1.4fr]">
             <NativeSelect value={grade} onChange={(e) => { setGrade(e.target.value); setLimit(PAGE) }} placeholder="ทุกชั้น" options={branch.grades.map((g) => ({ value: g, label: g }))} />
             <NativeSelect value={f.subject} onChange={(e) => { setF({ ...f, subject: e.target.value }); setLimit(PAGE) }} placeholder="ทุกวิชา" options={branch.subjects.map((s) => ({ value: s, label: s }))} />
             <NativeSelect value={f.format} onChange={(e) => { setF({ ...f, format: e.target.value as CourseFilter["format"] }); setLimit(PAGE) }} placeholder="เดี่ยว + กลุ่ม" options={[{ value: "group", label: "กลุ่ม" }, { value: "single", label: "เดี่ยว" }]} />
@@ -78,68 +123,16 @@ export function CoursePicker({ branch, today, studentGrade, studentId, onInvoice
             <SearchBox value={f.q} onChange={(v) => { setF({ ...f, q: v }); setLimit(PAGE) }} placeholder="ค้นหาชื่อคอร์ส / วิชา / ชั้น" block />
           </div>
 
-          {/* owner 2026-10-13: a table, not cards — scan many courses at once */}
-          <div className="-mx-1 min-h-0 flex-1 overflow-auto rounded-2xl border">
-            <table className="w-full min-w-205 text-sm">
-              <thead className={cn(HEAD, "sticky top-0 z-10 bg-muted")}>
-                <tr className="[&>th]:px-3 [&>th]:py-2 [&>th]:text-left [&>th]:font-medium">
-                  <th className="w-10" />
-                  <th>คอร์ส</th>
-                  <th>ชั้น</th>
-                  <th>ประเภท</th>
-                  <th>Package</th>
-                  <th>ช่วงเปิดขาย</th>
-                  <th className="text-right!">คลาส</th>
-                  <th className="text-right!">นักเรียน</th>
-                  <th className="text-right!">ราคา</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.length === 0 && <tr><td colSpan={9} className="py-12 text-center text-muted-foreground">ไม่พบคอร์สตามตัวกรอง</td></tr>}
-                {list.slice(0, limit).map((c) => {
-                  const already = onInvoice.includes(c.id)
-                  const on = already || picked.includes(c.id)
-                  const nClasses = classes.filter((k) => k.courseId === c.id && k.active).length
-                  const gradeOff = studentGrade && c.grades.length > 0 && !c.grades.includes(studentGrade)
-                  const seats = courseSeats(c, entitlements, today, studentId)
-                  // owner 2026-10-13: a course at its Max Student can't take a new student (a renewing one is fine)
-                  const blocked = already || (seats.full && !on)
-                  return (
-                    <tr key={c.id} onClick={() => !blocked && toggle(c.id)} aria-selected={on}
-                      className={cn("border-b last:border-0 [&>td]:px-3 [&>td]:py-2", blocked ? "opacity-55" : "cursor-pointer hover:bg-muted/40", on && !already && "bg-primary/5")}>
-                      <td><span className={cn("grid size-5 place-items-center rounded-md border", on ? "border-primary bg-primary text-primary-foreground" : "bg-background")}>{on && <CheckIcon className="size-3" />}</span></td>
-                      <td>
-                        <span className="flex items-center gap-2">
-                          <span className={cn("grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold", subjectColor(c.subjects[0]).chip)}>{c.kind === "bundle" ? <LayersIcon className="size-3.5" /> : initial(c.subjects[0])}</span>
-                          <span className="min-w-0">
-                            <span className="flex items-center gap-1.5"><span className="truncate font-medium">{nm(c.name)}</span>
-                              {asked.has(c.id) && <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-2xs font-medium", tagChip("interest", "catalog"))}><BookOpenIcon className="size-2.5" /> ผู้ปกครองสนใจ</span>}
-                            </span>
-                            {already ? <span className="block text-xs text-muted-foreground">{forForm ? "เลือกไว้แล้ว" : "อยู่ในใบแล้ว"}</span>
-                              : gradeOff ? <span className="flex items-center gap-1 text-xs text-warning"><AlertTriangleIcon className="size-3" /> อาจไม่ตรงชั้น {studentGrade}</span> : null}
-                          </span>
-                        </span>
-                      </td>
-                      <td className="min-w-28"><GradeChips grades={c.grades} size="xs" max={3} className="flex-nowrap" /></td>
-                      <td className="whitespace-nowrap text-xs text-muted-foreground">{c.kind === "bundle" ? "Bundle" : "Single"} · {COURSE_FORMAT_LABEL[c.format]}</td>
-                      <td><PackageBadge course={c} /></td>
-                      <td className="whitespace-nowrap text-xs text-muted-foreground">{c.from || c.to ? `${c.from ? fmtDate(c.from) : "…"} – ${c.to ? fmtDate(c.to) : "…"}` : "เปิดตลอด"}</td>
-                      <td className="text-right tabular-nums">{nClasses || <span className="text-muted-foreground">—</span>}</td>
-                      <td className="text-right whitespace-nowrap tabular-nums">
-                        {seats.max === null ? seats.enrolled : <span className={cn(seats.full && "font-medium text-danger")}>{seats.enrolled}/{seats.max}{seats.full && " · เต็ม"}</span>}
-                      </td>
-                      <td className="text-right whitespace-nowrap"><span className="font-semibold tabular-nums">{fmtMoney(c.price)}</span> <span className="text-xs text-muted-foreground">{priceUnitSuffix(c)}</span></td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-            {list.length > limit && (
-              <div className="border-t py-2 text-center">
-                <Button variant="ghost" size="sm" onClick={() => setLimit((l) => l + PAGE)}>แสดงเพิ่ม ({list.length - limit})</Button>
-              </div>
-            )}
-          </div>
+          {/* owner 2026-10-13: a table, not cards — scan many courses at once. owner 2026-12-17: THE shared DataTable (frameless + edge-to-edge on a phone, pinned first columns) */}
+          <DataTable id="course-picker" columns={columns} rows={list.slice(0, limit)} rowKey={(c) => c.id} minWidth={900} maxHeight="52vh"
+            onRowClick={(c) => { if (!state(c).blocked) toggle(c.id) }}
+            rowClassName={(c) => { const t = state(c); return cn(t.blocked ? "cursor-default opacity-55" : "cursor-pointer", t.on && !t.already && "bg-primary/5") }}
+            empty="ไม่พบคอร์สตามตัวกรอง" />
+          {list.length > limit && (
+            <div className="py-1 text-center">
+              <Button variant="ghost" size="sm" onClick={() => setLimit((l) => l + PAGE)}>แสดงเพิ่ม ({list.length - limit})</Button>
+            </div>
+          )}
 
           <DialogFooter className="items-center">
             {/* F8 (owner 2026-10-09): a gentle heads-up only — the admin may still pick it */}

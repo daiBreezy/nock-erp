@@ -2,7 +2,7 @@
 
 import { tx, nm } from "@/lib/i18n"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
-import { EntityPanel, PanelForm } from "@/components/app/form-shell"
+import {EntityPanel, PanelForm, PanelHeader } from "@/components/app/form-shell"
 import { CoursePicker } from "@/components/billing/course-picker"
 import { LeadDialog } from "./lead-dialog"
 import { ContactJump } from "@/components/app/contact-jump"
@@ -37,7 +37,7 @@ import { SubmissionReviewCard } from "@/components/inbox/submission-review-card"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { CHANNEL_LABEL, followUpState, REACHED, RESULT_LABEL } from "@/domain/rules/loss"
-import { SheetClose, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { SheetHeader } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
 import { weekdayShort, fmtDate, fmtDateTime, toDateStr } from "@/domain/dates"
 import { InvoiceRows, INV_STATUS } from "@/components/billing/invoice-rows"
@@ -68,7 +68,7 @@ export function LeadSheet({ leadId: target, onClose }: { leadId: ID | "new" | nu
   const lead = useStore((s) => (id ? s.leads.find((x) => x.id === id) : undefined))
   return (
     // owner 2026-12-15: on a phone / tablet-portrait every panel is a bottom sheet (EntityPanel decides), not a full-screen right panel
-    <EntityPanel open={target !== null} onClose={onClose} hideClose={!editing && !!id} className="data-[side=right]:sm:max-w-lg">
+    <EntityPanel open={target !== null} onClose={onClose} className="data-[side=right]:sm:max-w-lg">
       <>
         {editing ? (
           <PanelForm>
@@ -235,22 +235,21 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
     : { label: "แก้ไข", icon: PencilIcon, onClick: onEdit }) : false
   return (
     <>
-      <SheetHeader className="gap-3 border-b p-4 pb-0">
-        {/* owner 2026-11-20: same header as the Inbox chat — avatar · name · ONE quiet grey line (type · channel · age); the two dropdowns sit under it, side by side */}
-        <div className="flex items-center gap-3">
-          <span className={cn("grid size-12 shrink-0 place-items-center rounded-full text-lg font-semibold", avatarTone(lead.id))}>{initial(lead.name)}</span>
-          <div className="min-w-0 flex-1">
-            <SheetTitle className="truncate text-lg">{nm(lead.name)} {lead.childGrade && <span className={cn("ml-1 rounded px-1.5 py-0.5 align-middle text-xs", gradeTone(lead.childGrade))}>{lead.childGrade}</span>}</SheetTitle>
-            <SheetDescription className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs">
-              <span className="inline-flex items-center gap-1"><TargetIcon className="size-3" /> Lead</span>
-              <span aria-hidden>·</span>
-              <span>{LEAD_SOURCE_LABEL[lead.source]} · {daysAgoLabel(lead.createdAt, now)}</span>
-              {lead.direct && <Pill tone="green">สมัครตรง</Pill>}
-            </SheetDescription>
-          </div>
-          {/* owner 2026-12-15: ✕ is part of this row (same line as the calendar button), not floating above it */}
-          <SheetClose render={<Button variant="ghost" size="icon-sm" className="shrink-0 bg-secondary" aria-label="ปิด" />}><XIcon /></SheetClose>
-        </div>
+      {/* owner 2026-11-20: same header as the Inbox chat — avatar · name · ONE quiet grey line (type · channel · age); the two dropdowns sit under it, side by side */}
+      <PanelHeader
+        leading={<span className={cn("grid size-12 shrink-0 place-items-center rounded-full text-lg font-semibold", avatarTone(lead.id))}>{initial(lead.name)}</span>}
+        title={<>{nm(lead.name)} {lead.childGrade && <span className={cn("ml-1 rounded px-1.5 py-0.5 align-middle text-xs", gradeTone(lead.childGrade))}>{lead.childGrade}</span>}</>}
+        descriptionClassName="flex flex-wrap items-center gap-x-1.5 text-xs"
+        description={<>
+          <span className="inline-flex items-center gap-1"><TargetIcon className="size-3" /> Lead</span>
+          <span aria-hidden>·</span>
+          <span>{LEAD_SOURCE_LABEL[lead.source]} · {daysAgoLabel(lead.createdAt, now)}</span>
+          {lead.direct && <Pill tone="green">สมัครตรง</Pill>}
+        </>}
+        tabs={<Tabs className="shadow-none px-1" value={tab} onChange={setTab} options={[
+          { value: "progress", label: "ภาพรวม" },
+          { value: "info", label: "ข้อมูลครอบครัว" },
+        ]} />}>
         <div className="flex items-center gap-2">
           {stageEditable ? (
             // 4 choices = the 4 board columns (owner 2026-10-05); the steps inside them move automatically
@@ -285,11 +284,7 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
             <Button size="xs" variant="outline" onClick={() => setArchiving(true)}><ArchiveIcon /> ปิด Lead?</Button>
           </div>
         )}
-        <Tabs className="-mx-4 border-b-0 px-1" value={tab} onChange={setTab} options={[
-          { value: "progress", label: "ภาพรวม" },
-          { value: "info", label: "ข้อมูลครอบครัว" },
-        ]} />
-      </SheetHeader>
+      </PanelHeader>
 
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 text-sm">
         {tab === "info" && <>
@@ -512,7 +507,7 @@ function InvoiceMenu({ closing, kids, onKid, onSet, trigger }: { closing: Closin
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={trigger} />
-      <DropdownMenuContent align="end" side="top" className="w-max min-w-64">
+      <DropdownMenuContent title="ออกใบแจ้งหนี้" align="end" side="top" className="w-max min-w-64">
         {group(false)}
         <DropdownMenuSeparator />
         {group(true)}

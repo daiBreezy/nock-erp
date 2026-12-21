@@ -8,7 +8,8 @@ import { EllipsisIcon, EllipsisVerticalIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { Sheet } from "@/components/ui/sheet"
+import { BottomSheetFooter, BottomSheetHeader, ResponsiveSheetContent } from "@/components/ui/bottom-sheet"
 import { useSidePanel } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 import { InfoTip } from "./info-tip"
@@ -31,11 +32,7 @@ export function FormShell({ title, description, onClose, footer, children, class
   if (useContext(InPanel)) {
     return (
       <>
-        <SheetHeader className="shrink-0 border-b pb-3">
-          {/* owner 2026-10-13: the explanation sits behind an ⓘ next to the title, not as a grey line */}
-          <SheetTitle className="flex items-center gap-1.5 pr-8 text-lg">{title}{description && <InfoTip text={description} />}</SheetTitle>
-          {description && <SheetDescription className="sr-only">{description}</SheetDescription>}
-        </SheetHeader>
+        <BottomSheetHeader title={title} info={description && <InfoTip text={description} />} />
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">{children}</div>
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-popover px-4 py-3">{footer}</div>
       </>
@@ -57,9 +54,8 @@ export function FormShell({ title, description, onClose, footer, children, class
 
 /** The side panel itself — Header · Body · Bottom, only the body scrolls (owner 2026-10-09).
  *  resizeKey (owner 2026-11-24): drag the left edge to widen / narrow the panel (double-click = back to normal); the width is remembered per browser. */
-export function EntityPanel({ open, onClose, children, wide, className, resizeKey, fixedWidth, hideClose }: { open: boolean;
-  /** owner 2026-12-15: the panel draws its own ✕ inside its header row (SheetClose) — the floating one is not shown */
-  hideClose?: boolean; onClose: () => void; children: React.ReactNode; wide?: boolean; className?: string; resizeKey?: string
+export function EntityPanel({ open, onClose, children, wide, className, resizeKey, fixedWidth }: { open: boolean;
+  onClose: () => void; children: React.ReactNode; wide?: boolean; className?: string; resizeKey?: string
   /** owner 2026-12-01: the panel folds to exactly this width (px) while set — e.g. the invoice editor with its paper preview hidden; null = the normal / dragged width */
   fixedWidth?: number | null }) {
   // phones + tablet-portrait: a bottom sheet; only a wide landscape screen gets the right-hand panel (owner 2026-11-02)
@@ -80,21 +76,22 @@ export function EntityPanel({ open, onClose, children, wide, className, resizeKe
   }
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side={sidePanel ? "right" : "bottom"} showCloseButton={!hideClose}
-        style={sidePanel ? (fixedWidth ? { width: fixedWidth, maxWidth: "calc(100vw - 2rem)" } : resizeKey && width ? { width: clamp(width), maxWidth: "calc(100vw - 2rem)" } : undefined) : { height: "92dvh" }}
-        className={cn("flex w-full flex-col gap-0 overflow-hidden p-0",
-          sidePanel ? cn("h-full", wide ? "data-[side=right]:sm:max-w-2xl" : "data-[side=right]:sm:max-w-xl", className) : "rounded-t-2xl")}>
-        {!sidePanel && <div className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-muted" />}
+      <ResponsiveSheetContent sidePanel={sidePanel} bottomHeight="92dvh"
+        rightStyle={fixedWidth ? { width: fixedWidth, maxWidth: "calc(100vw - 2rem)" } : resizeKey && width ? { width: clamp(width), maxWidth: "calc(100vw - 2rem)" } : undefined}
+        rightClassName={cn("h-full", wide ? "data-[side=right]:sm:max-w-2xl" : "data-[side=right]:sm:max-w-xl", className)}>
         {sidePanel && resizeKey && (
           <div role="separator" aria-orientation="vertical" aria-label="ลากเพื่อปรับความกว้างแผง (ดับเบิลคลิก = ขนาดเดิม)" title="ลากเพื่อปรับความกว้าง · ดับเบิลคลิก = ขนาดเดิม"
             onPointerDown={drag} onDoubleClick={() => { setWidth(null); save(null) }}
             className="absolute inset-y-0 left-0 z-20 hidden w-2 cursor-col-resize touch-none transition-colors hover:bg-primary/30 active:bg-primary/40 sm:block" />
         )}
         {children}
-      </SheetContent>
+      </ResponsiveSheetContent>
     </Sheet>
   )
 }
+
+/** THE panel header = the shared bottom-sheet header (ui/bottom-sheet.tsx) — edit it there */
+export { BottomSheetHeader as PanelHeader } from "@/components/ui/bottom-sheet"
 
 /** body of a view-mode panel */
 export function PanelBody({ children }: { children: React.ReactNode }) {
@@ -103,7 +100,7 @@ export function PanelBody({ children }: { children: React.ReactNode }) {
 
 /** bottom bar of a view-mode panel — destructive left, primary right */
 export function PanelFooter({ children }: { children: React.ReactNode }) {
-  return <div className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-popover px-4 py-3">{children}</div>
+  return <BottomSheetFooter>{children}</BottomSheetFooter>
 }
 
 export interface MoreItem { label: ReactNode; icon?: ComponentType; onClick: () => void; destructive?: boolean; disabled?: boolean; title?: string
@@ -122,7 +119,7 @@ export function PanelMore({ items, className, side = "top", align = "start" }: {
     <DropdownMenu>
       {/* owner 2026-12-15: on a phone ⋯ is a plain vertical ⋮ — no outline */}
       <DropdownMenuTrigger render={<Button size="icon" variant="outline" className={cn("rounded-full max-sm:border-transparent max-sm:bg-transparent max-sm:hover:bg-muted max-sm:dark:bg-transparent", className)} aria-label="เพิ่มเติม" />}><EllipsisIcon className="max-sm:hidden" /><EllipsisVerticalIcon className="sm:hidden" /></DropdownMenuTrigger>
-      <DropdownMenuContent align={align} side={side} className="w-max min-w-52 max-w-sm">
+      <DropdownMenuContent title="เพิ่มเติม" align={align} side={side} className="w-max min-w-52 max-w-sm">
         {list.map((it, i) => {
           const Icon = it.icon
           if (it.sub) return (

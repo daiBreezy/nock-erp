@@ -103,7 +103,7 @@ export function NewInvoiceWorkspace({ defaultStudentId, renewEntitlementId, defa
   }
 
   const top = (
-    <div className="space-y-2.5">
+    <div className="space-y-2.5 empty:hidden">
       {!many && brothers.length > 0 && !dismissed && (
         <div className="space-y-1.5 rounded-xl border border-info/40 bg-info-soft/40 p-3 text-sm">
           <p className="font-medium">{tx("ครอบครัวนี้มีลูกอีก {0} คน — สร้างใบแจ้งหนี้พร้อมกันไหม?", [brothers.length])}</p>

@@ -64,11 +64,11 @@ export default function VisualizePage() {
 
   const inScope = useMemo(() => sessions.filter((s) => s.date === date && !s.cancelled && scope.ids.includes(s.branchId) && !removedWithClass(s, classes)), [sessions, classes, date, scope.ids])
   const day = useMemo(() => inScope
-    .filter((s) => (teacher === "all" || (teacher === "none" ? !staff.some((t) => t.id === s.teacherId) : s.teacherId === teacher || s.coTeacherIds.includes(teacher)))
+    .filter((s) => (teacher === "all" || s.teacherId === teacher || s.coTeacherIds.includes(teacher))
       && (subject === "all" || s.subject === subject)
       && (kindFilter === "all" || classTypeOf(s, classes.find((k) => k.id === s.classId)) === kindFilter)
       && (!workFilter || workState(s, now, attendance, summaries).state === workFilter))
-    .sort((a, b) => (a.start + a.id).localeCompare(b.start + b.id)), [inScope, teacher, subject, kindFilter, workFilter, staff, classes, now, attendance, summaries])
+    .sort((a, b) => (a.start + a.id).localeCompare(b.start + b.id)), [inScope, teacher, subject, kindFilter, workFilter, classes, now, attendance, summaries])
   // one branch in view: its opening hours, holiday and special period show on the board like the Calendar's
   const oneBranch = scope.ids.length === 1 ? branches.find((b) => b.id === scope.ids[0]) : undefined
   const holiday = oneBranch ? isHoliday(date, oneBranch.id, holidays) : undefined
@@ -81,7 +81,6 @@ export default function VisualizePage() {
   }).filter((c) => c.sessionIds.every((id) => { const x = inScope.find((y) => y.id === id); return !!x && sessionState(x, now) === "upcoming" })), [scope.ids, branches, inScope, staff, now])
   const conflictIds = useMemo(() => new Set(conflicts.flatMap((c) => c.sessionIds)), [conflicts])
   const teacherOptions = [
-    { value: "none", label: "ยังไม่มีครู" },
     ...staff.filter((t) => t.roles.includes("teacher") && t.branchIds.some((b) => scope.ids.includes(b))).map((t) => ({ value: t.id, label: t.active ? nm(staffAt(t, scope.ids[0]).nickname) : `${nm(t.nickname)} (ออกแล้ว)` })),
   ]
   const workCounts: Partial<Record<WorkState, number>> = {}

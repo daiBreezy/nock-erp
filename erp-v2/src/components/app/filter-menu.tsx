@@ -56,15 +56,17 @@ function SearchSelect({ f }: { f: FilterField }) {
 
 export interface FilterCheck { key: string; label: string; on: boolean; count?: number; onChange: (v: boolean) => void }
 
-export function FilterMenu({ fields, checks, extra }: {
+export function FilterMenu({ fields, checks, extra, lead }: {
   fields: FilterField[]
   /** "show also …" tick boxes (e.g. closed / archived leads) — listed under the selects, under a "แสดง" heading */
   checks?: FilterCheck[]
   /** toggles that belong with the filters (e.g. a ShowChip) */
   extra?: React.ReactNode
+  /** view options (not filters) — on top of the menu, split from the filters by a divider */
+  lead?: React.ReactNode
 }) {
   const list = fields.filter((f) => !f.hidden)
-  if (!list.length && !extra && !checks?.length) return null
+  if (!list.length && !extra && !lead && !checks?.length) return null
   const active = list.filter((f) => f.value !== "")
   const checked = (checks ?? []).filter((c) => c.on)
   const activeCount = active.length + checked.length
@@ -80,6 +82,7 @@ export function FilterMenu({ fields, checks, extra }: {
           {activeCount > 0 && <span className="max-sm:absolute max-sm:-top-1 max-sm:-right-1 rounded-full bg-primary px-1.5 text-xs leading-5 font-semibold text-primary-foreground tabular-nums">{activeCount}</span>}
         </T>
       )}>
+        {lead && <div className="grid gap-3 border-b pb-3">{lead}</div>}
         {list.map((f) => (
           <label key={f.id} className="grid gap-1">
             <span className="text-xs text-muted-foreground max-sm:text-sm">{f.label}</span>

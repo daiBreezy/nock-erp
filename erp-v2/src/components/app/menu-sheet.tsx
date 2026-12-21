@@ -2,10 +2,11 @@
 
 import type { ComponentType, ReactElement, ReactNode } from "react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CheckIcon, XIcon } from "lucide-react"
+import { CheckIcon } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
-import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { SheetClose, SheetTrigger } from "@/components/ui/sheet"
+import { BottomSheet, BottomSheetBody, BottomSheetContent, BottomSheetFooter, BottomSheetHeader } from "@/components/ui/bottom-sheet"
 import { useIsPhone } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 
@@ -37,21 +38,14 @@ export function MenuSheet({ trigger, title, hint, footer, align = "end", side, o
   const phone = useIsPhone()
   if (phone) {
     return (
-      <Sheet open={open} onOpenChange={onOpenChange}>
+      <BottomSheet open={open} onOpenChange={onOpenChange}>
         {trigger(SheetTrigger as TriggerComp)}
-        <SheetContent side="bottom" showCloseButton={false} className="max-h-[85svh] rounded-t-3xl">
-          {/* header = one 64px+ row: 16px sides, title and the 40px close button share the centre line (12px above/below the button) */}
-          <SheetHeader className="min-h-16 shrink-0 flex-row items-center justify-between gap-3 px-4 py-3">
-            <div className="min-w-0">
-              <SheetTitle className="truncate">{title}</SheetTitle>
-              {hint && <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>}
-            </div>
-            <SheetClose render={<Button variant="ghost" size="icon" className="size-10 shrink-0" aria-label="ปิด" />}><XIcon className="size-5" /></SheetClose>
-          </SheetHeader>
-          <div className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto px-4", footer ? "pb-2" : "pb-6", bodyClassName)}>{children}</div>
-          {footer && <div className="shrink-0 border-t bg-background p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>}
-        </SheetContent>
-      </Sheet>
+        <BottomSheetContent className="max-h-[85svh]">
+          <BottomSheetHeader title={title} description={hint} bordered={false} />
+          <BottomSheetBody hasFooter={!!footer} className={bodyClassName}>{children}</BottomSheetBody>
+          {footer && <BottomSheetFooter>{footer}</BottomSheetFooter>}
+        </BottomSheetContent>
+      </BottomSheet>
     )
   }
   return (
@@ -94,10 +88,10 @@ export function SheetRadioRow({ label, on, onSelect }: { label: ReactNode; on: b
 }
 
 /** an action row (create / export …) — tapping it closes the sheet and runs the action */
-export function SheetAction({ icon: Icon, onClick, children }: { icon?: ComponentType<{ className?: string }>; onClick: () => void; children: ReactNode }) {
+export function SheetAction({ icon: Icon, onClick, destructive, disabled, title, children }: { icon?: ComponentType<{ className?: string }>; onClick: () => void; destructive?: boolean; disabled?: boolean; title?: string; children: ReactNode }) {
   return (
-    <SheetClose render={<Button variant="ghost" type="button" onClick={onClick} className={cn(ROW, "h-12 justify-start rounded-none px-3.5 text-base font-normal hover:bg-transparent")} />}>
-      {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" />}
+    <SheetClose render={<Button variant="ghost" type="button" disabled={disabled} title={title} onClick={onClick} className={cn(ROW, "h-12 justify-start rounded-none px-3.5 text-base font-normal hover:bg-transparent", destructive && "text-destructive hover:text-destructive")} />}>
+      {Icon && <Icon className={cn("size-4 shrink-0", destructive ? "text-destructive" : "text-muted-foreground")} />}
       <span className="min-w-0 truncate">{children}</span>
     </SheetClose>
   )

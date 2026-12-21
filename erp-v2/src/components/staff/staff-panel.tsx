@@ -7,7 +7,7 @@ import { PhotoCell, PhotoField } from "@/components/app/photo-cell"
 import { LogPanel } from "@/components/logs/log-view"
 import { useMemo, useState } from "react"
 import { ArrowLeftRightIcon, PencilIcon, PlusIcon, TrashIcon, UserXIcon } from "lucide-react"
-import { EntityPanel, PanelMore } from "@/components/app/form-shell"
+import {EntityPanel, PanelMore, PanelHeader } from "@/components/app/form-shell"
 import { RangeStepper } from "@/components/app/page-layout"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { WorkChip } from "@/components/app/work-state"
@@ -18,7 +18,6 @@ import { Field } from "@/components/app/student-form"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
 import { addDays, dayShort, endTime, fmtDate, fmtDateTime, toDateStr } from "@/domain/dates"
 import * as Att from "@/domain/rules/attendance"
@@ -88,20 +87,15 @@ function StaffView({ s, onEdit }: { s: Staff; onEdit: () => void }) {
   const roles = rolesAt(s, branch.id)
   return (
     <>
-      <SheetHeader className="shrink-0 border-b pb-3">
-        <div className="flex items-center gap-3">
-          <PhotoCell person={s} size="size-11" disabled={!manage || !s.active} onSave={(photo, msg) => report(saveStaff({ ...s, photo }), msg)} />
-          <div className="min-w-0">
-            <SheetTitle className="text-lg">{nm(s.nickname)}{!s.active && <span className="ml-2 text-sm font-normal text-muted-foreground">(ปิดบัญชีแล้ว)</span>}</SheetTitle>
-            <SheetDescription className="truncate">{nm(s.name)}{s.nameEn ? ` · ${s.nameEn}` : ""}</SheetDescription>
-          </div>
-        </div>
+      <PanelHeader leading={<PhotoCell person={s} size="size-11" disabled={!manage || !s.active} onSave={(photo, msg) => report(saveStaff({ ...s, photo }), msg)} />}
+        title={<>{nm(s.nickname)}{!s.active && <span className="ml-2 text-sm font-normal text-muted-foreground">(ปิดบัญชีแล้ว)</span>}</>}
+        description={<span className="block truncate">{nm(s.name)}{s.nameEn ? ` · ${s.nameEn}` : ""}</span>}>
         <div className="flex flex-wrap items-center gap-1">
           {roles.map((r) => <Pill key={r} tone={r === "teacher" ? "blue" : "special"}>{ROLE_LABEL[r]}</Pill>)}
           {s.partTime && <Pill tone="amber">Part-time</Pill>}
           {!s.canLogin && <Pill>ไม่ล็อกอิน</Pill>}
         </div>
-      </SheetHeader>
+      </PanelHeader>
       <Tabs className="shrink-0 px-3" value={tab} onChange={setTab} options={TABS.map((t) => ({ value: t.key, label: t.label }))} />
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pt-4 pb-6">
         {(tab === "info" || tab === "sessions" || tab === "summaries") && <WeekNav week={week} today={today} onChange={setWeek} />}
@@ -414,10 +408,7 @@ function StaffEdit({ staff: initial, onCancel, onSaved }: { staff?: Staff; onCan
 
   return (
     <>
-      <SheetHeader className="shrink-0 border-b pb-3">
-        <SheetTitle className="text-lg">{initial ? `แก้ไข ${nm(initial.nickname)}` : "เพิ่มบุคลากร"}</SheetTitle>
-        <SheetDescription>บทบาท วิชา และวันทำงาน แยกตามสาขา</SheetDescription>
-      </SheetHeader>
+      <PanelHeader title={initial ? `แก้ไข ${nm(initial.nickname)}` : "เพิ่มบุคลากร"} description="บทบาท วิชา และวันทำงาน แยกตามสาขา" />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pt-4 pb-4">
         <PhotoField person={{ id: f.id, nickname: f.nickname || "?", roles: f.roles } as Parameters<typeof PhotoField>[0]["person"]} value={f.photo} onChange={(photo) => setF({ ...f, photo })} />
         <div className="grid gap-3 sm:grid-cols-2">
