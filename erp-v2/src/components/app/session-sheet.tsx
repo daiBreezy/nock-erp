@@ -472,7 +472,7 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
           {movedFrom && <span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-muted text-muted-foreground ring-2 ring-background" title="ย้ายมาจากคาบอื่น"><CalendarClockIcon className="size-3" /></span>}
         </span>
         <div className="min-w-0 flex-1">
-          <span className="flex min-w-0 items-center gap-1.5">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
             <Button variant="link" size="inline" type="button" onClick={() => onOpenStudent(sid)} className="truncate text-left text-base font-semibold text-foreground hover:text-foreground hover:underline">{nm(stu?.nickname)}</Button>
             {/* grade sits next to the name so the right side carries only the ⋮ (owner 2026-11-02) */}
             {stu?.grade && <span className={cn("shrink-0 rounded-full bg-muted px-1.5 py-px text-2xs font-semibold text-muted-foreground")}>{stu.grade}</span>}
@@ -529,7 +529,7 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
               )}
               {canManage && !isTest && (
                 <DropdownMenuItem onClick={() => setOpen("seat")}>
-                  <ClockFadingIcon /><span className="flex flex-col"><span>เวลาเรียนของ{nm(stu?.nickname)}</span><span className="text-xs text-muted-foreground">เรียนแค่บางชั่วโมง (คาบนี้ / ทุกคาบ)</span></span>
+                  <ClockFadingIcon /><span className="flex flex-col"><span>เวลาเรียน</span><span className="text-xs text-muted-foreground">{Seats.seatLabel(seat, s.minutes)}</span></span>
                 </DropdownMenuItem>
               )}
               {((!isTest && canMarkHere) || canMove || (canManage && !isTest)) && <DropdownMenuSeparator />}
@@ -674,7 +674,7 @@ export function StudentSessionMenu({ s, studentId }: { s: Session; studentId: ID
             <CalendarClockIcon /><span className="flex flex-col"><span>ย้ายคาบ (Re-schedule)</span><span className="text-xs text-muted-foreground">ครั้งเดียว (สัปดาห์นี้ / หน้า) หรือถาวร</span></span>
           </DropdownMenuItem>
           <DropdownMenuItem disabled={!canLeave || s.cancelled} onClick={() => setOpen("leave")}><LogOutIcon /> ลา</DropdownMenuItem>
-          {canManage && <DropdownMenuItem disabled={locked || s.cancelled} onClick={() => setOpen("seat")}><ClockFadingIcon /> เวลาเรียน (บางชั่วโมง)</DropdownMenuItem>}
+          {canManage && <DropdownMenuItem disabled={locked || s.cancelled} onClick={() => setOpen("seat")}><ClockFadingIcon /> เวลาเรียน</DropdownMenuItem>}
           {/* owner 2026-11-20: the bus lives here — ask for an extra ride or change this day's, in a popup (it left the Billing tab) */}
           {hasBus && can(me, "billing.manage") && <DropdownMenuItem disabled={s.cancelled} onClick={() => setOpen("bus")}><BusIcon /><span className="flex flex-col"><span>รถรับส่ง</span><span className="text-xs text-muted-foreground">ขอรถเพิ่ม / จัดการรถของวันนี้</span></span></DropdownMenuItem>}
           <DropdownMenuItem onClick={() => setOpen("session")}><CalendarDaysIcon /> เปิดคาบนี้</DropdownMenuItem>

@@ -24,7 +24,8 @@ import { WORK_ICON, WORK_ICON_TONE, WORK_ORDER } from "@/components/app/work-sta
 import { KIND_ICON, kindOf, RoomMeta, StudentsMeta } from "@/components/calendar/session-meta"
 import { subjectAbbr } from "@/domain/rules/settings"
 import { calendarNotesFor, NOTE_KIND_LABEL } from "@/domain/rules/calendar-notes"
-import { NoteEditor } from "@/components/calendar/calendar-notes-ui"
+import { useIsPhone } from "@/hooks/use-mobile"
+import { NoteEditor, NotesSheet } from "@/components/calendar/calendar-notes-ui"
 import { LeaveReasonPicker } from "@/components/app/leave-reason"
 import type { Attendance, CalendarNoteKind, DateStr, Klass, Session, TimeStr } from "@/domain/types"
 import { report } from "@/lib/feedback"
@@ -160,7 +161,7 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
         const closed = !branch.hours[weekdayOf(date)]
         const holiday = isHoliday(date, branch.id, holidays)
         return (
-          <HScrollSection key={date} id={`day-${date}`} className="scroll-mt-32 rounded-3xl border bg-card max-sm:-mx-4 max-sm:rounded-none max-sm:border-0">
+          <HScrollSection key={date} id={`day-${date}`} className="scroll-mt-32 rounded-3xl border bg-card max-sm:-mx-4 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-pl-12 max-sm:rounded-none max-sm:border-0">
             {(sc) => (
             <div className="min-w-fit">
               <div data-pan className={cn("relative z-[12] flex items-center gap-2 rounded-t-3xl max-sm:rounded-none px-4 py-2 text-sm font-semibold", dayTone(date, today))} style={{ transform: "translateY(var(--stick, 0px))" }}>
@@ -180,7 +181,7 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
               ) : (
                 <div className="grid bg-muted/40 text-sm" style={{ gridTemplateColumns: cols, gridTemplateRows: "4.25rem" }}>
                   {/* teacher headers: avatar · name · subjects · classes that day */}
-                  <div data-pan className="sticky left-0 z-[12] self-start border-b bg-card transition-[height] duration-200 h-17 group-data-[stuck=true]/sec:h-12" style={{ transform: "translateY(var(--stick, 0px))" }} />
+                  <div data-pan className="sticky left-0 z-[13] self-start border-b bg-card transition-[height,box-shadow] group-data-[scrolled=true]/sec:shadow-[1px_0_0_0_var(--border)] duration-200 h-17 group-data-[stuck=true]/sec:h-12" style={{ transform: "translateY(var(--stick, 0px))" }} />
 
                   {teacherIds.map((tid) => {
                     const t = staff.find((x) => x.id === tid)
@@ -192,7 +193,7 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                     const upcoming = date >= today
                     const firstSlot = rows.find((r) => r.block)?.start ?? branch.hours[weekdayOf(date)]?.open
                     return (
-                      <div key={tid || "none"} data-pan className="group/head relative z-[12] flex h-17 items-center gap-3 self-start border-b border-l bg-card px-4 transition-[height,box-shadow] duration-200 group-data-[stuck=true]/sec:h-12 group-data-[stuck=true]/sec:shadow-sm" style={{ transform: "translateY(var(--stick, 0px))" }}>
+                      <div key={tid || "none"} data-pan data-teacher-head={canMenu ? "" : undefined} onClick={canMenu ? (e) => { /* owner 2026-12-21 (phone): no hover — tapping the teacher header opens the day menu (a bottom sheet) */ if (window.innerWidth < 640 && !(e.target as HTMLElement).closest("button")) e.currentTarget.querySelector<HTMLElement>("[data-day-menu]")?.click() } : undefined} className="group/head relative z-[12] flex h-17 snap-start items-center gap-3 self-start border-b border-l bg-card px-4 transition-[height,box-shadow] duration-200 group-data-[stuck=true]/sec:h-12 group-data-[stuck=true]/sec:shadow-sm" style={{ transform: "translateY(var(--stick, 0px))" }}>
                         {/* owner 2026-10-15: the same picture as on the Staff page (photo, else the initial) */}
                         {t ? <PersonAvatar person={t} className="size-11 text-base transition-all duration-200 group-data-[stuck=true]/sec:size-8 group-data-[stuck=true]/sec:text-sm" /> : <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-base font-semibold transition-all duration-200 group-data-[stuck=true]/sec:size-8 group-data-[stuck=true]/sec:text-sm", avatarTone("none"))}>?</span>}
                         <div className="min-w-0 flex-1">
@@ -210,7 +211,7 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                         {canMenu && (
                           <DropdownMenu>
                             {/* owner 2026-10-12: takes no room until the header is hovered — then it slides in and pushes the count aside */}
-                            <DropdownMenuTrigger render={<Button variant="ghost" size="inline" type="button" aria-label={`จัดการวันของ ${L.teacher(tid).label}`} className="-ml-3 grid h-7 w-0 shrink-0 place-items-center overflow-hidden rounded-full text-muted-foreground opacity-0 transition-[width,margin,opacity] duration-150 group-hover/head:ml-0 group-hover/head:w-7 group-hover/head:opacity-100 hover:bg-muted focus-visible:ml-0 focus-visible:w-7 focus-visible:opacity-100 data-[popup-open]:ml-0 data-[popup-open]:w-7 data-[popup-open]:opacity-100" />}>
+                            <DropdownMenuTrigger render={<Button variant="ghost" size="inline" type="button" data-day-menu="" aria-label={`จัดการวันของ ${L.teacher(tid).label}`} className="-ml-3 grid h-7 w-0 shrink-0 place-items-center overflow-hidden rounded-full text-muted-foreground opacity-0 transition-[width,margin,opacity] duration-150 group-hover/head:ml-0 group-hover/head:w-7 group-hover/head:opacity-100 hover:bg-muted focus-visible:ml-0 focus-visible:w-7 focus-visible:opacity-100 data-[popup-open]:ml-0 data-[popup-open]:w-7 data-[popup-open]:opacity-100" />}>
                               <EllipsisIcon className="size-4" />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-64">
@@ -253,9 +254,9 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                     return (
                       <Fragment key={row.start}>
                         {/* owner 2026-10-15: no Room bar — the room sits inside each class card, the same in both views */}
-                        <div className={cn("sticky left-0 z-10 flex flex-col items-center gap-1 border-b bg-card px-1 py-3 text-2xs text-muted-foreground tabular-nums", plain ? "justify-start" : "justify-center", past && "text-muted-foreground", nowHere && "font-semibold text-primary")}>
+                        <div className={cn("sticky left-0 z-10 flex flex-col items-center gap-1 border-b bg-card px-1 py-3 text-2xs group-data-[scrolled=true]/sec:shadow-[1px_0_0_0_var(--border)] text-muted-foreground tabular-nums", plain ? "justify-start" : "justify-center", past && "text-muted-foreground", nowHere && "font-semibold text-primary")}>
                           {/* the "outside the blocks" row has no hour of its own — just its name */}
-                          <span>{row.block || plain ? row.start : "นอกช่วง"}</span>
+                          <span className="w-min text-center leading-tight">{row.block || plain ? row.start : "นอกช่วง"}</span>
                           {!plain && row.block && <span>{row.end}</span>}
                         </div>
                         {teacherIds.map((tid) => {
@@ -561,7 +562,7 @@ function noteWhen(at: string, now: Date) {
  * deletable, ถาวร (pinned, every session of the class) or ชั่วคราว (this session only).
  */
 type LineNote = { id: string; text: string; kind: CalendarNoteKind; when?: string }
-function StudentLine({ divider, drag, nickname, grade, notes, time, result, movedFrom, inverted, onOpen, canEdit, canPermanent, onAddNote, onEditNote, onDeleteNote }: {
+function StudentLine({ divider, drag, nickname, grade, avatarKey, notes, time, result, movedFrom, inverted, onOpen, canEdit, canPermanent, onAddNote, onEditNote, onDeleteNote }: {
   /** a line above this student (every student but the first) — owner 2026-11-13: lines, not frames, tell students apart */
   divider?: boolean
   drag?: string; nickname: string; grade: string; avatarKey: string; notes: LineNote[]; time?: string
@@ -573,6 +574,8 @@ function StudentLine({ divider, drag, nickname, grade, notes, time, result, move
 }) {
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<string | null>(null)
+  const phone = useIsPhone()
+  const [sheet, setSheet] = useState<string | null | false>(false) // phone: the Note manager sheet (false = closed · null = list · id = editing that note)
   const muted = inverted ? "text-white/75" : "text-muted-foreground"
   return (
     <div className={cn("group/line min-w-0", divider && "border-t pt-1.5")}>
@@ -582,7 +585,7 @@ function StudentLine({ divider, drag, nickname, grade, notes, time, result, move
         {/* owner 2026-11-13: grade is part of who the student is — plain muted text beside the name; the right edge is only status */}
         {grade && <span className="shrink-0 text-xs text-muted-foreground">{grade}</span>}
         {canEdit && !adding ? (
-          <Button variant="row" size="inline" type="button" onClick={() => setAdding(true)} className={cn("flex min-w-0 flex-1 items-center gap-1 truncate text-left text-xs italic opacity-0 group-hover/line:opacity-100 focus-visible:opacity-100", muted)}>
+          <Button variant="row" size="inline" type="button" onClick={() => (phone ? setSheet(null) : setAdding(true))} className={cn("flex min-w-0 flex-1 items-center gap-1 truncate text-left text-xs italic opacity-0 group-hover/line:opacity-100 focus-visible:opacity-100", muted)}>
             <PlusIcon className="size-3 shrink-0" /><span className="truncate">Note</span>
           </Button>
         ) : <span className="flex-1" />}
@@ -610,14 +613,14 @@ function StudentLine({ divider, drag, nickname, grade, notes, time, result, move
         <div key={n.id} className="group/note flex min-w-0 items-center gap-1.5">
           {/* a bullet in front of every note, a pin for a permanent one — flush with the card's left edge */}
           {n.kind === "permanent" ? <PinIcon className={cn("size-3 shrink-0", inverted ? "text-white/80" : "text-primary")} aria-label="Note ถาวร" /> : <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", inverted ? "bg-white/70" : "bg-muted-foreground/60")} />}
-          <Button variant="row" size="inline" type="button" disabled={!canEdit} onClick={() => setEditing(n.id)} title={`${n.text}\nNote ${NOTE_KIND_LABEL[n.kind]}${n.kind === "permanent" ? " — แสดงทุกคาบของคลาสนี้" : " — เฉพาะคาบนี้"}`}
+          <Button variant="row" size="inline" type="button" disabled={!canEdit} onClick={() => (phone ? setSheet(n.id) : setEditing(n.id))} title={`${n.text}\nNote ${NOTE_KIND_LABEL[n.kind]}${n.kind === "permanent" ? " — แสดงทุกคาบของคลาสนี้" : " — เฉพาะคาบนี้"}`}
             className={cn("min-w-0 shrink text-left text-xs", inverted ? "text-white/90" : "text-foreground/80", canEdit && "hover:underline")}>
             {/* the Button is inline-flex + shrink-0 by default, so the text needs its own truncating span or it runs out of the card */}
             <span className="min-w-0 truncate">{n.text}</span>{n.when && <span className={cn("ml-1 shrink-0 tabular-nums", muted)}>({n.when})</span>}
           </Button>
           {canEdit && (
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="ghost" size="icon-2xs" type="button" aria-label="จัดการ Note" className={cn("ml-auto shrink-0 rounded-full opacity-0 group-hover/note:opacity-100 hover:bg-muted focus-visible:opacity-100 data-[popup-open]:opacity-100", muted)} />}>
+              <DropdownMenuTrigger render={<Button variant="ghost" size="icon-2xs" type="button" aria-label="จัดการ Note" className={cn("ml-auto shrink-0 rounded-full max-sm:hidden opacity-0 group-hover/note:opacity-100 hover:bg-muted focus-visible:opacity-100 data-[popup-open]:opacity-100", muted)} />}>
                 <EllipsisIcon className="size-3.5" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-44">
@@ -629,6 +632,7 @@ function StudentLine({ divider, drag, nickname, grade, notes, time, result, move
         </div>
       ))}
       {movedFrom && <p className={cn("text-2xs", inverted ? "text-white/80" : "text-info")}>↩ {movedFrom}</p>}
+      {phone && <NotesSheet open={sheet !== false} onClose={() => setSheet(false)} studentId={avatarKey} />}
     </div>
   )
 }
@@ -676,7 +680,8 @@ function HScrollSection({ id, className, children }: { id: string; className?: s
       const off = Math.min(Math.max(0, top - r.top), Math.max(0, r.height - 100))
       node.style.setProperty("--stick", `${off}px`)
       // the box itself is cut to start at the pinned band (same corner radius) — nothing of the scrolled-away top shows behind the curve
-      node.style.clipPath = off > 0 ? `inset(${off}px 0 0 0 round 1.5rem)` : ""
+      // owner 2026-12-21: on a phone the board is full-bleed with square corners — no curve in the cut either
+      node.style.clipPath = off > 0 ? `inset(${off}px 0 0 0 round ${window.innerWidth < 640 ? "0" : "1.5rem"})` : ""
       setStuck(off > 0)
     }
     const on = () => { if (!raf) raf = requestAnimationFrame(update) }
@@ -687,15 +692,26 @@ function HScrollSection({ id, className, children }: { id: string; className?: s
   }, [el])
   const [drag, setDrag] = useState<{ x: number; left: number } | null>(null)
   const onPointerDown = (e: React.PointerEvent) => {
+    // owner 2026-12-21: a finger scrolls the box natively (with snapping) — no pointer capture, so taps reach what was tapped
+    if (e.pointerType === "touch") return
     if (e.button !== 0 || !el || !(e.target as HTMLElement).closest("[data-pan]") || (e.target as HTMLElement).closest("button, a, input, select, textarea, [role=menuitem]")) return
     setDrag({ x: e.clientX, left: el.scrollLeft })
     el.setPointerCapture(e.pointerId)
   }
   const onPointerMove = (e: React.PointerEvent) => { if (drag && el) el.scrollTo({ left: drag.left - (e.clientX - drag.x) }) }
-  const onPointerUp = (e: React.PointerEvent) => { if (drag && el) { setDrag(null); el.releasePointerCapture(e.pointerId) } }
+  const onPointerUp = (e: React.PointerEvent) => {
+    if (drag && el) {
+      setDrag(null); el.releasePointerCapture(e.pointerId)
+      // a small-screen click on a teacher header (no drag): the captured pointer swallows the click, so open that header's day menu from here
+      if (window.innerWidth < 640 && Math.abs(e.clientX - drag.x) < 6) {
+        const hit = document.elementFromPoint(e.clientX, e.clientY)
+        if (hit && !hit.closest("button")) hit.closest("[data-teacher-head]")?.querySelector<HTMLElement>("[data-day-menu]")?.click()
+      }
+    }
+  }
   const by = (dir: -1 | 1) => el?.scrollBy({ left: dir * 272, behavior: "smooth" })
   return (
-    <section ref={(n) => { nodeRef.current = n; setEl(n) }} id={id} data-stuck={stuck} onScroll={measure} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
+    <section ref={(n) => { nodeRef.current = n; setEl(n) }} id={id} data-stuck={stuck} data-scrolled={edge.canLeft} onScroll={measure} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
       className={cn("group/sec overflow-x-auto [&_[data-pan]]:cursor-grab", drag && "select-none [&_[data-pan]]:cursor-grabbing", className)}>
       {children({ ...edge, by })}
     </section>

@@ -738,7 +738,8 @@ function NoteSeg({ stu }: { stu: Student }) {
 }
 
 /** owner 2026-11-20: the Note tab for ONE child or SEVERAL (the family panel — same look, a child tag on each note and a "write for" picker) */
-export function StudentNotes({ kids, filter }: { kids: Student[]; /** the family panel's child dropdown */ filter?: React.ReactNode }) {
+export function StudentNotes({ kids, filter, initialSeg = "internal" }: { kids: Student[]; /** the family panel's child dropdown */ filter?: React.ReactNode; /** which of the two parts opens first (the session's Note sheet opens on "session") */ initialSeg?: "internal" | "session" }) {
+  const [seg, setSeg] = useState<"internal" | "session">(initialSeg)
   const many = kids.length > 1
   const ids = new Set(kids.map((k) => k.id))
   const nameOf = (id: ID) => kids.find((k) => k.id === id)?.nickname ?? ""
@@ -791,22 +792,27 @@ export function StudentNotes({ kids, filter }: { kids: Student[]; /** the family
   return (
     <div className="flex h-full flex-col">
       <SessionSheet sessionId={openSession} onClose={() => setOpenSession(null)} />
-      {filter && <div className="mb-3 flex justify-end">{filter}</div>}
-      {rows.length > 0 && (
+      {/* owner 2026-12-21: two parts — Internal Note (the team's chat about the student, parents never see it) and Session Note (what shows on the class cards) */}
+      <div className="mb-3 flex items-center  gap-2">
+        <Segmented value={seg} onChange={setSeg} options={[{ value: "internal", label: "Internal Note" }, { value: "session", label: "Session Note" }]} />
+        {seg === "session" && <InfoTip text="Note ที่แสดงบนการ์ดคาบในปฏิทิน — 📌 = ถาวร (ทุกคาบของคลาส) · เพิ่ม / แก้ / ลบ ได้ที่นี่เหมือนในปฏิทิน" />}
+        <span className="ml-auto">{filter}</span>
+      </div>
+      {seg === "session" && rows.length === 0 && <Empty>ยังไม่มี Session Note — Note ที่แสดงบนการ์ดคาบในปฏิทิน</Empty>}
+      {seg === "session" && rows.length > 0 && (
         <section className="mb-4 space-y-2">
-          <h3 className="flex items-center gap-1 text-sm font-semibold">Note ในปฏิทิน <InfoTip text="Note ที่แสดงบนการ์ดคาบในปฏิทิน — 📌 = ถาวร (ทุกคาบของคลาส) · เพิ่ม / แก้ / ลบ ได้ที่นี่เหมือนในปฏิทิน" /></h3>
-          <ul className="divide-y rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5">
+          <ul className="divide-y rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5 max-sm:space-y-5 max-sm:divide-y-0 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0">
             {rows.map(({ se, k }) => (
-              <li key={`${se.id}:${k.id}`} className="flex gap-3 px-4 py-2.5">
+              <li key={`${se.id}:${k.id}`} className="flex gap-3 px-4 py-2.5 max-sm:flex-col max-sm:gap-1 max-sm:px-0 max-sm:py-0">
                 {/* owner 2026-11-20: the date · subject at the left opens THAT session */}
-                <Button variant="ghost" size="inline" type="button" title="เปิดคาบนี้" onClick={() => setOpenSession(se.id)} className="block h-auto w-28 shrink-0 justify-start p-0 text-left text-xs font-normal tabular-nums whitespace-normal text-muted-foreground hover:bg-transparent hover:text-primary hover:underline dark:hover:bg-transparent">{many && <b className="block font-medium text-foreground">{nm(k.nickname)}</b>}{fmtDate(se.date, { weekday: true })} {se.start}<br />{subjectsOf(se).join(" + ")}</Button>
-                <div className="min-w-0 flex-1"><CalendarNotes s={se} studentId={k.id} canEdit={canNote(se)} /></div>
+                <Button variant="ghost" size="inline" type="button" title="เปิดคาบนี้" onClick={() => setOpenSession(se.id)} className="block h-auto w-28 shrink-0 justify-start p-0 text-left text-xs font-normal tabular-nums whitespace-normal text-muted-foreground max-sm:w-auto max-sm:text-sm max-sm:font-medium max-sm:text-foreground hover:bg-transparent hover:text-primary hover:underline dark:hover:bg-transparent">{many && <b className="block font-medium text-foreground">{nm(k.nickname)}</b>}{fmtDate(se.date, { weekday: true })} {se.start}<br className="max-sm:hidden" /><span className="sm:hidden"> · </span>{subjectsOf(se).join(" + ")}</Button>
+                <div className="min-w-0 flex-1"><CalendarNotes s={se} studentId={k.id} canEdit={canNote(se)} inline /></div>
               </li>
             ))}
           </ul>
         </section>
       )}
-      <div className="flex-1 space-y-3">
+      {seg === "internal" && <><div className="flex-1 space-y-3">
         {notes.length === 0 && <Empty>{many ? "ยังไม่มีโน้ต — ใช้จดเรื่องที่ทีมควรรู้เกี่ยวกับลูกๆ" : "ยังไม่มีโน้ต — ใช้จดเรื่องที่ทีมควรรู้เกี่ยวกับนักเรียนคนนี้"}</Empty>}
         {notes.map((n) => {
           const by = staff.find((x) => x.id === n.by)
@@ -855,7 +861,7 @@ export function StudentNotes({ kids, filter }: { kids: Student[]; /** the family
             className={cn("max-h-40 min-h-9 flex-1", text ? "field-sizing-content" : "h-9 overflow-hidden whitespace-nowrap", "resize-none border-0 bg-transparent px-3 py-2 text-sm shadow-none outline-none placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-0")} />
           <Button size="icon" className="rounded-full" disabled={!text.trim()} aria-label="บันทึกโน้ต" onClick={send}><ArrowUpIcon /></Button>
         </div>
-      </div>
+      </div></>}
     </div>
   )
 }

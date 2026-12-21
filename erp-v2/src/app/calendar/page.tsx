@@ -411,7 +411,7 @@ function CalendarView() {
     <Page className={cn("max-w-none", fixIds && "lg:mr-[26rem]")}>
       {/* owner 2026-11-13: only the calendar content scrolls — header + controls stay pinned at the top of the screen.
           The negative margins / padding stretch the pinned strip over the page padding so nothing shows through. */}
-      <div id="calendar-pinned" data-sticky-top="" className="z-[15] -mx-4 -mt-4 space-y-4 bg-background px-4 pt-4 pb-1 max-sm:mb-3 max-sm:pb-0 sm:sticky sm:top-0 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
+      <div id="calendar-pinned" data-sticky-top="" className="z-[15] -mx-4 -mt-4 space-y-4 bg-background px-4 pt-4 pb-1 max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:mb-3 max-sm:pb-0 sm:sticky sm:top-0 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
       {/* owner 2026-10-09: same structure as every page — header (name · what's in view · CTA), then one toolbar */}
       <PageHeader title="ปฏิทิน" phoneNav={phoneNav}
         description={<span className="flex flex-wrap items-center gap-1.5">
@@ -610,7 +610,7 @@ function SessionCard({ s, conflictIds, now, onOpen, classes, compact, boxH, canM
         {w.state !== "scheduled" && !compact && <WorkIcon w={w} students={s.studentIds.length} className={cn("ml-auto", live && "[&_svg]:text-white")} />}
       </div>
       {showTime && <div className={cn("truncate text-2xs tabular-nums", live ? "text-white/80" : "text-muted-foreground")}>{s.start}–{endTime(s.start, s.minutes)}</div>}
-      {showGrades && <GradeChips plain className="mt-0.5" size="xs" max={compact ? 2 : 4} grades={s.studentIds.map((sid) => L.student(sid)?.grade ?? "")} planned={classes.find((c) => c.id === s.classId)?.grades} />}
+      {showGrades && <GradeChips plain className={cn("mt-0.5", live && "text-white/80")} size="xs" max={compact ? 2 : 4} grades={s.studentIds.map((sid) => L.student(sid)?.grade ?? "")} planned={classes.find((c) => c.id === s.classId)?.grades} />}
       {/* owner 2026-12-21: every icon on ONE line — teacher (icon + name) · students · room · the special kind (Test / Trial …) */}
       {showMeta && <div className={cn("flex min-w-0 items-center gap-2 text-2xs [&_svg]:size-3", live ? "text-white/80" : "text-muted-foreground")}>
         {!compact && (

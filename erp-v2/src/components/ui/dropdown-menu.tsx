@@ -123,7 +123,7 @@ function DropdownMenuItem({
     const { onClick, closeOnClick, render, disabled, title, children } = props as { onClick?: (e: React.MouseEvent) => void; closeOnClick?: boolean; render?: React.ReactElement; disabled?: boolean; title?: string; children?: React.ReactNode }
     return (
       <Button variant="ghost" type="button" role="menuitem" nativeButton={!render} render={render} disabled={disabled} title={title}
-        className={cn(SHEET_ROW, "text-left [&_span]:text-left", variant === "destructive" && "text-destructive hover:text-destructive [&_svg]:text-destructive", className as string)}
+        className={cn(SHEET_ROW, "text-left [&_span]:text-left", /* owner 2026-12-21: a two-line row (title + hint) is 64px with air above and below, hint a step lighter — 48px squeezed it */ "has-[span.text-xs]:h-auto has-[span.text-xs]:min-h-16 has-[span.text-xs]:py-3 [&_span.text-xs]:text-muted-foreground/80 [&_span.flex-col]:gap-0.5", variant === "destructive" && "text-destructive hover:text-destructive [&_svg]:text-destructive", className as string)}
         onClick={(e) => { onClick?.(e); if (closeOnClick !== false) menu.close() }}>{children}</Button>
     )
   }
@@ -312,7 +312,7 @@ function DropdownMenuSeparator({
   className,
   ...props
 }: MenuPrimitive.Separator.Props) {
-  if (usePhoneMenu().phone) return <div role="separator" data-slot="dropdown-menu-separator" className="h-2 shrink-0" />
+  if (usePhoneMenu().phone) return <div role="separator" data-slot="dropdown-menu-separator" className="hidden" />
   return (
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
