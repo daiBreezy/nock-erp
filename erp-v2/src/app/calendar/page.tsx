@@ -787,6 +787,7 @@ function WeekView({ from, dayCount = 7, sessions, onDay, onSlot, today, hideEmpt
   const busy = all.filter((d) => sessions.some((s) => s.date === d && !s.cancelled))
   const days = hideEmpty && busy.length ? busy : all
   const [box, fill] = useFillHeight<HTMLDivElement>()
+  const isMobile = useIsPhone()
   const branch = useBranch()
   const daysKey = days.join()
   const inView = useMemo(() => sessions.filter((x) => daysKey.includes(x.date)), [sessions, daysKey])
@@ -874,6 +875,7 @@ function WeekView({ from, dayCount = 7, sessions, onDay, onSlot, today, hideEmpt
     }
   }, [zoom, box])
   // owner 2026-12-21: one day never widens with zoom — only the hours get taller
+  // owner 2026-12-22: ONE day never folds classes into "+N" and never scrolls sideways — every class side by side shares the width, cards just get narrower (they drop what no longer fits)
   const minW = dayCount === 1 ? 0 : Math.round(760 * zoom)
   return (
     <DayRange.Provider value={{ ...range, runs }}>
@@ -891,7 +893,7 @@ function WeekView({ from, dayCount = 7, sessions, onDay, onSlot, today, hideEmpt
       </div>
       <div className="flex" style={{ minWidth: minW }}>
         <TimeGutter />
-        {days.map((d) => <Column key={d} date={d} sessions={sessions.filter((s) => s.date === d)} ctx={ctx} maxCols={zoom >= 1.5 ? 3 : 2} onMore={() => onDay(d)} onSlot={onSlot && ((st) => onSlot(d, st))} />)}
+        {days.map((d) => <Column key={d} date={d} sessions={sessions.filter((s) => s.date === d)} ctx={ctx} maxCols={dayCount === 1 ? 99 : zoom >= 1.5 ? 3 : 2} onMore={() => onDay(d)} onSlot={onSlot && ((st) => onSlot(d, st))} />)}
       </div>
     </div>
     </HourPx.Provider>
