@@ -56,6 +56,49 @@ function SearchSelect({ f }: { f: FilterField }) {
 
 export interface FilterCheck { key: string; label: string; on: boolean; count?: number; onChange: (v: boolean) => void }
 
+type FilterBodyProps = { fields: FilterField[]; checks?: FilterCheck[]; extra?: React.ReactNode; lead?: React.ReactNode }
+
+/** how many filters are on (selects with a value + ticked "show also" boxes) — the badge on a button that opens them */
+export function filterCount({ fields, checks }: Pick<FilterBodyProps, "fields" | "checks">) {
+  return fields.filter((f) => !f.hidden && f.value !== "").length + (checks ?? []).filter((c) => c.on).length
+}
+
+/** the filter controls on their own (no button, no sheet) — so a page can put them inside a menu it already has (owner 2026-12-22: calendar phone Nav = ONE ⋯ button) */
+export function FilterBody({ fields, checks, extra, lead }: FilterBodyProps) {
+  const list = fields.filter((f) => !f.hidden)
+  const active = list.filter((f) => f.value !== "")
+  const checked = (checks ?? []).filter((c) => c.on)
+  return (
+    <>
+        {lead && <div className="grid gap-3 border-b pb-3">{lead}</div>}
+        {list.map((f) => (
+          <label key={f.id} className="grid gap-1">
+            <span className="text-xs text-muted-foreground max-sm:text-sm">{f.label}</span>
+            {f.searchable ? <SearchSelect f={f} /> : <NativeSelect className="h-9 w-full max-sm:h-11" value={f.value} onChange={(e) => f.onChange(e.target.value)} placeholder={f.placeholder} options={f.options} aria-label={f.label} />}
+          </label>
+        ))}
+        {checks && checks.length > 0 && (
+          <div className="grid gap-1">
+            <span className="text-xs text-muted-foreground max-sm:text-sm">แสดง</span>
+            {checks.map((c) => (
+              <label key={c.key} className="flex cursor-pointer items-center gap-2 rounded-xl px-1 py-1 text-sm hover:bg-muted max-sm:py-2 max-sm:text-base">
+                <Checkbox checked={c.on} onCheckedChange={(v) => c.onChange(!!v)} />
+                {c.label}
+                {c.count !== undefined && <span className="ml-auto rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">{c.count}</span>}
+              </label>
+            ))}
+          </div>
+        )}
+        {extra && <div className="flex flex-wrap gap-2">{extra}</div>}
+        {(active.length > 0 || checked.length > 0) && (
+          <Button variant="ghost" size="sm" type="button" className="justify-self-start text-muted-foreground" onClick={() => { active.forEach((f) => f.onChange("")); checked.forEach((c) => c.onChange(false)) }}>
+            ล้างตัวกรอง
+          </Button>
+        )}
+    </>
+  )
+}
+
 export function FilterMenu({ fields, checks, extra, lead }: {
   fields: FilterField[]
   /** "show also …" tick boxes (e.g. closed / archived leads) — listed under the selects, under a "แสดง" heading */
@@ -82,31 +125,7 @@ export function FilterMenu({ fields, checks, extra, lead }: {
           {activeCount > 0 && <span className="max-sm:absolute max-sm:-top-1 max-sm:-right-1 rounded-full bg-primary px-1.5 text-xs leading-5 font-semibold text-primary-foreground tabular-nums">{activeCount}</span>}
         </T>
       )}>
-        {lead && <div className="grid gap-3 border-b pb-3">{lead}</div>}
-        {list.map((f) => (
-          <label key={f.id} className="grid gap-1">
-            <span className="text-xs text-muted-foreground max-sm:text-sm">{f.label}</span>
-            {f.searchable ? <SearchSelect f={f} /> : <NativeSelect className="h-9 w-full max-sm:h-11" value={f.value} onChange={(e) => f.onChange(e.target.value)} placeholder={f.placeholder} options={f.options} aria-label={f.label} />}
-          </label>
-        ))}
-        {checks && checks.length > 0 && (
-          <div className="grid gap-1">
-            <span className="text-xs text-muted-foreground max-sm:text-sm">แสดง</span>
-            {checks.map((c) => (
-              <label key={c.key} className="flex cursor-pointer items-center gap-2 rounded-xl px-1 py-1 text-sm hover:bg-muted max-sm:py-2 max-sm:text-base">
-                <Checkbox checked={c.on} onCheckedChange={(v) => c.onChange(!!v)} />
-                {c.label}
-                {c.count !== undefined && <span className="ml-auto rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">{c.count}</span>}
-              </label>
-            ))}
-          </div>
-        )}
-        {extra && <div className="flex flex-wrap gap-2">{extra}</div>}
-        {(active.length > 0 || checked.length > 0) && (
-          <Button variant="ghost" size="sm" type="button" className="justify-self-start text-muted-foreground" onClick={() => { active.forEach((f) => f.onChange("")); checked.forEach((c) => c.onChange(false)) }}>
-            ล้างตัวกรอง
-          </Button>
-        )}
+        <FilterBody fields={fields} checks={checks} extra={extra} lead={lead} />
     </MenuSheet>
   )
 }

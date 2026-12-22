@@ -252,7 +252,7 @@ export function Toolbar({ children, end }: { children: React.ReactNode; end?: Re
  * and Calendar. Off the current period a Tonal "วันนี้" button appears (owner 2026-11-12) — in a slot that is ALWAYS reserved
  * (hidden, not removed) on the side away from the pinned edge (`todaySide`), so the stepper never shifts. The date text keeps its colour.
  */
-export function RangeStepper({ label, current = true, onPrev, onNext, onToday, pick, todaySide = "right", full, field, plusMinus, prevDisabled }: { label: React.ReactNode; current?: boolean; /** which side the "วันนี้" slot sits on — the side AWAY from the edge the group is pinned to, so it never pushes the arrows (a right-aligned header → "left") */ todaySide?: "left" | "right"; onPrev: () => void; onNext: () => void; onToday?: () => void
+export function RangeStepper({ label, current = true, onPrev, onNext, onToday, pick, todaySide = "right", full, field, plusMinus, prevDisabled, soft }: { label: React.ReactNode; /** owner 2026-12-22: inside a sheet — same soft fill as a Segmented track instead of an outlined pill */ soft?: boolean; current?: boolean; /** which side the "วันนี้" slot sits on — the side AWAY from the edge the group is pinned to, so it never pushes the arrows (a right-aligned header → "left") */ todaySide?: "left" | "right"; onPrev: () => void; onNext: () => void; onToday?: () => void
   /** fill the row (a form field): the stepper stretches and the label takes the middle */ full?: boolean
   /** − / + instead of ‹ › (a number stepper: months, packs) */ plusMinus?: boolean; prevDisabled?: boolean
   /** a ready-made control for the middle (the form's single-date picker) instead of the label text */ field?: React.ReactNode
@@ -267,7 +267,7 @@ export function RangeStepper({ label, current = true, onPrev, onNext, onToday, p
   return (
     <div className={cn("flex items-center gap-2 max-sm:w-full", full && "w-full")}>
       {todaySide === "left" && slot}
-      <div className={cn("inline-flex h-9 items-center rounded-full border bg-background max-sm:h-12 max-sm:min-w-0 max-sm:flex-1", full && "w-full")}>
+      <div className={cn("inline-flex h-9 items-center rounded-full border max-sm:h-12 max-sm:min-w-0 max-sm:flex-1", soft ? "border-transparent bg-muted/60" : "bg-background", full && "w-full")}>
         <button type="button" aria-label={plusMinus ? "ลด" : "ก่อนหน้า"} onClick={onPrev} disabled={prevDisabled} className="grid h-full w-9 place-items-center rounded-l-full hover:bg-muted disabled:pointer-events-none disabled:opacity-40 max-sm:w-12">{plusMinus ? <MinusIcon className="size-4" /> : <ChevronLeftIcon className="size-4" />}</button>
         {/* owner 2026-12-21 (phone): "วันนี้" sits INSIDE the pill, right of the date text (the outside slot is hidden on a phone) */}
         <div className="flex min-w-0 flex-1 items-center justify-center gap-1 sm:contents">

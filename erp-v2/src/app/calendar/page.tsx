@@ -5,6 +5,7 @@ import { scopeOptions } from "@/components/app/branch-scope"
 import { MenuSheet, SheetAction } from "@/components/app/menu-sheet"
 import { NativeSelect } from "@/components/app/native-select"
 import { RangeStepper, Page, PageHeader, Segmented } from "@/components/app/page-layout"
+import { flushSync } from "react-dom"
 import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { MoreHorizontalIcon, AlertTriangleIcon, CalendarDaysIcon, ChevronDownIcon, ClipboardListIcon, PalmtreeIcon, FoldVerticalIcon, CircleHelpIcon, MousePointer2Icon, PlusIcon, Settings2Icon, UnfoldVerticalIcon, UserIcon, UsersIcon, SunIcon } from "lucide-react"
@@ -15,7 +16,8 @@ import { canEditBlocks } from "@/domain/rules/permissions"
 import { SummaryPanel } from "@/components/calendar/summary-panel"
 import { Pill } from "@/components/app/badges"
 import { ClassDialog, type ClassPrefill } from "@/components/app/class-dialog"
-import { FilterMenu } from "@/components/app/filter-menu"
+import { TodayIcon } from "@/components/app/today-icon"
+import { FilterBody, FilterMenu, filterCount, type FilterField } from "@/components/app/filter-menu"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { subjectColor } from "@/components/app/subject-color"
@@ -81,6 +83,12 @@ function useAxis() {
 }
 
 const mondayOf = (d: DateStr) => addDays(d, -((weekdayOf(d) + 6) % 7))
+
+/** where the waiting neighbour page sits while the finger drags by `x`: one page-width to the side, minus the fixed time column (it stays put, so the days must meet right at its edge) */
+function peekAt(dir: number, x: number, box: HTMLElement | null) {
+  const g = box?.querySelector<HTMLElement>("[data-swipe-fixed]")?.offsetWidth ?? 0
+  return `translateX(calc(${dir * 100}% - ${dir * g}px + ${x}px))`
+}
 
 function CalendarView() {
   const countdown = usePeriodCountdown({ includeRunning: true })
@@ -198,7 +206,7 @@ function CalendarView() {
   const workFilter = workFilterParam === "all" ? null : workFilterParam
   const setWorkFilter = (w: WorkState | null) => setWorkFilterParam(w ?? "all")
   // per-viewer preference: show every slot, or only real classes
-  const range = useMemo(() => {
+  const rangeAt = (anchor: DateStr) => {
     if (single) return { from: anchor, to: anchor, title: fmtDate(anchor, { weekday: true, year: true }) }
     if (view === "week" || view === "board") {
       const m = mondayOf(anchor)
@@ -210,7 +218,8 @@ function CalendarView() {
       return { from, to: addDays(from, 41), title: fmtMonth(first) }
     }
     return { from: anchor, to: addDays(anchor, 13), title: `${fmtDate(anchor)} – ${fmtDate(addDays(anchor, 13), { year: true })}` }
-  }, [view, anchor, single])
+  }
+  const range = useMemo(() => rangeAt(anchor), [view, anchor, single]) // eslint-disable-line react-hooks/exhaustive-deps
   // owner 2026-12-21 (phone): the board switches + the collapse switch + the filters are ONE button (a bottom sheet) right after the view switch
   const phone = useIsPhone()
   // owner 2026-12-21 (phone): the system's branch switch sits on the left of the header buttons (the sidebar is folded away on a phone)
@@ -225,17 +234,16 @@ function CalendarView() {
   const toggleFold = () => (foldWeekish ? setHideEmpty(foldOn ? "" : "1") : setOnlyBusy(!foldOn))
 
   const branchSessions = useMemo(() => allSessions.filter((s) => s.branchId === branch.id && !removedWithClass(s, classes)), [allSessions, branch.id, classes])
-  const visible = useMemo(
-    () =>
+  // the sessions of a date range under the current filters — for the page on screen and (while swiping) for the neighbour page waiting beside it
+  const pickVisible = (r: { from: DateStr; to: DateStr }) =>
       branchSessions.filter(
         (s) =>
-          s.date >= range.from && s.date <= range.to &&
+          s.date >= r.from && s.date <= r.to &&
           (teacher === "all" || s.teacherId === teacher || s.coTeacherIds.includes(teacher)) &&
           (subject === "all" || s.subject === subject) &&
           (kindFilter === "all" || classTypeOf(s, classes.find((k) => k.id === s.classId)) === kindFilter),
-      ),
-    [branchSessions, range, teacher, subject, kindFilter, classes],
-  )
+      )
+  const visible = useMemo(() => pickVisible(range), [branchSessions, range, teacher, subject, kindFilter, classes]) // eslint-disable-line react-hooks/exhaustive-deps
   // conflicts are computed on ALL branch sessions, not only the filtered ones
   // only clashes still ahead are worth a warning — past ones can't be fixed (owner 2026-10-01)
   // owner 2026-12-21: only the days the brand really teaches (Liclass Mon–Fri · Nockacademy Wed–Sun) + Special Period days
@@ -244,7 +252,7 @@ function CalendarView() {
     .filter((c) => c.sessionIds.every((id) => { const x = branchSessions.find((y) => y.id === id); return !!x && sessionState(x, now) === "upcoming" })), [branchSessions, range, branch, staff, now])
   const clashBtn = conflicts.length > 0 ? (
             <HoverCard>
-              <HoverCardTrigger render={<Button variant="outline" size="icon" type="button" aria-label={`ชนกัน ${conflicts.length} จุด`} onClick={() => setConflictsOpen(true)} className="relative rounded-full border-danger/40 bg-danger-soft text-danger-ink hover:bg-danger-soft/70" />}>
+              <HoverCardTrigger render={<Button variant="ghost" size="icon" type="button" aria-label={`ชนกัน ${conflicts.length} จุด`} onClick={() => setConflictsOpen(true)} className="relative rounded-full text-danger-ink" />}>
                 <AlertTriangleIcon />
                 <span className="absolute -top-1 -right-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-2xs font-semibold leading-4 text-white tabular-nums">{conflicts.length}</span>
               </HoverCardTrigger>
@@ -258,7 +266,8 @@ function CalendarView() {
     return out
   }, [range, branch.id, holidays])
 
-  const step = (dir: number) => setAnchor((a) => (single ? addDays(a, dir) : view === "week" || view === "board" ? addDays(a, 7 * dir) : view === "month" ? toDateStr(new Date(parseDate(a).getFullYear(), parseDate(a).getMonth() + dir, 1)) : addDays(a, 14 * dir)))
+  const stepFrom = (a: DateStr, dir: number): DateStr => (single ? addDays(a, dir) : view === "week" || view === "board" ? addDays(a, 7 * dir) : view === "month" ? toDateStr(new Date(parseDate(a).getFullYear(), parseDate(a).getMonth() + dir, 1)) : addDays(a, 14 * dir))
+  const step = (dir: number) => setAnchor((a) => stepFrom(a, dir))
   // from week/month: open that day on the board (same week) and scroll to it
   // owner 2026-12-21: tapping a day (month cell, week header, clash list) opens that day in the Day view
   const openDay = (d: DateStr) => { setAnchor(d); setView("board"); setDayMode("single") }
@@ -313,28 +322,106 @@ function CalendarView() {
     onOpen: setOpenId,
   }
 
-  const filterEl = (
-      <FilterMenu
-        fields={[
+  const filterFields: FilterField[] = [
         { id: "teacher", label: "ครู", value: teacher === "all" ? "" : teacher, onChange: (v) => setTeacher(v || "all"), placeholder: "ครูทุกคน", options: teacherOptions.filter((o) => o.value !== "all") },
         { id: "subject", label: "วิชา", value: subject === "all" ? "" : subject, onChange: (v) => setSubject(v || "all"), placeholder: "ทุกวิชา", options: branch.subjects.map((x) => ({ value: x, label: x })) },
         { id: "kind", label: "ประเภทคาบ", value: kindFilter === "all" ? "" : kindFilter, onChange: (v) => setKindFilter(v || "all"), placeholder: "ทุกประเภท", options: [{ value: "learning", label: "เรียน (Learning)" }, { value: "test", label: "สอบ (Test)" }, { value: "interview", label: "คุยผู้ปกครอง (Interview)" }, { value: "other", label: "อื่นๆ (Others)" }] },
         { id: "work", label: "สถานะ", value: workFilter ?? "", onChange: (v) => setWorkFilter((v || null) as WorkState | null), placeholder: `ทุกสถานะ (${visible.filter((x) => !x.cancelled).length})`,
           options: WORK_ORDER.map((w) => ({ value: w, label: `${WORK_LABEL[w]} (${workCounts[w] ?? 0})` })) },
-      ]} />
-  )
+      ]
+  const filterEl = <FilterMenu fields={filterFields} />
   // owner 2026-12-21 (phone): swipe left / right steps to the next / previous day (Day) or week / month. A view that scrolls sideways (Week,
   // teacher boards) first scrolls to its edge — only a swipe that STARTS with the view already at that edge (and goes further) turns the page.
   const swipeOn = phone && view !== "list"
   const stepRef = useRef(step)
   useEffect(() => { stepRef.current = step })
+  const swipeBox = useRef<HTMLDivElement>(null)
+  const swipeX = useRef(0)
+  const swipeBoxRef = useRef<HTMLElement | null>(null)
+  const [peek, setPeek] = useState<{ dir: 1 | -1 } | null>(null)
   useEffect(() => {
-    if (!swipeOn) return
-    let x0 = 0, y0 = 0, ok = false, atL = true, atR = true
-    const down = (e: TouchEvent) => {
-      const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY
+    const box = swipeBox.current
+    if (!swipeOn || !box) return
+    let x0 = 0, y0 = 0, t0 = 0, ok = false, atL = true, atR = true, mode: "" | "h" | "v" = "", peekDir = 0, busy = false, pointers = 0, dragged = false
+    const W = () => box.parentElement?.clientWidth || window.innerWidth
+    // how far a page travels: the width of the days area — a fixed time column stays put, so the new page lands exactly where the old one started (no jump at the swap)
+    const T = () => W() - (box.querySelector<HTMLElement>("[data-swipe-fixed]")?.offsetWidth ?? 0)
+    const put = (x: number, ms: number) => {
+      swipeX.current = x
+      swipeBoxRef.current = box
+      // remember where each board is scrolled before anything slides: sliding days must never drag the scroll position along (snap / overflow), or the pages stop lining up
+      const scrollers = [...box.querySelectorAll<HTMLElement>(".overflow-auto, .overflow-x-auto")]
+      scrollers.forEach((sc) => { if (x && sc.dataset.swipeScroll === undefined) sc.dataset.swipeScroll = String(sc.scrollLeft) })
+      const tr = ms ? `transform ${ms}ms cubic-bezier(.2,.8,.2,1)` : "none"
+      // a board with a fixed time column: only the days slide (the time column stays put, never clipped); any other view slides whole
+      const parts = box.querySelector("[data-swipe-fixed]") ? [...box.querySelectorAll<HTMLElement>("[data-swipe-move]")] : [box]
+      // some parts already carry their own transform (the teacher board's sticky bands: translateY(var(--stick))) — keep it, add the slide in front
+      parts.forEach((el) => { const base = (el.dataset.swipeBase ??= el.style.transform); el.style.transition = tr; el.style.transform = x ? `translateX(${x}px) ${base}` : base })
+      // the day bands (teacher board) stay still: the next / previous day's text slides in behind the finger and its colour fades in with it
+      {
+        const w = T()
+        box.querySelectorAll<HTMLElement>("[data-swipe-g]").forEach((g) => {
+          const d = Number(g.dataset.swipeG), on = x !== 0 && (d === 1 ? x < 0 : x > 0)
+          const bg = g.querySelector<HTMLElement>("[data-gbg]"), tx = g.querySelector<HTMLElement>("[data-gtxt]")
+          if (bg) { bg.style.transition = ms ? `opacity ${ms}ms linear` : "none"; bg.style.opacity = on ? String(Math.min(1, Math.abs(x) / w)) : "0" }
+          if (tx) { tx.style.transition = tr; tx.style.transform = `translateX(${on ? x * (W() / w) + d * W() : d * W()}px)` }
+        })
+      }
+      // the waiting neighbour page rides along, one page-width away
+      const pk = box.parentElement?.querySelector<HTMLElement>("[data-peek]")
+      if (pk) { // the waiting page fades IN as it is pulled (0 → 1) and OUT when it is let go — it never pops
+        const d = Number(pk.dataset.peekDir ?? 0) || (x < 0 ? 1 : -1)
+        pk.style.transition = `transform ${ms}ms cubic-bezier(.2,.8,.2,1), opacity ${Math.max(ms, 160)}ms linear`
+        pk.style.transform = peekAt(d, x, box)
+        const fx = pk.querySelector<HTMLElement>("[data-swipe-fixed]") // the waiting page's own (hidden) time column must not paint over this page's last 48px — cut it off
+        if (fx) pk.style.clipPath = `inset(0 0 0 ${Math.round(fx.getBoundingClientRect().right - pk.getBoundingClientRect().left)}px)`
+        pk.style.opacity = String(Math.min(1, (Math.abs(x) / T()) * 1.6))
+      }
+      // the slid days overflow the board for a moment — no sideways scrollbar flashing while they do
+      if (parts[0] !== box) box.querySelectorAll<HTMLElement>(".overflow-auto, .overflow-x-auto").forEach((sc) => {
+        sc.style.overflowX = x ? "hidden" : ""; sc.style.scrollSnapType = x ? "none" : ""
+        if (x) sc.scrollLeft = Number(sc.dataset.swipeScroll ?? sc.scrollLeft)
+        else delete sc.dataset.swipeScroll
+      }) // snapping would re-align the board to the slid days and scroll it under them
+    }
+    // owner 2026-12-22: teacher board — while a page is dragged every teacher column fills the screen (so the two days meet column to column, no half columns piled
+    // on each other); when the drag ends the columns relax back to their normal width with a soft animation
+    const wrap = box.parentElement as HTMLElement
+    let tRaf = 0, tcol0 = 0
+    const boardSections = () => [...box.querySelectorAll<HTMLElement>("section")]
+    const pinEdge = (secs: HTMLElement[], toEnd: boolean) => secs.forEach((sc) => { sc.scrollLeft = toEnd ? sc.scrollWidth : 0 })
+    const widen = (dir: number) => {
+      if (!box.querySelector("[data-teacher-head]") || !boardSections().some((sc) => sc.scrollWidth > sc.clientWidth + 2)) return // all columns already fit: nothing is cut in half
+      cancelAnimationFrame(tRaf)
+      tcol0 ||= box.querySelector<HTMLElement>("[data-teacher-head]")!.offsetWidth
+      wrap.style.setProperty("--tcol", `${T()}px`)
+      pinEdge(boardSections(), dir > 0) // next page: we are at the right edge — keep showing the LAST column, now full width
+    }
+    const relax = (toEnd: boolean) => {
+      if (!tcol0 || !wrap.style.getPropertyValue("--tcol")) return
+      cancelAnimationFrame(tRaf)
+      const from = parseFloat(wrap.style.getPropertyValue("--tcol")), to = tcol0, t0 = performance.now(), ms = 320
+      const tick = (now: number) => {
+        const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3)
+        wrap.style.setProperty("--tcol", `${from + (to - from) * e}px`)
+        pinEdge(boardSections(), toEnd)
+        if (k < 1) tRaf = requestAnimationFrame(tick)
+        else { wrap.style.removeProperty("--tcol"); tcol0 = 0 }
+      }
+      tRaf = requestAnimationFrame(tick)
+    }
+    const alignPeek = () => wrap.querySelectorAll<HTMLElement>("[data-peek] section").forEach((sc) => {
+      sc.style.overflowX = "hidden"; sc.style.scrollSnapType = "none"
+      sc.scrollLeft = 0 // owner 2026-12-22: a new page always opens on its LEFTMOST column — the waiting page already shows it, so nothing jumps at the swap
+    })
+    // pointer events (not touch events): a finger AND a mouse drag both work, so it can be tried in the browser's phone-size view
+    const down = (e: PointerEvent) => {
+      pointers++
+      if (pointers > 1 || (e.pointerType === "mouse" && e.button !== 0)) { ok = false; if (mode === "h") put(0, 180); mode = ""; return }
+      if (busy) { ok = false; return }
+      x0 = e.clientX; y0 = e.clientY; t0 = e.timeStamp; mode = ""; dragged = false
       const target = e.target as Element | null
-      ok = e.touches.length === 1 && !target?.closest?.("[role=dialog],[data-no-swipe]")
+      ok = !target?.closest?.("[role=dialog],[data-no-swipe],input,textarea,select")
       atL = atR = true
       for (let n: Element | null = target ?? null; n && n !== document.body; n = n.parentElement) {
         if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) {
@@ -343,23 +430,55 @@ function CalendarView() {
         }
       }
     }
-    const up = (e: TouchEvent) => {
-      if (!ok) return
-      const t = e.changedTouches[0]; const dx = t.clientX - x0, dy = t.clientY - y0
-      if (Math.abs(dx) > 70 && Math.abs(dy) < 40 && (dx < 0 ? atR : atL)) stepRef.current(dx < 0 ? 1 : -1)
+    const move = (e: PointerEvent) => {
+      if (!ok || pointers !== 1) return
+      const dx = e.clientX - x0, dy = e.clientY - y0
+      if (!mode) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+        mode = Math.abs(dx) > Math.abs(dy) * 1.2 && (dx < 0 ? atR : atL) ? "h" : "v"
+        if (mode === "h") { dragged = true; document.body.style.userSelect = "none" }
+      }
+      if (mode === "h") {
+        const d = dx < 0 ? 1 : -1
+        if (peekDir !== d) { peekDir = d; widen(d); flushSync(() => setPeek({ dir: d })); alignPeek() } // the neighbour page is mounted right next to this one, ready to slide in
+        put(dx * 0.9, 0) // follows the finger (a touch of drag, so it feels pulled)
+      }
     }
-    window.addEventListener("touchstart", down, { passive: true }); window.addEventListener("touchend", up, { passive: true })
-    return () => { window.removeEventListener("touchstart", down); window.removeEventListener("touchend", up) }
+    const up = (e: PointerEvent) => {
+      pointers = Math.max(0, pointers - 1)
+      document.body.style.userSelect = ""
+      if (!ok || mode !== "h") { ok = false; return }
+      ok = false
+      const dx = e.clientX - x0, w = T()
+      const fast = Math.abs(dx) / Math.max(e.timeStamp - t0, 1) > 0.5 && Math.abs(dx) > 40
+      if (e.type === "pointercancel" || (Math.abs(dx) < Math.min(w * 0.3, 120) && !fast)) { const toEnd = peekDir > 0; put(0, 220); window.setTimeout(() => { setPeek(null); peekDir = 0; relax(toEnd) }, 230); return } // not far enough: slide back
+      const dir = dx < 0 ? 1 : -1; busy = true
+      put(-dir * w, 180)
+      window.setTimeout(() => {
+        // the neighbour page is already sitting where this one is going: swap the data and drop the copy in ONE render, then reset — nothing blinks
+        flushSync(() => { stepRef.current(dir); setPeek(null) })
+        put(0, 0); peekDir = 0; busy = false
+        pinEdge(boardSections(), false) // the new page opens on its leftmost column, the one the waiting page was showing
+        relax(false)
+      }, 185)
+    }
+    const click = (e: MouseEvent) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false } } // a drag never counts as a click on the card under it
+    window.addEventListener("pointerdown", down, { passive: true }); window.addEventListener("pointermove", move, { passive: true })
+    window.addEventListener("pointerup", up, { passive: true }); window.addEventListener("pointercancel", up, { passive: true })
+    window.addEventListener("click", click, true)
+    return () => { window.removeEventListener("pointerdown", down); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); window.removeEventListener("click", click, true); document.body.style.userSelect = "" }
   }, [swipeOn])
   // owner 2026-12-21 (phone): the whole control strip is ONE Nav row — ☰ · range ▾ (view / date / layout) · วันนี้ · ⚠ · filter · ⋯ (branch / create / report)
   const [moreOpen, setMoreOpen] = useState(false)
   const isCurrent = range.from <= today && today <= range.to
-  // "21 ธ.ค. – 27 ธ.ค. 69" → "21–27 ธ.ค. 69" (same month) so the Nav title fits one line
+  const atToday = single ? anchor === today : view === "month" ? anchor.slice(0, 7) === today.slice(0, 7) : isCurrent
+  // owner 2026-12-22: the Nav title is the MONTH on every page (Day / Week / Month …) — the day itself is already in the grid header; a range that crosses a month shows both ("ธ.ค. – ม.ค. 70")
   const navTitle = (() => {
-    const [x, y] = range.title.split(" – ")
-    if (!y) return range.title
-    const xp = x.split(" "), yp = y.split(" ")
-    return xp.length === 2 && yp.length >= 2 && xp[1] === yp[1] ? `${xp[0]}–${y}` : range.title
+    if (view === "month") return range.title
+    const f = single ? anchor : range.from, t = single ? anchor : range.to
+    if (f.slice(0, 7) === t.slice(0, 7)) return fmtMonth(f)
+    const a = fmtMonth(f), b = fmtMonth(t), pa = a.split(" "), pb = b.split(" ")
+    return pa.length === 2 && pb.length === 2 && pa[1] === pb[1] ? `${pa[0]} – ${b}` : `${a} – ${b}`
   })()
   const seg4 = "h-11 w-full max-sm:[&>button]:h-10 max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center max-sm:[&>button]:px-2"
   const phoneNav = phone ? (
@@ -367,13 +486,13 @@ function CalendarView() {
       <MenuSheet title="มุมมองและวันที่" align="start"
         trigger={(T) => (
           <T render={<Button variant="ghost" type="button" aria-label="มุมมองและวันที่" className="h-12 min-w-0 flex-1 justify-start gap-1 px-2 text-base font-semibold" />}>
-            <span className="truncate">{navTitle}</span><ChevronDownIcon className="size-4 shrink-0" />
+            <span className="truncate text-foreground/80">{navTitle}</span><ChevronDownIcon className="size-4 shrink-0" />
           </T>
         )}>
         <div className="grid w-full gap-3">
           <Segmented label="ช่วงเวลา" value={periodView} onChange={setPeriodView} className={seg4}
             options={[{ value: "day", label: "วัน" }, { value: "week", label: "สัปดาห์" }, { value: "month", label: "เดือน" }, { value: "list", label: "รายการ" }]} />
-          <RangeStepper label={range.title} current={isCurrent} onPrev={() => step(-1)} onNext={() => step(1)} onToday={() => setAnchor(today)} />
+          <RangeStepper soft label={range.title} current={isCurrent} onPrev={() => step(-1)} onNext={() => step(1)} onToday={() => setAnchor(today)} />
           {(periodView === "week" || periodView === "day") && (
             <div className="grid gap-1">
               <span className="text-sm text-muted-foreground">{periodView === "day" ? "แบบตารางวัน" : "แบบตารางสัปดาห์"}</span>
@@ -383,18 +502,23 @@ function CalendarView() {
           )}
           {showFold && (
             <Button variant="outline" type="button" aria-pressed={foldOn} onClick={toggleFold}
-              className={cn("h-11 w-full justify-start gap-2 rounded-full px-4 text-base", foldOn && "border-primary bg-primary/10 font-medium text-primary hover:bg-primary/15")}>
+              className={cn("h-11 w-full justify-start gap-2 rounded-full border-transparent bg-muted/60 px-4 text-base hover:bg-muted dark:border-transparent dark:bg-muted/60 dark:hover:bg-muted", foldOn && "border-primary bg-primary/10 font-medium text-primary hover:bg-primary/15")}>
               {foldOn ? <UnfoldVerticalIcon /> : <FoldVerticalIcon />}
               {foldName}
             </Button>
           )}
         </div>
       </MenuSheet>
-      {!isCurrent && <Button variant="tonal" size="sm" type="button" onClick={() => setAnchor(today)} className="shrink-0 rounded-full">วันนี้</Button>}
       {clashBtn}
-      {filterEl}
-      <MenuSheet title="เพิ่มเติม" open={moreOpen} onOpenChange={setMoreOpen}
-        trigger={(T) => <T render={<Button variant="outline" size="icon" type="button" aria-label="เพิ่มเติม" className="rounded-full" />}><MoreHorizontalIcon /></T>}>
+      {/* owner 2026-12-22: "back to today" = a calendar icon with today's date inside; Day → today · Week → this week · Month → this month. Always there (never moves), the normal grey outline button; faded only when already on it */}
+      <Button variant="ghost" size="icon" type="button" onClick={() => setAnchor(today)} disabled={atToday}
+        aria-label={single ? "วันนี้" : view === "month" ? "เดือนนี้" : "สัปดาห์นี้"} title={single ? "กลับมาวันนี้" : view === "month" ? "กลับมาเดือนนี้" : "กลับมาสัปดาห์นี้"} className="shrink-0 rounded-full">
+        <TodayIcon day={parseDate(today).getDate()} />
+      </Button>
+      {/* owner 2026-12-22: ONE button — filters and the other actions share the same sheet (the badge counts the filters that are on) */}
+      <MenuSheet title="ตัวกรองและเพิ่มเติม" open={moreOpen} onOpenChange={setMoreOpen}
+        trigger={(T) => <T render={<Button variant="ghost" size="icon" type="button" aria-label="ตัวกรองและเพิ่มเติม" className={cn("relative rounded-full", filterCount({ fields: filterFields }) > 0 && "text-primary")} />}><MoreHorizontalIcon />{filterCount({ fields: filterFields }) > 0 && <span className="absolute -top-1 -right-1 rounded-full bg-primary px-1.5 text-xs leading-5 font-semibold text-primary-foreground">{filterCount({ fields: filterFields })}</span>}</T>}>
+        <div className="grid gap-3 pb-3"><FilterBody fields={filterFields} /></div>
         {myBranches.length > 1 && (
           <div className="grid gap-1 pb-3">
             <span className="text-sm text-muted-foreground">สาขา</span>
@@ -407,8 +531,19 @@ function CalendarView() {
       </MenuSheet>
     </div>
   ) : null
+  // the pages of the current view for one anchor date — rendered for the page on screen AND (while swiping) for its neighbour
+  const views = (a: DateStr, r: { from: DateStr; to: DateStr }, visible: Session[]) => (
+    <>
+      {(view === "week" || (single && dayLayout === "calendar")) && <WeekView dayCount={single ? 1 : 7} zoom={calZoom} zMin={setCalMin} onZoom={setCalZoom} showDay={showDay} hideEmpty={!!hideEmpty} from={single ? a : r.from} sessions={visible} onDay={openDay} onSlot={canCreate ? (d, start) => setPrefill({ date: d, start: start as ClassPrefill["start"] }) : undefined} today={today} {...cardProps} dim={cardData.dim} />}
+      {/* รายวัน = the teacher board for one day (students in the cells), plain hours down the side (owner 2026-10-12) */}
+      {single && dayLayout === "teachers" && <WeekTeacherBoard from={a} dayCount={1} blockRows sessions={workFilter ? visible.filter((x) => workState(x, now, attendance, summaries).state === workFilter) : visible} onOpen={setOpenId} onSlot={setPrefill} canCreate={canCreate} />}
+      {view === "board" && !single && <WeekTeacherBoard hideEmpty={!!hideEmpty} showDay={showDay} from={r.from} sessions={workFilter ? visible.filter((x) => workState(x, now, attendance, summaries).state === workFilter) : visible} onOpen={setOpenId} onSlot={setPrefill} canCreate={canCreate} />}
+      {view === "month" && <MonthView hideEmpty={!!hideEmpty} from={r.from} month={a.slice(0, 7)} sessions={visible} onDay={openDay} today={today} conflictIds={conflictIds} />}
+      {view === "list" && <SessionListTable sessions={visible.filter((x) => x.date >= r.from && x.date <= r.to)} conflictIds={conflictIds} now={now} onOpen={setOpenId} classes={classes} />}
+    </>
+  )
   return (
-    <Page className={cn("max-w-none", fixIds && "lg:mr-[26rem]")}>
+    <Page className={cn("max-w-none [&_[data-page-pin]]:text-foreground/90", fixIds && "lg:mr-[26rem]")}>
       {/* owner 2026-11-13: only the calendar content scrolls — header + controls stay pinned at the top of the screen.
           The negative margins / padding stretch the pinned strip over the page padding so nothing shows through. */}
       <div id="calendar-pinned" data-sticky-top="" className="z-[15] -mx-4 -mt-4 space-y-4 bg-background px-4 pt-4 pb-1 max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:mb-3 max-sm:pb-0 sm:sticky sm:top-0 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
@@ -526,13 +661,18 @@ function CalendarView() {
         </DialogContent>
       </Dialog>
 
-      {(view === "week" || (single && dayLayout === "calendar")) && <WeekView dayCount={single ? 1 : 7} zoom={calZoom} zMin={setCalMin} onZoom={setCalZoom} showDay={showDay} hideEmpty={!!hideEmpty} from={single ? anchor : range.from} sessions={visible} onDay={openDay} onSlot={canCreate ? (d, start) => setPrefill({ date: d, start: start as ClassPrefill["start"] }) : undefined} today={today} {...cardProps} dim={cardData.dim} />}
-      {/* รายวัน = the teacher board for one day (students in the cells), plain hours down the side (owner 2026-10-12) */}
+      {/* owner 2026-12-22 (phone): the page follows the finger; past the threshold it slides to the next / previous page, short of it it slides back */}
+      <div className="relative overflow-x-clip max-sm:-mx-4 max-sm:px-4"><div ref={swipeBox} style={{ touchAction: "pan-y" }}>
+      {views(anchor, range, visible)}
       {blocksDate && <BlocksDialog branch={branch} date={blocksDate} onClose={() => setBlocksDate(null)} />}
-      {single && dayLayout === "teachers" && <WeekTeacherBoard from={anchor} dayCount={1} blockRows sessions={workFilter ? visible.filter((x) => workState(x, now, attendance, summaries).state === workFilter) : visible} onOpen={setOpenId} onSlot={setPrefill} canCreate={canCreate} />}
-      {view === "board" && !single && <WeekTeacherBoard hideEmpty={!!hideEmpty} showDay={showDay} from={range.from} sessions={workFilter ? visible.filter((x) => workState(x, now, attendance, summaries).state === workFilter) : visible} onOpen={setOpenId} onSlot={setPrefill} canCreate={canCreate} />}
-      {view === "month" && <MonthView hideEmpty={!!hideEmpty} from={range.from} month={anchor.slice(0, 7)} sessions={visible} onDay={openDay} today={today} conflictIds={conflictIds} />}
-      {view === "list" && <SessionListTable sessions={visible.filter((x) => x.date >= range.from && x.date <= range.to)} conflictIds={conflictIds} now={now} onOpen={setOpenId} classes={classes} />}
+      </div>
+      {/* the neighbouring page waits right next to this one and slides in with the finger — no blank, no flash when it takes over */}
+      {peek && (
+        <div ref={(el) => { if (el) { el.style.transform = peekAt(peek.dir, swipeX.current, swipeBoxRef.current); if (!el.style.opacity) el.style.opacity = "0" } }} data-peek data-peek-dir={peek.dir} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 max-sm:px-4 [&_[data-band]]:opacity-0 [&_[data-swipe-fixed]]:invisible">
+          {(() => { const pa = stepFrom(anchor, peek.dir), pr = rangeAt(pa); return views(pa, pr, pickVisible(pr)) })()}
+        </div>
+      )}
+      </div>
 
       <SessionSheet sessionId={openId} onClose={() => setOpenId(null)} />
       {/* owner 2026-12-21: desktop — the clash fixer floats over the calendar (no overlay); hovering a fix previews it */}
@@ -580,6 +720,7 @@ function SessionCard({ s, conflictIds, now, onOpen, classes, compact, boxH, canM
   const w = workState(s, now, attendance, summaries)
   const c = subjectColor(s.subject)
   const live = w.state === "live"
+  const filled = w.state !== "done"
   const kind = kindOf(s, useStore.getState().classes.find((k) => k.id === s.classId))
   const fix = conflict && fixable ? fixFor?.(s.id) : undefined
   // owner 2026-12-21: a section the card has no room for is hidden whole (never half-cut) — name · time · grades · icons, dropped from the bottom up
@@ -593,28 +734,29 @@ function SessionCard({ s, conflictIds, now, onOpen, classes, compact, boxH, canM
       className={cn(
         "relative h-full w-full flex-col items-stretch justify-start gap-0 overflow-hidden [&>*]:shrink-0 rounded-md border px-1.5 py-1 pl-2.5 text-left text-xs shadow-sm transition hover:shadow-md",
         compact && "px-0.5 pl-1.5", // owner 2026-12-21: a narrow card gives its text the room (thin bar, small margins)
-        live ? c.strong : c.soft,
-        w.state === "done" && "opacity-60 saturate-50",
+        filled ? c.strong : c.soft, // owner 2026-12-22: coming up / playing now = dark filled · already over = the light colour
+        live && "ring-2 ring-foreground/60 ring-offset-1",
+        w.state === "done" && "opacity-75 saturate-75", // owner 2026-12-22: a class that is over fades back — in dark mode too
         s.cancelled && "line-through opacity-50 grayscale",
-        conflict && "outline outline-red-600 outline-dashed",
+        conflict && "outline outline-red-600 outline-dashed dark:outline-red-400",
         previewing && "outline-2 outline-primary outline-offset-1",
         dim?.(s) && "opacity-25",
       )}
       title={`${name} · ${s.start}–${endTime(s.start, s.minutes)} · ${t.label} · ${L.room(s.roomId)}`}
     >
-      {!live && <span className={cn("absolute inset-y-0 left-0 w-0.5", c.bar)} />}
-      <div className={cn("flex items-center gap-1 font-semibold", !live && c.text)}>
-        {conflict && <AlertTriangleIcon className="size-3 shrink-0 text-danger" />}
+            {!filled && <span className={cn("absolute inset-y-0 left-0 w-0.5", c.bar)} />}
+      <div className={cn("flex items-center gap-1 font-semibold", filled ? "text-white/90" : c.text)}>
+        {conflict && <AlertTriangleIcon className={cn("size-3 shrink-0", filled ? "text-white" : "text-danger")} />}
         <span className="truncate">{name}</span>
         {/* owner 2026-10-15: the same icons as the teacher board — state top-right, room / students as icons */}
-        {w.state !== "scheduled" && !compact && <WorkIcon w={w} students={s.studentIds.length} className={cn("ml-auto", live && "[&_svg]:text-white")} />}
+        {w.state !== "scheduled" && !compact && <WorkIcon w={w} students={s.studentIds.length} className={cn("ml-auto", filled && "[&_svg]:text-white/90")} />}
       </div>
-      {showTime && <div className={cn("truncate text-2xs tabular-nums", live ? "text-white/80" : "text-muted-foreground")}>{s.start}–{endTime(s.start, s.minutes)}</div>}
-      {showGrades && <GradeChips plain className={cn("mt-0.5", live && "text-white/80")} size="xs" max={compact ? 2 : 4} grades={s.studentIds.map((sid) => L.student(sid)?.grade ?? "")} planned={classes.find((c) => c.id === s.classId)?.grades} />}
+      {showTime && <div className={cn("truncate text-2xs tabular-nums", filled ? "text-white/75" : "text-muted-foreground")}>{s.start}–{endTime(s.start, s.minutes)}</div>}
+      {showGrades && <GradeChips plain className={cn("mt-0.5", filled && "text-white/75")} size="xs" max={compact ? 2 : 4} grades={s.studentIds.map((sid) => L.student(sid)?.grade ?? "")} planned={classes.find((c) => c.id === s.classId)?.grades} />}
       {/* owner 2026-12-21: every icon on ONE line — teacher (icon + name) · students · room · the special kind (Test / Trial …) */}
-      {showMeta && <div className={cn("flex min-w-0 items-center gap-2 text-2xs [&_svg]:size-3", live ? "text-white/80" : "text-muted-foreground")}>
+      {showMeta && <div className={cn("flex min-w-0 items-center gap-2 text-2xs [&_svg]:size-3", filled ? "text-white/75 [&_svg]:text-white/90" : "text-muted-foreground [&_svg]:text-foreground/55")}>
         {!compact && (
-          <span className={cn("inline-flex min-w-0 items-center gap-1", t.missing && !live && "font-medium text-warning")} title={t.label}>
+          <span className={cn("inline-flex min-w-0 items-center gap-1", t.missing && (filled ? "font-semibold underline decoration-dotted" : "font-medium text-warning"))} title={t.label}>
             <UserIcon className="size-3.5 shrink-0" /><span className="truncate">{t.label}</span>
           </span>
         )}
@@ -666,7 +808,7 @@ function layout(list: Session[]) {
 function TimeGutter() {
   const ax = useAxis()
   return (
-    <div className="sticky left-0 z-[15] w-12 shrink-0 bg-background shadow-[1px_0_0_0_var(--border)]" style={{ height: ax.height }}>
+    <div data-swipe-fixed className="sticky left-0 z-[15] w-12 shrink-0 bg-background shadow-[1px_0_0_0_color-mix(in_oklab,var(--border)_45%,transparent)]" style={{ height: ax.height }}>
       {Array.from({ length: (ax.end - ax.start) / 60 }, (_, i) => ax.start + i * 60).filter((m) => !ax.runs.some((r) => m >= r.start && m < r.end)).map((m, i) => (
         <div key={m} className={cn("absolute right-2 text-2xs text-muted-foreground tabular-nums", i === 0 ? "top-1" : "-translate-y-1/2")} style={i === 0 ? undefined : { top: ax.y(m) }}>
           {fromMinutes(m)}
@@ -713,7 +855,8 @@ function Column({ date, sessions, ctx, onSlot, maxCols = 3, onMore }: { date: Da
   }
   return (
     <div
-      className={cn("relative flex-1 border-l", hov !== null && "cursor-pointer", (!hours || holiday) && "bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,var(--muted)_6px,var(--muted)_12px)]", over && "bg-primary/10")}
+      data-swipe-move
+      className={cn("relative flex-1 border-l border-border/45", hov !== null && "cursor-pointer", (!hours || holiday) && "bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,var(--muted)_6px,var(--muted)_12px)]", over && "bg-primary/10")}
       style={{ height }}
       onDragOver={(e) => {
         if (!hours || holiday || !e.dataTransfer.types.includes("text/session")) return
@@ -735,7 +878,7 @@ function Column({ date, sessions, ctx, onSlot, maxCols = 3, onMore }: { date: Da
         if (sl) onSlot?.(fromMinutes(sl.from))
       }}
     >
-      {Array.from({ length: (DAY_END - DAY_START) / 60 }, (_, i) => DAY_START + i * 60).filter((m) => !ax.runs.some((r) => m >= r.start && m < r.end)).filter((m) => ax.y(m) > 0).map((m) => <div key={m} className="absolute inset-x-0 border-t border-dashed border-border/70" style={{ top: ax.y(m) }} />)}
+      {Array.from({ length: (DAY_END - DAY_START) / 60 }, (_, i) => DAY_START + i * 60).filter((m) => !ax.runs.some((r) => m >= r.start && m < r.end)).filter((m) => ax.y(m) > 0).map((m) => <div key={m} className="absolute inset-x-0 border-t border-dashed border-border/40" style={{ top: ax.y(m) }} />)}
       {ax.runs.map((r) => <div key={r.start} className="pointer-events-none absolute inset-x-0 border-y border-dashed border-border bg-muted/50" style={{ top: ax.y(r.start), height: ax.gap }} />)}
       {hours && !holiday && (
         <>
@@ -787,7 +930,6 @@ function WeekView({ from, dayCount = 7, sessions, onDay, onSlot, today, hideEmpt
   const busy = all.filter((d) => sessions.some((s) => s.date === d && !s.cancelled))
   const days = hideEmpty && busy.length ? busy : all
   const [box, fill] = useFillHeight<HTMLDivElement>()
-  const isMobile = useIsPhone()
   const branch = useBranch()
   const daysKey = days.join()
   const inView = useMemo(() => sessions.filter((x) => daysKey.includes(x.date)), [sessions, daysKey])
@@ -854,6 +996,16 @@ function WeekView({ from, dayCount = 7, sessions, onDay, onSlot, today, hideEmpt
     el.addEventListener("touchmove", onTouchMove, { passive: false })
     return () => { el.removeEventListener("scroll", onScroll); el.removeEventListener("wheel", onWheel); el.removeEventListener("touchstart", onTouchStart); el.removeEventListener("touchmove", onTouchMove) }
   }, [box, onZoom])
+  // owner 2026-12-22: opening a week puts TODAY in the middle of the screen (e.g. Thursday → Thursday centred), not Monday at the left edge
+  useLayoutEffect(() => {
+    const el = box.current
+    const i = days.indexOf(today)
+    if (!el || dayCount === 1 || i < 0 || el.scrollWidth <= el.clientWidth + 2) return
+    const cw = (el.scrollWidth - GUTTER_W) / days.length
+    el.scrollTo({ left: (i + 0.5) * cw - (el.clientWidth - GUTTER_W) / 2 })
+    lastScroll.current = { l: el.scrollLeft, t: el.scrollTop }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [daysKey, today, dayCount])
   useLayoutEffect(() => {
     const el = box.current
     const old = prevZoom.current
@@ -881,11 +1033,11 @@ function WeekView({ from, dayCount = 7, sessions, onDay, onSlot, today, hideEmpt
     <DayRange.Provider value={{ ...range, runs }}>
     <HourPx.Provider value={hourPx}>
     <div ref={box} style={fill ? { height: fill, overflowAnchor: "none" } : { overflowAnchor: "none" }} className="overflow-auto rounded-3xl border max-sm:-mx-4 max-sm:-mb-4 max-sm:rounded-none max-sm:border-0">
-      <div className="sticky top-0 z-20 flex border-b bg-card text-xs" style={{ minWidth: minW }}>
-        <div className="sticky left-0 z-10 w-12 shrink-0 bg-card shadow-[1px_0_0_0_var(--border)]" />
+      <div className="sticky top-0 z-20 flex border-b border-border/50 bg-background text-xs" style={{ minWidth: minW }}>
+        <div data-swipe-fixed className="sticky left-0 z-10 w-12 shrink-0 bg-background shadow-[1px_0_0_0_color-mix(in_oklab,var(--border)_45%,transparent)]" />
         {days.map((d) => (
           // owner 2026-12-21: same header as the Month view — the day on the left, that day's class count on the right
-          <Button variant="ghost" size="inline" key={d} onClick={() => onDay(d)} className={cn("flex flex-1 items-center justify-between gap-2 rounded-none border-0 border-l border-border px-3 py-2 text-xs font-normal text-muted-foreground hover:bg-muted/60")}>
+          <Button variant="ghost" size="inline" data-swipe-move key={d} onClick={() => onDay(d)} className={cn("flex flex-1 items-center justify-between gap-2 rounded-none border-0 border-l border-border/45 px-3 py-2 text-xs font-normal text-muted-foreground hover:bg-muted/60")}>
             <span className={cn("font-medium text-foreground", d === today && "font-semibold text-primary")}>{dayShort(weekdayOf(d))} {parseDate(d).getDate()}</span>
             <span className="tabular-nums">{sessions.filter((s) => s.date === d && !s.cancelled).length}</span>
           </Button>
@@ -905,6 +1057,9 @@ function MonthView({ from, month, sessions, onDay, today, conflictIds, hideEmpty
   const branch = useBranch()
   const classes = useStore((s) => s.classes)
   const holidays = useStore((s) => s.holidays)
+  // owner 2026-12-22: a class that is already over shows in the light colour, one still to come / playing now stays dark (same rule as the day / week cards)
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes()
+  const over = (s: Session) => s.date < today || (s.date === today && toMinutes(s.start) + s.minutes <= nowMin)
   // owner 2026-11-25: only the weeks the month really has (4–6) — no extra row of the next month; owner 2026-10-15: the rows still stretch to fill the screen, no empty space underneath
   const first = parseDate(`${month}-01`)
   const weeks = Math.ceil((daysBetween(from, toDateStr(first)) + new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()) / 7)
@@ -916,10 +1071,10 @@ function MonthView({ from, month, sessions, onDay, today, conflictIds, hideEmpty
   return (
     <div ref={box} className="flex flex-col overflow-hidden rounded-3xl border max-sm:-mx-4 max-sm:-mb-4 max-sm:rounded-none max-sm:border-0" style={fill ? { minHeight: fill } : undefined}>
       {/* owner 2026-12-21: the weekday header has dividers like the cells, the name on the left and that weekday's class count of the month on the right */}
-      <div className="grid border-b bg-card text-xs text-muted-foreground" style={grid}>
+      <div className="grid border-b border-border/50 bg-background text-xs text-muted-foreground" style={grid}>
         {cols.map((w, i) => {
           return (
-            <div key={w} className={cn("flex items-center justify-between gap-2 px-3 py-2", i > 0 && "border-l border-border")}>
+            <div key={w} className={cn("flex items-center justify-between gap-2 px-3 py-2", i > 0 && "border-l border-border/50")}>
               <span className="font-medium text-foreground">{dayShort(w as 0)}</span>
             </div>
           )
@@ -937,8 +1092,8 @@ function MonthView({ from, month, sessions, onDay, today, conflictIds, hideEmpty
             // owner 2026-11-25: a real GRID — straight cells with grid lines, day number AND classes aligned left; a holiday / special-period day carries its icon (holiday red, special period teal)
             <Button variant="ghost" size="inline" key={d} onClick={() => onDay(d)}
               style={!hol && special ? { backgroundColor: `${HUE.teal.hex}14` } : undefined}
-              className={cn("flex min-h-24 flex-col items-start justify-start gap-0 rounded-none border-0 border-t border-l border-border p-1.5 text-left hover:bg-muted/60 max-sm:px-0.5", edge, // owner 2026-12-21: days of the neighbouring month are only context — the whole cell fades back
-              d.slice(0, 7) !== month && "bg-muted text-muted-foreground hover:bg-muted [&>div]:opacity-70", hol && "bg-danger-soft/50")}>
+              className={cn("flex min-h-24 flex-col items-start justify-start gap-0 rounded-none border-0 border-t border-l border-border/50 p-1.5 text-left hover:bg-muted/60 max-sm:px-0.5", edge, // owner 2026-12-21: days of the neighbouring month are only context — the whole cell fades back
+              d.slice(0, 7) !== month && "bg-muted/30 text-muted-foreground hover:bg-muted/40 [&>div]:opacity-50", hol && "bg-danger-soft/50 dark:bg-danger/10")}>
               <div className="flex w-full min-w-0 items-center gap-1 text-xs max-sm:px-1">
                 <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", d === today && "bg-primary text-primary-foreground")}>{parseDate(d).getDate()}</span>
                 {conflict && <span className="size-2 shrink-0 rounded-full bg-danger" title="มีคาบชนกัน" />}
@@ -947,7 +1102,7 @@ function MonthView({ from, month, sessions, onDay, today, conflictIds, hideEmpty
               </div>
               <div className="mt-1 w-full space-y-0.5">
                 {list.slice(0, 3).map((s) => (
-                  <div key={s.id} className={cn("w-full truncate rounded px-1 text-left text-2xs", subjectColor(s.subject).strong, !s.teacherId && "bg-warning text-white")}>{nm(classes.find((k) => k.id === s.classId)?.name ?? subjectsOf(s).join(" + "))}</div>
+                  <div key={s.id} className={cn("w-full truncate rounded px-1 text-left text-2xs", over(s) ? cn(subjectColor(s.subject).soft, subjectColor(s.subject).text, "border opacity-75 saturate-75") : subjectColor(s.subject).strong, !s.teacherId && !over(s) && "bg-warning text-white")}>{nm(classes.find((k) => k.id === s.classId)?.name ?? subjectsOf(s).join(" + "))}</div>
                 ))}
                 {list.length > 3 && <div className="text-left text-2xs text-muted-foreground">+{list.length - 3}</div>}
               </div>

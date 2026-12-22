@@ -102,11 +102,11 @@ export const HOLIDAY_TONE = {
 /** Thai weekday colours, Sunday first (อา. แดง · จ. เหลือง · อ. ชมพู · พ. เขียว · พฤ. ส้ม · ศ. ฟ้า · ส. ม่วง) — light normally,
  *  strong for today, lighter still once the day has passed (owner 2026-09-30) */
 export const WEEKDAY_TONE: { soft: string; strong: string; faded: string }[] = [
-  { soft: "bg-red-100 text-red-900", strong: "bg-red-600 text-white", faded: "bg-red-50 text-red-900/50" },
-  { soft: "bg-yellow-100 text-yellow-900", strong: "bg-yellow-500 text-yellow-950", faded: "bg-yellow-50 text-yellow-900/50" },
-  { soft: "bg-pink-100 text-pink-900", strong: "bg-pink-600 text-white", faded: "bg-pink-50 text-pink-900/50" },
-  { soft: "bg-green-100 text-green-900", strong: "bg-green-600 text-white", faded: "bg-green-50 text-green-900/50" },
-  { soft: "bg-orange-100 text-orange-900", strong: "bg-orange-500 text-white", faded: "bg-orange-50 text-orange-900/50" },
-  { soft: "bg-sky-100 text-sky-900", strong: "bg-sky-600 text-white", faded: "bg-sky-50 text-sky-900/50" },
-  { soft: "bg-purple-100 text-purple-900", strong: "bg-purple-600 text-white", faded: "bg-purple-50 text-purple-900/50" },
+  { soft: "bg-red-100 text-red-900 dark:bg-[color-mix(in_oklab,var(--color-red-950)_60%,var(--background))] dark:text-red-200", strong: "bg-red-600 text-white", faded: "bg-red-50 text-red-900/50 dark:bg-[color-mix(in_oklab,var(--color-red-950)_25%,var(--background))] dark:text-red-200/60" },
+  { soft: "bg-yellow-100 text-yellow-900 dark:bg-[color-mix(in_oklab,var(--color-yellow-950)_60%,var(--background))] dark:text-yellow-200", strong: "bg-yellow-500 text-yellow-950", faded: "bg-yellow-50 text-yellow-900/50 dark:bg-[color-mix(in_oklab,var(--color-yellow-950)_25%,var(--background))] dark:text-yellow-200/60" },
+  { soft: "bg-pink-100 text-pink-900 dark:bg-[color-mix(in_oklab,var(--color-pink-950)_60%,var(--background))] dark:text-pink-200", strong: "bg-pink-600 text-white", faded: "bg-pink-50 text-pink-900/50 dark:bg-[color-mix(in_oklab,var(--color-pink-950)_25%,var(--background))] dark:text-pink-200/60" },
+  { soft: "bg-green-100 text-green-900 dark:bg-[color-mix(in_oklab,var(--color-green-950)_60%,var(--background))] dark:text-green-200", strong: "bg-green-600 text-white", faded: "bg-green-50 text-green-900/50 dark:bg-[color-mix(in_oklab,var(--color-green-950)_25%,var(--background))] dark:text-green-200/60" },
+  { soft: "bg-orange-100 text-orange-900 dark:bg-[color-mix(in_oklab,var(--color-orange-950)_60%,var(--background))] dark:text-orange-200", strong: "bg-orange-500 text-white", faded: "bg-orange-50 text-orange-900/50 dark:bg-[color-mix(in_oklab,var(--color-orange-950)_25%,var(--background))] dark:text-orange-200/60" },
+  { soft: "bg-sky-100 text-sky-900 dark:bg-[color-mix(in_oklab,var(--color-sky-950)_60%,var(--background))] dark:text-sky-200", strong: "bg-sky-600 text-white", faded: "bg-sky-50 text-sky-900/50 dark:bg-[color-mix(in_oklab,var(--color-sky-950)_25%,var(--background))] dark:text-sky-200/60" },
+  { soft: "bg-purple-100 text-purple-900 dark:bg-[color-mix(in_oklab,var(--color-purple-950)_60%,var(--background))] dark:text-purple-200", strong: "bg-purple-600 text-white", faded: "bg-purple-50 text-purple-900/50 dark:bg-[color-mix(in_oklab,var(--color-purple-950)_25%,var(--background))] dark:text-purple-200/60" },
 ]

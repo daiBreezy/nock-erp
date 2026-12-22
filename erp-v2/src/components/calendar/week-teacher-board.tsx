@@ -149,7 +149,7 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
   const [moving, setMoving] = useState<{ from: string; studentId: string; to: string } | null>(null)
   const [dayAction, setDayAction] = useState<{ mode: "substitute" | "cancel"; teacherId: string; date: DateStr } | null>(null)
   // owner 2026-12-21: the time column is the same width (3rem) and font (text-2xs) as the week calendar's time gutter
-  const cols = `3rem repeat(${Math.max(1, teacherIds.length)}, minmax(17rem, 1fr))`
+  const cols = `3rem repeat(${Math.max(1, teacherIds.length)}, minmax(var(--tcol, 17rem), 1fr))` // owner 2026-12-22: while a page is dragged the teacher columns fill the screen (--tcol), so the two pages meet column to column
 
   return (
     <div className="space-y-5">
@@ -160,13 +160,22 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
         const rows = rowsFor(date)
         const closed = !branch.hours[weekdayOf(date)]
         const holiday = isHoliday(date, branch.id, holidays)
+        // owner 2026-12-22 (phone swipe): the band stays put — its text slides away with the finger, the neighbouring day's text slides in and its colour fades in
+        const bandText = (d: DateStr) => `${DAY_FULL[weekdayOf(d)]} ${fmtDate(d, { year: true })}${d === today ? " · วันนี้" : d < today ? " · ผ่านไปแล้ว" : ""}${isHoliday(d, branch.id, holidays) ? " · วันหยุด" : !branch.hours[weekdayOf(d)] ? " · สาขาปิด" : ""}`
+        const gap = dayCount === 1 ? 1 : 7
         return (
-          <HScrollSection key={date} id={`day-${date}`} className="scroll-mt-32 rounded-3xl border bg-card max-sm:-mx-4 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-pl-12 max-sm:rounded-none max-sm:border-0">
+          <HScrollSection key={date} id={`day-${date}`} className="scroll-mt-32 rounded-3xl border bg-background [&_*:not(.border-transparent)]:border-border/45 max-sm:-mx-4 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-pl-12 max-sm:rounded-none max-sm:border-0">
             {(sc) => (
             <div className="min-w-fit">
-              <div data-pan className={cn("relative z-[12] flex items-center gap-2 rounded-t-3xl max-sm:rounded-none px-4 py-2 text-sm font-semibold", dayTone(date, today))} style={{ transform: "translateY(var(--stick, 0px))" }}>
+              <div data-pan data-band className={cn("relative z-[12] flex items-center gap-2 rounded-t-3xl max-sm:rounded-none px-4 py-2 text-sm font-semibold", dayTone(date, today))} style={{ transform: "translateY(var(--stick, 0px))" }}>
                 {/* the band spans the whole table; the text sticks to the left edge so a sideways scroll never moves it */}
-                <span className="sticky left-4">{DAY_FULL[weekdayOf(date)]} {fmtDate(date, { year: true })}{date === today ? " · วันนี้" : date < today ? " · ผ่านไปแล้ว" : ""}{holiday ? " · วันหยุด" : closed ? " · สาขาปิด" : ""}</span>
+                {([-1, 1] as const).map((d) => { const nd = addDays(date, d * gap); return (
+                  <div key={d} aria-hidden data-swipe-g={d} className="pointer-events-none absolute inset-0 flex items-center overflow-clip rounded-t-3xl max-sm:rounded-none">
+                    <div data-gbg className={cn("absolute inset-0 opacity-0", dayTone(nd, today))} />
+                    <span data-gtxt style={{ transform: `translateX(${d * 100}vw)` }} className={cn("sticky left-4 whitespace-nowrap", dayTone(nd, today).split(" ").filter((c) => c.startsWith("text-") || c.startsWith("dark:text-")).join(" "))}>{bandText(nd)}</span>
+                  </div>
+                ) })}
+                <span data-swipe-move data-band-text className="sticky left-4">{bandText(date)}</span>
                 {periodsOn(branch, date)[0] && <span className="rounded-full bg-special-soft px-2 py-0.5 text-2xs font-medium text-special-ink">ช่วง {nm(periodsOn(branch, date)[0].name)}</span>}
                 {/* owner 2026-11-20: mouse users — step the table sideways with the arrows (also: drag or wheel on this band / the teacher names, or Shift + wheel) */}
                 {(sc.canLeft || sc.canRight) && (
@@ -179,9 +188,9 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
               {rows.length === 0 || teacherIds.length === 0 ? (
                 <p className="p-6 text-center text-sm text-muted-foreground">{closed || holiday ? "ไม่มีคลาส" : "ยังไม่มีคลาสวันนี้"}</p>
               ) : (
-                <div className="grid bg-muted/40 text-sm" style={{ gridTemplateColumns: cols, gridTemplateRows: "4.25rem" }}>
+                <div className="grid text-sm" style={{ gridTemplateColumns: cols, gridTemplateRows: "4.25rem" }}>
                   {/* teacher headers: avatar · name · subjects · classes that day */}
-                  <div data-pan className="sticky left-0 z-[13] self-start border-b bg-card transition-[height,box-shadow] group-data-[scrolled=true]/sec:shadow-[1px_0_0_0_var(--border)] duration-200 h-17 group-data-[stuck=true]/sec:h-12" style={{ transform: "translateY(var(--stick, 0px))" }} />
+                  <div data-pan data-swipe-fixed className="sticky left-0 z-[13] self-start border-b bg-background transition-[height,box-shadow] group-data-[scrolled=true]/sec:shadow-[1px_0_0_0_color-mix(in_oklab,var(--border)_45%,transparent)] duration-200 h-17 group-data-[stuck=true]/sec:h-12" style={{ transform: "translateY(var(--stick, 0px))" }} />
 
                   {teacherIds.map((tid) => {
                     const t = staff.find((x) => x.id === tid)
@@ -193,7 +202,7 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                     const upcoming = date >= today
                     const firstSlot = rows.find((r) => r.block)?.start ?? branch.hours[weekdayOf(date)]?.open
                     return (
-                      <div key={tid || "none"} data-pan data-teacher-head={canMenu ? "" : undefined} onClick={canMenu ? (e) => { /* owner 2026-12-21 (phone): no hover — tapping the teacher header opens the day menu (a bottom sheet) */ if (window.innerWidth < 640 && !(e.target as HTMLElement).closest("button")) e.currentTarget.querySelector<HTMLElement>("[data-day-menu]")?.click() } : undefined} className="group/head relative z-[12] flex h-17 snap-start items-center gap-3 self-start border-b border-l bg-card px-4 transition-[height,box-shadow] duration-200 group-data-[stuck=true]/sec:h-12 group-data-[stuck=true]/sec:shadow-sm" style={{ transform: "translateY(var(--stick, 0px))" }}>
+                      <div key={tid || "none"} data-pan data-swipe-move data-teacher-head={canMenu ? "" : undefined} onClick={canMenu ? (e) => { /* owner 2026-12-21 (phone): no hover — tapping the teacher header opens the day menu (a bottom sheet) */ if (window.innerWidth < 640 && !(e.target as HTMLElement).closest("button")) e.currentTarget.querySelector<HTMLElement>("[data-day-menu]")?.click() } : undefined} className="group/head relative z-[12] flex h-17 snap-start items-center gap-3 self-start border-b border-l bg-card px-4 transition-[height,box-shadow] duration-200 group-data-[stuck=true]/sec:h-12 group-data-[stuck=true]/sec:shadow-sm" style={{ transform: "translateY(var(--stick, 0px))" }}>
                         {/* owner 2026-10-15: the same picture as on the Staff page (photo, else the initial) */}
                         {t ? <PersonAvatar person={t} className="size-11 text-base transition-all duration-200 group-data-[stuck=true]/sec:size-8 group-data-[stuck=true]/sec:text-sm" /> : <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-base font-semibold transition-all duration-200 group-data-[stuck=true]/sec:size-8 group-data-[stuck=true]/sec:text-sm", avatarTone("none"))}>?</span>}
                         <div className="min-w-0 flex-1">
@@ -254,7 +263,7 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                     return (
                       <Fragment key={row.start}>
                         {/* owner 2026-10-15: no Room bar — the room sits inside each class card, the same in both views */}
-                        <div className={cn("sticky left-0 z-10 flex flex-col items-center gap-1 border-b bg-card px-1 py-3 text-2xs group-data-[scrolled=true]/sec:shadow-[1px_0_0_0_var(--border)] text-muted-foreground tabular-nums", plain ? "justify-start" : "justify-center", past && "text-muted-foreground", nowHere && "font-semibold text-primary")}>
+                        <div data-swipe-fixed className={cn("sticky left-0 z-10 flex flex-col items-center gap-1 border-b bg-background px-1 py-3 text-2xs group-data-[scrolled=true]/sec:shadow-[1px_0_0_0_color-mix(in_oklab,var(--border)_45%,transparent)] text-muted-foreground tabular-nums", plain ? "justify-start" : "justify-center", past && "text-muted-foreground", nowHere && "font-semibold text-primary")}>
                           {/* the "outside the blocks" row has no hour of its own — just its name */}
                           <span className="w-min text-center leading-tight">{row.block || plain ? row.start : "นอกช่วง"}</span>
                           {!plain && row.block && <span>{row.end}</span>}
@@ -265,8 +274,8 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                           const hasStudents = cell.some((x) => x.studentIds.length > 0)
                           const liveHere = cell.some((x) => workState(x, now, attendance, summaries).state === "live")
                           return (
-                            <div key={`c-${tid}`} className={cn("group/cell relative divide-y border-b border-l", plain ? "min-h-14" : "min-h-28",
-                              hasStudents ? "bg-card" : cell.length ? "bg-muted/60" : "",
+                            <div key={`c-${tid}`} data-swipe-move className={cn("group/cell relative divide-y border-b border-l", plain ? "min-h-14" : "min-h-28",
+                              hasStudents ? "bg-card/60" : cell.length ? "bg-muted/30" : "",
                               past && cell.length > 0 && "opacity-75",
                               liveHere && "shadow-[inset_3px_0_0_0_var(--color-primary)]",
                               cell.some((x) => clashIds.has(x.id)) && "ring-2 ring-danger ring-inset")}>
