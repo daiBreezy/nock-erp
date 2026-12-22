@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { CalendarIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, RotateCcwIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { MenuSheet } from "@/components/app/menu-sheet"
 import { NativeSelect } from "@/components/app/native-select"
 import { DateRangePicker } from "@/components/app/date-range-picker"
 import { addDays, fmtDate, monthShort, yearOf } from "@/domain/dates"
@@ -100,14 +100,16 @@ export function ReportFilterBar({ today, years, state, onChange, filter }: {
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger render={<Button variant="ghost" size="inline" type="button" aria-label={tx("ช่วงเวลา")}
+      {/* a popover on a desktop, the bottom sheet on a phone (MenuSheet decides) */}
+      <MenuSheet open={open} onOpenChange={setOpen} title={tx("ช่วงเวลา")} align="start" className="w-[min(92vw,22rem)] gap-4" bodyClassName="flex flex-col gap-4"
+        trigger={(T) => (
+        <T render={<Button variant="ghost" size="inline" type="button" aria-label={tx("ช่วงเวลา")}
           // tonal (the same grey as every select) + outline = "a value is chosen" — the period always has one (the default counts).
           // No brand colour: a filter that is not the default is told by the reset button, not by a loud pill.
-          className="flex h-9 items-center gap-2 rounded-3xl border border-border bg-input/50 px-3 text-sm font-medium tabular-nums hover:bg-input/70 aria-expanded:bg-input/70" />}>
+          className="flex h-9 items-center gap-2 rounded-3xl border border-border bg-input/50 px-3 text-sm font-medium tabular-nums hover:bg-input/70 aria-expanded:bg-input/70 max-sm:my-1 max-sm:h-10" />}>
           <CalendarIcon className="size-4" />{periodText}<ChevronDownIcon className="size-4 text-muted-foreground" />
-        </PopoverTrigger>
-        <PopoverContent align="start" className="w-[min(92vw,22rem)] gap-4">
+        </T>
+        )}>
           {/* year */}
           <div className="flex items-center justify-between">
             <Button variant="ghost" size="icon" type="button" aria-label={tx("ปีก่อนหน้า")} disabled={state.year <= lo} onClick={() => pickYear(state.year - 1)}><ChevronLeftIcon /></Button>
@@ -129,14 +131,13 @@ export function ReportFilterBar({ today, years, state, onChange, filter }: {
             {!running && <Chip on={state.span === "year"} onClick={() => set({ span: "year" })}>{tx("ทั้งปี")}</Chip>}
             <DateRangePicker from={state.custom.from} to={state.custom.to} max={today} active={state.span === "custom"} onChange={(r) => set({ custom: r, span: "custom" })} />
           </div>
-        </PopoverContent>
-      </Popover>
+      </MenuSheet>
 
-      <span className="flex items-center gap-2 text-xs text-muted-foreground max-sm:min-w-0 max-sm:flex-1">
+      <span className="flex items-center gap-2 text-xs text-muted-foreground max-sm:my-1 max-sm:min-w-0 max-sm:flex-1">
         {/* on a phone the period and the comparison share ONE row — the select names itself ("ปีก่อน (YoY)"), so the word is dropped there */}
         <span className="shrink-0 max-sm:sr-only">{tx("เทียบกับ")}</span>
         {/* tonal alone (quiet text) while nothing is compared · tonal + outline + medium dark text once a comparison is chosen (the default one counts) */}
-        <NativeSelect className={cn("w-44 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1", compare !== "none" && "[&_[data-slot=select-trigger]]:border-border [&_[data-slot=select-trigger]]:font-medium [&_[data-slot=select-trigger]]:text-foreground")} aria-label={tx("เทียบกับ")} value={String(compare)}
+        <NativeSelect className={cn("w-44 max-sm:h-10 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1", compare !== "none" && "[&_[data-slot=select-trigger]]:border-border [&_[data-slot=select-trigger]]:font-medium [&_[data-slot=select-trigger]]:text-foreground")} aria-label={tx("เทียบกับ")} value={String(compare)}
           onChange={(e) => set({ cmp: e.target.value === "none" || e.target.value === "prev" ? e.target.value : Number(e.target.value) }, false)} options={compareOptions} />
       </span>
 

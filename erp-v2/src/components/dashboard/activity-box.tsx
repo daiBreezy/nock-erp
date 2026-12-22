@@ -1,5 +1,6 @@
 "use client"
 
+import { useInlineMenus } from "@/components/ui/inline-menu-context"
 import Link from "next/link"
 import { useState } from "react"
 import { ActivityIcon } from "lucide-react"
@@ -20,8 +21,16 @@ export function ActivityButton({ events, today, branchIds, studentIds }: { event
   const [open, setOpen] = useState(false)
   const branches = useStore((st) => st.branches)
   const todayCount = events.filter((e) => toDateStr(new Date(e.at)) === today).length
+  // inside the phone options sheet: a list row (icon · name · today's count), not an icon button with a hover tip
+  const inRow = useInlineMenus().inline
   return (
     <>
+      {inRow ? (
+        <Button variant="ghost" type="button" data-keep-sheet onClick={() => setOpen(true)}>
+          <ActivityIcon />{tx("ความเคลื่อนไหว")}
+          {todayCount > 0 && <span className="ml-auto rounded-full bg-muted px-2 text-sm text-muted-foreground tabular-nums">{todayCount}</span>}
+        </Button>
+      ) : (
       <HoverCard>
         <HoverCardTrigger render={<Button variant="outline" size="icon-sm" className="relative" aria-label={tx("ความเคลื่อนไหว")} onClick={() => setOpen(true)} />}>
           <ActivityIcon />
@@ -29,6 +38,7 @@ export function ActivityButton({ events, today, branchIds, studentIds }: { event
         </HoverCardTrigger>
         <HoverCardContent>{tx("ความเคลื่อนไหว")}</HoverCardContent>
       </HoverCard>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85vh] grid-cols-[minmax(0,1fr)] overflow-y-auto lg:max-w-4xl">
           <DialogHeader>

@@ -6,9 +6,9 @@
 //   Toolbar — branch chip first · search · filters · (right) view switch / count
 //   Content — the table, full width
 // Same width and spacing everywhere; Calendar and Inbox stay full-screen work areas.
-import { Children, Fragment, cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { Children, Fragment, cloneElement, isValidElement, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { KpiGroup } from "@/components/app/kpi"
-import { MenuIcon, XIcon, SlidersHorizontalIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, MinusIcon, PlusIcon, SearchIcon } from "lucide-react"
+import { EllipsisIcon, MenuIcon, XIcon, SlidersHorizontalIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, MinusIcon, PlusIcon, SearchIcon } from "lucide-react"
 import Link from "next/link"
 import { useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
@@ -19,6 +19,8 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { MenuSheet, SheetCheckRow, SheetRadioRow, SheetSection } from "@/components/app/menu-sheet"
 import { useIsPhone } from "@/hooks/use-mobile"
+import { PhoneMoreCtx, PhoneMoreProvider, useMergedIntoSheet } from "@/components/app/phone-more"
+import { InlineMenusCtx } from "@/components/ui/inline-menu-context"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 
 export function Page({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -43,9 +45,14 @@ export function PageHeader({ title, description, actions, phoneNav, back, pinned
   pinned?: boolean
   /** owner 2026-12-08: a detail page's way back — an icon button at the start of the header row (label = hover) */
   back?: { href: string; label: string } }) {
+  // owner 2026-12-23: on a phone the page's main button(s) + branch are NOT shown on the page — one ⋯ at the end of the header row opens them in a bottom sheet (nobody creates things on a phone)
+  const phone = useIsPhone()
+  const more = useContext(PhoneMoreCtx)
+  const moreCounts = more ? Object.values(more.counts) : []
+  const inSheet = phone && (!!actions || moreCounts.length > 0) && !back && !phoneNav
   return (
     <div className="max-sm:contents sm:flex sm:flex-wrap sm:items-end sm:gap-3">
-      <div data-page-pin={pinned ? "" : undefined} className={cn("flex items-end gap-3 max-sm:gap-2 sm:contents", pinned && "max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:-mx-4 max-sm:-mt-4 max-sm:bg-background max-sm:py-3 max-sm:pl-3", pinned && (actions && back ? "max-sm:pr-3" : "max-sm:pr-4"), (!actions || back) && "max-sm:mb-1")}>
+      <div data-page-pin={pinned ? "" : undefined} className={cn("flex items-end gap-3 max-sm:gap-2 sm:contents", pinned && "max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:bg-background", "max-sm:-mx-4 max-sm:-mt-4 max-sm:py-3 max-sm:pl-3", actions && back ? "max-sm:pr-3" : "max-sm:pr-4", (!actions || back || inSheet) && "max-sm:mb-1")}>
         <MenuButton className={cn("self-center max-sm:ml-0 max-sm:h-12 max-sm:w-10", back && "max-sm:hidden")} />
         {/* owner 2026-12-15: on a phone a detail page's ← sits where the ☰ would (same 48px box, no ring) */}
         {back && <Button size="icon" variant="outline" className="shrink-0 self-center rounded-full max-sm:h-12 max-sm:w-10 max-sm:border-0 max-sm:bg-transparent" aria-label={back.label} title={back.label} nativeButton={false} render={<Link href={back.href} />}><ChevronLeftIcon /></Button>}
@@ -54,11 +61,45 @@ export function PageHeader({ title, description, actions, phoneNav, back, pinned
           <h1 className="text-xl font-semibold">{title}</h1>
           {description && <p className="mt-0.5 text-sm text-muted-foreground max-sm:truncate">{description}</p>}
         </div>
+        {inSheet && <PageMoreSheet badge={moreCounts.reduce((a, b) => a + b, 0)}>{actions}</PageMoreSheet>}
         {/* a detail page's actions (info · ⋯) share the pinned row on a phone, at its right end */}
         {actions && back && <div className="flex shrink-0 items-center gap-2 self-center max-sm:ml-auto sm:ml-auto sm:justify-end">{actions}</div>}
       </div>
-      {actions && !back && <div className={cn("flex flex-wrap items-center justify-between gap-2 max-sm:mb-3 max-sm:pt-5 sm:ml-auto sm:justify-end", phoneNav && "max-sm:hidden")}>{actions}</div>}
+      {actions && !back && !inSheet && <div className={cn("flex flex-wrap items-center justify-between gap-2 max-sm:mb-3 max-sm:pt-5 sm:ml-auto sm:justify-end", phoneNav && "max-sm:hidden")}>{actions}</div>}
     </div>
+  )
+}
+
+/** the ⋯ at the end of a phone header: everything the page's header row would hold (branch, main button, export …) in one bottom sheet. Picking something that opens a dialog closes the sheet first. */
+export function PageMoreSheet({ children, badge = 0 }: { children?: ReactNode; badge?: number }) {
+  const more = useContext(PhoneMoreCtx)
+  const [open, setOpen] = useState(false)
+  // the divider above the actions shows only when there ARE actions (a page with just a branch picker has none)
+  const [hasActions, setHasActions] = useState(false)
+  const actionsRef = (el: HTMLDivElement | null) => setHasActions(!!el && [...el.children].some((c) => !c.querySelector("[data-slot=select-trigger]") && c.getAttribute("role") !== "group"))
+  useEffect(() => {
+    if (!open) return
+    // a menu item (e.g. "เพิ่ม ▾ → นักเรียน") lives in its own popup outside the sheet — closing the sheet when one is chosen lets the dialog it opens take the screen
+    const onClick = (e: MouseEvent) => { if ((e.target as HTMLElement | null)?.closest?.("[role=menuitem]")) setOpen(false) }
+    document.addEventListener("click", onClick, true)
+    return () => document.removeEventListener("click", onClick, true)
+  }, [open])
+  return (
+    <MenuSheet open={open} onOpenChange={setOpen} title="ตัวเลือกของหน้านี้" hint="ปุ่มหลัก · สาขา · ตัวกรอง"
+      trigger={(T) => <T render={<Button variant="ghost" size="icon" type="button" aria-label="ตัวเลือกของหน้านี้ (เพิ่ม · สาขา · ตัวกรอง)" className="relative ml-auto size-10 shrink-0 self-center rounded-full max-sm:h-12" />}><EllipsisIcon />{badge > 0 && <span className="absolute top-1.5 right-0 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums">{badge}</span>}</T>}>
+      {children && (
+        <InlineMenusCtx.Provider value={{ inline: true, close: () => setOpen(false) }}>
+          <div ref={actionsRef}
+            className="contents [&_.w-40]:h-11 [&_.w-40]:w-full [&>*]:order-2 [&>*]:w-full [&>*:has([data-slot=select-trigger])]:order-first [&>*:has([data-slot=select-trigger])]:mb-3 [&>[role=group]]:order-[-1] [&>[role=group]]:mt-1 [&>[role=group]]:mb-3 [&>[role=group]]:h-10 [&>[role=group]]:max-w-none [&>[role=group]>button]:h-[38px] [&>[role=group]>button]:flex-1 [&>[role=group]>button]:justify-center [&>[data-slot=button]]:h-12 [&>[data-slot=button]]:justify-start [&>[data-slot=button]]:rounded-none [&>[data-slot=button]]:border-x-0 [&>[data-slot=button]]:border-t-0 [&>[data-slot=button]]:border-b-border [&>[data-slot=button]:last-of-type]:border-b-0 [&>[data-slot=button]]:bg-transparent [&>[data-slot=button]]:px-3.5 [&>[data-slot=button]]:text-base [&>[data-slot=button]]:font-normal [&>[data-slot=button]]:text-foreground [&>[data-slot=button]]:hover:bg-transparent [&>[data-slot=button]_svg]:text-muted-foreground"
+            onClick={(e) => { const b = (e.target as HTMLElement).closest("button"); if (b && !b.hasAttribute("aria-haspopup") && !b.closest("[role=menuitem],[role=group],[data-keep-sheet]")) setTimeout(() => setOpen(false), 0) }}>
+            {children}
+          </div>
+        </InlineMenusCtx.Provider>
+      )}
+      {/* filters / show menus of the page land here */}
+      <div ref={more?.setSlot} className="order-1" />
+      {children && hasActions && <div role="separator" className="order-1 -mx-4 mt-3 mb-1 h-px shrink-0 bg-border" />}
+    </MenuSheet>
   )
 }
 
@@ -103,8 +144,9 @@ export function KpiRow({ children }: { children: React.ReactNode }) {
 /** The one search box for list pages (owner 2026-10-13: Sessions · Attendance · Summaries got one too) — h-9 like every toolbar control.
  *  Design System (2026-11-10): full width on phones · 160–240px from 640 up · 16px text on phones so iPhone Safari
  *  doesn't zoom in on focus. No className — the width belongs to the system, not the page. */
-export function SearchBox({ value, onChange, placeholder, block, autoFocus, compact }: {
+export function SearchBox({ value, onChange, placeholder, block, autoFocus, compact, onFocus, onBlur }: {
   value: string; onChange: (v: string) => void; placeholder: string
+  onFocus?: () => void; onBlur?: () => void
   /** inside a picker / dialog: always the full width of its box (list pages leave this off: 160–240px) */
   block?: boolean
   autoFocus?: boolean
@@ -117,10 +159,10 @@ export function SearchBox({ value, onChange, placeholder, block, autoFocus, comp
   useEffect(() => { if (open) ref.current?.focus() }, [open])
   return (
     <div className={cn("relative", block ? "w-full" : "min-w-0 sm:w-auto sm:max-w-60 sm:min-w-48 sm:flex-1", !block && (icon ? "max-sm:flex-none" : compact ? "max-sm:basis-full" : "max-sm:flex-1"))}>
-      {icon && <Button type="button" variant="outline" size="icon" aria-label={placeholder} title={placeholder} className="size-9 rounded-full sm:hidden" onClick={() => setOpen(true)}><SearchIcon /></Button>}
-      <SearchIcon className={cn("pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground", icon && "max-sm:hidden")} />
-      <input ref={ref} type="search" value={value} onChange={(e) => onChange(e.target.value)} onBlur={() => { if (!value) setOpen(false) }} placeholder={placeholder} autoFocus={autoFocus}
-        className={cn("h-9 w-full min-w-0 rounded-3xl border border-transparent bg-input/50 pr-3 pl-8 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 sm:text-sm", icon && "max-sm:hidden")} />
+      {icon && <Button type="button" variant="outline" size="icon" aria-label={placeholder} title={placeholder} className="relative size-9 rounded-full max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-[''] sm:hidden" onClick={() => setOpen(true)}><SearchIcon /></Button>}
+      <SearchIcon className={cn("pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground max-sm:left-1 max-sm:size-10 max-sm:p-3", icon && "max-sm:hidden")} />
+      <input ref={ref} type="search" value={value} onChange={(e) => onChange(e.target.value)} onFocus={onFocus} onBlur={() => { onBlur?.(); if (!value) setOpen(false) }} placeholder={placeholder} autoFocus={autoFocus}
+        className={cn("h-9 w-full min-w-0 rounded-3xl border border-transparent bg-input/50 pr-3 pl-8 max-sm:h-12 max-sm:rounded-full max-sm:pl-12 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 sm:text-sm", icon && "max-sm:hidden")} />
     </div>
   )
 }
@@ -154,12 +196,12 @@ export function ListPage({ title, description, actions, branch, kpis, status, se
   children: React.ReactNode
 }) {
   return (
-    <Page>
+    <PhoneMoreProvider><Page>
       <PageHeader title={title} description={description} actions={(branch || actions) ? <>{branch}{actions}</> : undefined} />
       {kpis && <KpiRow>{kpis}</KpiRow>}
       {(status || search || period || view || filters) && <ListBar status={status} search={search} period={period} view={view}>{filters}</ListBar>}
       {children}
-    </Page>
+    </Page></PhoneMoreProvider>
   )
 }
 
@@ -188,28 +230,49 @@ export function ListBar({ status, search, period, view, children }: { status?: R
   // tapping it turns the WHOLE line into the search bar (✕ brings the line back)
   const phone = useIsPhone()
   const [searching, setSearching] = useState(false)
+  const barRef = useRef<HTMLDivElement>(null)
+  // phone, search sits beside only filter icons (no status / view switch): focusing the field makes it take the whole line (✕ or a tap elsewhere gives the line back)
+  const [focused, setFocused] = useState(false)
+  if (phone && !(status || view) && isValidElement(search) && search.type === SearchBox) {
+    const sp = (search as React.ReactElement<{ value: string; onChange: (v: string) => void; placeholder: string }>).props
+    return (
+      <div className="space-y-2">
+        {period && <div className="flex flex-wrap items-center gap-2">{period}</div>}
+        <div className="flex min-h-12 items-center gap-2">
+          <div className={cn("relative min-w-0 flex-1 [&_input::-webkit-search-cancel-button]:hidden", focused && "[&_input]:pr-11")}>
+            <SearchBox block value={sp.value} onChange={sp.onChange} placeholder={sp.placeholder} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
+            <Button variant="ghost" size="icon" type="button" aria-label="ปิดการค้นหา" aria-hidden={!focused} tabIndex={focused ? 0 : -1} onPointerDown={(e) => e.preventDefault()} onClick={() => { sp.onChange(""); setFocused(false); (document.activeElement as HTMLElement | null)?.blur() }} className={cn("absolute top-1 right-1 size-10 rounded-full transition-opacity duration-200 after:absolute after:-inset-1 after:content-['']", focused ? "opacity-100" : "pointer-events-none opacity-0")}><XIcon className="size-4" /></Button>
+          </div>
+          {/* the buttons beside the field slide away (width → 0) while the field grows into their room */}
+          {children && <div className={cn("flex shrink-0 items-center gap-1.5 transition-[max-width,opacity,margin] duration-200 ease-out", focused ? "-ml-2 max-w-0 overflow-hidden opacity-0" : "max-w-48 opacity-100")}>{children}</div>}
+        </div>
+      </div>
+    )
+  }
   if (phone && (status || view) && isValidElement(search) && search.type === SearchBox) {
     const sp = (search as React.ReactElement<{ value: string; onChange: (v: string) => void; placeholder: string }>).props
     return (
       <div className="space-y-2">
         {period && <div className="flex flex-wrap items-center gap-2">{period}</div>}
-        {searching ? (
-          <div className="relative [&_input::-webkit-search-cancel-button]:hidden [&_input]:pr-11">
-            <SearchBox block autoFocus value={sp.value} onChange={sp.onChange} placeholder={sp.placeholder} />
-            <Button variant="ghost" size="icon" type="button" aria-label="ปิดการค้นหา" onClick={() => { sp.onChange(""); setSearching(false) }} className="absolute top-0 right-0 size-9 rounded-full"><XIcon className="size-4" /></Button>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex shrink-0 items-center gap-2">{status}{view}</div>
+        {/* the search bar grows out of the right end (where the icon is) over the row — both layers stay mounted so it can animate */}
+        <div className="relative">
+          <div className={cn("flex min-h-12 flex-wrap items-center gap-2 transition-opacity duration-200", searching && "pointer-events-none opacity-0")} inert={searching}>
+            <div className="flex max-w-full shrink-0 items-center gap-2 max-sm:flex-wrap">{status}{view}</div>
             <div className="ml-auto flex items-center gap-1.5">
-              <Button variant="ghost" size="icon" type="button" aria-label={sp.placeholder} title={sp.placeholder} onClick={() => setSearching(true)} className="relative size-9 shrink-0 rounded-full bg-input/50 hover:bg-input/70">
+              <Button variant="ghost" size="icon" type="button" aria-label={sp.placeholder} title={sp.placeholder} onClick={() => { setSearching(true); requestAnimationFrame(() => barRef.current?.querySelector("input")?.focus()) }} className="relative size-9 shrink-0 rounded-full bg-input/50 hover:bg-input/70 max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']">
                 <SearchIcon className="size-4" />
                 {sp.value && <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-primary" />}
               </Button>
               {children}
             </div>
           </div>
-        )}
+          <div ref={barRef} inert={!searching}
+            className={cn("absolute inset-0 [&_input::-webkit-search-cancel-button]:hidden [&_input]:pr-11 transition-[clip-path,opacity] duration-300 ease-out",
+              searching ? "opacity-100 [clip-path:inset(0_0_0_0_round_1.5rem)]" : "pointer-events-none opacity-0 [clip-path:inset(0_0_0_calc(100%-3rem)_round_1.5rem)]")}>
+            <SearchBox block value={sp.value} onChange={sp.onChange} placeholder={sp.placeholder} onBlur={() => { if (!sp.value) setSearching(false) }} />
+            <Button variant="ghost" size="icon" type="button" aria-label="ปิดการค้นหา" onPointerDown={(e) => e.preventDefault()} onClick={() => { sp.onChange(""); setSearching(false); (document.activeElement as HTMLElement | null)?.blur() }} className="absolute top-1 right-1 size-9 rounded-full max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']"><XIcon className="size-4" /></Button>
+          </div>
+        </div>
       </div>
     )
   }
@@ -217,7 +280,7 @@ export function ListBar({ status, search, period, view, children }: { status?: R
     <div className="space-y-2">
       {period && <div className="flex flex-wrap items-center gap-2">{period}</div>}
       {(status || view || search || children) && (
-        <div ref={rowRef} className="flex flex-wrap items-center gap-2">
+        <div ref={rowRef} className="flex flex-wrap items-center gap-2 max-sm:min-h-12">
           {(status || view) && <div className="flex flex-wrap items-center gap-2 max-sm:basis-full sm:contents">{status}{view}</div>}
           {searchEl}
           <div ref={filtersRef} className="flex flex-wrap items-center gap-2 sm:ml-auto sm:justify-end">{children}</div>
@@ -309,7 +372,7 @@ function ShowMenuPopover({ label, items, pick }: {
     <DropdownMenu>
       <DropdownMenuTrigger render={
         <button type="button" aria-label={label}
-          className="relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap max-sm:size-9 max-sm:px-0 outline-none transition-colors hover:bg-input/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
+          className="relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap max-sm:size-10 max-sm:px-0 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-[''] outline-none transition-colors hover:bg-input/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
       }>
         <EyeIcon className="size-4 sm:hidden" />
         <span className="max-sm:hidden">{label}{(picked || on.length > 0) && <> · {[picked?.label, ...on.map((i) => i.label)].filter(Boolean).join(", ")}</>}</span>
@@ -354,7 +417,7 @@ function FilterMenuPopover({ label, groups, onClear }: {
     <DropdownMenu>
       <DropdownMenuTrigger render={
         <button type="button" aria-label={label}
-          className="relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap max-sm:size-9 max-sm:px-0 outline-none transition-colors hover:bg-input/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
+          className="relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap max-sm:size-10 max-sm:px-0 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-[''] outline-none transition-colors hover:bg-input/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
       }>
         <SlidersHorizontalIcon className="size-4 sm:hidden" />
         <span className="max-sm:hidden">{label}{on.length > 0 && <> · {on.slice(0, 2).map((i) => i.label).join(", ")}{on.length > 2 && ` +${on.length - 2}`}</>}</span>
@@ -398,9 +461,9 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
   /** owner 2026-10-12: icons only (e.g. Kanban / ตาราง) — the name shows on hover */
   iconOnly?: boolean }) {
   return (
-    <div role="group" aria-label={label} className={cn("inline-flex h-9 shrink-0 items-center rounded-full bg-muted/60 p-px", className)}>
+    <div role="group" aria-label={label} className={cn("inline-flex h-9 shrink-0 items-center rounded-full bg-muted/60 p-px max-sm:h-10 max-sm:max-w-full max-sm:overflow-x-auto max-sm:[scrollbar-width:none]", className)}>
       {options.map((o) => {
-        const cls = cn("flex h-[34px] items-center gap-1.5 rounded-full text-sm whitespace-nowrap", iconOnly && o.icon ? "w-9 justify-center" : "px-4", value === o.value ? "bg-card font-medium shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground")
+        const cls = cn("flex h-[34px] items-center gap-1.5 rounded-full text-sm whitespace-nowrap max-sm:h-[38px]", iconOnly && o.icon ? "w-9 justify-center max-sm:w-[38px]" : "px-4", value === o.value ? "bg-card font-medium shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground")
         if (iconOnly && o.icon) {
           const Icon = o.icon
           return (
@@ -445,7 +508,7 @@ type FilterMenuProps = { label: string; groups: { label: string; items: { key: s
 /** the round 36px icon button that opens a phone sheet, with the number picked in a corner badge */
 function SheetIconTrigger({ T, label, icon: Icon, n }: { T: React.ComponentType<{ render: React.ReactElement; children?: React.ReactNode }>; label: string; icon: React.ComponentType<{ className?: string }>; n: number }) {
   return (
-    <T render={<Button variant="ghost" size="icon" type="button" aria-label={label} className="relative size-9 shrink-0 rounded-full bg-input/50 hover:bg-input/70" />}>
+    <T render={<Button variant="ghost" size="icon" type="button" aria-label={label} className="relative size-9 shrink-0 rounded-full bg-input/50 hover:bg-input/70 max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']" />}>
       <Icon className="size-4" />
       {n > 0 && <span className="absolute -top-1 -right-1 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums">{n}</span>}
     </T>
@@ -453,10 +516,33 @@ function SheetIconTrigger({ T, label, icon: Icon, n }: { T: React.ComponentType<
 }
 
 /** Show menu: a popover from 640px up, a bottom sheet on a phone (owner 2026-12-15) */
+/** a pick-several field inside the page's options sheet: a caption + a select-look button (summary of what is ticked) that opens the tick rows */
+function PickField({ label, summary, footer, children }: { label: string; summary: string; footer?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid gap-1 pt-3">
+      <span className="text-sm text-muted-foreground">{label}</span>
+      <MenuSheet picker title={label} footer={footer} trigger={(T) => (
+        <T render={<Button variant="ghost" type="button" data-slot="select-trigger" aria-label={label} className="h-11 w-full justify-between gap-1.5 rounded-3xl bg-input/50 px-3 text-sm font-normal hover:bg-input/70" />}>
+          <span className="truncate">{summary}</span>
+          <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
+        </T>
+      )}>{children}</MenuSheet>
+    </div>
+  )
+}
+
 export function ShowMenu(props: ShowMenuProps) {
   const phone = useIsPhone()
+  const sheet = useMergedIntoSheet(0)
   if (!phone) return <ShowMenuPopover {...props} />
   const { label, items, pick } = props
+  if (sheet.merged) return sheet.put(
+    <>
+      <PickField label={label} summary={items.filter((i) => i.on).map((i) => i.label).join(" · ") || "ไม่เลือก"}>
+        {items.map((i) => <SheetCheckRow key={i.key} label={i.label} count={i.count} on={i.on} onChange={i.onChange} />)}
+      </PickField>
+    </>,
+  )
   return (
     <MenuSheet title={label} trigger={(T) => <SheetIconTrigger T={T} label={label} icon={EyeIcon} n={items.filter((i) => i.on).length} />}>
       {pick && (
@@ -474,9 +560,21 @@ export function ShowMenu(props: ShowMenuProps) {
 /** Filter menu (pick several): a popover from 640px up, a bottom sheet on a phone — "ล้างตัวกรอง" is its bottom CTA once something is picked */
 export function FilterMenu(props: FilterMenuProps) {
   const phone = useIsPhone()
+  const n = props.groups.reduce((a, g) => a + g.items.filter((i) => i.on).length, 0)
+  const sheet = useMergedIntoSheet(n)
   if (!phone) return <FilterMenuPopover {...props} />
   const { label, groups, onClear } = props
-  const n = groups.reduce((a, g) => a + g.items.filter((i) => i.on).length, 0)
+  if (sheet.merged) return sheet.put(
+    <PickField label={label} summary={n > 0 ? `เลือกแล้ว ${n} รายการ` : "ทั้งหมด"}
+      footer={n > 0 ? <Button variant="outline" type="button" onClick={onClear} className="h-12 w-full rounded-3xl text-base">ล้างตัวกรอง</Button> : undefined}>
+      {groups.map((g) => (
+        <Fragment key={g.label}>
+          <SheetSection>{g.label}</SheetSection>
+          {g.items.map((i) => <SheetCheckRow key={i.key} label={i.label} icon={i.icon} count={i.count} on={i.on} onChange={i.onChange} />)}
+        </Fragment>
+      ))}
+    </PickField>,
+  )
   return (
     <MenuSheet title={label} trigger={(T) => <SheetIconTrigger T={T} label={label} icon={SlidersHorizontalIcon} n={n} />}
       footer={n > 0 ? <Button variant="outline" type="button" onClick={onClear} className="h-12 w-full rounded-3xl text-base">ล้างตัวกรอง</Button> : undefined}>

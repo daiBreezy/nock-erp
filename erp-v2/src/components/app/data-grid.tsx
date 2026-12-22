@@ -540,7 +540,7 @@ export function ColumnsMenu<R>({ id, columns }: { id: string; columns: Column<R>
       // owner 2026-10-12: icon only — "การจัดการคอลัมน์" on hover
       trigger={(T) => (
       <HoverCard>
-        <HoverCardTrigger render={<T render={<Button variant="ghost" size="icon" type="button" aria-label="การจัดการคอลัมน์" className={cn("relative shrink-0 rounded-full", L.custom ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground hover:text-foreground")} />} />}>
+        <HoverCardTrigger render={<T render={<Button variant="ghost" size="icon" type="button" aria-label="การจัดการคอลัมน์" className={cn("relative shrink-0 rounded-full max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']", L.custom ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground hover:text-foreground")} />} />}>
           <Columns3Icon className="size-4" />
           {L.hidden.length > 0 && <span className="absolute -top-1 -right-1 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums">{L.hidden.length}</span>}
         </HoverCardTrigger>

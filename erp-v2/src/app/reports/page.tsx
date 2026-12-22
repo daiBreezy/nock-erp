@@ -187,7 +187,7 @@ function Reports() {
   return (
     <Page className="space-y-5 print:max-w-none print:space-y-3">
       <title>Reports · NockERP</title>
-      <PageHeader pinned={false} title={<span className="inline-flex items-center gap-2">Reports <HoverCard><HoverCardTrigger render={<Button variant="ghost" size="inline" type="button" aria-label="รายละเอียดรายงาน" className="rounded-full text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />}><InfoIcon className="size-4" /></HoverCardTrigger><HoverCardContent className="max-w-sm">{scopeLabel} · {periodLabel}{span !== "custom" && ` ${fmtDate(d.range.from)} – ${fmtDate(d.range.to)}`}  {filter.prev && <>{tx("· เทียบ")} {fmtDate(filter.prev.from, { year: filter.prev.from.slice(0, 4) !== d.range.from.slice(0, 4) })} – {fmtDate(filter.prev.to, { year: filter.prev.to.slice(0, 4) !== d.range.to.slice(0, 4) })}</>}  {tx("· ข้อมูลจริงจากใบแจ้งหนี้ที่จ่ายแล้ว แพ็กเกจ และการเช็คชื่อ")}</HoverCardContent></HoverCard></span>}
+      <PageHeader pinned={false} title={<span className="inline-flex items-center gap-2">Reports <HoverCard><HoverCardTrigger render={<Button variant="ghost" size="inline" type="button" aria-label="รายละเอียดรายงาน" className="rounded-full text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />}><InfoIcon className="size-4" /></HoverCardTrigger><HoverCardContent className="max-w-sm">{scopeLabel} · {periodLabel}{span !== "custom" && ` ${fmtDate(d.range.from)} – ${fmtDate(d.range.to)}`}  {filter.prev && <>{tx("· เทียบ")} {fmtDate(filter.prev.from, { year: filter.prev.from.slice(0, 4) !== d.range.from.slice(0, 4) })} – {fmtDate(filter.prev.to, { year: filter.prev.to.slice(0, 4) !== d.range.to.slice(0, 4) })}</>}  {tx("· ข้อมูลจริงจากใบแจ้งหนี้ที่จ่ายแล้ว แพ็กเกจ และการเช็คชื่อ")}</HoverCardContent></HoverCard></span>}
         description="รายงานสรุปข้อมูลในหัวข้อต่างๆ"
         actions={<>
           {/* "needs attention" is about now — a past year has none */}
@@ -220,7 +220,7 @@ function Reports() {
       </KpiRow>
 
       {/* owner 2026-10-07: tabs + periods stick under the top bar while scrolling — always one tap away */}
-      <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-3 border-b border-transparent bg-background/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 print:hidden">
+      <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-3 max-sm:-mt-2 max-sm:gap-4 border-b border-transparent bg-background/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 print:hidden">
         {/* owner 2026-10-09: underline = which topic · grey boxes = which period */}
         <Tabs value={tab} onChange={setTab}
           options={TABS.map((t) => ({ value: t.id, label: <>{tx(t.label)}{t.soon && <span className="ml-1 text-2xs text-muted-foreground">{t.soon}</span>}</> }))} />

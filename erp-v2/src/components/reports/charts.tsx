@@ -243,12 +243,20 @@ export const donutColor = (i: number) => DONUT[i % DONUT.length]
 export function Donut({ parts, center, sub, colors }: { parts: { label: string; value: number }[]; center: string; sub: string; colors?: string[] }) {
   const total = parts.reduce((a, p) => a + Math.max(0, p.value), 0) || 1
   const ends = parts.map((_, i) => parts.slice(0, i + 1).reduce((a, p) => a + (Math.max(0, p.value) / total) * 360, 0))
-  const stops = parts.map((_, i) => `${colors?.[i] ?? donutColor(i)} ${i ? ends[i - 1] : 0}deg ${ends[i]}deg`).join(", ")
+  const stops = (k: number) => parts.map((_, i) => `${colors?.[i] ?? donutColor(i)} ${(i ? ends[i - 1] : 0) * k}deg ${ends[i] * k}deg`).join(", ")
+  const full = `conic-gradient(${stops(1) || "var(--color-muted) 0deg 360deg"})`
+  // owner 2026-12-23: on a phone only the TOP half is drawn — a rainbow (gauge): the 360° of data spread over 180°, the lower half clipped away.
+  // A true half ring, never squashed (always in proportion); the text sits at the bottom of its hole.
+  const half = `conic-gradient(from -90deg, ${stops(0.5) || "var(--color-muted) 0deg 180deg"})`
   return (
-    <div className="relative mx-auto grid size-40 place-items-center rounded-full" style={{ background: `conic-gradient(${stops || "var(--color-muted) 0deg 360deg"})` }}>
-      <div className="grid size-28 place-items-center rounded-full bg-card text-center">
-        <div><p className="text-xl font-semibold tabular-nums">{center}</p><p className="text-2xs text-muted-foreground">{sub}</p></div>
+    <div className="relative mx-auto max-sm:h-0 max-sm:w-full max-sm:pb-[47.4%] max-sm:overflow-clip">
+      <div className="relative mx-auto grid size-40 place-items-center rounded-full max-sm:absolute max-sm:inset-x-2 max-sm:top-0 max-sm:size-auto max-sm:aspect-square max-sm:[background:var(--donut-half)] sm:[background:var(--donut-full)]"
+        style={{ "--donut-full": full, "--donut-half": half } as React.CSSProperties}>
+        <div className="grid size-28 place-items-center rounded-full bg-card text-center max-sm:size-auto max-sm:w-[79%] max-sm:[aspect-ratio:1]">
+          <div className="max-sm:hidden"><p className="text-xl font-semibold tabular-nums">{center}</p><p className="text-2xs text-muted-foreground">{sub}</p></div>
+        </div>
       </div>
+      <div className="absolute inset-x-0 bottom-0 text-center sm:hidden"><p className="text-2xl font-semibold tabular-nums">{center}</p><p className="text-xs text-muted-foreground">{sub}</p></div>
     </div>
   )
 }

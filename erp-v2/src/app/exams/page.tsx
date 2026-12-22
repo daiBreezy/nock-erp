@@ -20,6 +20,7 @@ import * as Exam from "@/domain/rules/exams"
 import { can } from "@/domain/rules/permissions"
 import type { ExamTerm, ID } from "@/domain/types"
 import { useBranch, useLeadSets, useNow, useQueryState } from "@/lib/hooks"
+import { useIsPhone } from "@/hooks/use-mobile"
 import { tx, nm } from "@/lib/i18n"
 import { subjectAbbr } from "@/domain/rules/settings"
 import { cn } from "@/lib/utils"
@@ -33,6 +34,7 @@ type ExamSort = "nickname" | "grade" | "avg" | "change"
  * across the 4 exams before this one. "Edit" turns the table into boxes: leave a box and it is saved.
  */
 export default function ExamsPage() {
+  const phone = useIsPhone()
   const branch = useBranch()
   const today = toDateStr(useNow())
   const me = useStore((s) => s.me())
@@ -124,8 +126,8 @@ export default function ExamsPage() {
   ]
   return (
     <ListPage branch={scope.select}
-      title={<span className="inline-flex items-center gap-1.5">ผลสอบ {Exam.termLabel(term)} ปีการศึกษา {year + 543}<InfoTip text="คะแนนสอบที่โรงเรียนของนักเรียน ปีละ 4 ครั้ง (กลางภาค/ปลายภาค × 2) แยกรายวิชา · เลือกวิชาในตัวกรองเพื่อดูวิชาเดียวเทียบ 4 ครั้งก่อนหน้า · กด Edit เพื่อกรอกคะแนนในตารางได้เลย (กรอกแล้วบันทึกทันที)" /></span>}
-      description={`${fmtMonth(range.from)} – ${fmtMonth(range.to)}`}
+      title={<span className="inline-flex items-center gap-1.5">ผลสอบ{!phone && <> {Exam.termLabel(term)} ปีการศึกษา {year + 543}</>}<InfoTip text="คะแนนสอบที่โรงเรียนของนักเรียน ปีละ 4 ครั้ง (กลางภาค/ปลายภาค × 2) แยกรายวิชา · เลือกวิชาในตัวกรองเพื่อดูวิชาเดียวเทียบ 4 ครั้งก่อนหน้า · กด Edit เพื่อกรอกคะแนนในตารางได้เลย (กรอกแล้วบันทึกทันที)" /></span>}
+      description={`${phone ? `${Exam.termLabel(term)} · ปีการศึกษา ${year + 543} · ` : ""}${fmtMonth(range.from)} – ${fmtMonth(range.to)}`}
       actions={can(me, "course.manage") && <Button variant="outline" onClick={() => setSubjectsOpen(true)}><SettingsIcon /> จัดการวิชา</Button>}
       kpis={<>
         <Kpi icon={CheckCircle2Icon} label="Done" value={doneRows.length} sub={`${Exam.termLabel(term)} · ปีการศึกษา ${year + 543}`} tone="emerald" />
@@ -134,17 +136,21 @@ export default function ExamsPage() {
         <Kpi icon={TrendingUpIcon} label="ดีขึ้นจากครั้งก่อน" value={compared.filter((r) => (r.change ?? 0) > 0).length} sub={compared.length ? `จาก ${compared.length} คนที่เทียบได้` : "ยังเทียบไม่ได้"} tone="emerald" />
       </>}
       search={<SearchBox value={q} onChange={setQ} placeholder="ค้นหาชื่อ / ชื่อเล่น" />}
-      period={<><Segmented label="สถานะ" value={status} onChange={setStatus}
+      period={<><Segmented label="สถานะ" value={status} onChange={setStatus} className="max-sm:hidden"
         options={[{ value: "all" as const, label: "All" }, { value: "pending" as const, label: <>Pending{rows.length > doneRows.length && <span className="rounded-full bg-warning-soft px-1.5 text-xs text-warning-ink tabular-nums">{rows.length - doneRows.length}</span>}</> }]} />
         <RangeStepper label={`ปีการศึกษา ${year + 543}`} current={year === newestYear} onPrev={() => setYear(year - 1)} onNext={() => setYear(Math.min(newestYear, year + 1))} onToday={() => setYear(newestYear)} /></>}
-      view={<Segmented value={term} onChange={setTerm} options={Exam.EXAM_TERMS.map((t) => ({ value: t.id, label: t.label }))} label="การสอบ" />}
+      view={<Segmented value={term} onChange={setTerm} options={Exam.EXAM_TERMS.map((t) => ({ value: t.id, label: t.label }))} label="การสอบ" className="max-sm:hidden" />}
       filters={<>
-        <FilterMenu fields={[
+        <FilterMenu checks={phone && canEdit ? [{ key: "edit", label: "โหมดแก้ไขคะแนน (Edit)", on: edit, onChange: setEdit }] : undefined} fields={[
+          // owner 2026-12-23: status + Edit live in the ⋯ sheet on a phone (empty = all)
+          { id: "status", label: "สถานะ", value: status === "all" ? "" : status, onChange: (v) => setStatus(v === "pending" ? "pending" : "all"), placeholder: "ทั้งหมด (All)", hidden: !phone, options: [{ value: "pending", label: `Pending${rows.length > doneRows.length ? ` (${rows.length - doneRows.length})` : ""}` }] },
+          // owner 2026-12-23: on a phone the 4 exam rounds are one filter dropdown (the segmented row was wider than the screen); empty = the latest round
+          { id: "term", label: "การสอบ", value: termPick ?? "", onChange: (v) => setTerm((v || null) as ExamTerm | null), placeholder: `ล่าสุด · ${Exam.termLabel(latestTerm ?? Exam.currentTerm(today))}`, hidden: !phone, options: Exam.EXAM_TERMS.map((t) => ({ value: t.id, label: t.label })) },
           { id: "subject", label: "วิชา", value: subject, onChange: setSubject, placeholder: "ทุกวิชา", options: (edit ? allSubjects : subjectOptions).map((g) => ({ value: g, label: g })) },
           { id: "grade", label: "ชั้น", value: grade, onChange: setGrade, placeholder: "ทุกชั้น", options: gradeOptions.map((g) => ({ value: g, label: g })) },
           { id: "school", label: "โรงเรียน", value: school, onChange: setSchool, placeholder: "ทุกโรงเรียน", searchable: true, options: schools.map((g) => ({ value: g, label: g })) },
         ]} />
-        {canEdit && <Button variant="outline" type="button" aria-pressed={edit} onClick={() => setEdit(!edit)} className={cn("h-9 rounded-3xl px-3 text-sm", edit && "border-primary bg-primary/10 font-medium text-primary hover:bg-primary/15")}>{edit ? <CheckIcon /> : <PencilIcon />} Edit</Button>}
+        {canEdit && !phone && <Button variant="outline" type="button" aria-pressed={edit} onClick={() => setEdit(!edit)} className={cn("h-9 rounded-3xl px-3 text-sm", edit && "border-primary bg-primary/10 font-medium text-primary hover:bg-primary/15")}>{edit ? <CheckIcon /> : <PencilIcon />} Edit</Button>}
         <ColumnsMenu id="exams2" columns={columns} />
       </>}>
       <DataTable id="exams2" columns={columns} rows={pg.rows} rowKey={(r) => r.s.id} onRowClick={edit ? undefined : (r) => setOpenId(r.s.id)} sort={sort} onSort={toggle} fit empty="ไม่พบนักเรียน" />

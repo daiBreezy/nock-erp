@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
 import { SheetClose, SheetTrigger } from "@/components/ui/sheet"
 import { BottomSheet, BottomSheetBody, BottomSheetContent, BottomSheetFooter, BottomSheetHeader } from "@/components/ui/bottom-sheet"
+import { useInlineMenus } from "@/components/ui/inline-menu-context"
 import { useIsPhone } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 
@@ -17,7 +18,9 @@ type TriggerComp = ComponentType<{ render: ReactElement; children?: ReactNode }>
  * (dim layer, title, close ×). The page passes its trigger as a function so the button keeps its own look: `trigger={(T) => <T render={<Button …/>}>…</T>}`.
  * `className` is the popover's (width, padding); `bodyClassName` is the sheet body's.
  */
-export function MenuSheet({ trigger, title, hint, footer, align = "end", side, open, onOpenChange, className, bodyClassName, children }: {
+export function MenuSheet({ trigger, title, hint, footer, align = "end", side, open, onOpenChange, className, bodyClassName, picker, children }: {
+  /** a select's sheet — keeps its own trigger even inside the page's options sheet (anything else is listed right there as rows) */
+  picker?: boolean
   trigger: (T: TriggerComp) => ReactNode
   /** the sheet's title (phones only — the popover has none) */
   title: ReactNode
@@ -36,6 +39,16 @@ export function MenuSheet({ trigger, title, hint, footer, align = "end", side, o
   children: ReactNode
 }) {
   const phone = useIsPhone()
+  const inl = useInlineMenus()
+  // owner 2026-12-23: inside the page's options sheet a menu is not a button that opens ANOTHER sheet — its rows are listed right there under a caption
+  if (phone && inl.inline && !picker) {
+    return (
+      <div className="flex flex-col">
+        <p className="pt-4 pb-1 text-sm text-muted-foreground">{title}</p>
+        {children}
+      </div>
+    )
+  }
   if (phone) {
     return (
       <BottomSheet open={open} onOpenChange={onOpenChange}>

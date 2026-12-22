@@ -172,7 +172,7 @@ export default function CrmPage() {
 
         <div className="flex items-center gap-2">
           {/* owner 2026-10-12: the toolbar keeps one line when switching view — the count lives in the pager below */}
-          {view === "kanban" && <InfoTip text="ลากการ์ดไปคอลัมน์อื่นเพื่อย้ายขั้นตอน · ที่ปิดแล้ว = เป็นนักเรียนแล้ว หรือเก็บเข้าคลัง" />}
+          {view === "kanban" && <InfoTip text="ลากการ์ดไปคอลัมน์อื่นเพื่อย้ายขั้นตอน · ที่ปิดแล้ว = เป็นนักเรียนแล้ว หรือเก็บเข้าคลัง" className="max-sm:hidden" />}
           {/* owner 2026-10-12: in front of the view switch, so the switch never moves when this appears */}
           {view === "table" && <ColumnsMenu id="crm" columns={columns} />}
           <Segmented iconOnly label="มุมมอง" value={view} onChange={(v) => setView(v)}

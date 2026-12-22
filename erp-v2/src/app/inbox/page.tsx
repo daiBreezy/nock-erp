@@ -3,7 +3,7 @@
 import { familyDisplay } from "@/domain/rules/people"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { MenuButton } from "@/components/app/page-layout"
+import { MenuButton, PageMoreSheet, SearchBox } from "@/components/app/page-layout"
 import { ArrowLeftIcon, ListFilterIcon, FlagIcon, BookOpenIcon, CalendarSearchIcon, PlusIcon, RadioIcon, ArrowUpIcon, Loader2Icon, SparklesIcon, UserSearchIcon, UserCheckIcon, ChevronDownIcon, CheckIcon, ClipboardListIcon, FileTextIcon, GraduationCapIcon, HeartHandshakeIcon, ImageIcon, LogOutIcon, MegaphoneIcon, ReceiptIcon, SearchIcon, UserPlusIcon, XIcon, GripVerticalIcon, CheckCircle2Icon, UsersIcon, BadgeCheckIcon, TargetIcon, UserRoundIcon, UsersRoundIcon, UserXIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -326,6 +326,9 @@ export default function InboxPage() {
     }
   }
 
+    const typeOptions = [{ value: "all", label: "ทุกประเภท", icon: ListFilterIcon }, { value: "followup", label: `Follow-up (${conversations.filter((c) => c.followUp).length})`, icon: FlagIcon }, ...(["customer", "lead", "contact"] as const).map((t) => ({ value: t, label: CONVERSATION_TYPE_LABEL[t], icon: TYPE_MARK[t].Icon }))]
+    const assigneeOptions = assigneeChips.map((a) => ({ value: a.key, label: `${a.label} (${a.count})` }))
+
   return (
     // owner 2026-10-05: list + chat side by side, the divider between them drags to resize the list
     // owner 2026-10-15: no margin — fills the whole screen (the shell has no top bar since 2026-12-15)
@@ -334,40 +337,49 @@ export default function InboxPage() {
       {/* Conversation list */}
       <div className={cn("w-full shrink-0 flex-col sm:w-(--list-w)", "sm:flex", listHidden && "sm:max-lg:hidden", chatOpen ? "hidden" : "flex")} style={{ "--list-w": `${listWidth}px` } as React.CSSProperties}>
         {/* owner 2026-12-15: the active tab's underline (2px, 5px below the tab) sits ON this section's bottom line — so the bottom padding is only what is left over */}
-        <div className="space-y-2 border-b px-3 pt-3 pb-px">
+        <div className="space-y-2 border-b px-3 pt-3 pb-px max-sm:pr-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <MenuButton />
-              <div>
-              <h2 className="font-semibold">Inbox</h2>
-              <p className="text-xs text-muted-foreground">{unreadCount(conversations) > 0 ? `${unreadCount(conversations)} ยังไม่อ่าน` : "อ่านครบแล้ว"}</p>
+            <div className="flex min-w-0 items-center gap-2">
+              <MenuButton className="max-sm:ml-0 max-sm:h-12 max-sm:w-10" />
+              <div className="min-w-0">
+              <h2 className="font-semibold max-sm:text-xl">Inbox</h2>
+              <p className="text-xs text-muted-foreground max-sm:mt-0.5 max-sm:truncate max-sm:text-sm">{unreadCount(conversations) > 0 ? `${unreadCount(conversations)} ยังไม่อ่าน` : "อ่านครบแล้ว"}</p>
               </div>
             </div>
-            <div className="flex gap-1.5">
+            <div className="flex gap-1.5 max-sm:hidden">
               {/* owner 2026-10-09: search is an icon like Broadcast — opens the box only when needed */}
-              <Button size="icon-sm" variant={searching || search ? "default" : "outline"} aria-label="ค้นหา" title="ค้นหาชื่อ" onClick={() => { if (searching && !search) setSearching(false); else setSearching(true) }}><SearchIcon /></Button>
-              <Button size="icon-sm" variant="outline" aria-label="Broadcast" title="Broadcast — ส่งถึงทุกคน" onClick={() => setBroadcasting(true)}><MegaphoneIcon /></Button>
+              <Button size="icon-sm" className="relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']" variant={searching || search ? "default" : "outline"} aria-label="ค้นหา" title="ค้นหาชื่อ" onClick={() => { if (searching && !search) setSearching(false); else setSearching(true) }}><SearchIcon /></Button>
+              <Button size="icon-sm" className="relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']" variant="outline" aria-label="Broadcast" title="Broadcast — ส่งถึงทุกคน" onClick={() => setBroadcasting(true)}><MegaphoneIcon /></Button>
+            </div>
+            {/* owner 2026-12-23: on a phone search · Broadcast · the two filters live in the page's one ⋯ options sheet, like every other page */}
+            <div className="sm:hidden">
+              <PageMoreSheet badge={(typeFilter !== "all" ? 1 : 0) + (assigneeFilter !== "all" ? 1 : 0) + (search ? 1 : 0)}>
+                <div className="grid gap-1 pt-3"><span className="text-sm text-muted-foreground">ประเภทแชท</span><NativeSelect className="h-11" aria-label="ประเภทแชท" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)} options={typeOptions} /></div>
+                <div className="grid gap-1 pt-3"><span className="text-sm text-muted-foreground">ผู้ดูแล</span><NativeSelect className="h-11" aria-label="ผู้ดูแล" value={assigneeFilter} onChange={(e) => setAssigneeFilter(e.target.value)} options={assigneeOptions} /></div>
+                <Button type="button" variant="ghost" onClick={() => setBroadcasting(true)}><MegaphoneIcon /> Broadcast — ส่งถึงทุกคน</Button>
+              </PageMoreSheet>
             </div>
           </div>
           {(searching || search) && (
-            <div className="relative">
+            <div className="relative max-sm:hidden">
               <Input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ค้นหาชื่อ…" className="pr-8" onKeyDown={(e) => { if (e.key === "Escape") { setSearch(""); setSearching(false) } }} />
               {search && <Button variant="ghost" size="inline" type="button" aria-label="ล้าง" className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground hover:text-foreground" onClick={() => { setSearch(""); setSearching(false) }}><XIcon className="size-4" /></Button>}
             </div>
           )}
+          <div className="pl-1 sm:hidden"><SearchBox block value={search} onChange={setSearch} placeholder="ค้นหาชื่อ…" /></div>
           {/* Conversation type and assignee selectors; read status as directly accessible chips. */}
-          <div className="grid grid-cols-2 gap-1.5">
-            <NativeSelect value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
-              options={[{ value: "all", label: "ทุกประเภท", icon: ListFilterIcon }, { value: "followup", label: `Follow-up (${conversations.filter((c) => c.followUp).length})`, icon: FlagIcon }, ...(["customer", "lead", "contact"] as const).map((t) => ({ value: t, label: CONVERSATION_TYPE_LABEL[t], icon: TYPE_MARK[t].Icon }))]} />
-            <NativeSelect value={assigneeFilter} onChange={(e) => setAssigneeFilter(e.target.value)} aria-label="ผู้ดูแล"
-              options={assigneeChips.map((a) => ({ value: a.key, label: `${a.label} (${a.count})` }))} />
+          <div className="grid grid-cols-2 gap-1.5 max-sm:hidden">
+            <NativeSelect className="max-sm:h-10" aria-label="ประเภทแชท" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
+              options={typeOptions} />
+            <NativeSelect className="max-sm:h-10" value={assigneeFilter} onChange={(e) => setAssigneeFilter(e.target.value)} aria-label="ผู้ดูแล"
+              options={assigneeOptions} />
           </div>
           {/* owner 2026-11-12: read status as tabs (pick one, the list changes); the unread count rides on its label */}
           <Tabs value={readFilter} onValueChange={(v) => setReadFilter(v as typeof readFilter)}>
             <TabsList variant="line" aria-label="สถานะการอ่าน" className="w-full">
-              <TabsTrigger value="all">ทั้งหมด</TabsTrigger>
-              <TabsTrigger value="unread">{unreadCount(conversations) > 0 ? `ยังไม่อ่าน ${unreadCount(conversations)}` : "ยังไม่อ่าน"}</TabsTrigger>
-              <TabsTrigger value="read">อ่านแล้ว</TabsTrigger>
+              <TabsTrigger value="all" className="after:bg-foreground/50 group-data-horizontal/tabs:after:bottom-[-7.5px]">ทั้งหมด</TabsTrigger>
+              <TabsTrigger value="unread" className="after:bg-foreground/50 group-data-horizontal/tabs:after:bottom-[-7.5px]">{unreadCount(conversations) > 0 ? `ยังไม่อ่าน ${unreadCount(conversations)}` : "ยังไม่อ่าน"}</TabsTrigger>
+              <TabsTrigger value="read" className="after:bg-foreground/50 group-data-horizontal/tabs:after:bottom-[-7.5px]">อ่านแล้ว</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
@@ -437,7 +449,7 @@ export default function InboxPage() {
           <>
             {/* owner 2026-10-15: like Claude / ChatGPT — no lines between header, chat and the type box */}
             <div className="flex items-center gap-2 pr-4 pl-0 sm:gap-3">
-              <Button size="icon-sm" variant="ghost" type="button" aria-label="กลับไปรายการแชท" className="ml-2 shrink-0 sm:hidden" onClick={() => setChatOpen(false)}><ArrowLeftIcon /></Button>
+              <Button size="icon-sm" variant="ghost" type="button" aria-label="กลับไปรายการแชท" className="ml-2 shrink-0 max-sm:ml-0 max-sm:size-10 sm:hidden" onClick={() => setChatOpen(false)}><ArrowLeftIcon /></Button>
               {/* owner 2026-12-15: like the phone — while the list is folded (tablet) the chat header starts with ← back to the list; the ☰ stays in the list header */}
               {listHidden && <Button size="icon-sm" variant="ghost" type="button" aria-label="กลับไปรายการแชท" className="ml-2 hidden shrink-0 sm:max-lg:inline-flex" onClick={() => toggleList(false)}><ArrowLeftIcon /></Button>}
               {/* owner 2026-12-15: the name bar IS the way to the person's panel (no separate contact button): tap avatar / name → lead · family · group info · link LINE */}
@@ -460,17 +472,17 @@ export default function InboxPage() {
               </Button>
               {/* owner 2026-11-17: someone who just added the school's LINE (still a Visitor — no Customer/Lead) gets "Add Lead" right here */}
               {!selected.group && !family && !lead && (
-                <Button size="sm" aria-label="Add Lead" className="max-sm:size-8 max-sm:px-0" onClick={() => setCreatingLead(true)}><UserPlusIcon /> <span className="max-sm:hidden">Add Lead</span></Button>
+                <Button size="sm" aria-label="Add Lead" className="max-sm:px-0 relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']" onClick={() => setCreatingLead(true)}><UserPlusIcon /> <span className="max-sm:hidden">Add Lead</span></Button>
               )}
               {/* owner 2026-11-20: flag the chat "Follow-up" — a loud tag in the list tells the others to come look; press again to clear */}
               <Button size="icon-sm" variant="outline" aria-pressed={!!selected.followUp} aria-label="Follow-up" title={selected.followUp ? "เอา Follow-up ออก" : "ติดธง Follow-up ให้คนอื่นแวะมาดู"}
-                className={selected.followUp ? cn("border-transparent hover:opacity-90", FOLLOW_UP_SOFT) : "text-muted-foreground hover:text-foreground"}
+                className={cn("relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']", selected.followUp ? cn("border-transparent hover:opacity-90", FOLLOW_UP_SOFT) : "text-muted-foreground hover:text-foreground")}
                 onClick={() => report(toggleFollowUp(selected.id), (v) => (v.on ? "ติด Follow-up แล้ว" : "เอา Follow-up ออกแล้ว"))}>
                 <FlagIcon className={selected.followUp ? "fill-current" : undefined} />
               </Button>
               {/* owner 2026-10-05: assignee is an action next to the side-panel button, same size as the others */}
               <DropdownMenu>
-                <DropdownMenuTrigger render={<Button size="sm" variant="outline" aria-label="มอบหมายผู้ดูแล" className={cn("max-sm:size-8 max-sm:px-0", !selected.assigneeId && "text-muted-foreground")} />}>
+                <DropdownMenuTrigger render={<Button size="sm" variant="outline" aria-label="มอบหมายผู้ดูแล" className={cn("max-sm:px-0 relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']", !selected.assigneeId && "text-muted-foreground")} />}>
                   <UserCheckIcon /> <span className="max-sm:hidden">{selected.assigneeId ? staff.find((s) => s.id === selected.assigneeId)?.nickname : <span className="hidden sm:inline">มอบหมาย</span>}</span> <ChevronDownIcon className="text-muted-foreground max-sm:hidden" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
@@ -525,7 +537,7 @@ export default function InboxPage() {
                   </div>
                 )}
                 {/* one rounded box: + · text · send (Claude-style) */}
-                <div className={cn("flex items-center gap-1.5 rounded-3xl border bg-background p-1.5 shadow-sm transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30", isNote && "border-warning bg-warning-soft/60 focus-within:border-warning focus-within:ring-warning/30")}>
+                <div className={cn("flex items-center gap-1.5 rounded-3xl border bg-background p-1.5 shadow-sm max-sm:rounded-[1.5625rem] transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30", isNote && "border-warning bg-warning-soft/60 focus-within:border-warning focus-within:ring-warning/30")}>
                   {/* owner 2026-10-05: "+" before the type bar — send a form or a photo into this chat */}
                   <DropdownMenu>
                     <DropdownMenuTrigger render={<Button size="icon" variant="ghost" className="rounded-full text-muted-foreground" aria-label="แนบฟอร์ม / รูปภาพ" />}><PlusIcon /></DropdownMenuTrigger>

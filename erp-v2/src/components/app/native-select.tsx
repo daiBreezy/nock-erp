@@ -45,9 +45,10 @@ export function NativeSelect({ options, placeholder, className, value, defaultVa
     const title = props["aria-label"] ?? placeholder ?? ""
     return (
       <div className={cn("relative h-9 rounded-3xl", className)}>
-        <MenuSheet title={title} trigger={(T) => (
+        <MenuSheet picker title={title} trigger={(T) => (
           <T render={<Button variant="ghost" type="button" data-slot="select-trigger" disabled={disabled} aria-label={title} className="h-full w-full justify-between gap-1.5 rounded-3xl bg-input/50 px-3 text-sm font-normal hover:bg-input/70" />}>
-            {current ? <OptionLabel o={current} /> : null}
+            {/* no leading icon in the field itself (the list rows keep theirs) — every select's text starts at the same x */}
+            {current ? <span className="truncate">{current.label}</span> : null}
             <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
           </T>
         )}>

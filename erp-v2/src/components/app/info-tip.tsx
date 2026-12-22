@@ -23,10 +23,10 @@ export function InfoTip({ text, title, splitTitle, className }: {
   return (
     <HoverCard>
       {/* a span, not a <button>: an ⓘ often sits inside a clickable row / option (a button can't hold a button) */}
-      <HoverCardTrigger render={<span role="button" tabIndex={0} aria-label={typeof title === "string" ? title : typeof text === "string" ? text : "ข้อมูลเพิ่มเติม"} className={cn("relative inline-grid size-5 shrink-0 place-items-center max-sm:before:absolute max-sm:before:-inset-2.5 max-sm:before:content-[''] self-center rounded-full align-middle text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none", className)} />}>
+      <HoverCardTrigger onClick={(e) => e.stopPropagation()} render={<span role="button" tabIndex={0} aria-label={typeof title === "string" ? title : typeof text === "string" ? text : "ข้อมูลเพิ่มเติม"} className={cn("relative inline-grid size-5 shrink-0 place-items-center max-sm:before:absolute max-sm:before:-inset-2.5 max-sm:before:content-[''] self-center rounded-full align-middle text-muted-foreground/60 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none", className)} />}>
         <InfoIcon className="size-3.5" />
       </HoverCardTrigger>
-      <HoverCardContent side="bottom" align="start" className={cn("max-w-72 leading-relaxed has-[[data-tip-wide]]:max-w-[min(22rem,calc(100vw-2rem))]", title && "p-0")}>
+      <HoverCardContent side="bottom" align="start" center={typeof text !== "string"} className={cn("max-w-72 leading-relaxed has-[[data-tip-wide]]:max-w-[min(22rem,calc(100vw-2rem))]", title && "p-0")}>
         {title ? (
           <>
             <p className="border-b px-3 py-2 text-foreground">{title}</p>

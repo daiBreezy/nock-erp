@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetTrigger } from "@/components/ui/sheet"
 import { BottomSheetBody, BottomSheetContent, BottomSheetHeader } from "@/components/ui/bottom-sheet"
 import { useIsPhone } from "@/hooks/use-mobile"
+import { useInlineMenus } from "@/components/ui/inline-menu-context"
 
 /**
  * owner 2026-12-17 — EVERY menu with actions is a bottom sheet on a phone (< 640px): one place, so no page decides it by itself.
@@ -22,8 +23,11 @@ const SHEET_ROW = "flex h-12 w-full shrink-0 items-center justify-start gap-3 ro
 
 function DropdownMenu({ open, defaultOpen, onOpenChange, ...props }: MenuPrimitive.Root.Props) {
   const phone = useIsPhone()
+  const inl = useInlineMenus()
   const [inner, setInner] = React.useState(!!defaultOpen)
   const set = (o: boolean, ev?: unknown) => { setInner(o); (onOpenChange as ((o: boolean, ev?: unknown) => void) | undefined)?.(o, ev) }
+  // inside the page's options sheet the menu's items are listed right there (no trigger, no second sheet)
+  if (phone && inl.inline) return <PhoneCtx.Provider value={{ phone: true, close: inl.close }}>{props.children as React.ReactNode}</PhoneCtx.Provider>
   if (phone) {
     return (
       <PhoneCtx.Provider value={{ phone: true, close: () => set(false) }}>
@@ -39,7 +43,10 @@ function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
 }
 
 function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
-  if (usePhoneMenu().phone) return <SheetTrigger {...(props as React.ComponentProps<typeof SheetTrigger>)} />
+  const inl = useInlineMenus()
+  const phone = usePhoneMenu().phone
+  if (phone && inl.inline) return null
+  if (phone) return <SheetTrigger {...(props as React.ComponentProps<typeof SheetTrigger>)} />
   return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
 }
 
@@ -56,7 +63,17 @@ function DropdownMenuContent({
     MenuPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
   > & { /** the sheet's title on a phone */ title?: React.ReactNode }) {
-  if (usePhoneMenu().phone) {
+  const inl = useInlineMenus()
+  const phone = usePhoneMenu().phone
+  if (phone && inl.inline) {
+    return (
+      <div className="flex flex-col">
+        <p className="pt-4 pb-1 text-sm text-muted-foreground">{title}</p>
+        {props.children as React.ReactNode}
+      </div>
+    )
+  }
+  if (phone) {
     return (
       <BottomSheetContent className="max-h-[85svh]">
         <BottomSheetHeader title={title} bordered={false} />

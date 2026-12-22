@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { NativeSelect, type Option } from "@/components/app/native-select"
 import { MenuSheet } from "@/components/app/menu-sheet"
+import { useMergedIntoSheet } from "@/components/app/phone-more"
 import { cn } from "@/lib/utils"
 
 export interface FilterField {
@@ -36,7 +37,7 @@ function SearchSelect({ f }: { f: FilterField }) {
   const pick = (v: string) => { f.onChange(v); setOpen(false); setQ("") }
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={<Button variant="outline" type="button" aria-label={f.label} className="h-9 w-full justify-between gap-1.5 rounded-3xl border-transparent bg-input/50 px-3 text-sm font-normal" />}>
+      <PopoverTrigger render={<Button variant="outline" type="button" aria-label={f.label} className="h-9 w-full justify-between gap-1.5 rounded-3xl border-transparent bg-input/50 px-3 text-sm font-normal max-sm:h-11" />}>
         <span className={cn("min-w-0 truncate", !current && "text-muted-foreground")}>{current?.label ?? f.placeholder}</span>
         <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
       </PopoverTrigger>
@@ -81,7 +82,7 @@ export function FilterBody({ fields, checks, extra, lead }: FilterBodyProps) {
           <div className="grid gap-1">
             <span className="text-xs text-muted-foreground max-sm:text-sm">แสดง</span>
             {checks.map((c) => (
-              <label key={c.key} className="flex cursor-pointer items-center gap-2 rounded-xl px-1 py-1 text-sm hover:bg-muted max-sm:py-2 max-sm:text-base">
+              <label key={c.key} className="flex cursor-pointer items-center gap-2 rounded-xl px-1 py-1 text-sm hover:bg-muted max-sm:min-h-12 max-sm:gap-3.5 max-sm:rounded-none max-sm:px-3.5 max-sm:py-0 max-sm:text-base">
                 <Checkbox checked={c.on} onCheckedChange={(v) => c.onChange(!!v)} />
                 {c.label}
                 {c.count !== undefined && <span className="ml-auto rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">{c.count}</span>}
@@ -109,16 +110,19 @@ export function FilterMenu({ fields, checks, extra, lead }: {
   lead?: React.ReactNode
 }) {
   const list = fields.filter((f) => !f.hidden)
-  if (!list.length && !extra && !lead && !checks?.length) return null
   const active = list.filter((f) => f.value !== "")
   const checked = (checks ?? []).filter((c) => c.on)
   const activeCount = active.length + checked.length
+  // owner 2026-12-23: on a phone, inside a ListPage, the filters live in the page's ONE ⋯ sheet (header) — no button of their own here
+  const sheet = useMergedIntoSheet(activeCount)
+  if (!list.length && !extra && !lead && !checks?.length) return null
+  if (sheet.merged) return sheet.put(<div className="grid gap-3 pt-2"><FilterBody fields={fields} checks={checks} extra={extra} lead={lead} /></div>)
   return (
     <MenuSheet title="ตัวกรอง" align="end" className="w-72 gap-3 p-3" bodyClassName="gap-3"
       trigger={(T) => (
         <T render={
           <Button variant="outline" type="button" aria-label="ตัวกรอง"
-            className={cn("relative h-9 shrink-0 gap-1.5 rounded-3xl px-3 text-sm max-sm:size-9 max-sm:px-0", activeCount > 0 && "border-primary bg-primary/10 font-medium text-primary hover:bg-primary/15")} />
+            className={cn("relative h-9 shrink-0 gap-1.5 rounded-3xl px-3 text-sm max-sm:size-10 max-sm:px-0 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']", activeCount > 0 && "border-primary bg-primary/10 font-medium text-primary hover:bg-primary/15")} />
         }>
           <SlidersHorizontalIcon className="size-4" />
           <span className="max-sm:hidden">ตัวกรอง</span>

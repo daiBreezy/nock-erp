@@ -1,6 +1,7 @@
 "use client"
 
 import { idChip } from "@/components/app/tags"
+import { PhoneMoreProvider } from "@/components/app/phone-more"
 import { ListBar, Page as PageShell, PageHeader, KpiRow, ShowMenu, FilterMenu, Segmented, SearchBox } from "@/components/app/page-layout"
 import { MenuSheet, SheetAction } from "@/components/app/menu-sheet"
 import { useIsPhone } from "@/hooks/use-mobile"
@@ -251,7 +252,7 @@ function BillingPage() {
   ]
 
   return (
-    <PageShell>
+    <PhoneMoreProvider><PageShell>
       <PageHeader title="ใบแจ้งหนี้ & รับเงิน" description="ออกใบแจ้งหนี้ อนุมัติ ส่งผู้ปกครอง รับเงิน และยืนยันยอด"
         actions={<>
           {scope.select}
@@ -319,7 +320,7 @@ function BillingPage() {
       {renewing && <RenewalDraftsDialog branchIds={scope.ids} onClose={() => setRenewing(false)} />}
       {creditList && <CreditOwedDialog branchIds={scope.ids} onClose={() => setCreditList(false)} onInvoice={(sid, invId) => { setCreditList(false); if (invId) { setOpenId(invId); return } setCreditStudent(sid); setOpenId("new") }} />}
       <InvoiceSheet id={openId} slipMediaId={openId === params.get("open") ? slipFromChat : undefined} defaultStudentId={creditStudent ?? presetStudent} renewEntitlementId={renewFrom} onClose={() => { setOpenId(null); setCreditStudent(undefined) }} />
-    </PageShell>
+    </PageShell></PhoneMoreProvider>
   )
 }
 

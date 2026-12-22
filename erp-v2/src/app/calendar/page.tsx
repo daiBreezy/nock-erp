@@ -114,7 +114,7 @@ function CalendarView() {
   const linkedSession = useSearchParams().get("sessionId")
 
   // owner 2026-10-06: filters sync to the URL (?view=&day=&teacher=&subject=&status=) so a reload or shared link keeps them
-  const [view, setView] = useQueryState<View>("view", "board")
+  const [view, setView] = useQueryState<View>("view", "week") // owner 2026-12-23: the calendar look is the default (teachers table = the other choice)
   const [dayMode, setDayMode] = useQueryState<"table" | "single">("day", "table")
   const single = view === "board" && dayMode === "single"
   // owner 2026-12-21: the Day view has the same two looks as Week — hourly calendar grid, or the teachers' time-block table
@@ -230,7 +230,9 @@ function CalendarView() {
   const showFold = (view === "week" || view === "board" || view === "month" || single) && !(single && dayLayout === "teachers")
   const foldWeekish = view === "week" || view === "month" || (view === "board" && !single) || single
   const foldOn = foldWeekish ? !!hideEmpty : onlyBusy
-  const foldName = foldWeekish ? (foldOn ? "แสดงทุกวัน" : "ซ่อนวันที่ไม่มีคลาส") : (foldOn ? "แสดงทุกชั่วโมง" : "แสดงเฉพาะเวลาที่มีคลาส")
+  // the calendar grid (Week / Day) folds empty days AND empty hours together; the teachers table and Month fold days only
+  const foldsHours = view === "week" || (single && dayLayout === "calendar")
+  const foldName = foldWeekish ? (foldsHours ? (foldOn ? "แสดงทุกวัน/เวลา" : "ซ่อนวัน/เวลาที่ไม่มีคลาส") : (foldOn ? "แสดงทุกวัน" : "ซ่อนวันที่ไม่มีคลาส")) : (foldOn ? "แสดงทุกชั่วโมง" : "แสดงเฉพาะเวลาที่มีคลาส")
   const toggleFold = () => (foldWeekish ? setHideEmpty(foldOn ? "" : "1") : setOnlyBusy(!foldOn))
 
   const branchSessions = useMemo(() => allSessions.filter((s) => s.branchId === branch.id && !removedWithClass(s, classes)), [allSessions, branch.id, classes])
@@ -485,7 +487,7 @@ function CalendarView() {
     const a = fmtMonth(f), b = fmtMonth(t), pa = a.split(" "), pb = b.split(" ")
     return pa.length === 2 && pb.length === 2 && pa[1] === pb[1] ? `${pa[0]} – ${b}` : `${a} – ${b}`
   })()
-  const seg4 = "h-11 w-full max-sm:[&>button]:h-10 max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center max-sm:[&>button]:px-2"
+  const seg4 = "h-11 w-full max-sm:my-1 max-sm:h-10 max-sm:overflow-visible max-sm:[&>button]:h-[38px] max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center max-sm:[&>button]:px-2"
   const phoneNav = phone ? (
     <div className="flex min-w-0 flex-1 items-center gap-2">
       <MenuSheet title="มุมมองและวันที่" align="start"
@@ -502,7 +504,7 @@ function CalendarView() {
             <div className="grid gap-1">
               <span className="text-sm text-muted-foreground">{periodView === "day" ? "แบบตารางวัน" : "แบบตารางสัปดาห์"}</span>
               <Segmented label={periodView === "day" ? "แบบตารางวัน" : "แบบตารางสัปดาห์"} value={weekTable} onChange={setWeekTable} className={seg4}
-                options={[{ value: "calendar", label: "ตารางปฏิทิน", icon: CalendarDaysIcon }, { value: "teachers", label: periodView === "day" ? "ตารางครูรายวัน" : "ตารางครูรายสัปดาห์", icon: UsersIcon }]} />
+                options={[{ value: "calendar", label: "ปฏิทิน", icon: CalendarDaysIcon }, { value: "teachers", label: "ตารางครู", icon: UsersIcon }]} />
             </div>
           )}
           {showFold && (
