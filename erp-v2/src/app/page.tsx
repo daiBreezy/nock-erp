@@ -382,7 +382,7 @@ export default function DashboardPage() {
 
         {/* tier 1 · a glance (owner 2026-12-01): ONE big finance card (2 columns × 2 rows: money in + money owed + how close the owed money is to its due date); beside it two small cards, stacked */}
         <div className="@container">
-          <KpiGroup className="grid grid-cols-2 gap-4 @3xl:grid-cols-4">
+          <KpiGroup className="grid grid-cols-2 gap-4 @3xl:grid-cols-4 max-sm:gap-x-0 max-sm:gap-y-0 max-sm:[&>*:nth-child(1)]:border-b max-sm:[&>*:nth-child(2)]:pr-4 max-sm:[&>*:nth-child(3)]:border-l max-sm:[&>*:nth-child(3)]:pl-4">
             <FinanceKpi className="col-span-2" received={monthRev} receivedN={new Set(revRows.filter((r) => !r.credit && r.date >= mb.from && r.date <= today).map((r) => r.invoiceId)).size}
               waiting={owedWaiting} soon={owedSoon} late={owedLate} waitingN={owedN((d) => d >= 3)} soonN={owedN((d) => d >= 0 && d < 3)} lateN={owedN((d) => d < 0)} />
             <StatKpi icon={UserSearchIcon} title={tx("ลีดที่กำลังตาม")} value={activeLeads.length} note={tx("เข้ามาเดือนนี้ {0}", [monthLeads])} footer={<LeadStageColumns stages={leadFooter} />} />
@@ -462,7 +462,7 @@ export default function DashboardPage() {
             <h2 className="text-base font-medium text-muted-foreground">{tx("ความเคลื่อนไหวของสาขา")}</h2>
             <span className="text-xs text-muted-foreground">{tx("ดูแนวโน้ม เพื่อคาดการณ์สิ่งที่จะเกิดขึ้น")}</span>
             </div>
-            <NativeSelect className="w-28 shrink-0 sm:hidden" aria-label={tx("ช่วงเวลา")} value={String(mvDays)} onChange={(e) => setMvDays(e.target.value)}
+            <NativeSelect className="w-28 shrink-0 max-sm:h-10 sm:hidden" aria-label={tx("ช่วงเวลา")} value={String(mvDays)} onChange={(e) => setMvDays(e.target.value)}
               options={[{ value: "7", label: tx("7 วัน") }, { value: "30", label: tx("30 วัน") }, { value: "90", label: tx("90 วัน") }]} />
             <Segmented className="ml-auto max-sm:hidden" label={tx("ช่วงเวลา")} value={String(mvDays)} onChange={(v) => setMvDays(v)}
               options={[{ value: "7", label: tx("7 วัน") }, { value: "30", label: tx("30 วัน") }, { value: "90", label: tx("90 วัน") }]} />

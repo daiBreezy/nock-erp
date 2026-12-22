@@ -1,6 +1,6 @@
 "use client"
 
-import { useId } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react"
 import { useIsPhone } from "@/hooks/use-mobile"
 import { Area, AreaChart, ReferenceDot, Tooltip, XAxis, YAxis } from "recharts"
@@ -37,16 +37,37 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
 }) {
   const gid = useId().replace(/:/g, "")
   const phone = useIsPhone()
+  // owner 2026-12-23 (phone): the tip shows only while the finger has touched the curve — a tap shows that day, a drag follows the finger — and a tap anywhere else puts it away
+  const box = useRef<HTMLDivElement>(null)
+  const [touched, setTouched] = useState(false)
+  const [tipX, setTipX] = useState(8)
+  // owner 2026-12-23: the tip rides above the chart under the finger (centred on it, kept inside the card)
+  const [tipY, setTipY] = useState(-28)
+  // the tip sits ABOVE the card (a finger on the curve would cover anything inside it): its bottom 8px over the card's top edge
+  const follow = (e: React.PointerEvent) => {
+    const r = box.current!.getBoundingClientRect()
+    setTipX(Math.max(8, Math.min(r.width - 200, e.clientX - r.left - 96)))
+    const card = box.current!.parentElement!.getBoundingClientRect()
+    setTipY(card.top - r.top - 116 - 8)
+  }
+  useEffect(() => {
+    if (!touched) return
+    const away = (e: PointerEvent) => { if (e.pointerType === "touch" && !box.current?.contains(e.target as Node)) setTouched(false) }
+    document.addEventListener("pointerdown", away, true)
+    return () => document.removeEventListener("pointerdown", away, true)
+  }, [touched])
   const last = points[points.length - 1]
   const hasPrev = points.some((p) => typeof p.prev === "number" && p.prev > 0)
   const vals = points.flatMap((p) => (hasPrev && typeof p.prev === "number" ? [p.value, p.prev] : [p.value]))
   const lo = Math.min(...vals), hi = Math.max(...vals, lo + 1)
   return (
-    <div className={cn("relative flex h-full min-h-36 flex-col overflow-hidden rounded-[1.125rem] bg-card ring-1 ring-foreground/10", up ? "text-success" : "text-danger", className)}>
+    <div className={cn("relative flex h-full min-h-36 flex-col rounded-[1.125rem] bg-card ring-1 ring-foreground/10", up ? "text-success" : "text-danger", className)}>
       {/* the soft glow, from the bottom-right corner */}
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, currentColor 14%, transparent), transparent 65%)" }} />
-      <div className="relative min-h-36 flex-1">
-      <ChartContainer config={config} className="absolute inset-x-0 bottom-0 aspect-auto h-4/5 w-full [&_.recharts-surface]:[mask-image:linear-gradient(to_right,transparent_15%,black_60%)] [&_.recharts-tooltip-wrapper]:!z-30">
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" style={{ background: "radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, currentColor 14%, transparent), transparent 65%)" }} />
+      <div ref={box} className="relative min-h-36 flex-1 touch-pan-y" onPointerDown={(e) => { if (phone) { setTouched(true); follow(e) } }}
+        onPointerMove={(e) => { if (phone && (touched || e.pointerType === "mouse")) { setTouched(true); follow(e) } }}
+        onPointerLeave={(e) => { if (phone && e.pointerType === "mouse") setTouched(false) }}>
+      <ChartContainer config={config} className="absolute inset-x-0 bottom-0 aspect-auto h-4/5 w-full overflow-visible [&_.recharts-surface]:[mask-image:linear-gradient(to_right,transparent_15%,black_60%)] [&_.recharts-tooltip-wrapper]:!z-30">
         <AreaChart data={points} margin={{ left: 0, right: 0, top: 24, bottom: 0 }}>
           <defs>
             <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
@@ -57,7 +78,7 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
           <XAxis dataKey="date" hide />
           <YAxis hide domain={[Math.max(0, lo - (hi - lo) * 0.2), hi + (hi - lo) * 0.15]} />
           {/* owner 2026-12-15: on a phone the finger would cover the tip — it is pinned to the top-left of the card, always above the curve */}
-          <Tooltip cursor={{ stroke: "currentColor", strokeOpacity: 0.35, strokeDasharray: "3 3" }} isAnimationActive={false} position={phone ? { x: 8, y: -28 } : undefined} allowEscapeViewBox={phone ? { x: false, y: true } : undefined}
+          <Tooltip cursor={{ stroke: "currentColor", strokeOpacity: 0.35, strokeDasharray: "3 3" }} isAnimationActive={false} active={phone ? touched : undefined} position={phone ? { x: tipX, y: tipY } : undefined} allowEscapeViewBox={phone ? { x: false, y: true } : undefined}
             content={({ active, payload }) => {
               const p = active ? (payload?.[0]?.payload as TrendPoint | undefined) : undefined
               if (!p) return null

@@ -7,7 +7,7 @@ import { KpiV } from "@/components/app/kpi-v"
 import { TipFacts } from "@/components/app/info-tip"
 import { BranchChip, scopeOptions as buildScopeOptions } from "@/components/app/branch-scope"
 import Link from "next/link"
-import { Fragment, Suspense, useEffect, useMemo, useState } from "react"
+import { Fragment, Suspense, useEffect, useLayoutEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { FunnelIcon, WorkflowIcon, FrownIcon, LaughIcon, MehIcon, InfoIcon, BanknoteIcon, ChevronDownIcon, ClockIcon, DownloadIcon, FileSpreadsheetIcon, PrinterIcon, SchoolIcon, UsersIcon, UserCheckIcon, UserSearchIcon, CalendarCheckIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
@@ -120,6 +120,9 @@ function RevenueValue({ revenue, forecast }: { revenue: number; forecast: number
  * Area Manager the branches of their area, Manager / Admin / Teacher only their own branch (no comparison). Everyone may open it (owner 2026-11-26).
  */
 function Reports() {
+  // owner 2026-12-23: on a phone the sections alternate white / light grey, so you can tell where one ends while scrolling — the panels are
+  // spread over different wrappers (no common parent for :nth-child), so every render numbers them in page order
+  useLayoutEffect(() => { document.querySelectorAll<HTMLElement>("[data-panel]").forEach((el, i) => { el.dataset.stripe = i % 2 ? "b" : "a" }) })
   const params = useSearchParams()
   const me = useStore((s) => s.me())
   const branches = useStore((s) => s.branches)
@@ -331,7 +334,7 @@ const CHURN_NAME: Record<ChurnKey, { now: string; prev: string }> = {
 function ChurnCard({ d }: { d: ReportData }) {
   return (
     <Panel title="Churn rate" hint={tx("นักเรียนที่หลุด ÷ ทุกคนในช่วงนั้น (นับคนละครั้ง ดู ณ วันนี้) · หลุด = แพ็กเกจหมดเกิน 30 วันแล้วไม่ซื้อต่อ · นับจากวันแรกของเดือน / ไตรมาส / ปีถึงวันนี้ ไม่ตามตัวกรองด้านบน")}>
-      <KpiGroup className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <KpiGroup className="grid grid-cols-3 gap-2 max-sm:gap-x-3">
         {d.courseFlow.flow.churn.map((c) => {
           const nm = CHURN_NAME[c.key]
           const span = (r: { from: string; to: string }) => `${fmtDate(r.from)} – ${fmtDate(r.to)}`
@@ -478,10 +481,10 @@ function StockSection({ stats, flow, before, ok, cmp, unit, periodLabel, chart }
   const rightNodes = (["active", "paused", "grace", "future", "lost"] as const).map((k) => node(k, flow.right, before?.right)).filter((n) => n.value)
   // the rates (churn, renewal …) as equal tiles — hover for how each is counted and the period before
   const statTiles = (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2 max-sm:grid max-sm:auto-cols-fr max-sm:grid-flow-col max-sm:gap-x-3">
       {stats.map((x) => (
         <HoverCard key={x.label}>
-          <HoverCardTrigger render={<div tabIndex={0} className="min-w-24 flex-1 cursor-default rounded-2xl bg-muted/50 px-3 py-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40" />}>
+          <HoverCardTrigger render={<div tabIndex={0} className="min-w-24 flex-1 cursor-default rounded-2xl bg-muted/50 px-3 py-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40 max-sm:rounded-none max-sm:bg-transparent max-sm:min-w-0 max-sm:px-0 max-sm:py-0 max-sm:hover:bg-transparent" />}>
             <p className="text-xs whitespace-nowrap text-muted-foreground">{x.label}</p>
             <p className={cn("text-lg font-semibold tabular-nums", x.tone)}>{x.value}</p>
             <p className="h-4 text-xs leading-4 text-muted-foreground">{x.delta}</p>

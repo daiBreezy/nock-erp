@@ -1,11 +1,12 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { ArrowDownIcon, ArrowUpIcon, ChartColumnIcon, ChartLineIcon } from "lucide-react"
 import { Segmented } from "@/components/app/page-layout"
 import { cn } from "@/lib/utils"
 import { tx } from "@/lib/i18n"
 import { monthShort } from "@/domain/dates"
+import { useIsPhone } from "@/hooks/use-mobile"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 
 /** 880K · 1.3M · 950 — short money/number for cards and axes */
@@ -70,8 +71,9 @@ import { Button } from "@/components/ui/button"
 export function Panel({ title, sub, hint, action, children, className, center, fill }: { title: string
   /** owner 2026-10-22: a short note on the title's line (e.g. "รวม 23") instead of a line of its own */
   sub?: ReactNode; hint?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; center?: boolean; fill?: boolean }) {
+  // owner 2026-12-23: on a phone a panel is not a card (it ate the width) — a plain section with a full-bleed divider above it
   return (
-    <section className={cn("flex min-w-0 flex-col rounded-3xl bg-card p-4 shadow-sm ring-1 ring-foreground/10 sm:p-5", className)}>
+    <section data-panel className={cn("flex min-w-0 flex-col rounded-3xl bg-card p-4 shadow-sm ring-1 ring-foreground/10 sm:p-5 max-sm:-mx-4 max-sm:-my-2 max-sm:rounded-none max-sm:bg-transparent max-sm:px-4 max-sm:py-7 max-sm:shadow-none max-sm:ring-0 max-sm:data-[stripe=b]:bg-muted/50!", className)}>
       {/* owner 2026-11-18: every card header is at least one control tall (h-9) — a card with a switch in its header and a
           neighbour without one used to start their content at different heights */}
       <div className="mb-3 flex min-h-9 flex-wrap content-center items-baseline gap-x-2 gap-y-1">
@@ -117,6 +119,19 @@ export function MonthBars({ thisYear, lastYear, current, unit = "", currentLastY
   view?: ChartView
 }) {
   const [hover, setHover] = useState<number | null>(null)
+  const phone = useIsPhone()
+  const area = useRef<HTMLDivElement>(null)
+  const down = useRef(false)
+  // owner 2026-12-23: a phone has no hover — a TAP shows that month, a press-and-DRAG sideways follows the finger (vertical drags still scroll the page);
+  // a tap anywhere else puts it away
+  const [areaW, setAreaW] = useState(0)
+  const monthAt = (x: number) => { const r = area.current!.getBoundingClientRect(); setAreaW(r.width); return Math.max(0, Math.min(11, Math.floor(((x - r.left) / r.width) * 12))) }
+  useEffect(() => {
+    if (hover === null) return
+    const away = (e: PointerEvent) => { if (e.pointerType === "touch" && !area.current?.contains(e.target as Node)) setHover(null) }
+    document.addEventListener("pointerdown", away, true)
+    return () => document.removeEventListener("pointerdown", away, true)
+  }, [hover])
   const lines = view === "lines"
   const fc = (m: number) => (forecast?.[m] ?? 0)
   const max = Math.max(1, ...thisYear.map((x, m) => (x ?? 0) + fc(m)), ...lastYear.map((x) => x ?? 0))
@@ -136,7 +151,10 @@ export function MonthBars({ thisYear, lastYear, current, unit = "", currentLastY
   const dashed = ahead.length ? (lastDone && lastDone.m < ahead[0].m ? [lastDone, ...ahead] : ahead) : []
   return (
     <div>
-      <div className={cn("relative flex items-end border-b", lines ? "gap-0" : "gap-1.5 sm:gap-2.5", height)} onMouseLeave={() => setHover(null)}>
+      <div ref={area} className={cn("relative flex touch-pan-y items-end border-b", lines ? "gap-0" : "gap-1.5 sm:gap-2.5", height)} onMouseLeave={() => setHover(null)}
+        onPointerDown={(e) => { if (e.pointerType === "mouse") return; try { e.currentTarget.setPointerCapture(e.pointerId) } catch { /* not an active pointer */ } down.current = true; setHover(monthAt(e.clientX)) }}
+        onPointerUp={() => { down.current = false }} onPointerCancel={() => { down.current = false }}
+        onPointerMove={(e) => { if (e.pointerType !== "mouse" && down.current) setHover(monthAt(e.clientX)) }}>
         {lines && (
           <svg className="pointer-events-none absolute inset-0 size-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {[25, 50, 75].map((y) => <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="currentColor" strokeOpacity="0.07" vectorEffect="non-scaling-stroke" />)}
@@ -165,7 +183,8 @@ export function MonthBars({ thisYear, lastYear, current, unit = "", currentLastY
               {hasLast && !lines && <div className={cn("w-1/2 max-w-4 rounded-t bg-primary/25", hover !== null && !on && "opacity-50")} style={{ height: `${((l ?? 0) / max) * 100}%` }} />}
               {on && (v !== null || l || fc(m) > 0) && <MonthTip month={m} thisYear={v} lastYear={hasLast ? l : null} fmt={fmtNum} unit={unit} forecast={fc(m) > 0 ? (v ?? 0) + fc(m) : undefined}
                 toDate={m === current && currentLastYearToDate !== undefined ? { value: currentLastYearToDate, label: todayLabel ?? "" } : undefined}
-                side={m > 7 ? "left" : "right"} top={Math.min(55, 100 - (Math.max((v ?? 0) + fc(m), l ?? 0) / max) * 100)} />}
+                side={m > 7 ? "left" : "right"}
+                below={phone && areaW ? Math.max(0, Math.min(areaW - 224, (m + 0.5) * (areaW / 12) - 112)) - m * (areaW / 12) : undefined} top={Math.min(55, 100 - (Math.max((v ?? 0) + fc(m), l ?? 0) / max) * 100)} />}
             </div>
           )
         })}
@@ -183,14 +202,16 @@ export function MonthBars({ thisYear, lastYear, current, unit = "", currentLastY
 }
 
 /** The hover card: this year with its change vs last year, then last year */
-function MonthTip({ month, thisYear, lastYear, fmt, unit, side, top, toDate, forecast }: { month: number; thisYear: number | null; lastYear: number | null; fmt: (n: number) => string; unit: string; side: "left" | "right"; top: number; toDate?: { value: number; label: string }; forecast?: number }) {
+function MonthTip({ month, thisYear, lastYear, fmt, unit, side, top, below, toDate, forecast }: { month: number; thisYear: number | null; lastYear: number | null; fmt: (n: number) => string; unit: string; side: "left" | "right"; top: number; below?: number; toDate?: { value: number; label: string }; forecast?: number }) {
   const base = toDate ? toDate.value : lastYear
   const fpct = forecast !== undefined && lastYear ? Math.round(((forecast - lastYear) / lastYear) * 1000) / 10 : null
   const pct = thisYear !== null && base ? Math.round(((thisYear - base) / base) * 1000) / 10 : null
   return (
     // beside the bar, level with its top (like the ref) — never above the chart
     <div className={cn("pointer-events-none absolute z-20 w-56 rounded-2xl bg-popover p-3 text-left shadow-lg ring-1 ring-foreground/10",
-      side === "right" ? "left-full ml-1" : "right-full mr-1")} style={{ top: `${Math.max(0, top)}%` }}>
+      below === undefined && (side === "right" ? "left-full ml-1" : "right-full mr-1"))}
+      // phone: ABOVE the chart (the finger comes from below and would cover it), centred on the month but kept inside the chart's width — never off the screen
+      style={below === undefined ? { top: `${Math.max(0, top)}%` } : { bottom: "100%", marginBottom: "0.5rem", left: below }}>
       <p className="mb-1.5 text-2xs font-medium text-muted-foreground">{tx(TH_MONTH_FULL[month])}</p>
       <div className="flex items-start gap-2">
         <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />

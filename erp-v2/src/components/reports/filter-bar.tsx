@@ -106,7 +106,7 @@ export function ReportFilterBar({ today, years, state, onChange, filter }: {
         <T render={<Button variant="ghost" size="inline" type="button" aria-label={tx("ช่วงเวลา")}
           // tonal (the same grey as every select) + outline = "a value is chosen" — the period always has one (the default counts).
           // No brand colour: a filter that is not the default is told by the reset button, not by a loud pill.
-          className="flex h-9 items-center gap-2 rounded-3xl border border-border bg-input/50 px-3 text-sm font-medium tabular-nums hover:bg-input/70 aria-expanded:bg-input/70 max-sm:my-1 max-sm:h-10" />}>
+          className="flex h-9 items-center gap-2 rounded-3xl border border-border max-sm:border-transparent bg-input/50 px-3 text-sm font-medium tabular-nums hover:bg-input/70 aria-expanded:bg-input/70 max-sm:my-1 max-sm:h-10" />}>
           <CalendarIcon className="size-4" />{periodText}<ChevronDownIcon className="size-4 text-muted-foreground" />
         </T>
         )}>
@@ -137,7 +137,7 @@ export function ReportFilterBar({ today, years, state, onChange, filter }: {
         {/* on a phone the period and the comparison share ONE row — the select names itself ("ปีก่อน (YoY)"), so the word is dropped there */}
         <span className="shrink-0 max-sm:sr-only">{tx("เทียบกับ")}</span>
         {/* tonal alone (quiet text) while nothing is compared · tonal + outline + medium dark text once a comparison is chosen (the default one counts) */}
-        <NativeSelect className={cn("w-44 max-sm:h-10 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1", compare !== "none" && "[&_[data-slot=select-trigger]]:border-border [&_[data-slot=select-trigger]]:font-medium [&_[data-slot=select-trigger]]:text-foreground")} aria-label={tx("เทียบกับ")} value={String(compare)}
+        <NativeSelect className={cn("w-44 max-sm:h-10 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1", compare !== "none" && "[&_[data-slot=select-trigger]]:border-border max-sm:[&_[data-slot=select-trigger]]:border-transparent [&_[data-slot=select-trigger]]:font-medium [&_[data-slot=select-trigger]]:text-foreground")} aria-label={tx("เทียบกับ")} value={String(compare)}
           onChange={(e) => set({ cmp: e.target.value === "none" || e.target.value === "prev" ? e.target.value : Number(e.target.value) }, false)} options={compareOptions} />
       </span>
 
