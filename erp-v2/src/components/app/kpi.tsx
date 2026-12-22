@@ -27,6 +27,11 @@ export type KpiTone = keyof typeof KPI_TONE
  * row keeps the line when the period changes.
  */
 const KpiLinesContext = createContext(false)
+/**
+ * owner 2026-12-23 (phone): a 2-column group of small `tonal` numbers is set off with hairlines instead of gaps — a line under each row and one down the middle;
+ * the last row has no line under it, an odd last cell no line beside it. Add it to the group's className (it only acts below 640px).
+ */
+export const KPI_DIVIDED = "max-sm:gap-0 max-sm:[&>*]:border-b max-sm:[&>*]:border-border/60 max-sm:[&>*:nth-child(odd)]:border-r max-sm:[&>*:nth-child(odd)]:pr-3 max-sm:[&>*:nth-child(even)]:pl-3 max-sm:[&>*:last-child]:border-b-0 max-sm:[&>*:nth-last-child(2):nth-child(odd)]:border-b-0 max-sm:[&>*:last-child:nth-child(odd)]:border-r-0"
 export function KpiGroup({ children, className }: { children: React.ReactNode; className?: string }) {
   const reserve = Children.toArray(children).some((c) => isValidElement(c) && (c.props as { sub?: unknown }).sub !== undefined)
   return <KpiLinesContext.Provider value={reserve}><div className={className}>{children}</div></KpiLinesContext.Provider>
@@ -111,18 +116,18 @@ export function Kpi({
   const reserveSub = useContext(KpiLinesContext)
   return (
     <Tag type={onClick ? "button" : undefined} onClick={onClick} aria-pressed={onClick ? !!active : undefined}
-      className={cn("relative flex h-full w-full min-w-0 flex-col gap-1 px-3.5 text-left", size === "sm" ? "py-2" : "py-3 max-sm:min-h-24", go && onClick && "pr-8",
+      className={cn("relative flex h-full w-full min-w-0 flex-col gap-1 px-3.5 text-left", size === "sm" ? "py-2" : variant === "tonal" ? "py-3" : "py-3 max-sm:min-h-24", go && onClick && "pr-8",
         variant === "tonal" ? "justify-start rounded-xl bg-muted/50 max-sm:rounded-none max-sm:bg-transparent max-sm:px-0" : "justify-start rounded-[1.125rem] bg-card shadow-sm ring-1 ring-foreground/5 sm:min-w-40",
         onClick && (variant === "tonal" ? "transition hover:bg-muted" : "transition hover:ring-foreground/20"), active && (variant === "tonal" ? "bg-foreground/10 hover:bg-foreground/10" : "ring-2 ring-primary hover:ring-primary"))}>
       <p title={typeof label === "string" ? label : undefined} className={cn("flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground", emphasis && KPI_INK[tone])}>
         {Icon && <Icon className="size-3.5 shrink-0" />}<span className="truncate text-muted-foreground">{label}</span>
         {info && <InfoTip text={info} className="ml-auto -my-0.5" />}
       </p>
-      <span className={cn("tabular-nums", size === "sm" ? "text-sm leading-5" : "text-2xl leading-tight font-semibold tracking-tight", emphasis && KPI_INK[tone])}>{typeof value === "number" ? <KpiNumber n={value} /> : value}</span>
+      <span className={cn("tabular-nums", size === "sm" ? "text-sm leading-5" : "text-2xl leading-tight font-semibold tracking-tight", variant === "tonal" && size === "md" && "max-sm:text-xl max-sm:font-medium", variant === "tonal" && !emphasis && "max-sm:text-foreground/80", emphasis && KPI_INK[tone])}>{typeof value === "number" ? <KpiNumber n={value} /> : value}</span>
       {/* the sub line: one fixed line (16px), there when this card OR any card of its group has a sub (see KpiGroup) */}
       {(sub !== undefined || reserveSub) ? <p className="h-4 min-w-0 truncate text-xs leading-4 text-muted-foreground">{sub}</p>
         /* owner 2026-12-23: on a phone every KPI cell is the same height on every page — a cell without a sub line (and without a body) keeps the line's room */
-        : size === "md" && !children && <p aria-hidden className="h-4 sm:hidden" />}
+        : size === "md" && !children && variant === "card" && <p aria-hidden className="h-4 sm:hidden" />}
       {children && <div className="w-full text-sm">{children}</div>}
       {/* the card OPENS something: a small chevron, centred between the top and the bottom of the card */}
       {go && onClick && <ChevronRightIcon className="absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />}

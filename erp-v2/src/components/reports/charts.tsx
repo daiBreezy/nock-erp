@@ -375,17 +375,21 @@ export function HoverText({ label, children }: { label: string; children: ReactN
  *  Rows stretch to fill the card. With `labelWidth` the columns are FIXED (owner 2026-11-18, so a switch between two data
  *  sets never makes it jump): a label column of that width, every other column the same width, and `minRows` keeps the
  *  table at least as tall as the taller set. */
-export function Heatmap<R extends string | number, C extends string | number>({ rows, cols, rowLabel, colLabel, value, fmt = fmtNum, corner, labelWidth, minRows = 0 }: {
+export function Heatmap<R extends string | number, C extends string | number>({ rows, cols, rowLabel, colLabel, value, fmt = fmtNum, corner, labelWidth, minRows = 0, phoneLabelWidth }: {
   rows: R[]; cols: C[]; rowLabel: (r: R) => ReactNode; colLabel: (c: C) => ReactNode; value: (r: R, c: C) => number; fmt?: (n: number) => string; corner?: string
   labelWidth?: string; minRows?: number
+  /** a narrower label column on a phone (owner 2026-12-23: the right-hand cells were squeezed) */
+  phoneLabelWidth?: string
 }) {
   const max = Math.max(1, ...rows.flatMap((r) => cols.map((c) => value(r, c))))
   const fixed = !!labelWidth
+  const phone = useIsPhone()
+  const labW = phone && phoneLabelWidth ? phoneLabelWidth : labelWidth
   return (
     <div className="flex-1 overflow-x-auto">
       <table className={cn("h-full w-full border-separate border-spacing-0.5 text-xs", fixed && "table-fixed")} style={fixed && minRows ? { minHeight: `${minRows * 36 + 34}px` } : undefined}>
         <thead>
-          <tr><th style={fixed ? { width: labelWidth } : undefined} className="px-1 py-1 text-left font-normal text-muted-foreground">{corner}</th>{cols.map((c) => <th key={String(c)} className="px-1 py-1 font-normal whitespace-nowrap text-muted-foreground">{colLabel(c)}</th>)}</tr>
+          <tr><th style={fixed ? { width: labW } : undefined} className="px-1 py-1 text-left font-normal text-muted-foreground">{corner}</th>{cols.map((c) => <th key={String(c)} className="px-1 py-1 font-normal whitespace-nowrap text-muted-foreground">{colLabel(c)}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map((r) => (

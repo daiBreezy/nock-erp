@@ -337,3 +337,9 @@ export const featureCount = (l: FeatureList) => (l.tree ? size(l.tree) : 0)
 /** Pending / Hold counted below one node (not the node itself) — shown on a collapsed row so nothing hides inside it */
 export const flagsBelow = (n: FeatureNode) => { let pending = 0, hold = 0; if (n.c) walk(n.c, (x) => { if (x.pending) pending++; if (x.hold) hold++ }); return { pending, hold } }
 export const hasFlag = (n: FeatureNode): boolean => !!n.pending || !!n.hold || !!n.c?.some(hasFlag)
+add("reports", { t: "มือถือ: แต่ละหัวข้อเป็น Section แบนสลับพื้นขาว/เทา", how: "ไม่เป็นการ์ดบนจอ 375px · สถิติ 3 ช่องเรียงแถวเดียว · ปุ่มช่วงเวลา/เทียบกับไม่มีขอบ" })
+add("reports", { t: "มือถือ: แตะ/ลากกราฟรายเดือนดูทีละเดือน", how: "ป้ายขึ้นเหนือกราฟ เลื่อนตามนิ้ว/เมาส์ ไม่เกินขอบจอ แตะที่อื่นแล้วหาย" })
+add("dashboard", { t: "มือถือ: การเงิน/ลีด/รอต่อคอร์ส แบนมีเส้นแบ่ง (ไม่เป็นการ์ด)", how: "จอใหญ่ยังเป็นการ์ดเหมือนเดิม" })
+add("dashboard", { t: "มือถือ: แตะ/ลากการ์ดกราฟดูทีละวัน", how: "ป้ายขึ้นเหนือการ์ด เลื่อนตามนิ้ว/เมาส์ แตะนอกการ์ดแล้วหาย" })
+pend("dashboard", "ป้ายกราฟ Dashboard สลับลงล่างเมื่อการ์ดชิดขอบบนจอ", "ตอนนี้ป้ายอยู่เหนือการ์ดเสมอ อาจถูกตัดเมื่อการ์ดอยู่ชิดขอบบน")
+pend("reports", "ลองบนมือถือจริง + แท็บอื่นของ Reports + พื้นที่กด 48px", "ทดสอบด้วยเหตุการณ์จำลองเท่านั้น")

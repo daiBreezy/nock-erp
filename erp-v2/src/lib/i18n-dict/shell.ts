@@ -61,5 +61,21 @@ export const SHELL: Record<string, Entry> = {
   "ไม่มีสิทธิ์เข้าหน้านี้": { en: "You can't open this page", ja: "このページへのアクセス権がありません" },
   "บทบาทของคุณไม่ได้รับสิทธิ์ใช้งานส่วนนี้ ติดต่อผู้จัดการสาขาถ้าต้องการสิทธิ์เพิ่ม": { en: "Your role doesn't include this section. Ask your branch manager if you need access.", ja: "この機能を使う権限がありません。必要な場合は校舎マネージャーに連絡してください。" },
   "ภาษา": { en: "Language", ja: "言語" },
+  // mobile round 2026-12-22/23: the page options sheet (⋯), calendar / teacher table, chat type, exam edit mode
+  "แสดงทุกวัน/เวลา": { en: "Show every day / time", ja: "すべての曜日・時間を表示" },
+  "ซ่อนวัน/เวลาที่ไม่มีคลาส": { en: "Hide days / times with no class", ja: "授業のない曜日・時間を隠す" },
+  "ตารางครู": { en: "Teacher table", ja: "講師表" },
+  "กลับมาวันนี้": { en: "Back to today", ja: "今日に戻る" },
+  "กลับมาเดือนนี้": { en: "Back to this month", ja: "今月に戻る" },
+  "กลับมาสัปดาห์นี้": { en: "Back to this week", ja: "今週に戻る" },
+  "ตัวกรองและเพิ่มเติม": { en: "Filters and more", ja: "フィルターとその他" },
+  "โหมดแก้ไขคะแนน (Edit)": { en: "Score edit mode (Edit)", ja: "点数編集モード（Edit）" },
+  "ประเภทแชท": { en: "Chat type", ja: "チャットの種類" },
+  "ชั้นเรียน": { en: "Grade", ja: "学年" },
+  "ตัวเลือกของหน้านี้": { en: "Page options", ja: "このページのオプション" },
+  "ปุ่มหลัก · สาขา · ตัวกรอง": { en: "Main button · branch · filters", ja: "メインボタン・支店・フィルター" },
+  "ตัวเลือกของหน้านี้ (เพิ่ม · สาขา · ตัวกรอง)": { en: "Page options (add · branch · filters)", ja: "このページのオプション（追加・支店・フィルター）" },
+  "ไม่เลือก": { en: "None", ja: "選択なし" },
+  "เลือกแล้ว {0} รายการ": { en: "{0} selected", ja: "{0}件選択済み" },
 }
 

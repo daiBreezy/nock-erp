@@ -2,16 +2,18 @@
 
 import { ExamProgress } from "@/components/reports/exam-progress"
 import { KpiRow, Page, PageHeader, Segmented, Tabs } from "@/components/app/page-layout"
-import { Kpi, KpiGroup, abbreviate, compactNum } from "@/components/app/kpi"
+import { KPI_DIVIDED, Kpi, KpiGroup, abbreviate, compactNum } from "@/components/app/kpi"
 import { KpiV } from "@/components/app/kpi-v"
 import { TipFacts } from "@/components/app/info-tip"
 import { BranchChip, scopeOptions as buildScopeOptions } from "@/components/app/branch-scope"
 import Link from "next/link"
 import { Fragment, Suspense, useEffect, useLayoutEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { FunnelIcon, WorkflowIcon, FrownIcon, LaughIcon, MehIcon, InfoIcon, BanknoteIcon, ChevronDownIcon, ClockIcon, DownloadIcon, FileSpreadsheetIcon, PrinterIcon, SchoolIcon, UsersIcon, UserCheckIcon, UserSearchIcon, CalendarCheckIcon } from "lucide-react"
+import { SlidersHorizontalIcon, FunnelIcon, WorkflowIcon, FrownIcon, LaughIcon, MehIcon, InfoIcon, BanknoteIcon, ChevronDownIcon, ClockIcon, DownloadIcon, FileSpreadsheetIcon, PrinterIcon, SchoolIcon, UsersIcon, UserCheckIcon, UserSearchIcon, CalendarCheckIcon } from "lucide-react"
 import { NativeSelect } from "@/components/app/native-select"
 import { StudentSheet } from "@/components/app/student-sheet"
+import { MenuSheet } from "@/components/app/menu-sheet"
+import { useIsPhone } from "@/hooks/use-mobile"
 import { AttentionButton, AttentionDialog } from "@/components/reports/attention-dialog"
 import { TeacherPerformance } from "@/components/reports/teacher-performance"
 import { LeadFunnel } from "@/components/reports/lead-funnel"
@@ -223,7 +225,7 @@ function Reports() {
       </KpiRow>
 
       {/* owner 2026-10-07: tabs + periods stick under the top bar while scrolling — always one tap away */}
-      <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-3 max-sm:-mt-2 max-sm:gap-4 border-b border-transparent bg-background/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 print:hidden">
+      <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-3 max-sm:-mt-5 max-sm:gap-4 border-b border-transparent bg-background/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 print:hidden">
         {/* owner 2026-10-09: underline = which topic · grey boxes = which period */}
         <Tabs value={tab} onChange={setTab}
           options={TABS.map((t) => ({ value: t.id, label: <>{tx(t.label)}{t.soon && <span className="ml-1 text-2xs text-muted-foreground">{t.soon}</span>}</> }))} />
@@ -307,7 +309,7 @@ function DemandPanel({ d }: { d: ReportData }) {
   const demand = d.demand(subject || undefined)
   return (
     <Panel title="Demand Heatmap" hint={tx("จำนวนนักเรียนในคาบ · วัน × เวลาเริ่ม · 08:00–21:00")}
-      action={<NativeSelect className="h-8 w-36" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={tx("ทุกวิชา")}
+      action={<NativeSelect className="h-8 w-36 max-sm:h-10" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={tx("ทุกวิชา")}
         options={[...new Set(d.bySubject.map((x) => x.subject))].map((x) => ({ value: x, label: sj(x) }))} />}>
       {/* owner 2026-11-18: wide card = days down the left, hours across the top · a squeezed card (< 42rem, measured on the card,
           not the screen) swaps them — hours down the left, days across the top — so 14 hours never get crushed */}
@@ -363,7 +365,7 @@ function StudentStats({ d, cmp }: { d: ReportData; cmp: Cmp }) {
   // seven narrow tiles: the change only (what it is against is on the line under the filter)
   const netPrev = f.newPrev + f.returningPrev - f.lostPrev
   return (
-    <KpiGroup className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+    <KpiGroup className={`grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7 ${KPI_DIVIDED}`}>
       <Kpi variant="tonal" label={d.asOf === d.today ? tx("Active วันนี้") : tx("Active · {0}", [fmtDate(d.asOf)])} value={fmtNum(d.kpi.active)} sub={dCount(cmp, ok, d.kpi.active, d.kpi.activePrev)} />
       <Kpi variant="tonal" label={tx("Pause (ลาพักยาว)")} value={fmtNum(d.kpi.paused)} tone="amber" emphasis />
       <Kpi variant="tonal" label={tx("ใหม่")} value={`+${f.newCount}`} tone="emerald" emphasis sub={dCount(cmp, ok, f.newCount, f.newPrev)} />
@@ -849,7 +851,7 @@ function PackageMix({ d }: { d: ReportData }) {
         {groups.map((g, i) => (
           <tbody key={g.suffix}>
             <tr className="font-medium">
-              <td className="pt-2 pb-1"><span className="flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ background: donutColor(i) }} />{tx(g.label)}</span></td>
+              <td className="pt-2 pb-1"><span className="flex items-center gap-1.5"><span className="size-2 shrink-0 rounded-full" style={{ background: donutColor(i) }} /><span className="sm:hidden">{g.label.match(/\(([^)]+)\)/)?.[1] ?? tx(g.label)}</span><span className="hidden sm:inline">{tx(g.label)}</span></span></td>
               <td className="pt-2 pb-1 text-center tabular-nums">{fmtNum(g.units)}</td>
               <td className="pt-2 pb-1 text-center tabular-nums">{fmtShort(g.amount)}</td>
               <td className="pt-2 pb-1 text-right tabular-nums">{fmtPct(g.share)}</td>
@@ -887,7 +889,7 @@ function BestsellerMatrix({ d }: { d: ReportData }) {
       </div>}>
       {has ? (
         // fixed columns (one label width, the rest equal) · rows fill the card · never shorter than the taller set (subjects 3 · grades 6+)
-        <Heatmap rows={t.rows} cols={t.cols} corner={dim === "subject" ? tx("วิชา") : tx("ชั้น")} labelWidth="4.5rem" minRows={Math.max(ps.subjects.length, pg.grades.length)}
+        <Heatmap rows={t.rows} cols={t.cols} corner={dim === "subject" ? tx("วิชา") : tx("ชั้น")} labelWidth="4.5rem" phoneLabelWidth="2.75rem" minRows={Math.max(ps.subjects.length, pg.grades.length)}
           rowLabel={(r) => dim === "subject"
             ? <span className="flex items-center gap-1.5 whitespace-nowrap" title={sj(r)}><span className="size-2 shrink-0 rounded-full" style={{ background: subjectHex(r) }} />{subjectAbbr(r, subjectNames)}</span>
             : nm(r)}
@@ -913,9 +915,9 @@ function CreditOwedPanel({ branchIds }: { branchIds: string[] }) {
   const rows: [string, number][] = [["ยังไม่ถึงกำหนด", sum.notDue], ["ยังไม่มีกำหนดชำระ", sum.noDue], ["เลย 1–7 วัน", sum.over1to7], ["เลยเกิน 7 วัน", sum.over8plus]]
   return (
     <Panel title="Credit Course" hint={tx("เรียนก่อนจ่าย · ณ วันนี้ ไม่ตามตัวกรองช่วง")} sub={tx("ค้างชำระ {0}", [fmtMoney(sum.chased)])}>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <dl className={`grid grid-cols-2 gap-3 sm:grid-cols-5 ${KPI_DIVIDED} max-sm:[&>*]:py-3`}>
         {rows.map(([k, v]) => <div key={k}><dt className="text-xs text-muted-foreground">{tx(k)}</dt><dd className="text-lg font-semibold tabular-nums">{fmtMoney(v)}</dd></div>)}
-        <div className="border-l border-border pl-3"><dt className="text-xs text-muted-foreground">{tx("หนี้เสีย (แยกจากยอดค้าง)")}</dt><dd className="text-lg font-semibold tabular-nums text-muted-foreground">{fmtMoney(sum.badDebt)}</dd></div>
+        <div className="border-l border-border pl-3 max-sm:col-span-2 max-sm:border-l-0 max-sm:pl-0"><dt className="text-xs text-muted-foreground">{tx("หนี้เสีย (แยกจากยอดค้าง)")}</dt><dd className="text-lg font-semibold tabular-nums text-muted-foreground">{fmtMoney(sum.badDebt)}</dd></div>
       </dl>
     </Panel>
   )
@@ -927,7 +929,7 @@ function RevenueTab({ d, compare, periodLabel, cmp, branchIds }: { d: ReportData
   const avg = (r: { total: number; invoices: number }) => (r.invoices ? r.total / r.invoices : null)
   return (
     <div className="space-y-4">
-      <KpiGroup className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <KpiGroup className={`grid grid-cols-2 gap-2 sm:grid-cols-4 ${KPI_DIVIDED}`}>
         <Kpi variant="tonal" label={tx("รายได้รวม")} value={fmtShort(d.rev.total)}
           info={d.isCurrentYear ? (
             <div className="space-y-1">
@@ -1258,7 +1260,7 @@ function AttendanceTab({ d, compare, cmp, onOpen }: { d: ReportData; compare: bo
   const days = [1, 2, 3, 4, 5, 6, 0].map((w) => a.byWeekday.find((r) => r.key === String(w)) ?? { key: String(w), present: 0, leave: 0, noQuota: 0, rate: null, sessions: 0 })
   return (
     <div className="space-y-4">
-      <KpiGroup className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+      <KpiGroup className={`grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6 ${KPI_DIVIDED}`}>
         <Kpi variant="tonal" label={tx("อัตราเข้าเรียน")} value={fmtPct(a.total.rate)} tone="red" info={<TipFacts title={tx("อัตราเข้าเรียน")} value={fmtPct(a.total.rate)}
           rows={[{ label: tx("เขียว"), value: tx("80% ขึ้นไป") }, { label: tx("แดง"), value: tx("ต่ำกว่า 80%") }, { label: tx("ข้อมูลเริ่ม"), value: `${fmtDate(a.since, { year: true })} ${tx("(คาบแรกในระบบ)")}` }]}
           measure={tx("มา ÷ (มา + ลา)")} />} emphasis={!!(a.total.rate !== null && a.total.rate < 0.8)} sub={dPts(cmp, ok, a.total.rate, a.prev.total.rate)} />
@@ -1332,7 +1334,7 @@ function OperationsTab({ d, compare }: { d: ReportData; compare: boolean }) {
   const branchOf = (id: string) => nm(d.operations.rooms.find((b) => b.id === id)?.name ?? "")
   return (
     <div className="space-y-4">
-      <KpiGroup className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <KpiGroup className={`grid grid-cols-2 gap-2 sm:grid-cols-4 ${KPI_DIVIDED}`}>
         <Kpi variant="tonal" label={tx("ครูที่สอนในช่วงนี้")} value={fmtNum(o.teachers.filter((t) => t.sessions).length)} info={<TipFacts title={tx("ครูที่สอนในช่วงนี้")} value={fmtNum(o.teachers.filter((t) => t.sessions).length)}
           rows={[{ label: tx("นับเฉพาะ"), value: tx("คาบที่สอนจบแล้ว") }, { label: tx("ตั้งแต่"), value: `${fmtDate(o.since, { year: true })} ${tx("(คาบแรกในระบบ)")}` }]}
           measure={tx("ชั่วโมงสอนของครูหลัก ใช้คิดค่าสอน Part-time")} />} />
@@ -1421,7 +1423,7 @@ function RevenueMonthsPanel({ d }: { d: ReportData }) {
             todayLabel={`${Number(d.today.slice(8)) === 1 ? "" : "1–"}${Number(d.today.slice(8))} ${fmtDate(d.today).split(" ")[1] ?? ""}`} />
           {/* owner 2026-11-18: one sum that reads left to right — real so far + still expected = the year. A year that is over has
               nothing left to expect: what it made, its monthly average, and (if compared) the other year */}
-          <KpiGroup className="mt-auto grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <KpiGroup className="mt-auto grid grid-cols-1 gap-2 max-sm:grid-cols-3 max-sm:gap-0 max-sm:divide-x max-sm:divide-border/60 max-sm:[&>*:nth-child(n+2)]:pl-3 max-sm:[&>*:nth-child(-n+2)]:pr-3 sm:grid-cols-3">
             {run ? (
               <>
                 <Kpi variant="tonal" label={tx("จริงสะสมปีนี้")} value={fmtShort(actualYtd)} />
@@ -1555,8 +1557,8 @@ function ExitPanelReport({ d }: { d: ReportData }) {
             <p className="mb-3 text-xs font-medium text-muted-foreground">{tx("ทำไมนักเรียนออก")}</p>
                 {e.reasons.length ? (
                   <ul className="space-y-2 text-sm">{e.reasons.map((r) => (
-                    <li key={r.id} className="grid grid-cols-[minmax(0,15rem)_1fr_4.5rem] items-center gap-3">
-                      <span className="truncate">{reasonLabel(r.id, lossReasons, uiLang())}</span>
+                    <li key={r.id} className="grid grid-cols-[minmax(0,15rem)_1fr_4.5rem] items-center gap-3 max-sm:grid-cols-[1fr_4.5rem] max-sm:gap-y-1">
+                      <span className="truncate max-sm:col-span-2">{reasonLabel(r.id, lossReasons, uiLang())}</span>
                       <span className="flex h-2 overflow-hidden rounded-full bg-muted"><span className="bg-primary" style={{ width: `${(r.main / max) * 100}%` }} /><span className="bg-primary/30" style={{ width: `${(r.other / max) * 100}%` }} /></span>
                       {/* two fixed slots so the numbers line up: "+other" (muted, optional) then the main count */}
                       <HoverCard>
@@ -1578,6 +1580,9 @@ function ExitPanelReport({ d }: { d: ReportData }) {
 }
 
 /** Cohort retention (owner's layout): branch × year joined, M0…M12; click a branch for the months it joined. */
+/** a sticky-left cell of the cohort table — opaque in the panel colour, and its shadow fills the 2px gaps so the tiles never show between sticky cells */
+const STK = "sticky z-10 bg-(--stk) shadow-[2px_0_0_0_var(--stk)]"
+
 function CohortPanel({ d, compare }: { d: ReportData; compare: boolean }) {
   const [drill, setDrill] = useState<string | null>(null)
   // owner 2026-10-07: up to 24 months after joining — switch 12 / 24
@@ -1587,6 +1592,9 @@ function CohortPanel({ d, compare }: { d: ReportData; compare: boolean }) {
     ? d.cohortMonthly(drill).map((g) => ({ key: g.key, label: fmtMonthKey(g.key), sub: "", size: g.size, cells: g.cells, branch: "" }))
     : d.cohortByBranchYear.map((g) => { const [b, y] = g.key.split("|"); return { key: g.key, label: branchName(b), sub: String(yearOf(Number(y))), size: g.size, cells: g.cells, branch: b } })
   const months = Array.from({ length: span + 1 }, (_, n) => n)
+  // the sticky widths: cohort label 3.75rem, or branch 6rem + year 2.5rem when comparing branches
+  const branchMode = rows.some((r) => r.branch)
+  const countLeft = branchMode ? "8.5rem" : "3.75rem"
   const avg = months.map((n) => { const xs = rows.filter((r) => r.cells[n] !== null); const size = xs.reduce((a, r) => a + r.size, 0); return size ? xs.reduce((a, r) => a + r.cells[n]! * r.size, 0) / size : null })
   return (
     <Panel title="Cohort Retention" hint={drill ? tx("{0} · แยกตามเดือนที่สมัคร", [branchName(drill)]) : compare ? tx("% นักเรียนที่ยังเรียนอยู่ N เดือนหลังสมัคร · สาขา × ปีที่สมัคร · กดสาขาเพื่อดูรายเดือน") : tx("% นักเรียนที่ยังเรียนอยู่ N เดือนหลังสมัคร · แยกตามเดือนที่สมัคร")}
@@ -1595,9 +1603,10 @@ function CohortPanel({ d, compare }: { d: ReportData; compare: boolean }) {
         <Segmented value={String(span) as "12" | "24"} onChange={(v) => setSpan(Number(v) as 12 | 24)} options={[{ value: "12", label: "12M" }, { value: "24", label: "24M" }]} />
       </span>}>
       {rows.length ? (
-        <div className="overflow-x-auto">
+        // owner 2026-12-23: the left columns (cohort · people) stay put while the months scroll sideways; the cells paint the panel's own colour (--stk) so tiles slide under them
+        <div className="overflow-x-auto [--stk:var(--background)] [[data-stripe=b]_&]:[--stk:color-mix(in_oklab,var(--background),var(--muted)_50%)]">
           <table className="w-full border-separate border-spacing-0.5 text-xs">
-            <thead className="text-muted-foreground"><tr><th colSpan={2} className="w-px px-1 text-left font-normal">Cohort</th><th className="w-px px-1 pl-3 text-right font-normal">{tx("คน")}</th>{months.map((n) => <th key={n} className="min-w-11 font-normal">M{n}</th>)}</tr></thead>
+            <thead className="text-muted-foreground"><tr><th colSpan={2} className={cn(STK, "z-20 w-px px-1 text-left font-normal")} style={{ left: 0 }}>Cohort</th><th className={cn(STK, "z-20 w-px px-1 pl-1.5 text-right font-normal")} style={{ left: countLeft }}>{tx("คน")}</th>{months.map((n) => <th key={n} className="min-w-11 font-normal">M{n}</th>)}</tr></thead>
             <tbody>
               {rows.map((r, i) => {
                 const first = i === 0 || rows[i - 1].branch !== r.branch || !r.branch
@@ -1607,20 +1616,20 @@ function CohortPanel({ d, compare }: { d: ReportData; compare: boolean }) {
                   <tr key={r.key}>
                     {r.branch ? <>
                       {first && (
-                        <td rowSpan={group} className="w-px px-1 pr-3 align-top whitespace-nowrap">
+                        <td rowSpan={group} className={cn(STK, "w-24 min-w-24 max-w-24 px-1 pr-3 align-top whitespace-nowrap")} style={{ left: 0 }}>
                           <Button variant="link" size="inline" type="button" className="h-7 text-left text-sm hover:underline" onClick={() => setDrill(r.branch)}>{r.label}</Button>
                         </td>
                       )}
-                      <td className="w-px px-1 text-left text-muted-foreground tabular-nums">{r.sub}</td>
-                    </> : <td colSpan={2} className="px-1 text-sm whitespace-nowrap">{r.label}</td>}
-                    <td className="w-px px-1 pl-3 text-right text-muted-foreground tabular-nums">{r.size}</td>
+                      <td className={cn(STK, "w-10 min-w-10 px-1 text-left text-muted-foreground tabular-nums")} style={{ left: "6rem" }}>{r.sub}</td>
+                    </> : <td colSpan={2} className={cn(STK, "w-15 min-w-15 px-1 text-sm whitespace-nowrap")} style={{ left: 0 }}>{r.label}</td>}
+                    <td className={cn(STK, "w-px px-1 pl-1.5 text-right text-muted-foreground tabular-nums")} style={{ left: countLeft }}>{r.size}</td>
                     {r.cells.slice(0, span + 1).map((c, n) => (
                       <td key={n} className={cn("h-7 rounded-md text-center tabular-nums", c !== null && c > 0.55 && "text-primary-foreground")} style={{ background: c === null ? "transparent" : tint(c) }}>{c === null ? "" : `${Math.round(c * 100)}%`}</td>
                     ))}
                   </tr>
                 )
               })}
-              <tr className="font-medium"><td colSpan={2} className="px-1 pt-1">{tx("เฉลี่ยรวม")}</td><td className="px-1 text-right tabular-nums">{rows.reduce((a, r) => a + r.size, 0)}</td>{avg.map((c, n) => <td key={n} className="pt-1 text-center tabular-nums">{c === null ? "" : `${Math.round(c * 100)}%`}</td>)}</tr>
+              <tr className="font-medium"><td colSpan={2} className={cn(STK, "px-1 pt-1")} style={{ left: 0 }}>{tx("เฉลี่ยรวม")}</td><td className={cn(STK, "px-1 pt-1 text-right tabular-nums")} style={{ left: countLeft }}>{rows.reduce((a, r) => a + r.size, 0)}</td>{avg.map((c, n) => <td key={n} className="pt-1 text-center tabular-nums">{c === null ? "" : `${Math.round(c * 100)}%`}</td>)}</tr>
             </tbody>
           </table>
         </div>
@@ -1640,7 +1649,7 @@ function CrmTab({ d, compare, cmp }: { d: ReportData; compare: boolean; cmp: Cmp
   const lostTotal = c.lost.reduce((a, x) => a + x.count, 0)
   return (
     <div className="space-y-4">
-      <KpiGroup className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <KpiGroup className={`grid grid-cols-2 gap-2 sm:grid-cols-5 ${KPI_DIVIDED}`}>
         <Kpi variant="tonal" label={tx("Lead ใหม่")} value={fmtNum(c.funnel[0].count)} sub={dCount(cmp, ok, c.funnel[0].count, lp.total)} />
         <Kpi variant="tonal" label={tx("สมัครแล้ว")} value={fmtNum(enrolled.count)} tone="emerald" emphasis sub={dCount(cmp, ok, enrolled.count, lp.enrolled)} />
         <Kpi variant="tonal" label="Conversion" value={fmtPct(enrolled.ofAll)} sub={dPts(cmp, ok, enrolled.ofAll, lp.conversion)} />
@@ -1797,16 +1806,47 @@ type SatFilter = { year: number | null; subject: string; grade: string }
 
 /** year · subject · grade (owner 2026-10-22: the year as a dropdown, subject and grade as two filters) */
 function SatisfactionFilters({ d, f, onChange }: { d: ReportData; f: SatFilter; onChange: (f: SatFilter) => void }) {
+  const phone = useIsPhone()
+  const [open, setOpen] = useState(false)
   const year = f.year ?? d.surveyYears[0]
   if (year === undefined) return null
   const curAll = d.surveyOf(year)
   const opt = Survey.kidOptions(curAll.responses.filter(Survey.isCurrent))
+  const yearSel = (cls: string) => <NativeSelect className={cls} aria-label={tx("ปี")} value={String(year)} onChange={(e) => onChange({ year: Number(e.target.value), subject: "", grade: "" })}
+    options={d.surveyYears.map((y) => ({ value: String(y), label: `${tx("ปี")} ${yearOf(y)}` }))} />
+  const subjectSel = (cls: string) => <NativeSelect className={cls} aria-label={tx("วิชา")} value={f.subject} onChange={(e) => onChange({ ...f, subject: e.target.value })} placeholder={tx("ทุกวิชา")} options={opt.subjects.map((x) => ({ value: x, label: sj(x) }))} />
+  const gradeSel = (cls: string) => <NativeSelect className={cls} aria-label={tx("ชั้นเรียน")} value={f.grade} onChange={(e) => onChange({ ...f, grade: e.target.value })} placeholder={tx("ทุกชั้นเรียน")} options={opt.grades.map((x) => ({ value: x, label: x }))} />
+  // owner 2026-12-23: on a phone the filter reads as text on the left and ONE round icon button on the right opens the three lists as a bottom sheet
+  if (phone) {
+    const changed = !!(f.subject || f.grade || (f.year !== null && f.year !== d.surveyYears[0]))
+    return (
+      <div className="space-y-1.5 py-1">
+        <div className="flex items-center gap-3">
+          {/* the survey note is the sub-line of the header, the same shape as the period filter (title + sub, button on the right) */}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">{tx("ปี")} {yearOf(year)} · {f.subject ? sj(f.subject) : tx("ทุกวิชา")} · {f.grade || tx("ทุกชั้นเรียน")}</p>
+            {cur(curAll)}
+          </div>
+          <MenuSheet open={open} onOpenChange={setOpen} title={tx("ตัวกรอง")} align="end" className="gap-4" bodyClassName="flex flex-col gap-4"
+            trigger={(T) => (
+              <T render={<Button variant="outline" size="icon" type="button" aria-label={tx("ตัวกรอง")} className="relative size-10 shrink-0 rounded-full" />}>
+                <SlidersHorizontalIcon />
+                {changed && <span className="absolute top-0.5 right-0.5 size-2.5 rounded-full bg-primary ring-2 ring-background" />}
+              </T>
+            )}>
+            <div className="space-y-1.5"><p className="text-xs text-muted-foreground">{tx("ปี")}</p>{yearSel("h-11 w-full")}</div>
+            <div className="space-y-1.5"><p className="text-xs text-muted-foreground">{tx("วิชา")}</p>{subjectSel("h-11 w-full")}</div>
+            <div className="space-y-1.5"><p className="text-xs text-muted-foreground">{tx("ชั้นเรียน")}</p>{gradeSel("h-11 w-full")}</div>
+          </MenuSheet>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <NativeSelect className="h-9 w-32" aria-label={tx("ปี")} value={String(year)} onChange={(e) => onChange({ year: Number(e.target.value), subject: "", grade: "" })}
-        options={d.surveyYears.map((y) => ({ value: String(y), label: `${tx("ปี")} ${yearOf(y)}` }))} />
-      <NativeSelect className="h-9 w-40" value={f.subject} onChange={(e) => onChange({ ...f, subject: e.target.value })} placeholder={tx("ทุกวิชา")} options={opt.subjects.map((x) => ({ value: x, label: sj(x) }))} />
-      <NativeSelect className="h-9 w-40" value={f.grade} onChange={(e) => onChange({ ...f, grade: e.target.value })} placeholder={tx("ทุกชั้นเรียน")} options={opt.grades.map((x) => ({ value: x, label: x }))} />
+      {yearSel("h-9 w-32")}
+      {subjectSel("h-9 w-40")}
+      {gradeSel("h-9 w-40")}
       {cur(curAll)}
     </div>
   )
@@ -1836,7 +1876,7 @@ function SatisfactionTab({ d, compare, f }: { d: ReportData; compare: boolean; f
   const dNps = s.nps !== null && p.nps !== null ? s.nps - p.nps : null
   return (
     <div className="space-y-4">
-      <KpiGroup className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <KpiGroup className={`grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 ${KPI_DIVIDED}`}>
         <Kpi variant="tonal" label="NPS" value={s.nps === null ? "—" : `${s.nps > 0 ? "+" : ""}${s.nps}`} tone={s.nps !== null && s.nps < 0 ? "red" : "emerald"} emphasis sub={dNps === null ? <span>{tx("ปีก่อน —")}</span> : <span className="inline-flex items-center gap-1"><DeltaCount value={dNps} /><span>{tx("จากปีก่อน (")}{p.nps})</span></span>} />
         <Kpi variant="tonal" label={tx("ตอบแล้ว")} value={group ? String(s.responses) : `${s.responses}/${s.sent}`} sub={s.rate !== null ? <span>{fmtPct(s.rate)}</span> : undefined} />
         <Kpi variant="tonal" label={tx("พอใจเฉลี่ย 5 ด้าน")} value={s.overall === null ? "—" : s.overall.toFixed(1)} sub={<span>{tx("ปีก่อน")} {p.overall === null ? "—" : p.overall.toFixed(1)}</span>} />
@@ -1867,7 +1907,24 @@ function SatisfactionTab({ d, compare, f }: { d: ReportData; compare: boolean; f
       <Panel title={tx("ผลการติดตามผู้ปกครองที่ไม่พอใจ")} sub={tx("{0} ครอบครัว · โทรแล้ว {1} · รอโทร {2}", [unhappy.length, unhappy.filter((r) => r.followUp).length, unhappy.filter((r) => !r.followUp).length])}
         hint={tx("ผู้ที่ให้คะแนนแนะนำ 0–6 · ต้องโทรคุยภายใน 3 วันหลังตอบ · โทรและบันทึกผลที่หน้า CRM")}>
         {unhappy.length ? (
-          <div className="overflow-x-auto">
+          <>
+          {/* owner 2026-12-23 (phone): one family = one block (name + status on top, score · what to improve · who called under it) instead of a 6-column table squeezed into 343px */}
+          <ul className="divide-y sm:hidden">{unhappy.slice(0, showAllCalls ? undefined : 10).map((r) => {
+            const overdue = !r.followUp && toCall.find((x) => x.r.id === r.id)?.overdue
+            return (
+              <li key={r.id} className="space-y-1 py-3 first:pt-0">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="min-w-0 truncate font-medium">{fam(r.familyId)}{compare && <span className="ml-1.5 text-xs font-normal text-muted-foreground">{branches.find((b) => b.id === r.branchId)?.code}</span>}</span>
+                  <span className={cn("inline-flex shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", r.followUp ? HUE.emerald.chip : overdue ? HUE.red.chip : HUE.amber.chip)}>
+                    {r.followUp ? tx("โทรแล้ว") : overdue ? tx("เกิน 3 วัน") : tx("รอโทร")}
+                  </span>
+                </div>
+                <p className="text-sm"><span className="mr-2 text-danger tabular-nums">{r.answers.nps ?? "—"}/10</span>{improveText(r)}</p>
+                <p className="text-xs text-muted-foreground">{r.followUp ? `${nm(staff.find((x) => x.id === r.followUp!.by)?.nickname)} · ${fmtDate(r.followUp.at.slice(0, 10))}${r.followUp.note ? ` · ${r.followUp.note}` : ""}` : `${tx("ตอบเมื่อ")} ${fmtDate(r.submittedAt.slice(0, 10))}`}</p>
+              </li>
+            )
+          })}</ul>
+          <div className="overflow-x-auto max-sm:hidden">
             <table className="w-full text-sm">
               <thead className="text-xs text-muted-foreground"><tr><th className="text-left font-normal">{tx("ครอบครัว")}</th>{compare && <th className="px-3 text-left font-normal">{tx("สาขา")}</th>}<th className="px-3 text-right font-normal">{tx("แนะนำ")}</th><th className="px-3 text-left font-normal">{tx("อยากให้ปรับปรุง")}</th><th className="px-3 text-left font-normal">{tx("สถานะ")}</th><th className="px-3 text-left font-normal">{tx("โทรโดย")}</th><th className="text-left font-normal">{tx("ผลการคุย")}</th></tr></thead>
               <tbody>{unhappy.slice(0, showAllCalls ? undefined : 10).map((r) => {
@@ -1889,8 +1946,9 @@ function SatisfactionTab({ d, compare, f }: { d: ReportData; compare: boolean; f
                 )
               })}</tbody>
             </table>
-            {unhappy.length > 10 && <Button variant="link" size="inline" type="button" onClick={() => setShowAllCalls((o) => !o)} className="mt-2 text-xs text-primary hover:underline">{showAllCalls ? tx("ย่อเหลือ 10 รายการ") : tx("ดูทั้งหมด {0} รายการ", [unhappy.length])}</Button>}
           </div>
+            {unhappy.length > 10 && <Button variant="link" size="inline" type="button" onClick={() => setShowAllCalls((o) => !o)} className="mt-2 max-sm:mt-1 text-xs text-primary hover:underline">{showAllCalls ? tx("ย่อเหลือ 10 รายการ") : tx("ดูทั้งหมด {0} รายการ", [unhappy.length])}</Button>}
+          </>
         ) : <Empty>{tx("ไม่มีผู้ปกครองที่ไม่พอใจในปีนี้")}</Empty>}
       </Panel>
       <Panel title={tx("ข้อความถึงครูและสถาบัน")} hint={tx("แยกตามคะแนนแนะนำ · ข้อความซ้ำรวมเป็นแถวเดียว")}>
@@ -1908,7 +1966,10 @@ function SatisfactionTab({ d, compare, f }: { d: ReportData; compare: boolean; f
 
 /** the send-out's dates behind an ⓘ */
 function cur(c: { campaign?: SurveyCampaign }) {
-  return c.campaign ? <InfoTip text={`${tx("ส่ง")} ${fmtDate(c.campaign.sentAt.slice(0, 10))} ${tx("· ปิดรับ")} ${fmtDate(c.campaign.to)} · ${tx("แบบสอบถามส่งปีละครั้ง จึงเลือกเป็นปี ไม่ใช้ช่วงเวลาด้านบน")}`} /> : null
+  if (!c.campaign) return null
+  const text = `${tx("ส่ง")} ${fmtDate(c.campaign.sentAt.slice(0, 10))} ${tx("· ปิดรับ")} ${fmtDate(c.campaign.to)} · ${tx("แบบสอบถามส่งปีละครั้ง จึงเลือกเป็นปี ไม่ใช้ช่วงเวลาด้านบน")}`
+  // owner 2026-12-23: on a phone the note is its own line of text under the filters (not an ⓘ hanging beside them)
+  return <><span className="max-sm:hidden"><InfoTip text={text} /></span><p className="truncate text-xs text-muted-foreground/70 sm:hidden">{`${tx("ส่ง")} ${fmtDate(c.campaign.sentAt.slice(0, 10))} ${tx("· ปิดรับ")} ${fmtDate(c.campaign.to)}`}</p></>
 }
 
 /** Same comment from many families → one row with a count (the survey has many identical short answers) */

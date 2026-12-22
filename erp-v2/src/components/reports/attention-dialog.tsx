@@ -5,6 +5,7 @@ import { AlertTriangleIcon, ChevronRightIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { cn } from "@/lib/utils"
+import { useIsPhone } from "@/hooks/use-mobile"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import type { AttentionItem } from "@/domain/rules/reports"
 import { tx } from "@/lib/i18n"
@@ -16,6 +17,15 @@ export const GROUP_LABEL: Record<AttentionItem["group"], string> = { trend: "ย
  * count as a badge, opens AttentionDialog. Same look as the Dashboard's activity button.
  */
 export function AttentionButton({ count, onClick, className }: { count: number; onClick: () => void; className?: string }) {
+  const phone = useIsPhone()
+  // inside the page-options sheet (a phone) every action is a list row with its name — an icon alone says nothing there
+  if (phone) return (
+    <Button variant="outline" type="button" className={className} onClick={onClick}>
+      <AlertTriangleIcon className={count ? "text-danger" : undefined} />
+      <span className="flex-1 text-left">Need Attention</span>
+      {count > 0 && <span className="min-w-5 rounded-full bg-danger px-1.5 text-center text-xs leading-5 font-semibold text-white tabular-nums">{count}</span>}
+    </Button>
+  )
   return (
     <HoverCard>
       <HoverCardTrigger render={<Button variant="outline" size="icon-sm" className={cn("relative", className)} aria-label={tx("Need Attention")} onClick={onClick} />}>
