@@ -458,6 +458,7 @@ function CalendarView() {
         // the neighbour page is already sitting where this one is going: swap the data and drop the copy in ONE render, then reset — nothing blinks
         flushSync(() => { stepRef.current(dir); setPeek(null) })
         put(0, 0); peekDir = 0; busy = false
+        box.querySelectorAll<HTMLElement>(".overflow-auto, .overflow-x-auto").forEach((sc) => sc.scrollTo({ left: 0 })) // owner 2026-12-22: a page reached by swiping always opens on its LEFTMOST column (Mon) — week view kept the old scroll (Thu–Fri)
         pinEdge(boardSections(), false) // the new page opens on its leftmost column, the one the waiting page was showing
         relax(false)
       }, 185)
