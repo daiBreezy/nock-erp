@@ -2,7 +2,7 @@
 
 import { ExamProgress } from "@/components/reports/exam-progress"
 import { KpiRow, Page, PageHeader, Segmented, Tabs } from "@/components/app/page-layout"
-import { KPI_DIVIDED, Kpi, KpiGroup, abbreviate, compactNum } from "@/components/app/kpi"
+import { KPI_DIVIDED_3, KPI_DIVIDED, Kpi, KpiGroup, abbreviate, compactNum } from "@/components/app/kpi"
 import { KpiV } from "@/components/app/kpi-v"
 import { TipFacts } from "@/components/app/info-tip"
 import { BranchChip, scopeOptions as buildScopeOptions } from "@/components/app/branch-scope"
@@ -334,22 +334,36 @@ const CHURN_NAME: Record<ChurnKey, { now: string; prev: string }> = {
   month: { now: "เดือนนี้", prev: "เดือนก่อน" }, quarter: { now: "ไตรมาสนี้", prev: "ไตรมาสก่อน" }, year: { now: "ปีนี้", prev: "ปีก่อน" },
 }
 function ChurnCard({ d }: { d: ReportData }) {
+  const span = (r: { from: string; to: string }) => `${fmtDate(r.from)} – ${fmtDate(r.to)}`
+  // owner 2026-12-23: ONE ⓘ on the title opens everything at once — what churn is, then each period's figures (not an ⓘ on every tile)
+  const hint = (
+    <div className="space-y-3">
+      <p className="font-medium text-foreground">Churn rate</p>
+      <p className="-mt-1.5 text-muted-foreground">{tx("นักเรียนที่หลุด ÷ ทุกคนในช่วงนั้น (นับคนละครั้ง ดู ณ วันนี้) · หลุด = แพ็กเกจหมดเกิน 30 วันแล้วไม่ซื้อต่อ · นับจากวันแรกของเดือน / ไตรมาส / ปีถึงวันนี้ ไม่ตามตัวกรองด้านบน")}</p>
+      {d.courseFlow.flow.churn.map((c) => {
+        const nm = CHURN_NAME[c.key]
+        return (
+          <div key={c.key} className="space-y-0.5 border-t pt-3">
+            <p className="flex items-baseline justify-between gap-3 text-foreground"><span className="font-medium">{tx(nm.now)}</span><span className="text-lg font-semibold tabular-nums">{fmtPct(c.rate)}</span></p>
+            <p className="flex justify-between gap-3 text-xs"><span>{tx("หลุด {0} จาก {1} คน", [c.lost, c.base])}</span><span className="tabular-nums">{span(c.range)}</span></p>
+            <p className="flex justify-between gap-3 text-xs"><span>{tx(nm.prev)} {fmtPct(c.prev.rate)} · {c.prev.lost} ÷ {c.prev.base}</span><span className="tabular-nums">{span(c.prev.range)}</span></p>
+          </div>
+        )
+      })}
+    </div>
+  )
   return (
-    <Panel title="Churn rate" hint={tx("นักเรียนที่หลุด ÷ ทุกคนในช่วงนั้น (นับคนละครั้ง ดู ณ วันนี้) · หลุด = แพ็กเกจหมดเกิน 30 วันแล้วไม่ซื้อต่อ · นับจากวันแรกของเดือน / ไตรมาส / ปีถึงวันนี้ ไม่ตามตัวกรองด้านบน")}>
+    <Panel title="Churn rate" hint={hint}>
       <KpiGroup className="grid grid-cols-3 gap-2 max-sm:gap-x-3">
         {d.courseFlow.flow.churn.map((c) => {
           const nm = CHURN_NAME[c.key]
-          const span = (r: { from: string; to: string }) => `${fmtDate(r.from)} – ${fmtDate(r.to)}`
           return (
             <Kpi key={c.key} variant="tonal" label={tx(nm.now)} value={fmtPct(c.rate)} tone={c.rate ? "red" : undefined}
               sub={<span className="flex flex-wrap items-center gap-x-2">
                 <span>{tx("หลุด {0} จาก {1} คน", [c.lost, c.base])}</span>
                 {c.rate !== null && c.prev.rate !== null ? <DeltaPts value={Math.round((c.rate - c.prev.rate) * 1000) / 10} invert /> : <DeltaPts value={null} />}
                 <span>{tx("vs {0}", [tx(nm.prev)])}</span>
-              </span>}
-              info={<TipFacts title={`Churn · ${tx(nm.now)}`} value={fmtPct(c.rate)}
-                formula={{ labels: tx("หลุด ÷ ทุกคนในช่วงนั้น"), values: `${c.lost} ÷ ${c.base}` }}
-                rows={[{ label: tx(nm.now), value: span(c.range) }, { label: tx(nm.prev), value: `${fmtPct(c.prev.rate)} · ${c.prev.lost} ÷ ${c.prev.base}` }, { label: "", value: span(c.prev.range) }]} />} />
+              </span>} />
           )
         })}
       </KpiGroup>
@@ -365,9 +379,9 @@ function StudentStats({ d, cmp }: { d: ReportData; cmp: Cmp }) {
   // seven narrow tiles: the change only (what it is against is on the line under the filter)
   const netPrev = f.newPrev + f.returningPrev - f.lostPrev
   return (
-    <KpiGroup className={`grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7 ${KPI_DIVIDED}`}>
+    <KpiGroup className={`grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7 ${KPI_DIVIDED_3}`}>
       <Kpi variant="tonal" label={d.asOf === d.today ? tx("Active วันนี้") : tx("Active · {0}", [fmtDate(d.asOf)])} value={fmtNum(d.kpi.active)} sub={dCount(cmp, ok, d.kpi.active, d.kpi.activePrev)} />
-      <Kpi variant="tonal" label={tx("Pause (ลาพักยาว)")} value={fmtNum(d.kpi.paused)} tone="amber" emphasis />
+      <Kpi variant="tonal" label={<><span className="max-sm:hidden">{tx("Pause (ลาพักยาว)")}</span><span className="sm:hidden">Pause</span></>} value={fmtNum(d.kpi.paused)} tone="amber" emphasis />
       <Kpi variant="tonal" label={tx("ใหม่")} value={`+${f.newCount}`} tone="emerald" emphasis sub={dCount(cmp, ok, f.newCount, f.newPrev)} />
       <Kpi variant="tonal" label={tx("กลับมาซื้อใหม่")} value={`+${f.returning}`} tone="emerald" emphasis sub={dCount(cmp, ok, f.returning, f.returningPrev)} />
       <Kpi variant="tonal" label="Churn" value={`−${f.lost}`} tone="red" emphasis sub={dCount(cmp, ok, f.lost, f.lostPrev, true)} />
@@ -420,21 +434,23 @@ const FLOW_HINT: Partial<Record<FlowEntry | FlowExit, string>> = {
 function FlowNumbers({ total, cmpName, columns }: { total: number; cmpName?: string; columns: { head: React.ReactNode; nodes: { key: string; label: string; value: number; color: string; hint?: string; prev?: number }[] }[] }) {
   return (
     // owner 2026-11-18: like the Lead card — two columns split by one divider, each = its headline (left-aligned) over its list
-    <div className="grid gap-5 sm:grid-cols-2 sm:gap-0 sm:divide-x">
+    <div className="grid grid-cols-2 divide-x">
       {columns.map((c, i) => (
-        <div key={i} className={cn("space-y-3", i ? "sm:pl-6" : "sm:pr-6")}>
+        <div key={i} className={cn("min-w-0 space-y-3", i ? "pl-3 sm:pl-6" : "pr-3 sm:pr-6")}>
           {c.head}
           <ul className="text-sm">
             {c.nodes.length ? c.nodes.map((n) => (
-              <li key={n.key} className="flex items-center gap-2 border-t py-1.5 first:border-t-0">
-                <span className="size-2 shrink-0 rounded-full" style={{ background: n.color }} />
-                <span className="flex min-w-0 flex-1 items-center gap-1"><span className="truncate">{n.label}</span>{n.hint && <InfoTip text={n.hint} />}</span>
+              <li key={n.key} className="flex items-center gap-2 border-t py-1.5 first:border-t-0 max-sm:gap-1 max-sm:text-xs">
+                <span className="size-2 shrink-0 rounded-full max-sm:size-1.5" style={{ background: n.color }} />
+                <span className="flex min-w-0 flex-1 items-center gap-1 max-sm:gap-0"><span className="truncate">{n.label}</span>{n.hint && <InfoTip text={n.hint} />}</span>
+                {/* phone: the number and its share sit on their own line under the label (two columns side by side leave no room beside it) */}
+                <div className="contents">
                 {/* the number, and what it was in the compared stretch — on hover (never a second % beside the share) */}
                 {n.prev !== undefined && cmpName ? (
                   <HoverCard>
                     <HoverCardTrigger render={<span tabIndex={0} className="flex cursor-default items-center gap-2 outline-none" />}>
                       <span className="font-semibold tabular-nums">{fmtNum(n.value)}</span>
-                      <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">{fmtPct(total ? n.value / total : null)}</span>
+                      <span className="w-12 text-right text-xs text-muted-foreground tabular-nums max-sm:w-7 max-sm:text-2xs">{fmtPct(total ? n.value / total : null)}</span>
                     </HoverCardTrigger>
                     <HoverCardContent side="top" align="end" className="w-auto space-y-0.5 text-xs">
                       <p className="text-muted-foreground">{cmpName}</p>
@@ -444,9 +460,10 @@ function FlowNumbers({ total, cmpName, columns }: { total: number; cmpName?: str
                 ) : (
                   <>
                     <span className="font-semibold tabular-nums">{fmtNum(n.value)}</span>
-                    <span className="w-12 text-right text-xs text-muted-foreground tabular-nums">{fmtPct(total ? n.value / total : null)}</span>
+                    <span className="w-12 text-right text-xs text-muted-foreground tabular-nums max-sm:w-7 max-sm:text-2xs">{fmtPct(total ? n.value / total : null)}</span>
                   </>
                 )}
+                </div>
               </li>
             )) : <li className="py-1.5 text-xs text-muted-foreground">—</li>}
           </ul>
@@ -1260,7 +1277,7 @@ function AttendanceTab({ d, compare, cmp, onOpen }: { d: ReportData; compare: bo
   const days = [1, 2, 3, 4, 5, 6, 0].map((w) => a.byWeekday.find((r) => r.key === String(w)) ?? { key: String(w), present: 0, leave: 0, noQuota: 0, rate: null, sessions: 0 })
   return (
     <div className="space-y-4">
-      <KpiGroup className={`grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6 ${KPI_DIVIDED}`}>
+      <KpiGroup className={`grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6 ${KPI_DIVIDED_3}`}>
         <Kpi variant="tonal" label={tx("อัตราเข้าเรียน")} value={fmtPct(a.total.rate)} tone="red" info={<TipFacts title={tx("อัตราเข้าเรียน")} value={fmtPct(a.total.rate)}
           rows={[{ label: tx("เขียว"), value: tx("80% ขึ้นไป") }, { label: tx("แดง"), value: tx("ต่ำกว่า 80%") }, { label: tx("ข้อมูลเริ่ม"), value: `${fmtDate(a.since, { year: true })} ${tx("(คาบแรกในระบบ)")}` }]}
           measure={tx("มา ÷ (มา + ลา)")} />} emphasis={!!(a.total.rate !== null && a.total.rate < 0.8)} sub={dPts(cmp, ok, a.total.rate, a.prev.total.rate)} />
@@ -1649,12 +1666,12 @@ function CrmTab({ d, compare, cmp }: { d: ReportData; compare: boolean; cmp: Cmp
   const lostTotal = c.lost.reduce((a, x) => a + x.count, 0)
   return (
     <div className="space-y-4">
-      <KpiGroup className={`grid grid-cols-2 gap-2 sm:grid-cols-5 ${KPI_DIVIDED}`}>
+      <KpiGroup className={`grid grid-cols-2 gap-2 sm:grid-cols-5 ${KPI_DIVIDED_3}`}>
         <Kpi variant="tonal" label={tx("Lead ใหม่")} value={fmtNum(c.funnel[0].count)} sub={dCount(cmp, ok, c.funnel[0].count, lp.total)} />
         <Kpi variant="tonal" label={tx("สมัครแล้ว")} value={fmtNum(enrolled.count)} tone="emerald" emphasis sub={dCount(cmp, ok, enrolled.count, lp.enrolled)} />
         <Kpi variant="tonal" label="Conversion" value={fmtPct(enrolled.ofAll)} sub={dPts(cmp, ok, enrolled.ofAll, lp.conversion)} />
-        <Kpi variant="tonal" label={tx("วันถึงสมัคร (มัธยฐาน)")} value={days.length ? tx("{0} วัน", [days[Math.floor(days.length / 2)]]) : "—"} />
-        <Kpi variant="tonal" label={tx("Lead ที่ยังเปิดอยู่")} value={fmtNum(c.open)} sub={<Link href="/crm" className="text-primary">{tx("ตอนนี้ · ไปหน้า CRM ›")}</Link>} />
+        <Kpi variant="tonal" label={<><span className="max-sm:hidden">{tx("วันถึงสมัคร (มัธยฐาน)")}</span><span className="sm:hidden">{tx("วันถึงสมัคร")}</span></>} value={days.length ? tx("{0} วัน", [days[Math.floor(days.length / 2)]]) : "—"} />
+        <div className="max-sm:col-span-2"><Kpi variant="tonal" label={tx("Lead ที่ยังเปิดอยู่")} value={fmtNum(c.open)} sub={<Link href="/crm" className="text-primary">{tx("ตอนนี้ · ไปหน้า CRM ›")}</Link>} /></div>
       </KpiGroup>
       {/* owner 2026-10-20: the funnel moved to the overview */}
       <Panel title={tx("Lead รายเดือน")} sub={tx("ทั้งปี {0}", [yearOf(d.monthly.year)])} hint={d.monthly.compareYear === null ? tx("ปี {0}", [yearOf(d.monthly.year)]) : tx("ปี {0} เทียบ {1}", [yearOf(d.monthly.year), yearOf(d.monthly.compareYear)])}>
@@ -1876,8 +1893,8 @@ function SatisfactionTab({ d, compare, f }: { d: ReportData; compare: boolean; f
   const dNps = s.nps !== null && p.nps !== null ? s.nps - p.nps : null
   return (
     <div className="space-y-4">
-      <KpiGroup className={`grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 ${KPI_DIVIDED}`}>
-        <Kpi variant="tonal" label="NPS" value={s.nps === null ? "—" : `${s.nps > 0 ? "+" : ""}${s.nps}`} tone={s.nps !== null && s.nps < 0 ? "red" : "emerald"} emphasis sub={dNps === null ? <span>{tx("ปีก่อน —")}</span> : <span className="inline-flex items-center gap-1"><DeltaCount value={dNps} /><span>{tx("จากปีก่อน (")}{p.nps})</span></span>} />
+      <KpiGroup className={`grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 ${KPI_DIVIDED_3}`}>
+        <Kpi variant="tonal" label="NPS" value={s.nps === null ? "—" : `${s.nps > 0 ? "+" : ""}${s.nps}`} tone={s.nps !== null && s.nps < 0 ? "red" : "emerald"} emphasis sub={dNps === null ? <span>{tx("ปีก่อน —")}</span> : <span className="inline-flex items-center gap-1"><DeltaCount value={dNps} /><span className="max-sm:hidden">{tx("จากปีก่อน (")}{p.nps})</span><span className="sm:hidden">{tx("ปีก่อน")} {p.nps}</span></span>} />
         <Kpi variant="tonal" label={tx("ตอบแล้ว")} value={group ? String(s.responses) : `${s.responses}/${s.sent}`} sub={s.rate !== null ? <span>{fmtPct(s.rate)}</span> : undefined} />
         <Kpi variant="tonal" label={tx("พอใจเฉลี่ย 5 ด้าน")} value={s.overall === null ? "—" : s.overall.toFixed(1)} sub={<span>{tx("ปีก่อน")} {p.overall === null ? "—" : p.overall.toFixed(1)}</span>} />
         <Kpi variant="tonal" label={tx("ไม่แนะนำ (0–6)")} value={String(s.unhappy)} tone="red" emphasis={!!(s.unhappy)} sub={<span>{tx("โทรคุยภายใน 3 วัน")}</span>} />

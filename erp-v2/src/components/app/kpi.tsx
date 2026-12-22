@@ -32,6 +32,8 @@ const KpiLinesContext = createContext(false)
  * the last row has no line under it, an odd last cell no line beside it. Add it to the group's className (it only acts below 640px).
  */
 export const KPI_DIVIDED = "max-sm:gap-0 max-sm:[&>*]:border-b max-sm:[&>*]:border-border/60 max-sm:[&>*:nth-child(odd)]:border-r max-sm:[&>*:nth-child(odd)]:pr-3 max-sm:[&>*:nth-child(even)]:pl-3 max-sm:[&>*:last-child]:border-b-0 max-sm:[&>*:nth-last-child(2):nth-child(odd)]:border-b-0 max-sm:[&>*:last-child:nth-child(odd)]:border-r-0"
+/** the same hairlines for a 3-column group on a phone (owner 2026-12-23: the students strip has seven small tiles) — the last row has no line under it */
+export const KPI_DIVIDED_3 = "max-sm:grid-cols-3 max-sm:gap-0 max-sm:[&>*]:border-b max-sm:[&>*]:border-border/60 max-sm:[&>*:nth-child(3n+1)]:border-r max-sm:[&>*:nth-child(3n+2)]:border-r max-sm:[&>*:nth-child(3n+1)]:pr-3 max-sm:[&>*:nth-child(3n+2)]:px-3 max-sm:[&>*:nth-child(3n)]:pl-3 max-sm:[&>*:last-child]:border-b-0 max-sm:[&>*:last-child:nth-child(3n+1)]:border-r-0 max-sm:[&>*:last-child:nth-child(3n+2)]:border-r-0"
 export function KpiGroup({ children, className }: { children: React.ReactNode; className?: string }) {
   const reserve = Children.toArray(children).some((c) => isValidElement(c) && (c.props as { sub?: unknown }).sub !== undefined)
   return <KpiLinesContext.Provider value={reserve}><div className={className}>{children}</div></KpiLinesContext.Provider>
