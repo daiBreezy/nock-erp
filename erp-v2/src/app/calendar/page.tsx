@@ -434,7 +434,7 @@ function CalendarView() {
       if (!ok || pointers !== 1) return
       const dx = e.clientX - x0, dy = e.clientY - y0
       if (!mode) {
-        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+        if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return
         mode = Math.abs(dx) > Math.abs(dy) * 1.2 && (dx < 0 ? atR : atL) ? "h" : "v"
         if (mode === "h") { dragged = true; document.body.style.userSelect = "none" }
       }
@@ -467,7 +467,11 @@ function CalendarView() {
     window.addEventListener("pointerdown", down, { passive: true }); window.addEventListener("pointermove", move, { passive: true })
     window.addEventListener("pointerup", up, { passive: true }); window.addEventListener("pointercancel", up, { passive: true })
     window.addEventListener("click", click, true)
-    return () => { window.removeEventListener("pointerdown", down); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); window.removeEventListener("click", click, true); document.body.style.userSelect = "" }
+    // real fingers: a board that scrolls sideways lets the browser claim the pan (→ pointercancel after a few px, the swipe never starts). Once we have decided this
+    // gesture is a page swipe, forbid the browser's own pan for it (touchmove must be non-passive for that)
+    const noPan = (e: TouchEvent) => { if (mode === "h" && e.cancelable) e.preventDefault() }
+    window.addEventListener("touchmove", noPan, { passive: false })
+    return () => { window.removeEventListener("touchmove", noPan); window.removeEventListener("pointerdown", down); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); window.removeEventListener("click", click, true); document.body.style.userSelect = "" }
   }, [swipeOn])
   // owner 2026-12-21 (phone): the whole control strip is ONE Nav row — ☰ · range ▾ (view / date / layout) · วันนี้ · ⚠ · filter · ⋯ (branch / create / report)
   const [moreOpen, setMoreOpen] = useState(false)
