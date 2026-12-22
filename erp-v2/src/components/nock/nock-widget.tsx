@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, LibraryBigIcon, EyeOffIcon, SearchIcon, Loader2Icon, ArrowUpIcon, CheckIcon, CodeXmlIcon, MapPinIcon, SendIcon, ThumbsDownIcon, ThumbsUpIcon, UserRoundCheckIcon, XIcon } from "lucide-react"
 import { AiAvatar } from "@/components/ui/ai-avatar"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import * as Nock from "@/domain/rules/nock"
@@ -20,6 +19,7 @@ import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { useThemePrefs } from "@/components/app/theme-settings"
+import { MenuSheet } from "@/components/app/menu-sheet"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { nm } from "@/lib/i18n"
@@ -88,6 +88,12 @@ export function NockWidget() {
       rest,
     ], { duration: 400, easing: "cubic-bezier(0.65, 0, 0.35, 1)" })
   }, [drag, corner])
+  // owner 2026-12-23: on a phone the orb is hidden; the menu row "ถาม Nock" opens the chat through this event
+  useEffect(() => {
+    const openIt = () => setOpen(true)
+    window.addEventListener("nock:open", openIt)
+    return () => window.removeEventListener("nock:open", openIt)
+  }, [])
   const left = corner[1] === "l", top = corner[0] === "t"
   // owner 2026-12-08: the hover frame never moves — it hugs the screen edge (orb pops 16px in from it) so the pointer can't slip out while Nock slides; while it is tucked in, only the visible orb itself reacts (frame is pointer-events-none)
   const [near, setNear] = useState(false)
@@ -120,7 +126,8 @@ export function NockWidget() {
   return (
     <>
       {/* owner 2026-10-13: click anywhere outside the panel to close it */}
-      {open && <div aria-hidden className="fixed inset-0 z-30" onClick={() => setOpen(false)} />}
+      {/* owner 2026-12-23: on a phone the page behind is dimmed, like every bottom sheet */}
+      {open && <div aria-hidden className="fixed inset-0 z-30 animate-in fade-in-0 duration-150 max-sm:bg-black/40" onClick={() => setOpen(false)} />}
       {open && <NockPanel corner={corner} onClose={() => setOpen(false)} />}
       {/* owner 2026-10-13: Nock's face — the blinking orb */}
       {/* owner 2026-10-13: Nock hides at the screen edge, tilted 45° and peeking with its eyes — hover (or keyboard focus)
@@ -128,13 +135,13 @@ export function NockWidget() {
           owner 2026-12-08: peeks small (65%) at the edge; when it pops out (hover/focus/open) it is full size and sits 16px from the screen edge.
           owner 2026-10-15: it went back too fast — ease-in-out (no overshoot), 400 ms */}
       <div onPointerEnter={() => setNear(true)} onPointerLeave={() => setNear(false)}
-        className={cn("fixed z-40 h-16.5 w-20.5 print:hidden", left ? "left-0" : "right-0", top ? "top-20" : "bottom-6", !near && "pointer-events-none")}>
+        className={cn("fixed z-40 h-16.5 w-20.5 max-sm:hidden print:hidden", left ? "left-0" : "right-0", top ? "top-20" : "bottom-6", !near && "pointer-events-none")}>
       <Button variant="ghost" size="inline" ref={btn} type="button" aria-label={open ? "ปิด Nock" : "ถาม Nock"} title="ถาม Nock — ผู้ช่วยของ NockERP · ลากไปวางมุมไหนของจอก็ได้"
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
         onClick={() => { if (dragged.current) { dragged.current = false; return } setOpen((o) => !o) }}
         style={drag ? { left: drag.x - 32, top: drag.y - 32, right: "auto", bottom: "auto" } : undefined}
         className={cn("pointer-events-auto fixed z-40 touch-none rounded-full focus-visible:outline-none print:hidden",
-          drag ? "cursor-grabbing transition-none" : "cursor-grab transition-transform duration-400 ease-[cubic-bezier(0.65,0,0.35,1)]",
+          "max-sm:hidden", drag ? "cursor-grabbing transition-none" : "cursor-grab transition-transform duration-400 ease-[cubic-bezier(0.65,0,0.35,1)]",
           !drag && (left ? "left-0 origin-left" : "right-0 origin-right"), !drag && (top ? "top-20" : "bottom-6"),
           drag ? "scale-110" : (open || near) ? (left ? "translate-x-4" : "-translate-x-4") + " rotate-0 scale-100"
             : left ? "-translate-x-[25%] rotate-45 scale-65 focus-visible:translate-x-4 focus-visible:rotate-0 focus-visible:scale-100"
@@ -202,7 +209,10 @@ function NockPanel({ onClose, corner }: { onClose: () => void; corner: Corner })
   // owner 2026-10-13: smaller, no divider lines, a calm chat like Claude / ChatGPT — Nock speaks as plain text next to its
   // face, your messages are soft grey bubbles, the composer is one rounded box with the send button inside
   return (
-    <div role="dialog" aria-label="Nock" className={cn("fixed z-40 flex", corner[1] === "l" ? "left-5" : "right-5", corner[0] === "t" ? "top-40 h-[min(520px,calc(100vh-12rem))]" : "bottom-24 h-[min(520px,calc(100vh-8rem))]", "w-[min(360px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-3xl bg-background shadow-2xl ring-1 ring-foreground/8 print:hidden")}>
+    <div role="dialog" aria-label="Nock" className={cn("fixed z-40 flex", corner[1] === "l" ? "left-5" : "right-5", corner[0] === "t" ? "top-40 h-[min(520px,calc(100vh-12rem))]" : "bottom-24 h-[min(520px,calc(100vh-8rem))]", "w-[min(360px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-3xl bg-background shadow-2xl ring-1 ring-foreground/8 print:hidden",
+      // owner 2026-12-23: on a phone the chat is a bottom sheet (full width, attached to the bottom, rounded top), not a floating popup
+      "max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:h-[85dvh] max-sm:w-full max-sm:rounded-b-none max-sm:ring-0 max-sm:pb-[env(safe-area-inset-bottom)]")}>
+      <span aria-hidden className="mx-auto mt-2 hidden h-1.5 w-10 shrink-0 rounded-full bg-muted max-sm:block" />
       <div className="flex shrink-0 items-center gap-2.5 px-4 pt-3.5 pb-2">
         <AiAvatar size="xs" />
         {/* owner 2026-10-14: header kept quiet — no subtext; ส่งถึง Dev + คลังคำถาม live in the ⋯ next to close */}
@@ -313,21 +323,22 @@ function DevTicketForm({ from, onDone, onLink }: { from?: NockQuestion | null; o
 function LocationPicker({ value, onChange, placeholder = "Part (ไม่บังคับ)" }: { value: string[]; onChange: (v: string[]) => void; placeholder?: string }) {
   const label = value.length ? value.map(Nock.locationLabel).join(", ") : placeholder
   return (
-    <Popover>
-      <PopoverTrigger render={<Button variant="ghost" size="inline" type="button" className={cn("flex max-w-57.5 items-center gap-1 rounded-full px-2.5 py-1 text-xs", value.length ? "bg-background font-medium ring-1 ring-foreground/10" : "text-muted-foreground hover:bg-background")} />}>
-        <MapPinIcon className="size-3.5 shrink-0" /><span className="truncate">{label}</span>
-      </PopoverTrigger>
-      <PopoverContent side="top" align="start" className="w-64 p-2">
-        <p className="px-1.5 pb-1.5 text-xs text-muted-foreground">Part ของระบบที่เกี่ยวข้อง (เลือกได้หลายส่วน)</p>
-        <div className="flex flex-wrap gap-1">
-          {Nock.NOCK_LOCATIONS.map((l) => {
-            const on = value.includes(l.id)
-            return <Button variant="chip" size="inline" key={l.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== l.id) : [...value, l.id])}
-              className="px-2.5 py-1 text-xs">{l.label}</Button>
-          })}
-        </div>
-      </PopoverContent>
-    </Popover>
+    // owner 2026-12-23: a bottom sheet on a phone (a popover on a wide screen)
+    <MenuSheet picker title="Part ที่เกี่ยวข้อง" hint="เลือกได้หลายส่วน" align="start" side="top" className="w-64 p-2" bodyClassName="pb-8"
+      trigger={(T) => (
+        <T render={<Button variant="ghost" size="inline" type="button" className={cn("flex max-w-57.5 items-center gap-1 rounded-full px-2.5 py-1 text-xs", value.length ? "bg-background font-medium ring-1 ring-foreground/10" : "text-muted-foreground hover:bg-background")} />}>
+          <MapPinIcon className="size-3.5 shrink-0" /><span className="truncate">{label}</span>
+        </T>
+      )}>
+      <p className="px-1.5 pb-1.5 text-xs text-muted-foreground sm:block max-sm:hidden">Part ของระบบที่เกี่ยวข้อง (เลือกได้หลายส่วน)</p>
+      <div className="flex flex-wrap gap-1 max-sm:gap-2">
+        {Nock.NOCK_LOCATIONS.map((l) => {
+          const on = value.includes(l.id)
+          return <Button variant="chip" size="inline" key={l.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== l.id) : [...value, l.id])}
+            className="px-2.5 py-1 text-xs max-sm:h-9 max-sm:px-3.5 max-sm:text-sm">{l.label}</Button>
+        })}
+      </div>
+    </MenuSheet>
   )
 }
 

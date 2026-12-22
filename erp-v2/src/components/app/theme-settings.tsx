@@ -4,12 +4,13 @@
 // own main colour and a tinted page. Everything stays inside the Core: status / tag colours never change, the colour
 // runs through the same formula as a business's brand colour (contrast-checked), and the tint has locked lightness.
 // Saved in this browser (prototype: no backend). Mounted once in the shell via <ThemeChip />.
-import { useEffect, useSyncExternalStore } from "react"
-import { CheckIcon, MonitorIcon, MoonIcon, PaletteIcon, RotateCcwIcon, SunIcon } from "lucide-react"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { useEffect, useState, useSyncExternalStore } from "react"
+import { CheckIcon, ChevronRightIcon, ChevronsUpDownIcon, GlobeIcon, MonitorIcon, MoonIcon, PaletteIcon, RotateCcwIcon, SunIcon } from "lucide-react"
+import { MenuSheet, SheetRadioRow } from "./menu-sheet"
+import { Segmented } from "./page-layout"
+import { UI_LANGS, useUiLang } from "@/lib/i18n"
 import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
-import { Segmented } from "./page-layout"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -24,7 +25,7 @@ export interface ThemePrefs {
   showNock: boolean
 }
 
-const DEFAULTS: ThemePrefs = { mode: "light", density: "comfortable", scale: "md", primary: "", tint: false, showNock: true }
+const DEFAULTS: ThemePrefs = { mode: "system", density: "comfortable", scale: "md", primary: "", tint: false, showNock: true }
 const KEY = "nockerp-theme-prefs"
 const SWATCHES = ["#047857", "#0369a1", "#6d28d9", "#c2410c", "#334155", "#be123c"]
 /** the hue (OKLCH) of each business's brand — used for the tint when the person hasn't picked a colour */
@@ -106,6 +107,12 @@ export function tokensFromColour(hex: string, dark: boolean): Record<string, str
 
 const USER_VARS = ["--primary", "--primary-foreground", "--ring", "--sidebar", "--sidebar-accent", "--sidebar-accent-foreground", "--page-tint"]
 
+/** pages outside the shell (sign in …) apply the saved theme too */
+export function useApplyThemePrefs() {
+  const [prefs] = useThemePrefs()
+  useApplyPrefs(prefs)
+}
+
 /** applies the prefs to <html>; mount once (ThemeChip does) */
 function useApplyPrefs(prefs: ThemePrefs) {
   useEffect(() => {
@@ -133,54 +140,182 @@ function useApplyPrefs(prefs: ThemePrefs) {
   }, [prefs])
 }
 
-/** the palette chip in the top bar — opens the person's theme settings */
-export function ThemeChip() {
+/** the palette chip in the top bar — opens the person's theme settings. `filter` = the phone user sheet: a list row (›) that opens ONE settings sheet made of list rows */
+export function ThemeChip({ filter }: { filter?: boolean } = {}) {
   const [prefs, set] = useThemePrefs()
   useApplyPrefs(prefs)
+  const modes = [{ value: "light", label: "สว่าง", icon: SunIcon }, { value: "dark", label: "มืด", icon: MoonIcon }, { value: "system", label: "ระบบ", icon: MonitorIcon }] as const
+  const densities = [{ value: "comfortable", label: "สบายตา" }, { value: "compact", label: "กระชับ" }] as const
+  const scales = [{ value: "md", label: "ปกติ" }, { value: "lg", label: "ใหญ่" }] as const
   return (
-    <Popover>
-      <PopoverTrigger render={<Button variant="outline" size="inline" type="button" aria-label="ธีม" className="flex items-center gap-1 rounded-full border bg-background px-2.5 py-1 text-xs font-medium hover:bg-muted" />}>
-        <PaletteIcon className="size-3.5 text-muted-foreground" />ธีม
-      </PopoverTrigger>
-      <PopoverContent side="top" align="start" className="w-80 gap-4">
-        <Row label="โหมด">
-          <Segmented label="โหมด" value={prefs.mode} onChange={(mode) => set({ mode })}
-            options={[{ value: "light", label: "สว่าง", icon: SunIcon }, { value: "dark", label: "มืด", icon: MoonIcon }, { value: "system", label: "ระบบ", icon: MonitorIcon }]} />
-        </Row>
-        <Row label="ความแน่น">
-          <Segmented label="ความแน่น" value={prefs.density} onChange={(density) => set({ density })} options={[{ value: "comfortable", label: "สบายตา" }, { value: "compact", label: "กระชับ" }]} />
-        </Row>
-        <Row label="ขนาด">
-          <Segmented label="ขนาด" value={prefs.scale} onChange={(scale) => set({ scale })} options={[{ value: "md", label: "ปกติ" }, { value: "lg", label: "ใหญ่" }]} />
-        </Row>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">สีหลักของฉัน</span>
-            {prefs.primary && (
-              <Button variant="link" size="inline" type="button" onClick={() => set({ primary: "" })} className="flex items-center gap-1 text-xs text-primary hover:underline">
-                <RotateCcwIcon className="size-3" />กลับไปใช้สีแบรนด์
-              </Button>
-            )}
+    <MenuSheet picker title={filter ? "ตั้งค่า" : "ธีม"} align="start" side="top" className="w-80 gap-4" bodyClassName={filter ? "flex flex-col pb-10" : "flex flex-col gap-4 pb-4"} trigger={(T) => (
+      <T render={<Button variant="outline" size="inline" type="button" aria-label="ธีม" className={filter ? "flex h-auto min-h-14 w-full min-w-0 justify-between gap-3 rounded-none border-0 bg-transparent px-0 text-base font-normal hover:bg-transparent dark:bg-transparent" : "flex items-center gap-1 rounded-full border bg-background px-2.5 py-1 text-xs font-medium hover:bg-muted"} />}>
+        <PaletteIcon className={filter ? "size-5 text-muted-foreground" : "size-3.5 text-muted-foreground"} />{filter ? <span className="min-w-0 flex-1 truncate text-left">ตั้งค่า</span> : "ธีม"}{filter && <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" />}
+      </T>
+    )}>
+      {filter ? (
+        <>
+          <LangPick />
+          <ListPick label="โหมด" value={prefs.mode} onChange={(mode) => set({ mode })} options={[...modes]} />
+          <ListPick label="ความแน่น" value={prefs.density} onChange={(density) => set({ density })} options={[...densities]} />
+          <ListPick label="ขนาด" value={prefs.scale} onChange={(scale) => set({ scale })} options={[...scales]} />
+          <div className="space-y-3 border-b py-4">
+            <div className="flex items-center justify-between">
+              <span className="text-base">สีหลักของฉัน</span>
+              {prefs.primary && (
+                <Button variant="link" size="inline" type="button" onClick={() => set({ primary: "" })} className="flex items-center gap-1 text-xs text-primary hover:underline">
+                  <RotateCcwIcon className="size-3" />กลับไปใช้สีแบรนด์
+                </Button>
+              )}
+            </div>
+            <Swatches prefs={prefs} set={set} />
+            <p className="text-xs text-muted-foreground">สีสถานะ (เขียว · เหลือง · แดง) ไม่เปลี่ยนตาม</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Swatch on={!prefs.primary} onClick={() => set({ primary: "" })} label="สีแบรนด์" style={{ background: "var(--brand)" }} />
-            {SWATCHES.map((c) => <Swatch key={c} on={prefs.primary === c} onClick={() => set({ primary: c })} label={c} style={{ background: c }} />)}
-            <label className="relative grid size-7 cursor-pointer place-items-center rounded-full border border-dashed text-muted-foreground" title="เลือกสีเอง">
-              <PaletteIcon className="size-3.5" />
-              <Input type="color" className="absolute inset-0 h-full cursor-pointer border-0 p-0 opacity-0" value={prefs.primary || "#be123c"} onChange={(e) => set({ primary: e.target.value })} />
-            </label>
+          <NockRow sheet />
+        </>
+      ) : (
+        <>
+          <Row label="โหมด"><Segmented label="โหมด" value={prefs.mode} onChange={(mode) => set({ mode })} options={[...modes]} /></Row>
+          <Row label="ความแน่น"><Segmented label="ความแน่น" value={prefs.density} onChange={(density) => set({ density })} options={[...densities]} /></Row>
+          <Row label="ขนาด"><Segmented label="ขนาด" value={prefs.scale} onChange={(scale) => set({ scale })} options={[...scales]} /></Row>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium">สีหลักของฉัน</span>
+              {prefs.primary && (
+                <Button variant="link" size="inline" type="button" onClick={() => set({ primary: "" })} className="flex items-center gap-1 text-xs text-primary hover:underline">
+                  <RotateCcwIcon className="size-3" />กลับไปใช้สีแบรนด์
+                </Button>
+              )}
+            </div>
+            <Swatches prefs={prefs} set={set} />
+            <p className="text-xs text-muted-foreground">สีสถานะ (เขียว · เหลือง · แดง) ไม่เปลี่ยนตาม</p>
           </div>
-          <p className="text-xs text-muted-foreground">สีสถานะ (เขียว · เหลือง · แดง) ไม่เปลี่ยนตาม</p>
-        </div>
-        <Row label="พื้นหลังอมสี">
-          <Switch checked={prefs.tint} onCheckedChange={(tint) => set({ tint })} />
-        </Row>
-        <Row label="แสดงผู้ช่วย Nock">
-          <Switch checked={prefs.showNock} onCheckedChange={(showNock) => set({ showNock })} />
-        </Row>
-      </PopoverContent>
-    </Popover>
+          <NockRow />
+        </>
+      )}
+    </MenuSheet>
   )
+}
+
+function Swatches({ prefs, set }: { prefs: ThemePrefs; set: (p: Partial<ThemePrefs>) => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 max-sm:flex-nowrap max-sm:justify-between max-sm:gap-0">
+      <Swatch on={!prefs.primary} onClick={() => set({ primary: "" })} label="สีแบรนด์" style={{ background: "var(--brand)" }} />
+      {SWATCHES.map((c) => <Swatch key={c} on={prefs.primary === c} onClick={() => set({ primary: c })} label={c} style={{ background: c }} />)}
+      <CustomColour prefs={prefs} set={set} />
+    </div>
+  )
+}
+
+// ---------- our own colour picker (owner 2026-12-23: not the browser's) ----------
+type Hsv = { h: number; s: number; v: number }
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
+function hexToHsv(hex: string): Hsv {
+  const [r, g, b] = hexToRgb(/^#[0-9a-f]{6}$/i.test(hex) ? hex : "#be123c")
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min
+  let h = 0
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return { h: (h * 60 + 360) % 360, s: max ? d / max : 0, v: max }
+}
+function hsvToHex({ h, s, v }: Hsv): string {
+  const f = (n: number) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)) }
+  return "#" + [f(5), f(3), f(1)].map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("")
+}
+
+/** drag area: calls `on(x, y)` with 0‥1 coordinates while the pointer is down (mouse, finger, pen) */
+function DragPad({ on, className, style, children, label }: { on: (x: number, y: number) => void; className?: string; style?: React.CSSProperties; children: React.ReactNode; label: string }) {
+  const move = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    on(clamp01((e.clientX - r.left) / r.width), clamp01((e.clientY - r.top) / r.height))
+  }
+  return (
+    <div role="presentation" aria-label={label} data-no-pan style={style} className={cn("relative touch-none select-none", className)}
+      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); move(e) }}
+      onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) move(e) }}>
+      {children}
+    </div>
+  )
+}
+
+function ColourPanel({ prefs, set }: { prefs: ThemePrefs; set: (p: Partial<ThemePrefs>) => void }) {
+  const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(prefs.primary))
+  const [draft, setDraft] = useState<string | null>(null)
+  const hex = hsvToHex(hsv)
+  const apply = (n: Hsv) => { setHsv(n); setDraft(null); set({ primary: hsvToHex(n) }) }
+  return (
+    <div className="flex flex-col gap-4 pb-6">
+      {/* saturation (→) and brightness (↑) */}
+      <DragPad label="ความเข้ม · ความสว่าง" on={(x, y) => apply({ ...hsv, s: x, v: 1 - y })} className="h-48 w-full cursor-crosshair overflow-hidden rounded-2xl"
+        style={{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(${hsv.h} 100% 50%)` }}>
+        <span className="pointer-events-none absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white shadow-md ring-1 ring-black/20"
+          style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: hex }} />
+      </DragPad>
+      {/* hue */}
+      <DragPad label="โทนสี" on={(x) => apply({ ...hsv, h: x * 360 })} className="h-8 w-full cursor-pointer rounded-full"
+        style={{ background: "linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)" }}>
+        <span className="pointer-events-none absolute top-1/2 size-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white shadow-md ring-1 ring-black/20"
+          style={{ left: `${(hsv.h / 360) * 100}%`, background: `hsl(${hsv.h} 100% 50%)` }} />
+      </DragPad>
+      {/* the colour + its code */}
+      <div className="flex items-center gap-3">
+        <span className="size-11 shrink-0 rounded-full ring-1 ring-foreground/10" style={{ background: hex }} />
+        <Input value={draft ?? hex.toUpperCase()} aria-label="รหัสสี" maxLength={7} spellCheck={false} autoCapitalize="characters"
+          className="h-11 flex-1 font-mono text-base uppercase tracking-wide"
+          onChange={(e) => { const v = e.target.value.startsWith("#") ? e.target.value : "#" + e.target.value; setDraft(v); if (/^#[0-9a-f]{6}$/i.test(v)) { setHsv(hexToHsv(v)); set({ primary: v.toLowerCase() }) } }}
+          onBlur={() => setDraft(null)} />
+      </div>
+    </div>
+  )
+}
+
+/** the last swatch: opens our own picker (a sheet on a phone, a popover on a wide screen); shows the chosen colour once a custom one is in use */
+function CustomColour({ prefs, set }: { prefs: ThemePrefs; set: (p: Partial<ThemePrefs>) => void }) {
+  const custom = !!prefs.primary && !SWATCHES.includes(prefs.primary)
+  return (
+    <MenuSheet picker title="เลือกสีเอง" align="end" side="top" className="w-72" trigger={(T) => (
+      <T render={<Button variant="ghost" size="inline" type="button" aria-label="เลือกสีเอง" aria-pressed={custom} style={custom ? { background: prefs.primary } : undefined}
+        className={cn("grid size-7 max-sm:size-9 place-items-center rounded-full p-0", custom ? "text-white ring-2 ring-foreground ring-offset-2 ring-offset-popover hover:opacity-90" : "border border-dashed text-muted-foreground")} />}>
+        {custom ? <CheckIcon className="size-3.5" /> : <PaletteIcon className="size-3.5" />}
+      </T>
+    )}>
+      <ColourPanel prefs={prefs} set={set} />
+    </MenuSheet>
+  )
+}
+
+/** the interface language as a list row — inside the phone settings sheet (owner 2026-12-23) */
+function LangPick() {
+  const { lang, setLang } = useUiLang()
+  return <ListPick label="ภาษา" value={lang} onChange={setLang} options={UI_LANGS.map((l) => ({ value: l.key, label: l.label, icon: GlobeIcon }))} />
+}
+
+/** a list row: the name on the left, the current choice + ⌃⌄ on the right (56px, a line under); tapping opens a sheet of the choices (owner 2026-12-23) */
+function ListPick<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: React.ComponentType<{ className?: string }> }[] }) {
+  const [open, setOpen] = useState(false)
+  const cur = options.find((o) => o.value === value) ?? options[0]
+  return (
+    <MenuSheet picker title={label} open={open} onOpenChange={setOpen} trigger={(T) => (
+      <T render={<Button variant="ghost" type="button" aria-label={label} className="flex h-auto min-h-14 w-full justify-between gap-3 rounded-none border-x-0 border-t-0 border-b border-b-border px-0 text-base font-normal hover:bg-transparent" />}>
+        <span>{label}</span>
+        <span className="flex items-center gap-1.5 text-sm text-muted-foreground">{cur.icon && <cur.icon className="size-3.5" />}{cur.label}<ChevronsUpDownIcon className="size-4" /></span>
+      </T>
+    )}>
+      {options.map((o) => <SheetRadioRow key={o.value} label={o.label} on={o.value === value} onSelect={() => { onChange(o.value); setOpen(false) }} />)}
+    </MenuSheet>
+  )
+}
+
+/** "แสดงผู้ช่วย Nock" switch — in the theme popover on a wide screen, in the phone user sheet (above สาขา) on a phone */
+export function NockRow({ sheet }: { sheet?: boolean } = {}) {
+  const [prefs, set] = useThemePrefs()
+  // in a phone sheet it is a full list row (48px, same text size as the other rows, a gap above) — not the small popover row
+  if (sheet) return (
+    <div className="flex min-h-14 items-center justify-between gap-3 text-base">
+      <span className="min-w-0 flex-1">แสดงผู้ช่วย Nock</span>
+      <Switch checked={prefs.showNock} onCheckedChange={(showNock) => set({ showNock })} />
+    </div>
+  )
+  return <Row label="แสดงผู้ช่วย Nock"><Switch checked={prefs.showNock} onCheckedChange={(showNock) => set({ showNock })} /></Row>
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -190,7 +325,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 function Swatch({ on, onClick, label, style }: { on: boolean; onClick: () => void; label: string; style: React.CSSProperties }) {
   return (
     <Button variant="ghost" size="inline" type="button" aria-label={label} aria-pressed={on} onClick={onClick} style={style}
-      className={cn("grid size-7 place-items-center rounded-full text-white ring-offset-2 ring-offset-popover", on && "ring-2 ring-foreground")}>
+      className={cn("grid size-7 max-sm:size-9 place-items-center rounded-full text-white ring-offset-2 ring-offset-popover", on && "ring-2 ring-foreground")}>
       {on && <CheckIcon className="size-3.5" />}
     </Button>
   )

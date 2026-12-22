@@ -81,7 +81,7 @@ export function SheetSection({ children }: { children: ReactNode }) {
 /** tick row — the label, an optional icon and a count; tapping anywhere on the row toggles it */
 export function SheetCheckRow({ label, icon: Icon, count, on, onChange }: { label: ReactNode; icon?: ComponentType<{ className?: string }>; count?: number; on: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className={cn(ROW, "cursor-pointer gap-3.5 pl-3.5")}>
+    <label className={cn(ROW, "cursor-pointer gap-3.5 pl-0")}>
       <Checkbox checked={on} onCheckedChange={(v) => onChange(!!v)} className="size-5 after:-inset-3.75" />
       {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" />}
       <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -93,7 +93,7 @@ export function SheetCheckRow({ label, icon: Icon, count, on, onChange }: { labe
 /** pick-one row — a ✓ on the right when chosen */
 export function SheetRadioRow({ label, on, onSelect }: { label: ReactNode; on: boolean; onSelect: () => void }) {
   return (
-    <Button variant="ghost" type="button" aria-pressed={on} onClick={onSelect} className={cn(ROW, "h-12 justify-between rounded-none px-3.5 text-base font-normal hover:bg-transparent", on && "font-medium")}>
+    <Button variant="ghost" type="button" aria-pressed={on} onClick={onSelect} className={cn(ROW, "h-12 justify-between rounded-none px-0 text-base font-normal hover:bg-transparent", on && "font-medium")}>
       <span className="min-w-0 truncate">{label}</span>
       {on && <CheckIcon className="size-5 shrink-0" />}
     </Button>
@@ -103,7 +103,7 @@ export function SheetRadioRow({ label, on, onSelect }: { label: ReactNode; on: b
 /** an action row (create / export …) — tapping it closes the sheet and runs the action */
 export function SheetAction({ icon: Icon, onClick, destructive, disabled, title, children }: { icon?: ComponentType<{ className?: string }>; onClick: () => void; destructive?: boolean; disabled?: boolean; title?: string; children: ReactNode }) {
   return (
-    <SheetClose render={<Button variant="ghost" type="button" disabled={disabled} title={title} onClick={onClick} className={cn(ROW, "h-12 justify-start rounded-none px-3.5 text-base font-normal hover:bg-transparent", destructive && "text-destructive hover:text-destructive")} />}>
+    <SheetClose render={<Button variant="ghost" type="button" disabled={disabled} title={title} onClick={onClick} className={cn(ROW, "h-12 justify-start rounded-none px-0 text-base font-normal hover:bg-transparent", destructive && "text-destructive hover:text-destructive")} />}>
       {Icon && <Icon className={cn("size-4 shrink-0", destructive ? "text-destructive" : "text-muted-foreground")} />}
       <span className="min-w-0 truncate">{children}</span>
     </SheetClose>
@@ -113,7 +113,7 @@ export function SheetAction({ icon: Icon, onClick, destructive, disabled, title,
 /** pick-one row that also closes the sheet — a single choice (branch, status …) is done the moment it is tapped */
 export function SheetPickRow({ label, icon: Icon, on, disabled, onSelect }: { label: ReactNode; icon?: ComponentType<{ className?: string }>; on: boolean; disabled?: boolean; onSelect: () => void }) {
   return (
-    <SheetClose render={<Button variant="ghost" type="button" disabled={disabled} aria-pressed={on} onClick={onSelect} className={cn(ROW, "h-12 justify-between rounded-none px-3.5 text-base font-normal hover:bg-transparent", on && "font-medium")} />}>
+    <SheetClose render={<Button variant="ghost" type="button" disabled={disabled} aria-pressed={on} onClick={onSelect} className={cn(ROW, "h-12 justify-between rounded-none px-0 text-base font-normal hover:bg-transparent", on && "font-medium")} />}>
       <span className="flex min-w-0 items-center gap-3.5">
         {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" />}
         <span className="min-w-0 truncate">{label}</span>
@@ -127,7 +127,7 @@ export function SheetPickRow({ label, icon: Icon, on, disabled, onSelect }: { la
 export function SheetRow({ on, onClick, children }: { on?: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <Button variant="ghost" type="button" aria-pressed={on} onClick={onClick}
-      className="flex h-auto min-h-14 w-full shrink-0 items-center gap-3 rounded-none border-x-0 border-t-0 border-b border-b-border px-3.5 py-2 text-left text-base font-normal last:border-b-0 hover:bg-transparent">
+      className="flex h-auto min-h-14 w-full shrink-0 items-center gap-3 rounded-none border-x-0 border-t-0 border-b border-b-border px-0 py-2 text-left text-base font-normal last:border-b-0 hover:bg-transparent">
       <span className="flex min-w-0 flex-1 items-center gap-3">{children}</span>
       <CheckIcon className={cn("size-5 shrink-0", !on && "invisible")} />
     </Button>

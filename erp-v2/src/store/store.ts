@@ -432,6 +432,9 @@ type Store = DB & UIState & {
   /** แจ้งลา / แจ้งลาออก from parents (server) — the latest list, and which ones already raised a notification here */
   parentRequests: ParentRequest[]
   seenParentRequests: ID[]
+  /** owner 2026-12-23: notifications page "to do" rows — which the person already opened (`userId|key` → the newest event time seen); newer activity makes it new again */
+  openedAlerts: Record<string, number>
+  openAlert: (key: string, at: number) => void
   /** owner 2026-10-14: keep the list; every request not seen before becomes a notification for the office team */
   syncParentRequests: (reqs: ParentRequest[]) => ParentRequest[]
   /** the parent said "stopping" on LINE → the student is แจ้งออก (no separate exit form — the parent already told us) */
@@ -867,6 +870,8 @@ export const useStore = create<Store>()(
       setClockOffset: (clockOffset) => set({ clockOffset }),
       parentRequests: [],
       seenParentRequests: [],
+      openedAlerts: {},
+      openAlert: (key, at) => set((s) => ({ openedAlerts: { ...(s.openedAlerts ?? {}), [`${s.userId}|${key}`]: at } })),
 
       syncParentRequests: (reqs) => {
         const s = get()

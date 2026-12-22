@@ -50,13 +50,13 @@ export function TimeColumns({ value, onChange, step = 15, onMinute, before }: { 
   )
 }
 
-export function TimePicker({ value, onChange, step = 15, className, "aria-label": ariaLabel }: { value: string; onChange: (v: string) => void; step?: number; className?: string; "aria-label"?: string }) {
+export function TimePicker({ value, onChange, step = 15, className, "aria-label": ariaLabel, noIcon }: { value: string; onChange: (v: string) => void; step?: number; className?: string; "aria-label"?: string; /** no clock icon — the time alone in the middle of a stepper (same as StartDatePicker `centered`) */ noIcon?: boolean }) {
   const [open, setOpen] = useState(false)
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={<Button variant="ghost" size="inline" type="button" aria-label={ariaLabel ?? tx("เวลา")} className={cn("h-8 w-32 justify-between gap-1.5 rounded-3xl bg-input/50 px-3 text-sm font-normal tabular-nums hover:bg-input/70", !value && "text-muted-foreground", className)} />}>
         <span>{value || "00:00"}</span>
-        <ClockIcon className="size-4 shrink-0 text-muted-foreground" />
+        {!noIcon && <ClockIcon className="size-4 shrink-0 text-muted-foreground" />}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto flex-row gap-0 p-1">
         <TimeColumns value={value} onChange={onChange} step={step} onMinute={() => setOpen(false)} />

@@ -11,8 +11,11 @@ import { usePublishParentViews, useSyncRichMenus } from "@/lib/parent-app"
 import { usePublishDriverTrips } from "@/lib/driver"
 import { useLineLinkSync } from "@/lib/line-links"
 import { Fragment, useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
-import { ArrowLeftRightIcon, BellIcon, CheckIcon, ChevronDownIcon, ChevronsUpDownIcon, GlobeIcon, LockIcon, MapPinIcon, PanelLeftIcon, SearchIcon, SunIcon } from "lucide-react"
+import { ArrowLeftRightIcon, LogOutIcon, BellIcon, CheckIcon, ChevronDownIcon, ChevronsUpDownIcon, GlobeIcon, LockIcon, MapPinIcon, PanelLeftIcon, SearchIcon, SunIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { readAuth, saveAuth } from "@/lib/auth-proto"
+import { staffAvatar } from "@/lib/avatar"
+import { AiAvatar } from "@/components/ui/ai-avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { branchShort, englishNameOf, nm, tx, UI_LANGS, useT, useUiLang } from "@/lib/i18n"
 import {
@@ -35,7 +38,8 @@ import { BranchTitle } from "./branch-title"
 import { Pill, ROLE_TONE } from "./badges"
 import { CustomerPicker } from "./customer-picker"
 import { StudentSheet } from "./student-sheet"
-import { avatarTone, configureSubjectColors, initial } from "./subject-color"
+import { configureSubjectColors } from "./subject-color"
+import { PersonAvatar } from "./photo-cell"
 import { NAV, navFor } from "./nav"
 import { DemoPanel } from "./demo-panel"
 import { NockWidget } from "@/components/nock/nock-widget"
@@ -81,6 +85,8 @@ configureSubjectColors({
   spell: (name) => (useUiLang.getState().lang === "th" ? name : nm(name)),
 })
 
+export const AUTH_PATHS = ["/login", "/signup", "/invite", "/verify", "/forgot-password", "/reset-password"]
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   // Persisted client-side store → render only after mount to avoid hydration mismatches.
@@ -92,6 +98,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (pathname.startsWith("/liff")) return <>{children}</>
   // printable documents (invoice / receipt / credit note): just the paper, nothing around it
   if (pathname.startsWith("/print")) return <>{children}</>
+  // owner 2026-12-23: sign in · sign up · OTP · forgot / reset password — before there is a person, so no sidebar (prototype screens)
+  if (AUTH_PATHS.some((p) => pathname === p)) return <>{children}</>
   // /kit/preview is the component gallery's inner viewport, loaded inside a resizable iframe so the design system's
   // sm:/lg: breakpoints re-evaluate against the frame width — it must render bare, with no sidebar around it
   if (pathname.startsWith("/kit/preview")) return <>{children}</>
@@ -103,6 +111,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
     )
   return <><ParentAppPublisher /><Shell>{children}</Shell></>
+}
+
+/** owner 2026-12-23: phone menu row that opens Nock (the floating orb is hidden on a phone) */
+function NockMenuButton() {
+  const { setOpenMobile } = useSidebar()
+  const t = useT()
+  return (
+    <Button variant="outline" size="sm" className="h-12 w-full justify-start gap-2" onClick={() => { setOpenMobile(false); window.dispatchEvent(new Event("nock:open")) }}>
+      <AiAvatar size="xs" /><span className="truncate">{t("ถาม Nock")}</span>
+    </Button>
+  )
 }
 
 function Shell({ children }: { children: ReactNode }) {
@@ -126,6 +145,7 @@ function Shell({ children }: { children: ReactNode }) {
   // owner 2026-11-24: Checklist badge = how many items are still open (src/data/checklist.ts)
   const badges: Record<string, number> = { ...navBadges({ conversations, leads, sessions, attendance, summaries, invoices }, me, branch.id, now), "/checklist": checklistOpen() }
   const t = useT()
+  const phone = useIsPhone()
   const lang = useUiLang((s) => s.lang)
   // Design System › ธีมและแบรนด์ (2026-11-12): every business starts on Learno purple — no per-business colour is
   // pre-set; `data-brand` is only a hook for a business that later chooses its own colour.
@@ -148,7 +168,8 @@ function Shell({ children }: { children: ReactNode }) {
             {/* eslint-enable @next/next/no-img-element */}
           </Link>
           <SidebarToggle />
-          <SmartSearch />
+          {/* owner 2026-12-23: no global search on a phone (still on a wide screen, ⌘K) */}
+          {!phone && <SmartSearch />}
           <NotificationCard />
         </SidebarHeader>
         <SidebarContent>
@@ -185,7 +206,9 @@ function Shell({ children }: { children: ReactNode }) {
         </SidebarContent>
         <SidebarFooter className="gap-2">
           {/* owner 2026-12-15: language + theme (what the top bar used to hold) sit inside โหมดสาธิต — the sidebar stays quiet */}
-          <DemoPanel extra={<><LanguageChip /><ThemeChip /></>} />
+          {/* owner 2026-12-23: on a phone the floating Nock orb is gone — Nock lives here in the menu, right above โหมดสาธิต */}
+          {phone && nockOn && themePrefs.showNock && <NockMenuButton />}
+          {!phone && <DemoPanel extra={<><LanguageChip /><ThemeChip /></>} />}
           <CurrentPeriodChip />
           <UserCard />
         </SidebarFooter>
@@ -286,6 +309,7 @@ function NotificationCard() {
 
 /** bottom: who I am, my role, and — never cut off — which branch I'm working in (owner 2026-09-29) */
 function UserCard() {
+  const router = useRouter()
   const me = useStore((s) => s.me())
   const branches = useStore((s) => s.branches)
   const branchId = useStore((s) => s.branchId)
@@ -299,15 +323,22 @@ function UserCard() {
   const staff = useStore((s) => s.staff)
   const setUser = useStore((s) => s.setUser)
   const t = useT()
+  // owner 2026-12-23: sign out → the sign-in page. A device that remembers you then says "welcome back" as the person who just left (their picture · company · email)
+  const signOut = () => {
+    setRoleOpen(false)
+    const saved = readAuth()
+    if (saved.remember) saveAuth({ ...saved, company: branch.brand === "liclass" ? "LICLASS" : "NOCK", email: me.email ?? `${me.id}@nockacademy.com`, name: me.nickname, photo: me.photo || staffAvatar(me.id) })
+    router.push("/login")
+  }
   return (
     <div className="rounded-2xl border bg-background p-2.5 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0"
       title={`${nm(me.name)} · ${me.roles.map((r) => ROLE_LABEL[r]).join(", ")} · สาขา${nm(branch.name)}`}>
       {/* owner 2026-11-26: tap the person to switch role (the demo switch, one tap away — no need to open the demo panel) */}
-      <MenuSheet open={roleOpen} onOpenChange={setRoleOpen} title="ใช้งานในฐานะ" side="right" align="start" className="w-72 p-1.5"
+      <MenuSheet open={roleOpen} onOpenChange={setRoleOpen} title={phone ? "ผู้ใช้งาน" : "ใช้งานในฐานะ"} side="right" align="start" className="w-72 p-1.5"
         trigger={(T) => (
           <T render={<Button variant="row" size="inline" type="button" className="flex w-full items-center rounded-xl text-left group-data-[collapsible=icon]:justify-center" aria-label="สลับผู้ใช้งาน / บทบาท" title="สลับผู้ใช้งาน / บทบาท" />}>
           <div className="flex w-full items-center gap-2.5">
-            <span className={cn("grid size-9 shrink-0 place-items-center rounded-full font-semibold group-data-[collapsible=icon]:size-8", avatarTone(me.id))}>{initial(me.nickname)}</span>
+            <PersonAvatar person={me} className="size-9 group-data-[collapsible=icon]:size-8" />
             <div className="min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
               <div className="text-sm font-semibold break-words">{nm(me.nickname)}</div>
               <div className="mt-0.5 flex flex-wrap gap-1">{me.roles.map((r) => <span key={r} className={cn("rounded-full px-1.5 text-2xs font-medium", ROLE_TONE[r])}>{ROLE_LABEL[r]}</span>)}</div>
@@ -318,15 +349,56 @@ function UserCard() {
         )}>
         {phone ? (
           // owner 2026-12-15: on a phone the person list is a bottom sheet — taller rows, a line between them
-          staff.filter((x) => x.active && x.canLogin).map((x) => (
-            <SheetRow key={x.id} on={x.id === me.id} onClick={() => { setUser(x.id); setRoleOpen(false); toast.info(`สลับเป็น ${x.nickname} (${x.roles.map((r) => ROLE_LABEL[r]).join(", ")})`) }}>
-              <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(x.id))}>{initial(x.nickname)}</span>
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="block truncate">{nm(x.nickname)}</span>
-                <span className="flex flex-wrap gap-1">{x.roles.map((r) => <span key={r} className={cn("rounded-full px-1.5 text-2xs font-medium", ROLE_TONE[r])}>{ROLE_LABEL[r]}</span>)}</span>
-              </span>
-            </SheetRow>
-          ))
+          // owner 2026-12-23: the phone sheet also holds language · theme · branch (they left the sidebar and the demo sheet)
+          <>
+          {/* owner 2026-12-23: language · theme · Nock helper all live in ONE settings sheet — here a single button opens it */}
+          <div className="border-b [&>*]:w-full [&>*]:flex-none"><ThemeChip filter /></div>
+          {/* owner 2026-12-23: โหมดสาธิต left the sidebar on a phone — it hides here */}
+          <div className="border-b [&>*]:w-full [&>*]:flex-none"><DemoPanel row /></div>
+          {mine.length > 1 && (
+            <>
+              <SheetSection>{t("สาขา")}</SheetSection>
+              <FilterPick title="เลือกสาขา" value={branchShort(branch)}>
+                {(close) => [...new Set(mine.map((b) => b.province))].sort().map((r) => (
+                  <Fragment key={r}>
+                    {mine.filter((b) => b.province === r).sort((a, b) => a.brand.localeCompare(b.brand) || a.code.localeCompare(b.code)).map((b) => (
+                      <SheetRow key={b.id} on={b.id === branchId} onClick={() => { setBranch(b.id); close(); setRoleOpen(false) }}>
+                        <BranchTitle b={b} className="min-w-0 flex-1 break-words" />
+                        {!b.active && <Pill className="px-1 py-0 text-2xs">{t("ปิด")}</Pill>}
+                      </SheetRow>
+                    ))}
+                  </Fragment>
+                ))}
+              </FilterPick>
+            </>
+          )}
+          {/* owner 2026-12-23: roles are a plain list (not a Filter) — the photo, name and badge of each person, ✓ on the current one */}
+          <SheetSection>{t("ใช้งานในฐานะ")}</SheetSection>
+          <FilterPick row title="ใช้งานในฐานะ" value={<>
+            <PersonAvatar person={me} className="size-9" />
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="block truncate">{nm(me.nickname)}</span>
+              <span className="flex flex-wrap gap-1">{me.roles.map((r) => <span key={r} className={cn("rounded-full px-1.5 text-2xs font-medium", ROLE_TONE[r])}>{ROLE_LABEL[r]}</span>)}</span>
+            </span>
+          </>}>
+            {(close) => staff.filter((x) => x.active && x.canLogin).map((x) => (
+              <SheetRow key={x.id} on={x.id === me.id} onClick={() => { setUser(x.id); close(); setRoleOpen(false); toast.info(`สลับเป็น ${x.nickname} (${x.roles.map((r) => ROLE_LABEL[r]).join(", ")})`) }}>
+                <PersonAvatar person={x} className="size-9" />
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="block truncate">{nm(x.nickname)}</span>
+                  <span className="flex flex-wrap gap-1">{x.roles.map((r) => <span key={r} className={cn("rounded-full px-1.5 text-2xs font-medium", ROLE_TONE[r])}>{ROLE_LABEL[r]}</span>)}</span>
+                </span>
+              </SheetRow>
+            ))}
+          </FilterPick>
+          {/* owner 2026-12-23: Action Zone — a line, then the leave-the-account action at the very bottom */}
+          <div className="mt-6 border-t pt-3">
+            <Button variant="ghost" type="button" onClick={signOut}
+              className="h-12 w-full justify-start gap-2 rounded-2xl px-0 text-base font-normal text-danger hover:bg-danger/10 hover:text-danger">
+              <LogOutIcon className="size-5" />{t("ลงชื่อออก")}
+            </Button>
+          </div>
+          </>
         ) : (
           <>
             <p className="px-2 py-1 text-xs text-muted-foreground">ใช้งานในฐานะ</p>
@@ -336,7 +408,7 @@ function UserCard() {
                   <Button variant="row" size="inline" type="button"
                     onClick={() => { setUser(x.id); setRoleOpen(false); toast.info(`สลับเป็น ${x.nickname} (${x.roles.map((r) => ROLE_LABEL[r]).join(", ")})`) }}
                     className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted", x.id === me.id && "bg-primary/10 font-medium text-primary")}>
-                    <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold", avatarTone(x.id))}>{initial(x.nickname)}</span>
+                    <PersonAvatar person={x} className="size-7" />
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="block truncate">{nm(x.nickname)}</span>
                       <span className="flex flex-wrap gap-1">{x.roles.map((r) => <span key={r} className={cn("rounded-full px-1.5 text-2xs font-medium", ROLE_TONE[r])}>{ROLE_LABEL[r]}</span>)}</span>
@@ -349,7 +421,7 @@ function UserCard() {
           </>
         )}
       </MenuSheet>
-      <div className="mt-2 space-y-1 group-data-[collapsible=icon]:hidden">
+      <div className={cn("mt-2 space-y-1 group-data-[collapsible=icon]:hidden", phone && "hidden")}>
         {mine.length > 1 ? (
           <MenuSheet open={open} onOpenChange={setOpen} title={t("เลือกสาขา")} side="right" align="end" className="w-64 p-1.5"
             trigger={(T) => (
@@ -435,17 +507,34 @@ function NoAccess() {
 }
 
 /** owner 2026-10-07: language chip after the branch — English / ไทย / 日本語 (this person, this browser) */
-function LanguageChip() {
+/** a Filter: the grey pill shows the current pick; tapping opens the list as a sheet (owner 2026-12-23) */
+function FilterPick({ title, value, row, children }: { title: string; value: ReactNode; /** a list row (photo · name · badges) instead of the grey pill */ row?: boolean; children: (close: () => void) => ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <MenuSheet picker title={title} open={open} onOpenChange={setOpen} align="start" trigger={(T) => (
+      <T render={<Button variant="ghost" type="button" data-slot="select-trigger" className={row ? "flex h-auto min-h-16 w-full justify-between gap-3 rounded-2xl border border-border bg-transparent px-3 py-2 text-left text-base font-normal hover:bg-muted/40" : "h-10 w-full justify-between gap-1.5 rounded-3xl bg-input/50 px-3 text-sm font-normal hover:bg-input/70"} />}>
+        <span className={cn("flex min-w-0 flex-1 items-center text-left", row ? "gap-3" : "gap-2 truncate")}>{value}</span>
+        {row ? <ChevronsUpDownIcon className="size-5 shrink-0 text-muted-foreground" /> : <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />}
+      </T>
+    )}>
+      {children(() => setOpen(false))}
+    </MenuSheet>
+  )
+}
+
+// owner 2026-12-23: inside the phone sheet the two chips look like the page Filter (h-10 · grey pill · chevron), side by side
+const FILTER_TRIGGER = "h-10 min-w-0 flex-1 justify-between gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm font-normal hover:bg-input/70"
+export function LanguageChip({ filter, side = "top", short }: { filter?: boolean; side?: "top" | "bottom"; /** filter look, but only the code (TH / EN / JP) — no globe, tight padding — for a narrow slot (sign-in header) */ short?: boolean } = {}) {
   const { lang, setLang } = useUiLang()
   const t = useT()
   useEffect(() => { document.documentElement.lang = lang }, [lang])
   const cur = UI_LANGS.find((l) => l.key === lang)!
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" size="inline" type="button" aria-label={t("ภาษา")} className="flex items-center gap-1 rounded-full border bg-background px-2.5 py-1 text-xs font-medium hover:bg-muted" />}>
-        <GlobeIcon className="size-3.5 text-muted-foreground" />{cur.short}<ChevronDownIcon className="size-3 text-muted-foreground" />
+      <DropdownMenuTrigger render={<Button variant="outline" size="inline" type="button" aria-label={t("ภาษา")} className={filter ? cn(FILTER_TRIGGER, short && "flex-none gap-1 px-3") : "flex items-center gap-1 rounded-full border bg-background px-2.5 py-1 text-xs font-medium hover:bg-muted"} />}>
+        {!short && <GlobeIcon className="size-3.5 text-muted-foreground" />}{filter ? <span className={short ? "text-left" : "min-w-0 flex-1 truncate text-left"}>{short ? cur.short : cur.label}</span> : cur.short}<ChevronDownIcon className={filter ? (short ? "size-4 shrink-0 text-muted-foreground" : "size-4 shrink-0 text-muted-foreground") : "size-3 text-muted-foreground"} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" className="w-40">
+      <DropdownMenuContent side={side} align={side === "bottom" ? "end" : "start"} className="w-40">
         <DropdownMenuGroup>
           <DropdownMenuLabel>{t("ภาษา")}</DropdownMenuLabel>
           {UI_LANGS.map((l) => (
