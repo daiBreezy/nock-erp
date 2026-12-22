@@ -12,7 +12,6 @@ import type { Assessment } from "@/domain/types"
 import { report } from "@/lib/feedback"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
-import { Pill } from "./badges"
 import { sj } from "@/lib/i18n"
 
 /**
@@ -71,11 +70,12 @@ export function AssessmentNote({ a, editable, showWhen = false, compact = false,
   compact?: boolean
 }) {
   const who = useStore((s) => s.staff.find((x) => x.id === a.notedBy)?.nickname)
+  const K = KIND_ICON[a.type === "trial" ? "trial" : "test"] // owner 2026-12-22: ONE colour per kind (Test + Trial violet, told apart by the icon) — the same as the calendar badge and the panel chip
   return (
-    <div className={cn("space-y-1.5 rounded-2xl bg-special-soft/50 p-2.5 text-sm", className)}>
+    <div className={cn("space-y-1.5 rounded-2xl p-2.5 text-sm", "bg-special-soft/50", className)}>
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         {/* the icon lives INSIDE the tag (same as the calendar chip) — never beside it */}
-        <Pill tone="special">{(() => { const K = KIND_ICON[a.type === "trial" ? "trial" : "test"]; return <K.icon className="size-3" /> })()}{FORM_TYPE_LABEL[a.type]}</Pill>
+        <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", K.tone)}><K.icon className="size-3" />{FORM_TYPE_LABEL[a.type]}</span>
         {child && <b className="font-semibold">{child}</b>}
         <span className="text-muted-foreground">{sj(a.subject)}{showWhen && ` · ${fmtDate(a.date, { weekday: true })} ${a.start}`}</span>
         {a.notedAt && !(a.result || a.note) && <span className="ml-auto text-muted-foreground">บันทึกโดย {who ?? "—"} · {fmtDateTime(a.notedAt)}</span>}

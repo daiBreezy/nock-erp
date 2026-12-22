@@ -25,7 +25,7 @@ export function StudentsMeta({ n, className }: { n: number; className?: string }
 // owner 2026-10-15: on the card's top line, coloured, the meaning on hover (test no longer shares the check-in icon)
 export const KIND_ICON = {
   test: { icon: ListChecksIcon, label: "สอบวัดระดับ", tone: "bg-special-soft text-special-ink" },
-  trial: { icon: FlaskConicalIcon, label: "ทดลองเรียน", tone: "bg-info-soft text-info-ink" },
+  trial: { icon: FlaskConicalIcon, label: "ทดลองเรียน", tone: "bg-special-soft text-special-ink" },
   interview: { icon: MessagesSquareIcon, label: "สัมภาษณ์", tone: "bg-warning-soft text-warning-ink" },
   other: { icon: ShapesIcon, label: "อื่นๆ", tone: "bg-muted text-muted-foreground" },
 } as const

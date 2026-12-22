@@ -728,7 +728,8 @@ function SessionCard({ s, conflictIds, now, onOpen, classes, compact, boxH, canM
   const filled = w.state !== "done"
   const kind = kindOf(s, useStore.getState().classes.find((k) => k.id === s.classId))
   const fix = conflict && fixable ? fixFor?.(s.id) : undefined
-  // owner 2026-12-21: a section the card has no room for is hidden whole (never half-cut) — name · time · grades · icons, dropped from the bottom up
+  const kindBadge = kind ? (() => { const K = KIND_ICON[kind]; return <span className={cn("absolute right-0 bottom-0 grid size-5 place-items-center rounded-tl-md rounded-br-md", K.tone)} title={K.label}><K.icon className="size-3" /></span> })() : null
+  // owner 2026-12-21: a section the card has no room for is hidden whole (never half-cut) — name · time · grades · icons, dropped from the bottom up (the kind badge sits on the name line, so it is always seen)
   const room = boxH === undefined ? Infinity : boxH - 10
   const showTime = room >= 32, showGrades = room >= 50, showMeta = room >= 66
   const card = (
@@ -756,10 +757,10 @@ function SessionCard({ s, conflictIds, now, onOpen, classes, compact, boxH, canM
         {/* owner 2026-10-15: the same icons as the teacher board — state top-right, room / students as icons */}
         {w.state !== "scheduled" && !compact && <WorkIcon w={w} students={s.studentIds.length} className={cn("ml-auto", filled && "[&_svg]:text-white/90")} />}
       </div>
-      {showTime && <div className={cn("truncate text-2xs tabular-nums", filled ? "text-white/75" : "text-muted-foreground")}>{s.start}–{endTime(s.start, s.minutes)}</div>}
-      {showGrades && <GradeChips plain className={cn("mt-0.5", filled && "text-white/75")} size="xs" max={compact ? 2 : 4} grades={s.studentIds.map((sid) => L.student(sid)?.grade ?? "")} planned={classes.find((c) => c.id === s.classId)?.grades} />}
+      {showTime && <div className={cn("truncate text-2xs tabular-nums", filled ? "text-white/75" : cn(c.text, "opacity-65"))}>{s.start}–{endTime(s.start, s.minutes)}</div>}
+      {showGrades && <GradeChips plain className={cn(filled ? "text-white/75" : cn(c.text, "opacity-65"))} size="xs" max={compact ? 2 : 4} grades={s.studentIds.map((sid) => L.student(sid)?.grade ?? "")} planned={classes.find((c) => c.id === s.classId)?.grades} />}
       {/* owner 2026-12-21: every icon on ONE line — teacher (icon + name) · students · room · the special kind (Test / Trial …) */}
-      {showMeta && <div className={cn("flex min-w-0 items-center gap-2 text-2xs [&_svg]:size-3", filled ? "text-white/75 [&_svg]:text-white/90" : "text-muted-foreground [&_svg]:text-foreground/55")}>
+      {showMeta && <div className={cn("flex min-w-0 items-center gap-2 text-2xs [&_svg]:size-3", filled ? "text-white/75 [&_svg]:text-white/60" : cn(c.text, "opacity-65 [&_svg]:text-current"))}>
         {!compact && (
           <span className={cn("inline-flex min-w-0 items-center gap-1", t.missing && (filled ? "font-semibold underline decoration-dotted" : "font-medium text-warning"))} title={t.label}>
             <UserIcon className="size-3.5 shrink-0" /><span className="truncate">{t.label}</span>
@@ -767,8 +768,9 @@ function SessionCard({ s, conflictIds, now, onOpen, classes, compact, boxH, canM
         )}
         <StudentsMeta n={s.studentIds.length} />
         <RoomMeta roomId={s.roomId} />
-        {kind && <span className="inline-flex shrink-0" title={KIND_ICON[kind].label}>{(() => { const K = KIND_ICON[kind]; return <K.icon className="size-3.5" /> })()}</span>}
       </div>}
+      {/* owner 2026-12-22: the kind badge (Test / Trial …) is a corner tab flush with the card's bottom-right edge — out of the name, time and icon lines */}
+      {kindBadge}
     </Button>
   )
   // owner 2026-12-21: hovering a clashing class → a small card with the problem and a "แก้ปัญหา" button (opens the floating fixer)
