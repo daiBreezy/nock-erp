@@ -37,7 +37,7 @@ function SearchSelect({ f }: { f: FilterField }) {
   const pick = (v: string) => { f.onChange(v); setOpen(false); setQ("") }
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={<Button variant="outline" type="button" aria-label={f.label} className="h-9 w-full justify-between gap-1.5 rounded-3xl border-transparent bg-input/50 px-3 text-sm font-normal max-sm:h-11" />}>
+      <PopoverTrigger render={<Button variant="outline" type="button" aria-label={f.label} className="h-9 w-full justify-between gap-1.5 rounded-3xl max-sm:h-12 border-transparent bg-input/50 px-3 text-sm font-normal max-sm:h-11" />}>
         <span className={cn("min-w-0 truncate", !current && "text-muted-foreground")}>{current?.label ?? f.placeholder}</span>
         <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
       </PopoverTrigger>
@@ -75,7 +75,7 @@ export function FilterBody({ fields, checks, extra, lead }: FilterBodyProps) {
         {list.map((f) => (
           <label key={f.id} className="grid gap-1">
             <span className="text-xs text-muted-foreground max-sm:text-sm">{f.label}</span>
-            {f.searchable ? <SearchSelect f={f} /> : <NativeSelect className="h-9 w-full max-sm:h-11" value={f.value} onChange={(e) => f.onChange(e.target.value)} placeholder={f.placeholder} options={f.options} aria-label={f.label} />}
+            {f.searchable ? <SearchSelect f={f} /> : <NativeSelect className="w-full" value={f.value} onChange={(e) => f.onChange(e.target.value)} placeholder={f.placeholder} options={f.options} aria-label={f.label} />}
           </label>
         ))}
         {checks && checks.length > 0 && (
@@ -92,7 +92,7 @@ export function FilterBody({ fields, checks, extra, lead }: FilterBodyProps) {
         )}
         {extra && <div className="flex flex-wrap gap-2">{extra}</div>}
         {(active.length > 0 || checked.length > 0) && (
-          <Button variant="ghost" size="sm" type="button" className="justify-self-start text-muted-foreground" onClick={() => { active.forEach((f) => f.onChange("")); checked.forEach((c) => c.onChange(false)) }}>
+          <Button variant="ghost" size="s" type="button" className="justify-self-start text-muted-foreground" onClick={() => { active.forEach((f) => f.onChange("")); checked.forEach((c) => c.onChange(false)) }}>
             ล้างตัวกรอง
           </Button>
         )}
@@ -122,7 +122,7 @@ export function FilterMenu({ fields, checks, extra, lead }: {
       trigger={(T) => (
         <T render={
           <Button variant="outline" type="button" aria-label="ตัวกรอง"
-            className={cn("relative h-9 shrink-0 gap-1.5 rounded-3xl px-3 text-sm max-sm:size-10 max-sm:px-0 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']", activeCount > 0 && "border-primary bg-primary/10 font-medium text-primary hover:bg-primary/15")} />
+            className={cn("relative h-9 shrink-0 gap-1.5 rounded-3xl px-3 text-sm max-sm:size-10 max-sm:px-0 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']", activeCount > 0 && "border-primary bg-primary/10 font-medium text-primary hover:bg-primary/15")} />
         }>
           <SlidersHorizontalIcon className="size-4" />
           <span className="max-sm:hidden">ตัวกรอง</span>

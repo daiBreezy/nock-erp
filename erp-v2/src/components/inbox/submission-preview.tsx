@@ -73,7 +73,7 @@ export function SubmissionPreviewDialog({ sub, onClose, editable = false, onSave
             <DialogTitle>{approving ? tx("ข้อความยืนยันนัดถึงผู้ปกครอง") : tx("ข้อความแจ้งผู้ปกครอง — ปฏิเสธ")}</DialogTitle>
             <DialogDescription>{approving ? tx("ตรวจและแก้ข้อความได้ — กดยืนยันแล้วจะสร้างคาบเรียนและส่งข้อความนี้ทันที") : tx("ตรวจและแก้ข้อความได้ — กดยืนยันแล้วจะปฏิเสธฟอร์มและส่งข้อความนี้ทันที")}</DialogDescription>
           </DialogHeader>
-          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-3">
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 group-data-[side=bottom]/dlg:px-0 py-3">
             {compose.noLine && <p className="flex items-start gap-2 rounded-xl bg-warning-soft/60 p-3 text-xs text-warning-ink"><TriangleAlertIcon className="mt-0.5 size-4 shrink-0" />{tx("ผู้ปกครองยังไม่ผูก LINE — ส่งข้อความไม่ได้ ยืนยันแล้วระบบจะทำเฉพาะขั้นตอนอนุมัติ/ปฏิเสธ")}</p>}
             <div className="relative">
               <Textarea value={text} onChange={(e) => { setText(e.target.value); setOriginal(null); setView(null) }} rows={9} className="min-h-52 pb-10 text-sm" disabled={compose.noLine} aria-label={tx("ข้อความถึงผู้ปกครอง")} />
@@ -154,7 +154,7 @@ export function SubmissionPreviewDialog({ sub, onClose, editable = false, onSave
           <DialogTitle>{tx("ฟอร์ม{0} — {1}", [FORM_TYPE_LABEL[sub.type], sub.studentName])}</DialogTitle>
           <DialogDescription>{tx("ส่งเมื่อ {0} · สรุปสิ่งที่ผู้ปกครองกรอก", [fmtDateTime(sub.submittedAt)])}</DialogDescription>
         </DialogHeader>
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-3 text-sm">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 group-data-[side=bottom]/dlg:px-0 py-3 text-sm">
           {groups.map((g) => {
             const rows = g.rows.filter(([, v]) => v !== undefined && v !== null && v !== "" && v !== false)
             if (!rows.length) return null
@@ -170,7 +170,7 @@ export function SubmissionPreviewDialog({ sub, onClose, editable = false, onSave
             )
           })}
         </div>
-        {approveBlocked && editable && <p className="border-t px-5 pt-3 text-center text-xs text-warning-ink">{approveBlocked}</p>}
+        {approveBlocked && editable && <p className="border-t px-5 group-data-[side=bottom]/dlg:px-0 pt-3 text-center text-xs text-warning-ink">{approveBlocked}</p>}
         <DialogFooter className="items-center border-t px-6 py-4">
           {/* owner 2026-11-20: แก้ไข on the left · ปฏิเสธ / อนุมัติ on the right (only while it still waits for approval); ✕ closes */}
           {editable ? <Button variant="outline" className="sm:mr-auto" onClick={() => setEditing(true)}><PencilIcon /> แก้ไข</Button> : <Button variant="outline" className="sm:ml-auto" onClick={onClose}>ปิด</Button>}

@@ -341,7 +341,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
         {/* owner 2026-11-24: Cancel sits on the left; the preview button is an icon only (tonal) */}
         <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>
         <IssueTip lines={[...createErrors, ...(!wasCreated && noBank ? [noBank] : [])]} />
-        <Button variant={paperHidden ? "outline" : "tonal"} size="icon" className={cn("max-sm:hidden", createErrors.length > 0 ? undefined : "ml-auto")} aria-label="ดูตัวอย่าง" title={paperHidden ? "แสดงตัวอย่าง" : "ดูตัวอย่าง"} disabled={!studentId} onClick={togglePreview}><EyeIcon /></Button>
+        <Button variant={paperHidden ? "outline" : "tonal"} size="icon-s" className={cn("max-sm:hidden", createErrors.length > 0 ? undefined : "ml-auto")} aria-label="ดูตัวอย่าง" title={paperHidden ? "แสดงตัวอย่าง" : "ดูตัวอย่าง"} disabled={!studentId} onClick={togglePreview}><EyeIcon /></Button>
         {!wasCreated && <Button variant="outline" className="max-sm:hidden" disabled={errors.length > 0} onClick={() => submit(false)}>บันทึกร่าง</Button>}
         <Button className="max-sm:hidden" disabled={createErrors.length > 0 || (!wasCreated && !!noBank)} onClick={() => submit(true)}>{wasCreated ? "บันทึก" : "สร้างใบแจ้งหนี้"}</Button>
         {/* owner 2026-12-17: on a phone create / save draft / preview are ONE button — it opens the actions as a bottom sheet */}
@@ -439,7 +439,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
                 {siblingHours.length > 0 && ` · ใบของพี่น้อง: ${siblingHours.map((s) => `${students.find((x) => x.id === s.inv.studentId)?.nickname ?? ""} ${s.inv.number ?? "ร่าง"}${s.inv.familyPromoPct ? " ✓" : " (ยังไม่ได้ใส่ — ต้องแก้ใบนั้นด้วย)"}`).join(", ")}`}
               </p>
             </div>
-            <Button size="sm" variant={familyOn ? "secondary" : "default"} onClick={() => setFamilyOn(!familyOn)}>{familyOn ? <><CheckIcon /> ใส่แล้ว (กดเพื่อเอาออก)</> : "ใส่ Family Promotion"}</Button>
+            <Button size="s" variant={familyOn ? "secondary" : "default"} onClick={() => setFamilyOn(!familyOn)}>{familyOn ? <><CheckIcon /> ใส่แล้ว (กดเพื่อเอาออก)</> : "ใส่ Family Promotion"}</Button>
             {/* owner 2026-11-17: the admin decides how it meets the branch promotion — the system's pick is "ใช้อันที่ลดมากกว่า" */}
             {familyOn && (
               <div className="flex w-full flex-wrap items-center gap-2">
@@ -709,7 +709,7 @@ function CreditLineCard({ index, quote, entitlement, onRemove }: { index: number
           <p className="text-xs text-muted-foreground">{names || "—"}{q && ` · ${fmtDate(q.from)} – ${fmtDate(q.to)} · ${q.sessions.length} คาบ`} · {quote!.line.periods} งวด</p>
           {entitlement?.credit && <p className="text-xs text-muted-foreground">เพิ่มเมื่อ {fmtDate(entitlement.credit.at.slice(0, 10))} · เหตุผล: {entitlement.credit.reason} · เรียนไปแล้ว แก้คลาส/วันที่ไม่ได้ (เอาออกถ้าไม่ใช้)</p>}
         </div>
-        <Button size="icon-xs" variant="ghost" aria-label="เอา Credit นี้ออกจากใบ" onClick={onRemove}><XIcon /></Button>
+        <Button size="icon-s" variant="ghost" aria-label="เอา Credit นี้ออกจากใบ" onClick={onRemove}><XIcon /></Button>
       </div>
     </div>
   )
@@ -762,7 +762,7 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
           </p>
           {mismatch && <p className="flex items-center gap-1 text-xs text-warning"><AlertTriangleIcon className="size-3" /> เกรด {studentGrade} ไม่ตรงกับคอร์ส ({course.grades.join(", ")})</p>}
         </div>
-        <Button size="icon-xs" variant="ghost" aria-label={open ? "ย่อคอร์สนี้" : "ขยายคอร์สนี้"} aria-expanded={open} className="aria-expanded:bg-transparent" onClick={() => setOpen((v) => !v)}><ChevronDownIcon className={cn("transition-transform", open && "rotate-180")} /></Button>
+        <Button size="icon-s" variant="ghost" aria-label={open ? "ย่อคอร์สนี้" : "ขยายคอร์สนี้"} aria-expanded={open} className="aria-expanded:bg-transparent" onClick={() => setOpen((v) => !v)}><ChevronDownIcon className={cn("transition-transform", open && "rotate-180")} /></Button>
       </div>
 
       <p className="text-xs text-muted-foreground max-sm:-mt-1 max-sm:pl-12">

@@ -238,7 +238,7 @@ export function SendFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-3">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 group-data-[side=bottom]/dlg:px-0 py-3">
           {step === "type" && (
             <div className="grid grid-cols-2 gap-3">
               {types.length === 0 && <p className="col-span-2 text-sm text-muted-foreground">{tx("สาขานี้ปิดฟอร์ม Test และ Trial ไว้ — เปิดได้ที่ ตั้งค่า › สาขา › ฟอร์ม")}</p>}
@@ -265,7 +265,7 @@ export function SendFormDialog({
                       <p className="text-xs text-muted-foreground">ผู้ปกครองกรอกกลับมาแล้ว ระบบสร้าง Lead จากข้อมูลในฟอร์มให้ตอนอนุมัติ</p>
                     </>)}
                   </div>
-                  <NativeSelect className="h-9 w-36 bg-background" value={childGrade} onChange={(e) => setChildGrade(e.target.value)} placeholder="ชั้นของนักเรียน *" options={branch.grades.map((g) => ({ value: g, label: g }))} />
+                  <NativeSelect className="w-36 bg-background" value={childGrade} onChange={(e) => setChildGrade(e.target.value)} placeholder="ชั้นของนักเรียน *" options={branch.grades.map((g) => ({ value: g, label: g }))} />
                 </section>
               )}
 
@@ -273,7 +273,7 @@ export function SendFormDialog({
                 <section className="flex flex-wrap items-center gap-3 rounded-2xl bg-muted/60 p-3">
                   <UsersIcon className="size-4 text-muted-foreground" />
                   <p className="min-w-0 flex-1 text-sm font-medium">ชั้นของนักเรียน — ผู้ปกครองเห็นเลือกไว้ให้แล้ว</p>
-                  <NativeSelect className="h-9 w-36 bg-background" value={childGrade} onChange={(e) => setChildGrade(e.target.value)} placeholder="ชั้นของนักเรียน *" options={branch.grades.map((g) => ({ value: g, label: g }))} />
+                  <NativeSelect className="w-36 bg-background" value={childGrade} onChange={(e) => setChildGrade(e.target.value)} placeholder="ชั้นของนักเรียน *" options={branch.grades.map((g) => ({ value: g, label: g }))} />
                 </section>
               )}
 
@@ -282,7 +282,7 @@ export function SendFormDialog({
               <section className="space-y-1.5">
                 <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
                   <StepTitle n={1} title={by === "course" ? "คอร์ส" : "วิชา"} hint={by === "course" ? "เลือกได้หลายคอร์ส" : "เลือกได้หลายวิชา"} />
-                  {by === "course" && <Button variant="outline" size="sm" type="button" onClick={() => setPickingCourses(true)}><PlusIcon /> {courseIds.length ? "เพิ่มคอร์ส" : "เลือกคอร์ส"}</Button>}
+                  {by === "course" && <Button variant="outline" size="s" type="button" onClick={() => setPickingCourses(true)}><PlusIcon /> {courseIds.length ? "เพิ่มคอร์ส" : "เลือกคอร์ส"}</Button>}
                 </div>
                 {by === "course" && (
                   <div className="space-y-1.5">
@@ -295,7 +295,7 @@ export function SendFormDialog({
                           <div className="flex items-center gap-2">
                             <span className="min-w-0 flex-1 truncate text-sm font-medium">{nm(c.name)}</span>
                             {(wholeCourse || c.subjects.length < 2) && <span className="shrink-0 text-xs text-muted-foreground">{c.subjects.join(" + ")}</span>}
-                            <Button variant="ghost" size="icon-sm" type="button" aria-label="เอาคอร์สนี้ออก" onClick={() => removeCourse(id)}><XIcon /></Button>
+                            <Button variant="ghost" size="icon-s" type="button" aria-label="เอาคอร์สนี้ออก" onClick={() => removeCourse(id)}><XIcon /></Button>
                           </div>
                           {!wholeCourse && c.subjects.length > 1 && (
                             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -367,9 +367,9 @@ export function SendFormDialog({
                             <span className="tabular-nums">{fmtDate(c.date, { weekday: true })} {c.start}–{fromMinutes(toMinutes(c.start) + c.minutes)}</span>
                             {/* the subjects are in the header above — a row is just time + teacher; one possible teacher = plain text, no dropdown */}
                             {commonOf(c).length > 1
-                              ? <NativeSelect className="ml-auto h-8 w-32 shrink-0" aria-label="ครูที่รับผิดชอบ" value={visitTeacherOf(c) ?? ""} onChange={(e) => setVisitTeacher((p) => ({ ...p, [key]: e.target.value }))} options={commonOf(c).map((t) => ({ value: t.id, label: nm(t.nickname) }))} />
+                              ? <NativeSelect className="ml-auto w-32 shrink-0" aria-label="ครูที่รับผิดชอบ" value={visitTeacherOf(c) ?? ""} onChange={(e) => setVisitTeacher((p) => ({ ...p, [key]: e.target.value }))} options={commonOf(c).map((t) => ({ value: t.id, label: nm(t.nickname) }))} />
                               : <span className="ml-auto text-muted-foreground">{nm(commonOf(c)[0]?.nickname ?? "—")}</span>}
-                            <Button variant="ghost" size="icon-sm" type="button" aria-label="เอาเวลานี้ออก" onClick={() => toggleVisit(key)}><XIcon /></Button>
+                            <Button variant="ghost" size="icon-s" type="button" aria-label="เอาเวลานี้ออก" onClick={() => toggleVisit(key)}><XIcon /></Button>
                           </li>
                         )
                       })}
@@ -385,8 +385,8 @@ export function SendFormDialog({
                             <span className="tabular-nums">{fmtDate(slot.date, { weekday: true })} {slot.start}–{fromMinutes(toMinutes(slot.start) + (oneVisit ? COMBINED_MINUTES : slot.minutes))}</span>
                             {slot.source === "class"
                               ? <span className="ml-auto truncate text-xs text-muted-foreground">{nm(teacher?.nickname ?? "ยังไม่ระบุครู")} · {classLabel(slot)}</span>
-                              : <NativeSelect className="ml-auto h-8 w-36" aria-label="ครูที่รับผิดชอบ" value={slot.teacherId ?? ""} onChange={(e) => setTeacherPick((p) => ({ ...p, [`${subject}|${slot.id}`]: e.target.value }))} options={options} />}
-                            <Button variant="ghost" size="icon-sm" type="button" aria-label="เอาเวลานี้ออก" onClick={() => (oneVisit ? toggleVisit(`${slot.date} ${slot.start}`) : togglePick(subject, slot.id))}><XIcon /></Button>
+                              : <NativeSelect className="ml-auto w-36" aria-label="ครูที่รับผิดชอบ" value={slot.teacherId ?? ""} onChange={(e) => setTeacherPick((p) => ({ ...p, [`${subject}|${slot.id}`]: e.target.value }))} options={options} />}
+                            <Button variant="ghost" size="icon-s" type="button" aria-label="เอาเวลานี้ออก" onClick={() => (oneVisit ? toggleVisit(`${slot.date} ${slot.start}`) : togglePick(subject, slot.id))}><XIcon /></Button>
                           </li>
                         )
                       })}

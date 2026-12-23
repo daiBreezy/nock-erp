@@ -135,7 +135,7 @@ function NotiCard({ t, list }: { t: ReturnType<typeof ToastPrimitive.useToastMan
           <ToastDescription className="line-clamp-2 text-xs" />
           {t.actionProps && <ToastAction render={<Button variant="outline" />} className="mt-2 self-start" />}
         </div>
-        <ToastPrimitive.Close aria-label="ปิดการแจ้งเตือน" render={<Button variant="ghost" size="icon" />} className="-mt-1.5 -mr-1.5 shrink-0 text-muted-foreground hover:text-foreground">
+        <ToastPrimitive.Close aria-label="ปิดการแจ้งเตือน" render={<Button variant="ghost" size="icon-s" />} className="-mt-1.5 -mr-1.5 shrink-0 text-muted-foreground hover:text-foreground">
           <XIcon />
         </ToastPrimitive.Close>
       </ToastPrimitive.Content>

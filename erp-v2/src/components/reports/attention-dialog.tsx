@@ -5,6 +5,7 @@ import { AlertTriangleIcon, ChevronRightIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { cn } from "@/lib/utils"
+import { listItemClass, ListItemContent } from "@/components/app/list-row"
 import { useIsPhone } from "@/hooks/use-mobile"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import type { AttentionItem } from "@/domain/rules/reports"
@@ -20,15 +21,13 @@ export function AttentionButton({ count, onClick, className }: { count: number; 
   const phone = useIsPhone()
   // inside the page-options sheet (a phone) every action is a list row with its name — an icon alone says nothing there
   if (phone) return (
-    <Button variant="outline" type="button" className={className} onClick={onClick}>
-      <AlertTriangleIcon className={count ? "text-danger" : undefined} />
-      <span className="flex-1 text-left">Need Attention</span>
-      {count > 0 && <span className="min-w-5 rounded-full bg-danger px-1.5 text-center text-xs leading-5 font-semibold text-white tabular-nums">{count}</span>}
+    <Button variant="ghost" size="inline" type="button" className={cn(listItemClass(), className)} onClick={onClick}>
+      <ListItemContent icon={AlertTriangleIcon} iconClass={count ? "text-danger" : undefined} label="Need Attention" badge={count > 0 && <span className="min-w-5 rounded-full bg-danger px-1.5 text-center text-xs leading-5 font-semibold text-white tabular-nums">{count}</span>} />
     </Button>
   )
   return (
     <HoverCard>
-      <HoverCardTrigger render={<Button variant="outline" size="icon-sm" className={cn("relative", className)} aria-label={tx("Need Attention")} onClick={onClick} />}>
+      <HoverCardTrigger render={<Button variant="outline" size="icon-s" className={cn("relative", className)} aria-label={tx("Need Attention")} onClick={onClick} />}>
         <AlertTriangleIcon className={count ? "text-danger" : undefined} />
         {count > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-4 rounded-full bg-danger px-1 text-2xs leading-4 font-semibold text-white tabular-nums">{count}</span>}
       </HoverCardTrigger>

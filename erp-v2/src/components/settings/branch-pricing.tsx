@@ -58,15 +58,15 @@ export function FeesTab({ branch }: { branch: Branch }) {
                   <span className="w-10 text-xs text-muted-foreground">{kind === "bus" ? tx("/เที่ยว") : tx("บาท")}</span>
                   {/* owner 2026-10-16: how far this bus type reaches — the invoice suggests the type from the home's distance */}
                   {kind === "bus" && <span className="flex items-center gap-1 text-xs text-muted-foreground">{tx("ไม่เกิน")}<Input className="w-20 text-right tabular-nums" type="number" min={0} step={0.5} value={f.maxKm ?? ""} placeholder="—" onChange={(e) => upd(f.id, { maxKm: e.target.value === "" ? undefined : Number(e.target.value) })} />{tx("กม.")}</span>}
-                  <Button size="icon-sm" variant="ghost" aria-label={tx("ลบ")} onClick={() => setB({ ...b, fees: b.fees.filter((x) => x.id !== f.id) })}><TrashIcon /></Button>
+                  <Button size="icon-s" variant="ghost" aria-label={tx("ลบ")} onClick={() => setB({ ...b, fees: b.fees.filter((x) => x.id !== f.id) })}><TrashIcon /></Button>
                 </div>
               ))}
               {adding === kind && (
                 <div className="flex flex-wrap items-end gap-2 rounded-xl bg-muted/40 p-2">
                   <Field label={tx("ชื่อประเภท")} className="min-w-40 flex-1"><Input autoFocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={tx("เช่น Standard")} /></Field>
                   <Field label={tx("ราคา (฿)")}><Input className="w-32" type="number" min={0} value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder={tx("เช่น 100")} /></Field>
-                  <Button size="sm" onClick={() => addType(kind)}>{tx("เพิ่มประเภท")}</Button>
-                  <Button size="sm" variant="ghost" onClick={() => setAdding(null)}>{tx("ยกเลิก")}</Button>
+                  <Button size="s" onClick={() => addType(kind)}>{tx("เพิ่มประเภท")}</Button>
+                  <Button size="s" variant="ghost" onClick={() => setAdding(null)}>{tx("ยกเลิก")}</Button>
                 </div>
               )}
             </div>
@@ -102,8 +102,8 @@ export function PromotionsTab({ branch }: { branch: Branch }) {
             <span className="text-xs text-muted-foreground">{tx(PRICE_UNIT_LABEL[p.unit])}  {tx("· ขั้นต่ำ")} {durationText(p.unit, p.minDuration)}{p.from || p.to ? ` · ${p.from ? fmtDate(p.from) : "…"} → ${p.to ? fmtDate(p.to) : tx("ไม่มีวันสิ้นสุด")}` : ""}</span>
             <span className="ml-auto flex items-center gap-2">
               <Switch checked={p.active} onCheckedChange={(v) => upsert({ ...p, active: v })} aria-label={tx("เปิดใช้")} />
-              <Button size="icon-sm" variant="ghost" aria-label={tx("แก้")} onClick={() => setEditing(p)}><PencilIcon /></Button>
-              <Button size="icon-sm" variant="ghost" aria-label={tx("ลบ")} onClick={() => setB({ ...b, promotions: b.promotions.filter((x) => x.id !== p.id) })}><TrashIcon /></Button>
+              <Button size="icon-s" variant="ghost" aria-label={tx("แก้")} onClick={() => setEditing(p)}><PencilIcon /></Button>
+              <Button size="icon-s" variant="ghost" aria-label={tx("ลบ")} onClick={() => setB({ ...b, promotions: b.promotions.filter((x) => x.id !== p.id) })}><TrashIcon /></Button>
             </span>
           </div>
         ))}

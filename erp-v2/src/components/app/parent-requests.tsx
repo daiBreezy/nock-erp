@@ -251,24 +251,24 @@ export function RequestCard({ r, preview }: { r: ParentRequest; preview?: boolea
       </ConfirmationBody>
       {open && (allowed || preview) && (declining ? (
         <ConfirmationActions>
-          <Button size="sm" variant="ghost" onClick={() => setDeclining(false)}>ยกเลิก</Button>
-          <Button size="sm" disabled={!why.trim() || busy} onClick={() => (preview ? toast.info("ตัวอย่าง — กดจริงจะบันทึก และแจ้งผู้ปกครองทาง LINE") : decline())}>ส่ง</Button>
+          <Button size="s" variant="ghost" onClick={() => setDeclining(false)}>ยกเลิก</Button>
+          <Button size="s" disabled={!why.trim() || busy} onClick={() => (preview ? toast.info("ตัวอย่าง — กดจริงจะบันทึก และแจ้งผู้ปกครองทาง LINE") : decline())}>ส่ง</Button>
         </ConfirmationActions>
       ) : (
         <ConfirmationActions>
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button size="icon-sm" variant="ghost" aria-label="เพิ่มเติม" className="mr-auto" />}><EllipsisIcon /></DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" aria-label="เพิ่มเติม" className="mr-auto" />}><EllipsisIcon /></DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-56">
               <DropdownMenuItem onClick={() => setDeclining(true)}><XIcon /> ไม่ดำเนินการ (แจ้งเหตุผล)</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           {r.kind === "leave" ? <>
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => (preview ? toast.info("ตัวอย่าง — กดจริงจะบันทึก และแจ้งผู้ปกครองทาง LINE") : recordLeave(true))}>ไม่ใช้โควตา</Button>
-            <Button size="sm" disabled={busy} onClick={() => (preview ? toast.info("ตัวอย่าง — กดจริงจะบันทึก และแจ้งผู้ปกครองทาง LINE") : recordLeave(false))}><CheckIcon /> ใช้โควตา</Button>
-          </> : r.kind === "bus" ? <Button size="sm" disabled={busy} onClick={() => (preview ? toast.info("ตัวอย่าง — กดจริงจะบันทึก และแจ้งผู้ปกครองทาง LINE") : approveBus())}><CheckIcon /> อนุมัติ</Button>
-            : r.kind === "home" ? <Button size="sm" disabled={busy} onClick={() => (preview ? toast.info("ตัวอย่าง — กดจริงจะบันทึก และแจ้งผู้ปกครองทาง LINE") : approveHome())}><CheckIcon /> บันทึกหมุดบ้าน</Button>
-            : r.kind === "return" ? <Button size="sm" disabled={busy} onClick={() => (preview ? toast.info("ตัวอย่าง — กดจริงจะบันทึก และแจ้งผู้ปกครองทาง LINE") : acceptReturn())}><CheckIcon /> รับเรื่อง · กู้คืนนักเรียน</Button>
-            : <Button size="sm" disabled={busy} onClick={() => (preview ? toast.info("ตัวอย่าง — กดจริงจะบันทึก และแจ้งผู้ปกครองทาง LINE") : acceptExit())}><CheckIcon /> รับเรื่อง (แจ้งออก)</Button>}
+            <Button size="s" variant="outline" disabled={busy} onClick={() => (preview ? toast.info("ตัวอย่าง — กดจริงจะบันทึก และแจ้งผู้ปกครองทาง LINE") : recordLeave(true))}>ไม่ใช้โควตา</Button>
+            <Button size="s" disabled={busy} onClick={() => (preview ? toast.info("ตัวอย่าง — กดจริงจะบันทึก และแจ้งผู้ปกครองทาง LINE") : recordLeave(false))}><CheckIcon /> ใช้โควตา</Button>
+          </> : r.kind === "bus" ? <Button size="s" disabled={busy} onClick={() => (preview ? toast.info("ตัวอย่าง — กดจริงจะบันทึก และแจ้งผู้ปกครองทาง LINE") : approveBus())}><CheckIcon /> อนุมัติ</Button>
+            : r.kind === "home" ? <Button size="s" disabled={busy} onClick={() => (preview ? toast.info("ตัวอย่าง — กดจริงจะบันทึก และแจ้งผู้ปกครองทาง LINE") : approveHome())}><CheckIcon /> บันทึกหมุดบ้าน</Button>
+            : r.kind === "return" ? <Button size="s" disabled={busy} onClick={() => (preview ? toast.info("ตัวอย่าง — กดจริงจะบันทึก และแจ้งผู้ปกครองทาง LINE") : acceptReturn())}><CheckIcon /> รับเรื่อง · กู้คืนนักเรียน</Button>
+            : <Button size="s" disabled={busy} onClick={() => (preview ? toast.info("ตัวอย่าง — กดจริงจะบันทึก และแจ้งผู้ปกครองทาง LINE") : acceptExit())}><CheckIcon /> รับเรื่อง (แจ้งออก)</Button>}
         </ConfirmationActions>
       ))}
       {!open && <ConfirmationResult>{L.teacher(r.handledBy ?? null).label} · {r.handledAt && fmtDateTime(r.handledAt)}{r.result ? ` — ${r.result}` : ""}</ConfirmationResult>}

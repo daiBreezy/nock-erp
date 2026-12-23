@@ -140,14 +140,14 @@ function SlotEditor({ slots, disabled, onChange, tonal, part }: { tonal?: boolea
           {slots.map((s) => (
             <span key={`${s.weekday}-${s.start}`} className="inline-flex h-7 items-center gap-1 rounded-full bg-background pl-2.5 pr-1 text-xs ring-1 ring-foreground/10">
               {weekdayLong(s.weekday)} {s.start}
-              {!disabled && <Button size="icon-xs" variant="ghost" type="button" className="size-5" aria-label={tx("เอาออก")} onClick={() => onChange(slots.filter((x) => x !== s))}><XIcon className="size-3" /></Button>}
+              {!disabled && <Button size="icon-s" variant="ghost" type="button" className="size-5" aria-label={tx("เอาออก")} onClick={() => onChange(slots.filter((x) => x !== s))}><XIcon className="size-3" /></Button>}
             </span>
           ))}
         </div>
       )}
       {part !== "chips" && (!disabled || part === "button") && (
         <Popover open={open && !disabled} onOpenChange={setOpen}>
-          <PopoverTrigger render={<Button variant={tonal ? "secondary" : "outline"} size="sm" type="button" disabled={disabled} />}><PlusIcon />{tx("เลือกเวลาที่สะดวก")}</PopoverTrigger>
+          <PopoverTrigger render={<Button variant={tonal ? "secondary" : "outline"} size="s" type="button" disabled={disabled} />}><PlusIcon />{tx("เลือกเวลาที่สะดวก")}</PopoverTrigger>
           <PopoverContent align={tonal ? "end" : "start"} className="w-auto gap-2 p-3">
             {/* owner 2026-12-15: three panels side by side — day · hours · minutes */}
             <TimeColumns value={time} onChange={setTime} before={(
@@ -163,7 +163,7 @@ function SlotEditor({ slots, disabled, onChange, tonal, part }: { tonal?: boolea
             )} />
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">{day !== null || time ? `${day !== null ? weekdayLong(day) : "—"} ${time || "--:--"}` : ""}</p>
-              <Button type="button" size="sm" disabled={!ready} onClick={add}>{tx("เพิ่ม")}</Button>
+              <Button type="button" size="s" disabled={!ready} onClick={add}>{tx("เพิ่ม")}</Button>
             </div>
           </PopoverContent>
         </Popover>

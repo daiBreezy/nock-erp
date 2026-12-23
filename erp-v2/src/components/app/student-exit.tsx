@@ -20,10 +20,7 @@ import { useStore } from "@/store/store"
 import { InfoTip } from "./info-tip"
 import { tx, nm } from "@/lib/i18n"
 import { PeriodNote } from "@/components/app/period-note"
-
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <Button variant="chip" size="inline" type="button" aria-pressed={on} onClick={onClick} className="px-2.5 py-1 text-xs">{children}</Button>
-}
+import { Chip } from "@/components/app/chip"
 
 const COME_BACK = { yes: "กลับมาแน่นอน", maybe: "อาจจะกลับ", no: "คงไม่กลับ" } as const
 const SCORE_LABEL = { teacher: "ครู", content: "เนื้อหา", admin: "แอดมิน", value: "ความคุ้มค่า" } as const
@@ -79,9 +76,9 @@ export function ExitRequestDialog({ stu, onClose, onCloseNow }: { stu: Student; 
               <div className="space-y-1.5">
                 <Label>{tx("ออกกี่คน?")}</Label>
                 <div className="flex flex-wrap gap-1.5">
-                  <Chip on={scope === "one"} onClick={() => setScope("one")}>{tx("เฉพาะ {0}", [nm(stu.nickname)])}</Chip>
-                  <Chip on={scope === "all"} onClick={() => setScope("all")}>{tx("ทั้งครอบครัว ({0} คน)", [siblings.length + 1])}</Chip>
-                  {siblings.length > 1 && <Chip on={scope === "some"} onClick={() => setScope("some")}>{tx("เลือกเอง")}</Chip>}
+                  <Chip size="xs" on={scope === "one"} onClick={() => setScope("one")}>{tx("เฉพาะ {0}", [nm(stu.nickname)])}</Chip>
+                  <Chip size="xs" on={scope === "all"} onClick={() => setScope("all")}>{tx("ทั้งครอบครัว ({0} คน)", [siblings.length + 1])}</Chip>
+                  {siblings.length > 1 && <Chip size="xs" on={scope === "some"} onClick={() => setScope("some")}>{tx("เลือกเอง")}</Chip>}
                 </div>
                 {scope === "all" && <p className="text-xs text-muted-foreground">{[stu, ...siblings].map((x) => x.nickname).join(" + ")} · {tx("ฟอร์มเดียวกัน")}</p>}
                 {scope === "some" && siblings.map((x) => (
@@ -97,8 +94,8 @@ export function ExitRequestDialog({ stu, onClose, onCloseNow }: { stu: Student; 
             <p className="text-sm">ลิงก์ของ{fam ? familyDisplay(fam.name) : stu.nickname} (ใช้ได้ 14 วัน ครั้งเดียว)</p>
             <div className="flex gap-1.5">
               <Input readOnly value={link.url} className="h-8 text-xs" onFocus={(e) => e.target.select()} />
-              <Button size="sm" variant="outline" onClick={() => { navigator.clipboard?.writeText(link.url); report({ ok: true, value: undefined }, "คัดลอกลิงก์แล้ว") }}><CopyIcon /></Button>
-              <Button size="sm" variant="outline" nativeButton={false} render={<a href={link.url} target="_blank" rel="noreferrer" />}><ExternalLinkIcon /></Button>
+              <Button size="s" variant="outline" onClick={() => { navigator.clipboard?.writeText(link.url); report({ ok: true, value: undefined }, "คัดลอกลิงก์แล้ว") }}><CopyIcon /></Button>
+              <Button size="s" variant="outline" nativeButton={false} render={<a href={link.url} target="_blank" rel="noreferrer" />}><ExternalLinkIcon /></Button>
             </div>
           </div>
         )}
@@ -216,14 +213,14 @@ export function ExitPanel({ stu, bare, preview }: { stu: Student; bare?: boolean
       {resp ? <ExitAnswersView answers={resp.answers} /> : token && (
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span className="truncate">{link}</span>
-          <Button size="icon-xs" variant="ghost" aria-label="คัดลอกลิงก์" onClick={() => { navigator.clipboard?.writeText(link); report({ ok: true, value: undefined }, "คัดลอกลิงก์แล้ว") }}><CopyIcon /></Button>
-          <Button size="icon-xs" variant="ghost" aria-label="ดูคำตอบล่าสุด" onClick={() => setChecked((n) => n + 1)}><RefreshCwIcon /></Button>
+          <Button size="icon-s" variant="ghost" aria-label="คัดลอกลิงก์" onClick={() => { navigator.clipboard?.writeText(link); report({ ok: true, value: undefined }, "คัดลอกลิงก์แล้ว") }}><CopyIcon /></Button>
+          <Button size="icon-s" variant="ghost" aria-label="ดูคำตอบล่าสุด" onClick={() => setChecked((n) => n + 1)}><RefreshCwIcon /></Button>
         </div>
       )}
       <div className="flex flex-wrap justify-end gap-1.5">
-        {!token && !ex.fromParentRequest && <Button size="sm" variant="outline" disabled={sending} onClick={sendNow}><SendIcon /> {sending ? "กำลังส่ง…" : "ส่งฟอร์มให้ผู้ปกครอง"}</Button>}
-        <Button size="sm" variant="ghost" onClick={() => (preview ? report({ ok: true, value: undefined }, "ตัวอย่าง — กดจริงจะยกเลิกการแจ้งออก (นักเรียนเรียนต่อ)") : report(cancel(stu.id), `${stu.nickname} เรียนต่อ — ยกเลิกแจ้งออกแล้ว`))}><UndoIcon /> ไม่ออกแล้ว</Button>
-        <Button size="sm" variant="destructive" onClick={() => (preview ? report({ ok: true, value: undefined }, "ตัวอย่าง — กดจริงจะเปิดหน้าปิดการออก (เหตุผล · เงินที่เหลือ · วันสุดท้าย)") : setClosing(true))}>{resp || ex.fromParentRequest ? "ปิดการออก" : "ปิดการออก (ไม่รอคำตอบ)"}</Button>
+        {!token && !ex.fromParentRequest && <Button size="s" variant="outline" disabled={sending} onClick={sendNow}><SendIcon /> {sending ? "กำลังส่ง…" : "ส่งฟอร์มให้ผู้ปกครอง"}</Button>}
+        <Button size="s" variant="ghost" onClick={() => (preview ? report({ ok: true, value: undefined }, "ตัวอย่าง — กดจริงจะยกเลิกการแจ้งออก (นักเรียนเรียนต่อ)") : report(cancel(stu.id), `${stu.nickname} เรียนต่อ — ยกเลิกแจ้งออกแล้ว`))}><UndoIcon /> ไม่ออกแล้ว</Button>
+        <Button size="s" variant="destructive" onClick={() => (preview ? report({ ok: true, value: undefined }, "ตัวอย่าง — กดจริงจะเปิดหน้าปิดการออก (เหตุผล · เงินที่เหลือ · วันสุดท้าย)") : setClosing(true))}>{resp || ex.fromParentRequest ? "ปิดการออก" : "ปิดการออก (ไม่รอคำตอบ)"}</Button>
       </div>
       {closing && <CloseExitDialog stu={stu} response={resp} onClose={() => setClosing(false)} />}
     </section>
@@ -264,11 +261,11 @@ export function CloseExitDialog({ stu, response, onClose }: { stu: Student; resp
           <PeriodNote date={lastDate} className="col-span-2" />
         </div>
         <div className="space-y-1.5"><Label>เหตุผลหลัก *</Label>
-          <div className="flex flex-wrap gap-1.5">{reasons.map((r) => <Chip key={r.id} on={reasonId === r.id} onClick={() => setReasonId(r.id)}>{r.label}</Chip>)}</div></div>
+          <div className="flex flex-wrap gap-1.5">{reasons.map((r) => <Chip size="xs" key={r.id} on={reasonId === r.id} onClick={() => setReasonId(r.id)}>{r.label}</Chip>)}</div></div>
         <div className="space-y-1.5"><Label>เหตุผลอื่น</Label>
-          <div className="flex flex-wrap gap-1.5">{reasons.filter((r) => r.id !== reasonId).map((r) => <Chip key={r.id} on={others.includes(r.id)} onClick={() => setOthers((o) => (o.includes(r.id) ? o.filter((x) => x !== r.id) : [...o, r.id]))}>{r.label}</Chip>)}</div></div>
+          <div className="flex flex-wrap gap-1.5">{reasons.filter((r) => r.id !== reasonId).map((r) => <Chip size="xs" key={r.id} on={others.includes(r.id)} onClick={() => setOthers((o) => (o.includes(r.id) ? o.filter((x) => x !== r.id) : [...o, r.id]))}>{r.label}</Chip>)}</div></div>
         <div className="space-y-1.5"><Label>เงินที่เหลือในแพ็ก <InfoTip text="คืนเงิน / เก็บเป็นเครดิต · ออกใบลดหนี้จากใบแจ้งหนี้ของนักเรียน (แท็บ Billing)" /></Label>
-          <div className="flex flex-wrap gap-1.5">{([["none", "ไม่มี / ใช้หมดแล้ว"], ["refund", "คืนเงิน"], ["credit", "เก็บเป็นเครดิต"]] as const).map(([k, l]) => <Chip key={k} on={money === k} onClick={() => setMoney(k)}>{l}</Chip>)}</div>
+          <div className="flex flex-wrap gap-1.5">{([["none", "ไม่มี / ใช้หมดแล้ว"], ["refund", "คืนเงิน"], ["credit", "เก็บเป็นเครดิต"]] as const).map(([k, l]) => <Chip size="xs" key={k} on={money === k} onClick={() => setMoney(k)}>{l}</Chip>)}</div>
 </div>
         <div className="space-y-1"><Label>หมายเหตุ{reasonId === "lr_other" && !a?.comment ? " *" : ""}</Label><Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="เช่น คุยทางโทรศัพท์ คุณแม่บอกว่า…" /></div>
         {a && a.comeBack !== "no" && a.contactOk && <p className="rounded-lg bg-success-soft/60 p-2 text-xs text-success-ink">ผู้ปกครองบอกว่า{COME_BACK[a.comeBack]}{a.comeBackMonth ? ` ราว ${fmtDate(`${a.comeBackMonth}-01`, { year: true }).split(" ").slice(1).join(" ")}` : ""} → จะสร้าง Lead ไว้โทรหาอีกครั้ง (ขึ้นใน Need Attention ตามวันนั้น)</p>}

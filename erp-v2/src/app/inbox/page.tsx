@@ -10,6 +10,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { ExitRequestDialog } from "@/components/app/student-exit"
 import { BroadcastDialog } from "@/components/inbox/broadcast-dialog"
+import { formEnabled } from "@/domain/rules/forms"
 import { sendCatalogToChat, sendCustomFormToChat, sendSurveyToChat } from "@/lib/forms"
 import { useSendForm } from "@/components/forms/send-form"
 import { CatalogRequestCard } from "@/components/inbox/catalog-request-card"
@@ -29,7 +30,8 @@ import { MessageBubble } from "@/components/inbox/message-bubble"
 import { ExitFormChatCard, isExitFormMessage, ParentRequestChatCard, EnrollSubmissionChatCard, isEnrollSubmissionMessage } from "@/components/inbox/parent-cards"
 import { SendFormDialog } from "@/components/inbox/send-form-dialog"
 import { GroupSheet } from "@/components/inbox/group-sheet"
-import { LinkLineBanner, type LinkTarget } from "@/components/inbox/link-line-banner"
+import { PersonAvatar } from "@/components/app/photo-cell"
+import { LinkLineBanner, LinkLineButton, type LinkTarget } from "@/components/inbox/link-line-banner"
 import { groupMemberLabel } from "@/domain/rules/inbox"
 import { LeadDialog } from "@/components/crm/lead-dialog"
 import { LinkWhoDialog } from "@/components/inbox/link-who-dialog"
@@ -233,6 +235,10 @@ export default function InboxPage() {
   const customForms = useStore((s) => s.formDefs).filter((f) => f.kind === "custom" && f.active)
   const formResponses = useStore((s) => s.formResponses)
   // a form with choices the admin offers (times / classes) asks for them first
+  // owner 2026-12-08: Enroll / NPS follow the branch's Forms switches too
+  const chatBranch = useStore((s) => s.branches.find((b) => b.id === selected?.branchId))
+  const enrollOn = !chatBranch || formEnabled(chatBranch, "enroll")
+  const surveyOn = !chatBranch || formEnabled(chatBranch, "survey")
   const formSender = useSendForm(students.find((x) => x.familyId === family?.id)?.branchId ?? branch.id, async (f, offers) => { if (selected) report(await sendCustomFormToChat(selected.id, f, offers), `ส่ง “${f.name}” แล้ว`) })
   const lastAt = (xs: (string | undefined)[]) => xs.filter((x): x is string => !!x).sort().at(-1)
   const linkSent = (prefix: string) => lastAt(thread.filter((m) => m.author === "staff" && m.text.includes(`token=${prefix}`)).map((m) => m.at))
@@ -327,20 +333,34 @@ export default function InboxPage() {
   }
 
     const typeOptions = [{ value: "all", label: "ทุกประเภท", icon: ListFilterIcon }, { value: "followup", label: `Follow-up (${conversations.filter((c) => c.followUp).length})`, icon: FlagIcon }, ...(["customer", "lead", "contact"] as const).map((t) => ({ value: t, label: CONVERSATION_TYPE_LABEL[t], icon: TYPE_MARK[t].Icon }))]
-    const assigneeOptions = assigneeChips.map((a) => ({ value: a.key, label: `${a.label} (${a.count})` }))
+    // owner 2026-12-23: a person is shown with their photo (the same avatar as the staff list), not just a name
+    const assigneeOptions = assigneeChips.map((a) => {
+      const who = a.key === "me" ? staff.find((x) => x.id === userId) : staff.find((x) => x.id === a.key)
+      return { value: a.key, label: `${a.label} (${a.count})`, ...(who ? { thumb: <PersonAvatar person={who} className="size-7" /> } : a.key === "none" ? { icon: UserSearchIcon } : { icon: ListFilterIcon }) }
+    })
+
+  const linkPick = (c: (typeof conversations)[number], familyId: string | null) => {
+    if (!linkTarget) return
+    setSelectedId(c.id); setChatOpen(true)
+    if (linkTarget.kind === "lead") { if (report(linkLead(c.id, linkTarget.id), "ผูก Lead แล้ว")) setLinkTarget(null) }
+    else if (familyId) { setWhoFamily(familyId); setLinkTarget(null) }
+  }
 
   return (
     // owner 2026-10-05: list + chat side by side, the divider between them drags to resize the list
     // owner 2026-10-15: no margin — fills the whole screen (the shell has no top bar since 2026-12-15)
-    <div className="relative flex h-dvh overflow-hidden bg-card">
+    // overflow-clip, not -hidden: the phone chat pane waits off-screen to the right, and a hidden-overflow box can still be scrolled sideways (focus, scrollIntoView) — which pushed the list off the screen
+    <div className="relative flex h-dvh overflow-clip bg-card">
       {formSender.dialog}
       {/* Conversation list */}
-      <div className={cn("w-full shrink-0 flex-col sm:w-(--list-w)", "sm:flex", listHidden && "sm:max-lg:hidden", chatOpen ? "hidden" : "flex")} style={{ "--list-w": `${listWidth}px` } as React.CSSProperties}>
+      <div className={cn("w-full shrink-0 flex-col sm:w-(--list-w)", "sm:flex", listHidden && "sm:max-lg:hidden", "flex",
+        // owner 2026-12-23 (phone): the list stays under the chat; opening a chat slides it in from the right, Back slides it out (the list drifts a little the other way)
+        "max-sm:transition-transform max-sm:duration-300 max-sm:ease-in-out", chatOpen && "max-sm:-translate-x-1/4")} style={{ "--list-w": `${listWidth}px` } as React.CSSProperties}>
         {/* owner 2026-12-15: the active tab's underline (2px, 5px below the tab) sits ON this section's bottom line — so the bottom padding is only what is left over */}
         <div className="space-y-2 border-b px-3 pt-3 pb-px max-sm:pr-4">
           <div className="flex items-center justify-between">
             <div className="flex min-w-0 items-center gap-2">
-              <MenuButton className="max-sm:ml-0 max-sm:h-12 max-sm:w-10" />
+              <MenuButton className="max-sm:ml-0" />
               <div className="min-w-0">
               <h2 className="font-semibold max-sm:text-xl">Inbox</h2>
               <p className="text-xs text-muted-foreground max-sm:mt-0.5 max-sm:truncate max-sm:text-sm">{unreadCount(conversations) > 0 ? `${unreadCount(conversations)} ยังไม่อ่าน` : "อ่านครบแล้ว"}</p>
@@ -348,14 +368,15 @@ export default function InboxPage() {
             </div>
             <div className="flex gap-1.5 max-sm:hidden">
               {/* owner 2026-10-09: search is an icon like Broadcast — opens the box only when needed */}
-              <Button size="icon-sm" className="relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']" variant={searching || search ? "default" : "outline"} aria-label="ค้นหา" title="ค้นหาชื่อ" onClick={() => { if (searching && !search) setSearching(false); else setSearching(true) }}><SearchIcon /></Button>
-              <Button size="icon-sm" className="relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']" variant="outline" aria-label="Broadcast" title="Broadcast — ส่งถึงทุกคน" onClick={() => setBroadcasting(true)}><MegaphoneIcon /></Button>
+              <Button size="icon-s" className="relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']" variant={searching || search ? "default" : "outline"} aria-label="ค้นหา" title="ค้นหาชื่อ" onClick={() => { if (searching && !search) setSearching(false); else setSearching(true) }}><SearchIcon /></Button>
+              <Button size="icon-s" className="relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']" variant="outline" aria-label="Broadcast" title="Broadcast — ส่งถึงทุกคน" onClick={() => setBroadcasting(true)}><MegaphoneIcon /></Button>
             </div>
             {/* owner 2026-12-23: on a phone search · Broadcast · the two filters live in the page's one ⋯ options sheet, like every other page */}
-            <div className="sm:hidden">
+            <div className="flex items-center sm:hidden">
+              {linkTarget && <LinkLineButton target={linkTarget} conversations={conversations} onClose={() => setLinkTarget(null)} onPick={linkPick} />}
               <PageMoreSheet badge={(typeFilter !== "all" ? 1 : 0) + (assigneeFilter !== "all" ? 1 : 0) + (search ? 1 : 0)}>
-                <div className="grid gap-1 pt-3"><span className="text-sm text-muted-foreground">ประเภทแชท</span><NativeSelect className="h-11" aria-label="ประเภทแชท" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)} options={typeOptions} /></div>
-                <div className="grid gap-1 pt-3"><span className="text-sm text-muted-foreground">ผู้ดูแล</span><NativeSelect className="h-11" aria-label="ผู้ดูแล" value={assigneeFilter} onChange={(e) => setAssigneeFilter(e.target.value)} options={assigneeOptions} /></div>
+                <div className="grid gap-1 pt-3"><span className="text-sm text-muted-foreground">ประเภทแชท</span><NativeSelect aria-label="ประเภทแชท" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)} options={typeOptions} /></div>
+                <div className="grid gap-1 pt-3"><span className="text-sm text-muted-foreground">ผู้ดูแล</span><NativeSelect aria-label="ผู้ดูแล" value={assigneeFilter} onChange={(e) => setAssigneeFilter(e.target.value)} options={assigneeOptions} /></div>
                 <Button type="button" variant="ghost" onClick={() => setBroadcasting(true)}><MegaphoneIcon /> Broadcast — ส่งถึงทุกคน</Button>
               </PageMoreSheet>
             </div>
@@ -369,9 +390,9 @@ export default function InboxPage() {
           <div className="pl-1 sm:hidden"><SearchBox block value={search} onChange={setSearch} placeholder="ค้นหาชื่อ…" /></div>
           {/* Conversation type and assignee selectors; read status as directly accessible chips. */}
           <div className="grid grid-cols-2 gap-1.5 max-sm:hidden">
-            <NativeSelect className="max-sm:h-10" aria-label="ประเภทแชท" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
+            <NativeSelect aria-label="ประเภทแชท" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
               options={typeOptions} />
-            <NativeSelect className="max-sm:h-10" value={assigneeFilter} onChange={(e) => setAssigneeFilter(e.target.value)} aria-label="ผู้ดูแล"
+            <NativeSelect value={assigneeFilter} onChange={(e) => setAssigneeFilter(e.target.value)} aria-label="ผู้ดูแล"
               options={assigneeOptions} />
           </div>
           {/* owner 2026-11-12: read status as tabs (pick one, the list changes); the unread count rides on its label */}
@@ -386,11 +407,7 @@ export default function InboxPage() {
         <div className="flex-1 space-y-1 overflow-y-auto p-2">
           {linkTarget && (
             <LinkLineBanner target={linkTarget} conversations={conversations} onClose={() => setLinkTarget(null)}
-              onPick={(c, familyId) => {
-                setSelectedId(c.id); setChatOpen(true)
-                if (linkTarget.kind === "lead") { if (report(linkLead(c.id, linkTarget.id), "ผูก Lead แล้ว")) setLinkTarget(null) }
-                else if (familyId) { setWhoFamily(familyId); setLinkTarget(null) }
-              }} />
+              onPick={linkPick} />
           )}
           {filtered.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">ไม่พบบทสนทนา</p>}
           {filtered.map((c) => {
@@ -439,7 +456,8 @@ export default function InboxPage() {
       </div>
 
       {/* Chat area */}
-      <div className={cn("min-w-0 flex-1 flex-col sm:flex", chatOpen ? "flex" : "hidden")}>
+      <div className={cn("min-w-0 flex-1 flex-col sm:flex", "flex max-sm:absolute max-sm:inset-0 max-sm:z-20 max-sm:bg-card max-sm:transition-[translate,visibility] max-sm:duration-300 max-sm:ease-in-out",
+        chatOpen ? "max-sm:translate-x-0" : "max-sm:invisible max-sm:translate-x-full")}>
         {!selected ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 text-muted-foreground">
             <UserSearchIcon className="size-8 opacity-40" />
@@ -448,14 +466,14 @@ export default function InboxPage() {
         ) : (
           <>
             {/* owner 2026-10-15: like Claude / ChatGPT — no lines between header, chat and the type box */}
-            <div className="flex items-center gap-2 pr-4 pl-0 sm:gap-3">
-              <Button size="icon-sm" variant="ghost" type="button" aria-label="กลับไปรายการแชท" className="ml-2 shrink-0 max-sm:ml-0 max-sm:size-10 sm:hidden" onClick={() => setChatOpen(false)}><ArrowLeftIcon /></Button>
+            <div className="flex items-center gap-2 pr-4 pl-0 max-sm:pt-1.25 max-sm:pl-3 sm:gap-3">
+              <Button size="icon-s" variant="ghost" type="button" aria-label="กลับไปรายการแชท" className="ml-2 shrink-0 max-sm:-mr-2 max-sm:ml-0 sm:hidden" onClick={() => setChatOpen(false)}><ArrowLeftIcon /></Button>
               {/* owner 2026-12-15: like the phone — while the list is folded (tablet) the chat header starts with ← back to the list; the ☰ stays in the list header */}
-              {listHidden && <Button size="icon-sm" variant="ghost" type="button" aria-label="กลับไปรายการแชท" className="ml-2 hidden shrink-0 sm:max-lg:inline-flex" onClick={() => toggleList(false)}><ArrowLeftIcon /></Button>}
+              {listHidden && <Button size="icon-s" variant="ghost" type="button" aria-label="กลับไปรายการแชท" className="ml-2 hidden shrink-0 sm:max-lg:inline-flex" onClick={() => toggleList(false)}><ArrowLeftIcon /></Button>}
               {/* owner 2026-12-15: the name bar IS the way to the person's panel (no separate contact button): tap avatar / name → lead · family · group info · link LINE */}
               <Button variant="row" size="inline" type="button" aria-label="เปิดข้อมูลติดต่อ" title="เปิดข้อมูลติดต่อ"
                 onClick={() => { if (selected.group) setGroupInfo(true); else if (lead && conversationType(selected, leads) === "lead") setOpenLeadId(lead.id); else if (family) setOpenFamilyId(family.id); else if (lead) setOpenLeadId(lead.id); else setLinking(true) }}
-                className="flex min-w-0 flex-1 items-center justify-start gap-2 self-stretch rounded-none py-3 pl-2 text-left sm:gap-3 sm:pl-4">
+                className="flex min-w-0 flex-1 items-center justify-start gap-2 self-stretch rounded-none py-3 pl-2 text-left max-sm:pl-0 sm:gap-3 sm:pl-4">
               {/* owner 2026-12-15: the avatar stays on a phone too — the room comes from the icon-only assign button + the tighter gap */}
               <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(selected.id))}>{initial(selected.name)}</span>
               <div className="min-w-0 flex-1 text-left">
@@ -472,23 +490,23 @@ export default function InboxPage() {
               </Button>
               {/* owner 2026-11-17: someone who just added the school's LINE (still a Visitor — no Customer/Lead) gets "Add Lead" right here */}
               {!selected.group && !family && !lead && (
-                <Button size="sm" aria-label="Add Lead" className="max-sm:px-0 relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']" onClick={() => setCreatingLead(true)}><UserPlusIcon /> <span className="max-sm:hidden">Add Lead</span></Button>
+                <Button size="s" aria-label="Add Lead" className="max-sm:px-0 relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']" onClick={() => setCreatingLead(true)}><UserPlusIcon /> <span className="max-sm:hidden">Add Lead</span></Button>
               )}
               {/* owner 2026-11-20: flag the chat "Follow-up" — a loud tag in the list tells the others to come look; press again to clear */}
-              <Button size="icon-sm" variant="outline" aria-pressed={!!selected.followUp} aria-label="Follow-up" title={selected.followUp ? "เอา Follow-up ออก" : "ติดธง Follow-up ให้คนอื่นแวะมาดู"}
-                className={cn("relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']", selected.followUp ? cn("border-transparent hover:opacity-90", FOLLOW_UP_SOFT) : "text-muted-foreground hover:text-foreground")}
+              <Button size="icon-s" variant="outline" aria-pressed={!!selected.followUp} aria-label="Follow-up" title={selected.followUp ? "เอา Follow-up ออก" : "ติดธง Follow-up ให้คนอื่นแวะมาดู"}
+                className={cn("relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']", selected.followUp ? cn("border-transparent hover:opacity-90", FOLLOW_UP_SOFT) : "text-muted-foreground hover:text-foreground")}
                 onClick={() => report(toggleFollowUp(selected.id), (v) => (v.on ? "ติด Follow-up แล้ว" : "เอา Follow-up ออกแล้ว"))}>
                 <FlagIcon className={selected.followUp ? "fill-current" : undefined} />
               </Button>
               {/* owner 2026-10-05: assignee is an action next to the side-panel button, same size as the others */}
               <DropdownMenu>
-                <DropdownMenuTrigger render={<Button size="sm" variant="outline" aria-label="มอบหมายผู้ดูแล" className={cn("max-sm:px-0 relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']", !selected.assigneeId && "text-muted-foreground")} />}>
+                <DropdownMenuTrigger render={<Button size="s" variant="outline" aria-label="มอบหมายผู้ดูแล" className={cn("max-sm:px-0 relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']", !selected.assigneeId && "text-muted-foreground")} />}>
                   <UserCheckIcon /> <span className="max-sm:hidden">{selected.assigneeId ? staff.find((s) => s.id === selected.assigneeId)?.nickname : <span className="hidden sm:inline">มอบหมาย</span>}</span> <ChevronDownIcon className="text-muted-foreground max-sm:hidden" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
                   {staff.filter((s) => s.active && s.branchIds.includes(branch.id) && can(s, "inbox.manage")).map((s) => (
                     <DropdownMenuItem key={s.id} onClick={() => report(assign(selected.id, s.id), "มอบหมายแล้ว")}>
-                      {nm(s.nickname)} <CheckIcon className={cn("ml-auto", selected.assigneeId === s.id ? "opacity-100" : "opacity-0")} />
+                      <PersonAvatar person={s} className="size-7" />{nm(s.nickname)} <CheckIcon className={cn("ml-auto", selected.assigneeId === s.id ? "opacity-100" : "opacity-0")} />
                     </DropdownMenuItem>
                   ))}
                   {selected.assigneeId && <><DropdownMenuSeparator /><DropdownMenuItem onClick={() => report(assign(selected.id, null), "ยกเลิกมอบหมายแล้ว")}>ยกเลิกมอบหมาย</DropdownMenuItem></>}
@@ -529,7 +547,7 @@ export default function InboxPage() {
                     {/* owner 2026-12-15: case chips first (first class tomorrow · sessions low · holiday) — click fills the full text, staff send it; "ข้อความทั้งหมด" = every message + Log */}
                     {!selected.group && <SuggestionChips conversation={selected} kids={kids} branchId={selected.branchId} draft={draft} shrink={chipsShrink} onUse={fillFromSuggestion} />}
                     {QUICK_REPLIES.map((q) => (
-                      <Button key={q} size="sm" variant="ghost" disabled={draft.includes(q)} className="shrink-0 rounded-full bg-muted font-normal text-muted-foreground hover:bg-muted/70" onClick={() => addToDraft(q)}>{q}</Button>
+                      <Button key={q} size="s" variant="ghost" disabled={draft.includes(q)} className="shrink-0 rounded-full bg-muted font-normal text-muted-foreground hover:bg-muted/70" onClick={() => addToDraft(q)}>{q}</Button>
                     ))}
                    </div>
                    {/* pinned at the end — icon only, the word slides out on hover */}
@@ -540,7 +558,7 @@ export default function InboxPage() {
                 <div className={cn("flex items-center gap-1.5 rounded-3xl border bg-background p-1.5 shadow-sm max-sm:rounded-[1.5625rem] transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30", isNote && "border-warning bg-warning-soft/60 focus-within:border-warning focus-within:ring-warning/30")}>
                   {/* owner 2026-10-05: "+" before the type bar — send a form or a photo into this chat */}
                   <DropdownMenu>
-                    <DropdownMenuTrigger render={<Button size="icon" variant="ghost" className="rounded-full text-muted-foreground" aria-label="แนบฟอร์ม / รูปภาพ" />}><PlusIcon /></DropdownMenuTrigger>
+                    <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" className="rounded-full text-muted-foreground" aria-label="แนบฟอร์ม / รูปภาพ" />}><PlusIcon /></DropdownMenuTrigger>
                     <DropdownMenuContent side="top" align="start" className="w-44">
                       {/* owner 2026-10-22: the branch's course catalog — the parent filters grade / subject and taps a class */}
                       {(!selected.group || family) && <DropdownMenuItem onClick={() => viaGroup(async () => report(await sendCatalogToChat(selected.id), "ส่ง Catalog แล้ว"))}><BookOpenIcon /> Catalog คอร์ส<Sent at={linkSent("pk_")} /></DropdownMenuItem>}
@@ -551,7 +569,7 @@ export default function InboxPage() {
                           {/* owner 2026-10-19: existing families too (e.g. a second child) — the child gets its own lead on send */}
                           <DropdownMenuItem onClick={() => viaGroup(() => { setFormType("test"); setSendingFormOpen(true) })}><ClipboardListIcon /> Test Form<Sent at={sentAt.test} /></DropdownMenuItem>
                           <DropdownMenuItem onClick={() => viaGroup(() => { setFormType("trial"); setSendingFormOpen(true) })}><GraduationCapIcon /> Trial<Sent at={sentAt.trial} /></DropdownMenuItem>
-                          <DropdownMenuItem disabled={!lead && !family} onClick={() => viaGroup(() => setSendingEnroll(true))}><UserPlusIcon /> Enroll{!lead && !family ? <Hint>ผูกแชทก่อน</Hint> : <Sent at={sentAt.enroll} />}</DropdownMenuItem>
+                          <DropdownMenuItem disabled={(!lead && !family) || !enrollOn} onClick={() => viaGroup(() => setSendingEnroll(true))}><UserPlusIcon /> Enroll{!enrollOn ? <Hint>สาขาปิดฟอร์มนี้</Hint> : !lead && !family ? <Hint>ผูกแชทก่อน</Hint> : <Sent at={sentAt.enroll} />}</DropdownMenuItem>
                           {/* leaving is a private matter between us and the guardian — never in a group */}
                           {!selected.group && (kids.length > 1 ? (
                             <DropdownMenuSub>
@@ -566,7 +584,7 @@ export default function InboxPage() {
                           ) : (
                             <DropdownMenuItem disabled={!kids.length} onClick={() => setExitStudent(kids[0])}><LogOutIcon /> ลาออก{!kids.length ? <Hint>เฉพาะลูกค้า</Hint> : <Sent at={sentAt.exit} />}</DropdownMenuItem>
                           ))}
-                          <DropdownMenuItem disabled={!family} onClick={() => viaGroup(async () => report(await sendSurveyToChat(selected.id), "ส่งแบบสอบถามความพึงพอใจแล้ว"))}><HeartHandshakeIcon /> ความพึงพอใจ{!family ? <Hint>เฉพาะลูกค้า</Hint> : <Sent at={sentAt.survey} />}</DropdownMenuItem>
+                          <DropdownMenuItem disabled={!family || !surveyOn} onClick={() => viaGroup(async () => report(await sendSurveyToChat(selected.id), "ส่งแบบสอบถามความพึงพอใจแล้ว"))}><HeartHandshakeIcon /> ความพึงพอใจ{!surveyOn ? <Hint>สาขาปิดฟอร์มนี้</Hint> : !family ? <Hint>เฉพาะลูกค้า</Hint> : <Sent at={sentAt.survey} />}</DropdownMenuItem>
                           {customForms.length > 0 && (
                             <DropdownMenuGroup>
                               <DropdownMenuSeparator />
@@ -602,23 +620,23 @@ export default function InboxPage() {
                       <DropdownMenuItem onClick={() => imageInput.current?.click()}><ImageIcon /> รูปภาพ</DropdownMenuItem>
                       {/* owner 2026-11-12: the calendar helps WRITE a message (pick free times → "ใส่ในข้อความ"), so it lives with the other things that go into a message, not in the header */}
                       <DropdownMenuItem onClick={() => setCalOpen((o) => !o)}><CalendarSearchIcon /> ปฏิทิน / หาเวลาว่าง</DropdownMenuItem>
+                      {/* owner 2026-12-23: the demo's "simulate a parent's reply" lives here (was a purple link under the box) — only for a chat that is not on live LINE */}
+                      {!isLive(selected.id) && <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => { if (report(simulateReply(selected.id), "จำลองข้อความตอบกลับแล้ว")) openConversation(selected.id) }}><SparklesIcon /><span className="flex flex-col"><span>จำลองข้อความผู้ปกครอง</span><span className="text-xs text-muted-foreground">เฉพาะทดสอบบน Prototype เท่านั้น</span></span></DropdownMenuItem>
+                      </>}
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <Input ref={imageInput} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) uploadImage(f) }} />
                   {/* grows with the text (times from the Calendar Preview come in several lines) · Enter sends, Shift+Enter = new line */}
                   <Textarea ref={composer} rows={1} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit() } }}
                     placeholder="พิมพ์ตอบผู้ปกครอง… (// สำหรับโน้ตภายใน)" className={cn("max-h-40 min-h-9 flex-1", draft ? "field-sizing-content" : "h-9 overflow-hidden whitespace-nowrap", "resize-none rounded-none border-0 bg-transparent px-1 py-2 text-sm shadow-none outline-none placeholder:text-muted-foreground focus-visible:border-0 focus-visible:ring-0")} />
-                  <Button size="icon" className="rounded-full" onClick={submit} disabled={!draft.trim() || sending} aria-label={sending ? "กำลังส่ง…" : "ส่ง"}>{sending ? <Loader2Icon className="animate-spin" /> : <ArrowUpIcon />}</Button>
+                  <Button size="icon-s" className="rounded-full" onClick={submit} disabled={!draft.trim() || sending} aria-label={sending ? "กำลังส่ง…" : "ส่ง"}>{sending ? <Loader2Icon className="animate-spin" /> : <ArrowUpIcon />}</Button>
                 </div>
                 {/* owner 2026-11-12: the line under the box was crowded (3 notes wrapping) → only what matters: a group warning, or the demo's "simulate" link. "//" is already in the placeholder; the LINE live note is the radio icon in the header */}
-                {(selected.group || !isLive(selected.id)) && (
-                  <div className="flex min-w-0 items-center justify-between gap-2 px-3 text-2xs whitespace-nowrap text-muted-foreground">
-                    {selected.group ? <span className="inline-flex min-w-0 items-center gap-1 text-warning-ink"><UsersIcon className="size-3 shrink-0" /><span className="truncate">ส่งเข้ากลุ่ม · ทุกคนในกลุ่มเห็น</span></span> : <span />}
-                    {!isLive(selected.id) && (
-                      <Button variant="link" size="inline" className="inline-flex shrink-0 items-center gap-1 hover:text-foreground hover:underline" onClick={() => { if (report(simulateReply(selected.id), "จำลองข้อความตอบกลับแล้ว")) openConversation(selected.id) }}>
-                        <SparklesIcon className="size-3" /> จำลองข้อความจากผู้ปกครอง
-                      </Button>
-                    )}
+                {selected.group && (
+                  <div className="flex min-w-0 items-center gap-2 px-3 text-2xs whitespace-nowrap text-muted-foreground">
+                    <span className="inline-flex min-w-0 items-center gap-1 text-warning-ink"><UsersIcon className="size-3 shrink-0" /><span className="truncate">ส่งเข้ากลุ่ม · ทุกคนในกลุ่มเห็น</span></span>
                   </div>
                 )}
               </div>

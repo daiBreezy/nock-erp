@@ -50,7 +50,7 @@ export function CalendarPanel({ branchId, subject: initialSubject, onInsert, onC
     <aside className="absolute inset-y-0 right-0 z-20 flex w-[25rem] max-w-full shrink-0 flex-col border-l bg-background shadow-xl lg:static lg:shadow-none">
       <div className="flex items-center gap-2 border-b px-3 py-2.5">
         <Segmented value={tab} onChange={setTab} options={[{ value: "free", label: "หาเวลาว่าง" }, { value: "week", label: "ตารางสัปดาห์" }]} />
-        <Button size="icon-sm" variant="ghost" className="ml-auto" aria-label="ปิด" onClick={onClose}><XIcon /></Button>
+        <Button size="icon-s" variant="ghost" className="ml-auto" aria-label="ปิด" onClick={onClose}><XIcon /></Button>
       </div>
 
       {tab === "free" ? (
@@ -72,8 +72,8 @@ export function CalendarPanel({ branchId, subject: initialSubject, onInsert, onC
           {/* the bottom bar carries the one action (panel standard): put the ticked times into the reply box */}
           <div className="flex items-center gap-2 border-t px-3 py-2.5">
             <p className="min-w-0 flex-1 text-xs text-muted-foreground">{chosen.length ? `เลือก ${chosen.length} ช่วงเวลา` : "กดเลือกเวลาที่จะเสนอ"}</p>
-            {chosen.length > 0 && <Button size="sm" variant="ghost" onClick={() => setPicked(new Set())}>ล้าง</Button>}
-            <Button size="sm" disabled={!chosen.length} onClick={() => { onInsert(freeTimesReply(subject, chosen)); setPicked(new Set()) }}><CornerDownLeftIcon /> ใส่ในข้อความ</Button>
+            {chosen.length > 0 && <Button size="s" variant="ghost" onClick={() => setPicked(new Set())}>ล้าง</Button>}
+            <Button size="s" disabled={!chosen.length} onClick={() => { onInsert(freeTimesReply(subject, chosen)); setPicked(new Set()) }}><CornerDownLeftIcon /> ใส่ในข้อความ</Button>
           </div>
         </>
       ) : (
@@ -99,10 +99,10 @@ function WeekView({ branchId, today }: { branchId: ID; today: string }) {
   return (
     <>
       <div className="flex items-center gap-1 border-b px-3 py-2">
-        <Button size="icon-sm" variant="ghost" aria-label="สัปดาห์ก่อน" onClick={() => setWeek(addDays(week, -7))}><ChevronLeftIcon /></Button>
+        <Button size="icon-s" variant="ghost" aria-label="สัปดาห์ก่อน" onClick={() => setWeek(addDays(week, -7))}><ChevronLeftIcon /></Button>
         <p className="flex-1 text-center text-sm font-medium">{fmtDate(week)} – {fmtDate(addDays(week, 6))}</p>
-        <Button size="icon-sm" variant="ghost" aria-label="สัปดาห์ถัดไป" onClick={() => setWeek(addDays(week, 7))}><ChevronRightIcon /></Button>
-        {week !== monday(today) && <Button size="sm" variant="outline" onClick={() => setWeek(monday(today))}>สัปดาห์นี้</Button>}
+        <Button size="icon-s" variant="ghost" aria-label="สัปดาห์ถัดไป" onClick={() => setWeek(addDays(week, 7))}><ChevronRightIcon /></Button>
+        {week !== monday(today) && <Button size="s" variant="outline" onClick={() => setWeek(monday(today))}>สัปดาห์นี้</Button>}
       </div>
       <div className="min-h-0 flex-1 divide-y overflow-y-auto">
         {days.map((d) => {

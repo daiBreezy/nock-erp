@@ -11,6 +11,7 @@ import { addDays } from "@/domain/dates"
 import { branchHasBus } from "@/domain/rules/settings"
 import { enrollTimeBands } from "@/domain/rules/enroll-slots"
 import { familyThai } from "@/domain/rules/people"
+import { formEnabled } from "@/domain/rules/forms"
 import * as Bill from "@/domain/rules/billing"
 import * as Doc from "@/domain/rules/documents"
 import { notAnswered, surveyRecipients, surveyWindow } from "@/domain/rules/survey"
@@ -166,7 +167,14 @@ export async function publishEnrollLink(branchId: ID, existingToken?: string): P
 }
 
 /** A one-time enroll link for one lead — pushed in their LINE chat when linked, else returned to copy. */
+/** owner 2026-12-08: a branch can switch a base form template off (Settings › Branch › Forms) — nothing of that kind may be sent from it */
+function formOffError(branchId: ID, key: string, name: string): Result<never> | null {
+  const b = useStore.getState().branches.find((x) => x.id === branchId)
+  return b && !formEnabled(b, key) ? { ok: false, error: `สาขา ${b.name} ปิดฟอร์ม ${name} ไว้ (ตั้งค่า › สาขา › ฟอร์ม)` } : null
+}
+
 export async function sendEnrollForm(lead: { id: ID; branchId: ID; name: string; phone: string; childGrade: string; lineUserId?: string }): Promise<Result<{ url: string; sent: boolean }>> {
+  const off = formOffError(lead.branchId, "enroll", "Enroll"); if (off) return off
   const prefill: FormPrefill = { parents: lead.phone ? [{ name: lead.name, phone: lead.phone, primary: true }] : [], students: [{ name: "", grade: lead.childGrade }] }
   const conversationId = lead.lineUserId ? `line_${lead.lineUserId}` : null
   const res = await postJson<{ ok: boolean; token?: EnrollToken; error?: string }>("/api/parent-forms/enroll", { ...enrollSnapshot(lead.branchId), reusable: false, leadId: lead.id, conversationId, prefill })
@@ -329,6 +337,7 @@ export async function sendEnrollToChat(conversationId: ID, classOffers?: EnrollC
   const s = useStore.getState()
   const conv = s.conversations.find((c) => c.id === conversationId)
   if (!conv) return { ok: false, error: "ไม่พบบทสนทนานี้" }
+  const off = formOffError(conv.branchId, "enroll", "Enroll"); if (off) return off
   const lead = conv.leadId ? s.leads.find((l) => l.id === conv.leadId) : undefined
   const fam = conv.familyId ? s.families.find((f) => f.id === conv.familyId) : undefined
   const invoice = invoiceId && (!Array.isArray(invoiceId) || invoiceId.length) ? enrollInvoiceSnapshot(invoiceId) ?? undefined : undefined
@@ -359,6 +368,7 @@ export async function sendSurveyToChat(conversationId: ID): Promise<Result> {
   const s = useStore.getState()
   const conv = s.conversations.find((c) => c.id === conversationId)
   if (!conv?.familyId) return { ok: false, error: "แบบสอบถามส่งให้ครอบครัวที่เป็นลูกค้า — ผูกแชทนี้กับครอบครัวก่อน" }
+  const off = formOffError(conv.branchId, "survey", "NPS"); if (off) return off
   const year = new Date().getFullYear()
   const camp = s.surveyCampaigns.find((c) => c.year === year)
   if (!camp) return { ok: false, error: `ยังไม่ได้เปิดรอบแบบสอบถามปี ${year + 543} — ส่งครั้งแรกด้วย Broadcast` }

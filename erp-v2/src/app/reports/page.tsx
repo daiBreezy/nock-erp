@@ -272,7 +272,7 @@ function Overview({ d, compare, periodLabel, cmp, onAllRevenue, onAllStudents }:
       <ChurnCard d={d} />
 
       {/* owner 2026-10-20: leads right under the students · 2026-10-21: one section with the funnel (the same leads) */}
-      <Panel title="Lead" action={<Button variant="outline" size="sm" type="button" aria-pressed={showFunnel} onClick={() => setShowFunnel((o) => !o)}><FunnelIcon className="size-4" />{showFunnel ? tx("ซ่อน Funnel") : tx("ดู Funnel")}</Button>} hint={tx("{0} · Lead ที่เข้ามาในช่วงนี้ · ช่องทาง = มาจากไหน · เส้นทาง = กี่ % มานัด Test / Trial · ผล = Test & Trial กี่ % สมัคร + หลุดกี่ %", [periodLabel])}>
+      <Panel title="Lead" action={<Button variant="outline" size="s" type="button" aria-pressed={showFunnel} onClick={() => setShowFunnel((o) => !o)}><FunnelIcon className="size-4" />{showFunnel ? tx("ซ่อน Funnel") : tx("ดู Funnel")}</Button>} hint={tx("{0} · Lead ที่เข้ามาในช่วงนี้ · ช่องทาง = มาจากไหน · เส้นทาง = กี่ % มานัด Test / Trial · ผล = Test & Trial กี่ % สมัคร + หลุดกี่ %", [periodLabel])}>
         <LeadOverview d={d} cmp={cmp} />
         {showFunnel && <div className="mt-5 border-t pt-5"><LeadFunnel steps={d.crm.funnel} /></div>}
       </Panel>
@@ -309,7 +309,7 @@ function DemandPanel({ d }: { d: ReportData }) {
   const demand = d.demand(subject || undefined)
   return (
     <Panel title="Demand Heatmap" hint={tx("จำนวนนักเรียนในคาบ · วัน × เวลาเริ่ม · 08:00–21:00")}
-      action={<NativeSelect className="h-8 w-36 max-sm:h-10" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={tx("ทุกวิชา")}
+      action={<NativeSelect className="w-36" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={tx("ทุกวิชา")}
         options={[...new Set(d.bySubject.map((x) => x.subject))].map((x) => ({ value: x, label: sj(x) }))} />}>
       {/* owner 2026-11-18: wide card = days down the left, hours across the top · a squeezed card (< 42rem, measured on the card,
           not the screen) swaps them — hours down the left, days across the top — so 14 hours never get crushed */}
@@ -994,7 +994,7 @@ function StudentsTab({ d, compare, cmp, onOpen }: { d: ReportData; compare: bool
   const [listOpen, setListOpen] = useState(false)
   // owner 2026-12-08: the Sankey picture stays hidden until asked for — the numbers are always there; one switch for both cards
   const [showFlow, setShowFlow] = useState(false)
-  const flowSwitch = <Button variant="outline" size="sm" type="button" aria-pressed={showFlow} onClick={() => setShowFlow((o) => !o)}><WorkflowIcon className="size-4" />{showFlow ? tx("ซ่อน Sankey") : tx("ดู Sankey")}</Button>
+  const flowSwitch = <Button variant="outline" size="s" type="button" aria-pressed={showFlow} onClick={() => setShowFlow((o) => !o)}><WorkflowIcon className="size-4" />{showFlow ? tx("ซ่อน Sankey") : tx("ดู Sankey")}</Button>
   return (
     <div className="space-y-4">
       <StudentStats d={d} cmp={cmp} />
@@ -1846,7 +1846,7 @@ function SatisfactionFilters({ d, f, onChange }: { d: ReportData; f: SatFilter; 
           </div>
           <MenuSheet open={open} onOpenChange={setOpen} title={tx("ตัวกรอง")} align="end" className="gap-4" bodyClassName="flex flex-col gap-4"
             trigger={(T) => (
-              <T render={<Button variant="outline" size="icon" type="button" aria-label={tx("ตัวกรอง")} className="relative size-10 shrink-0 rounded-full" />}>
+              <T render={<Button variant="outline" size="icon-s" type="button" aria-label={tx("ตัวกรอง")} className="relative size-10 shrink-0 rounded-full" />}>
                 <SlidersHorizontalIcon />
                 {changed && <span className="absolute top-0.5 right-0.5 size-2.5 rounded-full bg-primary ring-2 ring-background" />}
               </T>

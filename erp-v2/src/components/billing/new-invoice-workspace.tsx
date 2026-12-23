@@ -108,8 +108,8 @@ export function NewInvoiceWorkspace({ defaultStudentId, renewEntitlementId, defa
         <div className="space-y-1.5 rounded-xl border border-info/40 bg-info-soft/40 p-3 text-sm">
           <p className="font-medium">{tx("ครอบครัวนี้มีลูกอีก {0} คน — สร้างใบแจ้งหนี้พร้อมกันไหม?", [brothers.length])}</p>
           <div className="flex flex-wrap items-center gap-2">
-            {brothers.map((b) => <Button key={b.id} size="sm" variant="outline" type="button" onClick={() => addTab(b.id)}><PlusIcon /> {nm(b.nickname)} · {b.grade}</Button>)}
-            <Button size="sm" variant="ghost" type="button" onClick={() => setDismissed(true)}>{tx("ไม่ต้อง")}</Button>
+            {brothers.map((b) => <Button key={b.id} size="s" variant="outline" type="button" onClick={() => addTab(b.id)}><PlusIcon /> {nm(b.nickname)} · {b.grade}</Button>)}
+            <Button size="s" variant="ghost" type="button" onClick={() => setDismissed(true)}>{tx("ไม่ต้อง")}</Button>
           </div>
         </div>
       )}
@@ -142,14 +142,14 @@ export function NewInvoiceWorkspace({ defaultStudentId, renewEntitlementId, defa
     <div className="flex w-full min-w-0 items-center gap-2">
       <Button variant="ghost" onClick={onClose}>{tx("ยกเลิก")}</Button>
       <IssueTip lines={everyError} />
-      <Button variant="tonal" size="icon" className={everyError.length > 0 ? undefined : "ml-auto"} aria-label={tx("ดูตัวอย่าง")} title={tx("ดูตัวอย่าง")} onClick={() => callApi(active)?.preview()}><EyeIcon /></Button>
+      <Button variant="tonal" size="icon-s" className={everyError.length > 0 ? undefined : "ml-auto"} aria-label={tx("ดูตัวอย่าง")} title={tx("ดูตัวอย่าง")} onClick={() => callApi(active)?.preview()}><EyeIcon /></Button>
       <Button disabled={tabs.some((t) => (status[t.key]?.draftErrors.length ?? 1) > 0)} onClick={() => saveAll(false)}><CheckIcon /> {mode === "split" ? tx("บันทึก — แยกเป็นใบๆ") : tx("บันทึกทั้งชุด")}</Button>
     </div>
   ) : many && mode === "set" ? (
     <div className="flex w-full min-w-0 items-center gap-2">
       <Button variant="ghost" onClick={onClose}>{tx("ยกเลิก")}</Button>
       <IssueTip lines={everyError} />
-      <Button variant="tonal" size="icon" className={everyError.length > 0 ? undefined : "ml-auto"} aria-label={tx("ดูตัวอย่าง")} title={tx("ดูตัวอย่าง")} onClick={() => callApi(active)?.preview()}><EyeIcon /></Button>
+      <Button variant="tonal" size="icon-s" className={everyError.length > 0 ? undefined : "ml-auto"} aria-label={tx("ดูตัวอย่าง")} title={tx("ดูตัวอย่าง")} onClick={() => callApi(active)?.preview()}><EyeIcon /></Button>
       <Button variant="outline" disabled={!allHaveStudent || tabs.some((t) => (status[t.key]?.draftErrors.length ?? 1) > 0)} onClick={() => saveAll(false)}>{tx("บันทึกร่างชุด")}</Button>
       <Button className="min-w-0 shrink" disabled={!allHaveStudent || everyError.length > 0} onClick={() => saveAll(true)}><LayersIcon /> <span className="truncate">{tx("สร้างใบแจ้งหนี้ชุด ({0} ใบ)", [tabs.length])}</span></Button>
     </div>

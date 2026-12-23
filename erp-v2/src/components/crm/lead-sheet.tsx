@@ -6,7 +6,7 @@ import {EntityPanel, PanelForm, PanelHeader } from "@/components/app/form-shell"
 import { CoursePicker } from "@/components/billing/course-picker"
 import { LeadDialog } from "./lead-dialog"
 import { ContactJump } from "@/components/app/contact-jump"
-import { useEffect, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { SchoolPicker } from "@/components/app/school-picker"
 import { BookOpenIcon, CheckCircle2Icon, CircleDotIcon, CircleIcon, CalendarPlusIcon, ChevronDownIcon, ClipboardListIcon, PlusIcon, TargetIcon, XIcon, ArchiveIcon, GraduationCapIcon, MessageCircleIcon, PhoneIcon, ReceiptIcon, RotateCcwIcon, SendIcon, StickyNoteIcon, UserCheckIcon, UsersRoundIcon, PencilIcon, UserPlusIcon, UsersIcon } from "lucide-react"
 import { AssessmentNote } from "@/components/app/assessment-note"
@@ -35,7 +35,7 @@ import { classesOfCourse } from "@/domain/rules/catalog"
 import { enrollClassOffers } from "@/domain/rules/forms"
 import { SubmissionReviewCard } from "@/components/inbox/submission-review-card"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { CHANNEL_LABEL, followUpState, REACHED, RESULT_LABEL } from "@/domain/rules/loss"
 import { SheetHeader } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
@@ -254,7 +254,7 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
           {stageEditable ? (
             // 4 choices = the 4 board columns (owner 2026-10-05); the steps inside them move automatically
             <NativeSelect
-              className="h-9 min-w-0 flex-1"
+              className="min-w-0 flex-1"
               aria-label="สถานะ Lead"
               value={groupOf(lead.stage).key}
               onChange={(e) => {
@@ -267,7 +267,7 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
             <Pill tone={lead.stage === "archived" ? "gray" : lead.stage === "enrolled" ? "green" : "blue"}>{stageGroupLabel(lead.stage)}</Pill>
           )}
           <NativeSelect
-            className="h-9 min-w-0 flex-1"
+            className="min-w-0 flex-1"
             aria-label="ผู้ดูแล Lead"
             disabled={!canManage}
             value={lead.assigneeId ?? ""}
@@ -354,7 +354,7 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
                   {canManage && (
                     <div className="flex gap-2 border-t pt-4">
                       <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="จดโน้ต / ผลคุย" rows={1} className="min-h-9 flex-1" />
-                      <Button size="sm" disabled={!note.trim()} onClick={() => { if (report(addNote(lead.id, note), "บันทึกโน้ตแล้ว")) setNote("") }}>บันทึก</Button>
+                      <Button size="s" disabled={!note.trim()} onClick={() => { if (report(addNote(lead.id, note), "บันทึกโน้ตแล้ว")) setNote("") }}>บันทึก</Button>
                     </div>
                   )}
                   {timeline.length > 0 && (
@@ -467,7 +467,7 @@ function EnrollLinkButton({ lead }: { lead: Lead }) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center gap-1">
-        <Button size="sm" variant="outline" disabled={busy} onClick={send}><SendIcon /> {lead.lineUserId ? "ส่งใบสมัครเรียนทาง LINE" : "สร้างลิงก์ใบสมัครเรียน"}</Button>
+        <Button size="s" variant="outline" disabled={busy} onClick={send}><SendIcon /> {lead.lineUserId ? "ส่งใบสมัครเรียนทาง LINE" : "สร้างลิงก์ใบสมัครเรียน"}</Button>
         <InfoTip text="ผู้ปกครองกรอกข้อมูล · เลือกคอร์ส/เวลาที่สะดวก · ขึ้นที่หัวหน้า CRM ให้จัดคลาสและออกใบแจ้งหนี้" />
       </div>
       {url && <Input readOnly value={url} className="h-8 text-xs" onFocus={(e) => { e.target.select(); navigator.clipboard?.writeText(url) }} />}
@@ -525,8 +525,8 @@ function ClosingSummary({ closing, onOpenInvoice, menu, canAct, history }: { clo
   const { rows, live, flow } = closing
   if (!rows.length) return null
   const act = flow.action
-  const button = act.kind === "issue" ? menu(<Button size="sm"><ReceiptIcon /> {tx(act.label)} <ChevronDownIcon /></Button>)
-    : act.kind === "open_invoice" ? <Button size="sm" type="button" onClick={() => onOpenInvoice(act.invoiceId)}><ReceiptIcon /> {tx(act.label)}</Button>
+  const button = act.kind === "issue" ? menu(<Button size="s"><ReceiptIcon /> {tx(act.label)} <ChevronDownIcon /></Button>)
+    : act.kind === "open_invoice" ? <Button size="s" type="button" onClick={() => onOpenInvoice(act.invoiceId)}><ReceiptIcon /> {tx(act.label)}</Button>
     : act.kind === "review" ? <p className="text-xs text-muted-foreground">{tx("ผู้ปกครองตอบแล้ว — รอตรวจ")}</p>
     : null
   return (
@@ -669,17 +669,17 @@ function LeadSteps({ lead, assessments, canManage, now, contact, subs, subsReady
     if (future && !hasContent && key !== "closing") body = canManage && leadOpen ? <NextStepForm lead={lead} type={key === "test" || key === "trial" ? key : "enroll"} {...next} subs={subs} subsReady={subsReady} /> : null
     return (
       <li key={key} className="relative flex gap-3 pb-3 last:pb-0">
-        {n < visible.length && <span className={cn("absolute top-6 left-2.75 h-[calc(100%-1.25rem)] w-px", future ? "border-l border-dashed border-border" : "bg-border")} />}
-        <span className={cn("z-10 grid size-6 shrink-0 place-items-center rounded-full text-2xs font-semibold", current ? "bg-primary text-primary-foreground" : future ? "border border-dashed bg-background text-muted-foreground" : "bg-muted text-muted-foreground")}>{n}</span>
+        {n < visible.length && <span className={cn("absolute top-6 left-2.75 h-[calc(100%-1.25rem)] w-px max-sm:top-8.5", future ? "border-l border-dashed border-border" : "bg-border")} />}
+        <span className={cn("z-10 grid size-6 shrink-0 place-items-center rounded-full text-2xs font-semibold max-sm:mt-2.5", current ? "bg-primary text-primary-foreground" : future ? "border border-dashed bg-background text-muted-foreground" : "bg-muted text-muted-foreground")}>{n}</span>
         <div className="min-w-0 flex-1">
           {!expandable ? (
-            <p className="py-0.5 text-sm text-muted-foreground">{label[key]}</p>
+            <p className="py-0.5 text-sm text-muted-foreground max-sm:flex max-sm:min-h-11 max-sm:items-center max-sm:py-0">{label[key]}</p>
           ) : (
-            <Button variant="ghost" size="inline" type="button" aria-expanded={isOpen} onClick={() => setTouched((t) => ({ ...t, [key]: !isOpen }))} className="flex w-full items-center gap-1.5 py-0.5 text-left hover:bg-transparent aria-expanded:bg-transparent dark:hover:bg-transparent">
+            <Button variant="ghost" size="inline" type="button" aria-expanded={isOpen} onClick={() => setTouched((t) => ({ ...t, [key]: !isOpen }))} className="flex w-full items-center gap-1.5 py-0.5 text-left hover:bg-transparent aria-expanded:bg-transparent dark:hover:bg-transparent max-sm:min-h-11 max-sm:py-0">
               <span className={cn("text-sm font-medium", !current && "text-muted-foreground", future && "font-normal")}>{label[key]}</span>
               {current && <span className="text-xs font-normal text-primary">ขั้นปัจจุบัน</span>}
               {!isOpen && summary && <span className="min-w-0 flex-1 truncate text-xs font-normal text-muted-foreground">{summary}</span>}
-              <ChevronDownIcon className={cn("ml-auto size-4 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-180")} />
+              <ChevronDownIcon className={cn("ml-auto size-4 shrink-0 text-muted-foreground transition-transform max-sm:size-5", isOpen && "rotate-180")} />
             </Button>
           )}
           {isOpen && <div className="mt-2">{body}</div>}
@@ -750,7 +750,7 @@ function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, o
   // Test, one child: the times sit INSIDE the last course line, under its name (same left edge as the course text)
   const testBare = (k: LeadKid) => <CourseWishEditor bare part="chips" kid={k} courseId="@test" disabled={!canSend} startDate={false} onChange={(w) => saveWish(k, "@test", w)} />
   const sendBtn = (
-    <Button size="sm" variant="outline" disabled={!canSend} className={cn(testInline && "bg-transparent dark:bg-transparent")} onClick={() => { send(); setComposing(false) }}>{type === "trial" ? <CalendarPlusIcon /> : type === "test" ? <ClipboardListIcon /> : <UserPlusIcon />} {picked.length > 1 && type !== "enroll" ? tx("{0} ({1} คน)", [noun, picked.length]) : noun}</Button>
+    <Button size="s" variant="outline" disabled={!canSend} className={cn(testInline && "bg-transparent dark:bg-transparent")} onClick={() => { send(); setComposing(false) }}>{type === "trial" ? <CalendarPlusIcon /> : type === "test" ? <ClipboardListIcon /> : <UserPlusIcon />} {picked.length > 1 && type !== "enroll" ? tx("{0} ({1} คน)", [noun, picked.length]) : noun}</Button>
   )
   const toggleKid = (id: string) => setOffKids((o) => (o.includes(id) ? o.filter((x) => x !== id) : kids.length - o.length > 1 ? [...o, id] : o))
   return (
@@ -770,7 +770,7 @@ function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, o
         // owner 2026-11-26: a form that is already out never turns into a faint little link — the next step is a normal button. A dead link (cancelled / expired) with nobody answering: send again, or Archive the Lead
         // owner 2026-12-15: where the form is made from, the button that opens it sits at the same place as the "create" button inside (far right)
         <div className={cn("flex flex-wrap items-center gap-2", inlineKey !== null && "justify-end pr-2.5")}>
-          <Button size="sm" variant={dead ? "default" : "outline"} className={cn(inlineKey !== null && !dead && "bg-transparent dark:bg-transparent")} type="button" onClick={() => setComposing(true)}><SendIcon /> {decision.action === "resend" ? tx("{0} ใหม่ (ยกเลิกลิงก์เดิม)", [tx(noun)]) : sent.everSent ? tx("{0} อีกครั้ง", [tx(noun)]) : tx(noun)}</Button>
+          <Button size="s" variant={dead ? "default" : "outline"} className={cn(inlineKey !== null && !dead && "bg-transparent dark:bg-transparent")} type="button" onClick={() => setComposing(true)}><SendIcon /> {decision.action === "resend" ? tx("{0} ใหม่ (ยกเลิกลิงก์เดิม)", [tx(noun)]) : sent.everSent ? tx("{0} อีกครั้ง", [tx(noun)]) : tx(noun)}</Button>
         </div>
       ) : (
         // owner 2026-11-25: the send form is a CARD like every other box in the steps
@@ -815,20 +815,23 @@ function NextStepForm({ lead, type, kids, interests, canSend, subs, subsReady, o
           })}
           {/* owner 2026-12-15: Test with one child → the times (chips + tonal button) sit under the course, lined up with its name; this row is Cancel far LEFT · Send far RIGHT (outline, no white fill) */}
           {testInline ? (
+            <>
             <div className="flex flex-nowrap items-center gap-2">
-              {(sent.everSent || decision.action === "resend") && <Button size="sm" variant="ghost" onClick={() => setComposing(false)}>{tx("ยกเลิก")}</Button>}
+              {(sent.everSent || decision.action === "resend") && <Button size="s" variant="ghost" onClick={() => setComposing(false)}>{tx("ยกเลิก")}</Button>}
               <div className="ml-auto flex flex-nowrap items-end gap-2">
                 <div className="flex h-8 items-center gap-2">
                   <CourseWishEditor bare part="button" kid={kids[0]} courseId={inlineKey!} disabled={!canSend || !ticked.length} startDate={false} onChange={(w) => saveWish(kids[0], inlineKey!, w)} />
                   {sendBtn}
                 </div>
               </div>
-              {!canSend && <span className="text-2xs text-muted-foreground">ต้องผูก LINE ใน Inbox ก่อน</span>}
             </div>
+            {/* owner 2026-12-23 (phone): the hint had sat inside the no-wrap row and ran out of the card — it gets its own line under the buttons */}
+            {!canSend && <p className="text-right text-2xs text-muted-foreground">ต้องผูก LINE ใน Inbox ก่อน</p>}
+            </>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               {sendBtn}
-              {(sent.everSent || decision.action === "resend") && <Button size="sm" variant="ghost" onClick={() => setComposing(false)}>{tx("ยกเลิก")}</Button>}
+              {(sent.everSent || decision.action === "resend") && <Button size="s" variant="ghost" onClick={() => setComposing(false)}>{tx("ยกเลิก")}</Button>}
               {!canSend && <span className="text-2xs text-muted-foreground">ต้องผูก LINE ใน Inbox ก่อน</span>}
             </div>
           )}
@@ -874,16 +877,15 @@ function catalogRowsOf(kids: LeadKid[], interests: ReturnType<typeof catalogInte
 function TargetSchools({ targets, canManage, province, onChange }: { targets: TargetSchool[]; canManage: boolean; province?: string; onChange: (t: TargetSchool[]) => void }) {
   if (!targets.length && !canManage) return null
   return (
-    <div className="flex flex-wrap items-center gap-1.5 pl-6">
-      <TargetIcon className="size-3.5 shrink-0 text-muted-foreground" aria-label={tx("โรงเรียนที่อยากสอบเข้า")} />
+    <div className="flex flex-wrap items-center gap-1.5">
       {targets.map((t, i) => (
         <span key={`${t.school}-${i}`} className="inline-flex h-6 items-center gap-1 rounded-full bg-muted pl-2 pr-1 text-xs">
           <span className="tabular-nums text-muted-foreground">{i + 1}</span><span className="max-w-40 truncate" title={t.school}>{t.school}</span>
-          {canManage && <Button size="icon-xs" variant="ghost" type="button" className="size-4" aria-label={tx("เอาโรงเรียนนี้ออก")} onClick={() => onChange(targets.filter((_, j) => j !== i))}><XIcon className="size-3" /></Button>}
+          {canManage && <Button size="icon-s" variant="ghost" type="button" className="size-4" aria-label={tx("เอาโรงเรียนนี้ออก")} onClick={() => onChange(targets.filter((_, j) => j !== i))}><XIcon className="size-3" /></Button>}
         </span>
       ))}
       {canManage && targets.length < 3 && (
-        <SchoolPicker key={targets.length} className="h-7 w-52" province={province} onChange={(v) => v.school && onChange([...targets, { school: v.school, schoolId: v.schoolId }])} />
+        <SchoolPicker key={targets.length} className="h-7 w-52 max-sm:h-10 max-sm:w-full" province={province} onChange={(v) => v.school && onChange([...targets, { school: v.school, schoolId: v.schoolId }])} />
       )}
     </div>
   )
@@ -949,13 +951,18 @@ function KidNotes({ k, canManage, onAdd }: { k: LeadKid; canManage: boolean; onA
       )}
       {canManage && (
         <div className="flex items-end gap-2">
-          <Textarea rows={1} value={text} onChange={(e) => setText(e.target.value)} placeholder={tx("เพิ่มโน้ตเรื่องลูกคนนี้")} aria-label={tx("เพิ่มโน้ตเรื่องลูกคนนี้")} className="min-h-8 flex-1 py-1.5"
+          <Textarea rows={1} value={text} onChange={(e) => setText(e.target.value)} placeholder={tx("เพิ่มโน้ตเรื่องลูกคนนี้")} aria-label={tx("เพิ่มโน้ตเรื่องลูกคนนี้")} className="min-h-8 flex-1 py-1.5 max-sm:min-h-10"
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); add() } }} />
-          <Button size="sm" type="button" variant="outline" disabled={!text.trim()} onClick={add}>{tx("เพิ่ม")}</Button>
+          <Button size="s" type="button" variant="outline" className="max-sm:h-10" disabled={!text.trim()} onClick={add}>{tx("เพิ่ม")}</Button>
         </div>
       )}
     </div>
   )
+}
+
+/** one labelled line of the child edit form */
+function KidField({ label, children }: { label: string; children: React.ReactNode }) {
+  return <div className="space-y-1.5"><p className="text-xs font-medium text-muted-foreground">{label}</p>{children}</div>
 }
 
 function LeadKids({ lead, canManage, kids, interests, onOpenFamily }: { lead: Lead; canManage: boolean; kids: LeadKid[]; interests: ReturnType<typeof catalogInterests>; onOpenFamily: () => void }) {
@@ -967,7 +974,7 @@ function LeadKids({ lead, canManage, kids, interests, onOpenFamily }: { lead: Le
   const now = useNow()
   const [pickingFor, setPickingFor] = useState<string | null>(null)
   // owner 2026-11-25: each child is a PREVIEW by default; “แก้ไข” opens the edit form on a draft, “บันทึก” writes it once and goes back to the preview (a child with no name yet starts in edit)
-  const [drafts, setDrafts] = useState<Record<string, LeadKid>>(() => Object.fromEntries(kids.filter((k) => canManage && !k.name.trim()).map((k) => [k.id, k])))
+  const [drafts, setDrafts] = useState<Record<string, LeadKid>>({})
   if (!branch) return null
   const save = (next: LeadKid[]) => report(saveLead({ ...lead, ...flatFromKids(next) }, { quick: true }), "บันทึกแล้ว")
   const patch = (id: string, p: Partial<LeadKid>) => {
@@ -992,61 +999,82 @@ function LeadKids({ lead, canManage, kids, interests, onOpenFamily }: { lead: Le
       {kids.map((kid, i) => {
         const editing = kid.id in drafts
         const k = drafts[kid.id] ?? kid
-        if (!editing) return <KidPreview key={kid.id} k={k} index={i} kids={kids} interests={interests} canManage={canManage} province={branch.province} onEdit={() => setDrafts((d) => ({ ...d, [kid.id]: kid }))} onAddNote={(text) => addKidNote(kid.id, text)} />
         return (
-        // owner 2026-11-20: tight — three lines per child: name · grade, subjects + courses, note (labels live in the placeholders)
-        <section key={k.id} className="space-y-1.5 rounded-xl bg-muted/40 p-2.5">
-          <div className="flex items-center gap-2">
-            <span className="w-4 shrink-0 text-center text-xs font-semibold text-muted-foreground" title={tx("ลูกคนที่ {0}", [i + 1])}>{i + 1}</span>
-            <Input key={`${k.id}-${nm(k.name)}`} className="h-8 min-w-0 flex-1" defaultValue={k.name} disabled={!canManage} placeholder={tx("ชื่อลูกคนที่ {0}", [i + 1])} aria-label={tx("ชื่อลูกคนที่ {0}", [i + 1])}
-              onBlur={(e) => { const v = e.target.value.trim(); if (v !== k.name) patch(k.id, { name: v }) }} />
-            <NativeSelect className="h-8 w-28 shrink-0" aria-label={tx("ชั้นของลูกคนที่ {0}", [i + 1])} disabled={!canManage} value={k.grade} placeholder="ชั้น"
-              onChange={(e) => patch(k.id, { grade: e.target.value })} options={branch.grades.map((x) => ({ value: x, label: x }))} />
-            {canManage && kids.length > 1 && <Button size="icon-xs" variant="ghost" type="button" className="shrink-0" aria-label={tx("เอาลูกคนที่ {0} ออก", [i + 1])} onClick={() => save(kids.filter((x) => x.id !== k.id))}><XIcon /></Button>}
+        <Fragment key={kid.id}>
+        {/* owner 2026-12-23: the sheet only PREVIEWS the child — “แก้ไข” opens the form in a modal (a bottom sheet on a phone) */}
+        <KidPreview k={kid} index={i} kids={kids} interests={interests} canManage={canManage} province={branch.province} onEdit={() => setDrafts((d) => ({ ...d, [kid.id]: kid }))} onAddNote={(text) => addKidNote(kid.id, text)} />
+        {/* always mounted, `open` flips — a dialog that mounts already open has no enter animation */}
+        <Dialog open={editing} onOpenChange={(o) => { if (!o) endEdit(kid.id) }}>
+        <DialogContent className="max-h-[92vh] overflow-y-auto lg:max-w-md">
+        <DialogHeader><DialogTitle>{tx("แก้ไขข้อมูลลูกคนที่ {0}", [i + 1])}</DialogTitle></DialogHeader>
+        <div className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_8rem]">
+            <KidField label={tx("ชื่อ")}>
+              <Input key={`${k.id}-${nm(k.name)}`} className="h-9 max-sm:h-10" defaultValue={k.name} disabled={!canManage} placeholder={tx("ชื่อลูกคนที่ {0}", [i + 1])} aria-label={tx("ชื่อลูกคนที่ {0}", [i + 1])}
+                onBlur={(e) => { const v = e.target.value.trim(); if (v !== k.name) patch(k.id, { name: v }) }} />
+            </KidField>
+            <KidField label={tx("ชั้น")}>
+              <NativeSelect className="w-full" aria-label={tx("ชั้นของลูกคนที่ {0}", [i + 1])} disabled={!canManage} value={k.grade} placeholder="ชั้น"
+                onChange={(e) => patch(k.id, { grade: e.target.value })} options={branch.grades.map((x) => ({ value: x, label: x }))} />
+            </KidField>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 pl-6">
-            {branch.subjects.map((x) => {
-              const on = k.subjects.includes(x)
+          <KidField label={tx("วิชาที่สนใจ")}>
+            <div className="flex flex-wrap items-center gap-2">
+              {branch.subjects.map((x) => {
+                const on = k.subjects.includes(x)
+                return (
+                  <Button key={x} variant="ghost" size="inline" type="button" disabled={!canManage} aria-pressed={on} title="วิชาที่สนใจ" onClick={() => patch(k.id, { subjects: on ? k.subjects.filter((y) => y !== x) : [...k.subjects, x] })}
+                    className={cn("rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset max-sm:min-h-9 max-sm:px-3.5 max-sm:text-sm", on ? cn(subjectColor(x).chip, "ring-transparent") : "text-muted-foreground ring-border hover:bg-muted")}>{x}</Button>
+                )
+              })}
+            </div>
+          </KidField>
+          <KidField label={tx("คอร์สที่สนใจ")}>
+            {(() => {
+              const rows = mergeCourseRows(kidInterestRows(k, kids, interests, courses))
               return (
-                <Button key={x} variant="ghost" size="inline" type="button" disabled={!canManage} aria-pressed={on} title="วิชาที่สนใจ" onClick={() => patch(k.id, { subjects: on ? k.subjects.filter((y) => y !== x) : [...k.subjects, x] })}
-                  className={cn("rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset", on ? cn(subjectColor(x).chip, "ring-transparent") : "text-muted-foreground ring-border hover:bg-muted")}>{x}</Button>
+                <div className="space-y-2">
+                  {rows.length > 0 && (
+                    <ul className="divide-y rounded-xl border bg-background/60">
+                      {rows.map((r) => (
+                        <li key={r.key} className="px-3 py-2.5">
+                          <div className="flex items-start gap-2">
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-medium">{r.title}{r.grades.length > 0 && <span className="ml-1.5 text-xs text-muted-foreground">{r.grades.join(" · ")}</span>}</p>
+                            {r.sub && <p className="text-xs text-muted-foreground">{r.sub}</p>}
+                          </div>
+                          {!r.manual && <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-2xs font-medium", tagChip("interest", "catalog"))} title="ผู้ปกครองกด สนใจ ใน Catalog"><BookOpenIcon className="size-2.5" /> Catalog</span>}
+                          {r.trial && <Pill tone="amber">ขอนัดทดลองเรียน</Pill>}
+                          {r.at && <span className="shrink-0 text-2xs text-muted-foreground">{fmtDate(r.at.slice(0, 10), { year: true })}</span>}
+                          {r.manual && canManage && <Button variant="ghost" size="icon-s" type="button" className="max-sm:size-9" aria-label="เอาคอร์สนี้ออก" onClick={() => patch(k.id, { courseIds: k.courseIds.filter((x) => x !== r.courseId) })}><XIcon /></Button>}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {canManage && <Button size="s" variant="outline" type="button" className="max-sm:h-10" onClick={() => setPickingFor(k.id)}><PlusIcon /> {k.courseIds.length ? tx("เพิ่มคอร์ส") : tx("เลือกคอร์ส")}</Button>}
+                </div>
               )
-            })}
-            {canManage && <Button size="xs" variant="ghost" type="button" className="text-muted-foreground" onClick={() => setPickingFor(k.id)}><PlusIcon /> {k.courseIds.length ? "คอร์ส" : "เลือกคอร์ส"}</Button>}
-          </div>
-          {(() => {
-            const rows = mergeCourseRows(kidInterestRows(k, kids, interests, courses))
-            return rows.length > 0 && (
-              <ul className="ml-6 divide-y rounded-xl border">
-                {rows.map((r) => (
-                  <li key={r.key} className="px-3 py-2.5">
-                    <div className="flex items-start gap-2">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium">{r.title}{r.grades.length > 0 && <span className="ml-1.5 text-xs text-muted-foreground">{r.grades.join(" · ")}</span>}</p>
-                      {r.sub && <p className="text-xs text-muted-foreground">{r.sub}</p>}
-                    </div>
-                    {!r.manual && <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-2xs font-medium", tagChip("interest", "catalog"))} title="ผู้ปกครองกด สนใจ ใน Catalog"><BookOpenIcon className="size-2.5" /> Catalog</span>}
-                    {r.trial && <Pill tone="amber">ขอนัดทดลองเรียน</Pill>}
-                    {r.at && <span className="shrink-0 text-2xs text-muted-foreground">{fmtDate(r.at.slice(0, 10), { year: true })}</span>}
-                    {r.manual && canManage && <Button variant="ghost" size="icon-xs" type="button" aria-label="เอาคอร์สนี้ออก" onClick={() => patch(k.id, { courseIds: k.courseIds.filter((x) => x !== r.courseId) })}><XIcon /></Button>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )
-          })()}
+            })()}
+          </KidField>
           {/* owner 2026-11-23: the schools the family hopes to enter (max 3, best first) */}
-          <TargetSchools targets={k.targetSchools ?? (k.studentId ? allStudents.find((x) => x.id === k.studentId)?.targetSchools : undefined) ?? []} canManage={canManage} province={branch.province}
-            onChange={(t) => patch(k.id, { targetSchools: t.length ? t : undefined })} />
-          <div className="ml-6"><KidNotes k={k} canManage={canManage} onAdd={(text) => addKidNote(k.id, text)} /></div>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button size="sm" variant="ghost" type="button" onClick={() => endEdit(kid.id)}>{tx("ยกเลิก")}</Button>
-            <Button size="sm" type="button" onClick={() => saveKid(kid.id)}>{tx("บันทึก")}</Button>
-          </div>
-        </section>
+          <KidField label={tx("โรงเรียนที่อยากสอบเข้า")}>
+            <TargetSchools targets={k.targetSchools ?? (k.studentId ? allStudents.find((x) => x.id === k.studentId)?.targetSchools : undefined) ?? []} canManage={canManage} province={branch.province}
+              onChange={(t) => patch(k.id, { targetSchools: t.length ? t : undefined })} />
+          </KidField>
+          <KidField label={tx("โน้ตเรื่องลูกคนนี้")}><KidNotes k={k} canManage={canManage} onAdd={(text) => addKidNote(k.id, text)} /></KidField>
+        </div>
+        <DialogFooter className="max-sm:flex-row max-sm:items-center">
+          {canManage && kids.length > 1 && <Button size="s" variant="ghost" type="button" className="mr-auto text-destructive max-sm:h-10" onClick={() => { save(kids.filter((x) => x.id !== k.id)); endEdit(kid.id) }}>{tx("เอาลูกคนที่ {0} ออก", [i + 1])}</Button>}
+          <Button size="s" variant="ghost" type="button" className="max-sm:h-10" onClick={() => endEdit(kid.id)}>{tx("ยกเลิก")}</Button>
+          <Button size="s" type="button" className="max-sm:h-10 max-sm:px-5" onClick={() => saveKid(kid.id)}>{tx("บันทึก")}</Button>
+        </DialogFooter>
+        </DialogContent>
+        </Dialog>
+        </Fragment>
         )
       })}
-      {canManage && kids.length < 6 && <Button size="sm" variant="outline" type="button" onClick={() => { const nk: LeadKid = { id: `k${Date.now().toString(36)}`, name: "", grade: "", subjects: [], courseIds: [], note: "" }; save([...kids, nk]); setDrafts((d) => ({ ...d, [nk.id]: nk })) }}><PlusIcon /> เพิ่มลูก</Button>}
+      {canManage && kids.length < 6 && <Button size="s" variant="outline" type="button" onClick={() => { const nk: LeadKid = { id: `k${Date.now().toString(36)}`, name: "", grade: "", subjects: [], courseIds: [], note: "" }; save([...kids, nk]); setDrafts((d) => ({ ...d, [nk.id]: nk })) }}><PlusIcon /> เพิ่มลูก</Button>}
       {unassigned.length > 0 && (
         <div className="space-y-1.5 border-t pt-3">
           <p className="flex items-center gap-1 text-xs font-semibold"><BookOpenIcon className="size-3.5 text-muted-foreground" /> จาก Catalog — ยังไม่ได้เลือกว่าเป็นของลูกคนไหน</p>
@@ -1059,7 +1087,7 @@ function LeadKids({ lead, canManage, kids, interests, onOpenFamily }: { lead: Le
                 </div>
                 {r.trial && <Pill tone="amber">ขอนัดทดลองเรียน</Pill>}
                 {canManage && r.courseId && (
-                  <NativeSelect className="h-8 w-36 shrink-0" aria-label="ให้ลูกคนไหน" value="" placeholder="ให้ลูกคนไหน"
+                  <NativeSelect className="w-36 shrink-0" aria-label="ให้ลูกคนไหน" value="" placeholder="ให้ลูกคนไหน"
                     onChange={(e) => { const kid = kids.find((x) => x.id === e.target.value); if (kid) patch(kid.id, { courseIds: [...new Set([...kid.courseIds, r.courseId!])] }) }}
                     options={kids.map((x, j) => ({ value: x.id, label: x.name || tx("ลูกคนที่ {0}", [j + 1]) }))} />
                 )}

@@ -180,8 +180,8 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                 {/* owner 2026-11-20: mouse users — step the table sideways with the arrows (also: drag or wheel on this band / the teacher names, or Shift + wheel) */}
                 {(sc.canLeft || sc.canRight) && (
                   <span className="sticky right-4 ml-auto flex gap-1 max-sm:hidden">
-                    <Button size="icon-xs" variant="outline" type="button" aria-label="เลื่อนไปทางซ้าย" disabled={!sc.canLeft} onClick={() => sc.by(-1)}><ChevronLeftIcon /></Button>
-                    <Button size="icon-xs" variant="outline" type="button" aria-label="เลื่อนไปทางขวา" disabled={!sc.canRight} onClick={() => sc.by(1)}><ChevronRightIcon /></Button>
+                    <Button size="icon-s" variant="outline" type="button" aria-label="เลื่อนไปทางซ้าย" disabled={!sc.canLeft} onClick={() => sc.by(-1)}><ChevronLeftIcon /></Button>
+                    <Button size="icon-s" variant="outline" type="button" aria-label="เลื่อนไปทางขวา" disabled={!sc.canRight} onClick={() => sc.by(1)}><ChevronRightIcon /></Button>
                   </span>
                 )}
               </div>
@@ -629,7 +629,7 @@ function StudentLine({ divider, drag, nickname, grade, avatarKey, notes, time, r
           </Button>
           {canEdit && (
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="ghost" size="icon-2xs" type="button" aria-label="จัดการ Note" className={cn("ml-auto shrink-0 rounded-full max-sm:hidden opacity-0 group-hover/note:opacity-100 hover:bg-muted focus-visible:opacity-100 data-[popup-open]:opacity-100", muted)} />}>
+              <DropdownMenuTrigger render={<Button variant="ghost" size="icon-s" type="button" aria-label="จัดการ Note" className={cn("ml-auto shrink-0 rounded-full max-sm:hidden opacity-0 group-hover/note:opacity-100 hover:bg-muted focus-visible:opacity-100 data-[popup-open]:opacity-100", muted)} />}>
                 <EllipsisIcon className="size-3.5" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-44">

@@ -106,7 +106,7 @@ export function SessionPickDialog({ open, onClose, course, klasses, candidates, 
                 options={[{ value: "all", label: "ทุกวิชา" }, ...subjects.map((x) => ({ value: x, label: <span className="inline-flex items-center gap-1.5"><i className="size-2 rounded-full" style={{ background: subjectHex(x) }} />{sj(x)}</span> }))]} />
             ) : <span className="max-sm:hidden" />}
             {/* owner 2026-12-17: on a phone this sits in the bottom bar with the other actions (saves a whole row) */}
-            <Button variant="ghost" size="sm" type="button" className="max-sm:hidden" disabled={isAuto && !line.pickSlots?.length} onClick={() => { onSave(undefined); onClose() }}><RotateCcwIcon /> ให้ระบบเลือก</Button>
+            <Button variant="ghost" size="s" type="button" className="max-sm:hidden" disabled={isAuto && !line.pickSlots?.length} onClick={() => { onSave(undefined); onClose() }}><RotateCcwIcon /> ให้ระบบเลือก</Button>
           </div>
 
           {/* owner 2026-12-17: phone — month stepper (left) and subject filter (right) share one row, both 48px tall */}
@@ -117,7 +117,7 @@ export function SessionPickDialog({ open, onClose, course, klasses, candidates, 
                 onNext={() => { const d = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1); const k = monthKey(toDateStr(d)); if (k <= maxMonth) setMonth(k) }} />
             </div>
             {subjects.length > 1 && (
-              <NativeSelect className="h-12 w-28 shrink-0" aria-label="วิชา" value={subject} onChange={(e) => setSubject(e.target.value)}
+              <NativeSelect className="w-28 shrink-0" aria-label="วิชา" value={subject} onChange={(e) => setSubject(e.target.value)}
                 options={[{ value: "all", label: "ทุกวิชา" }, ...subjects.map((x) => ({ value: x, label: sj(x) }))]} />
             )}
           </div>

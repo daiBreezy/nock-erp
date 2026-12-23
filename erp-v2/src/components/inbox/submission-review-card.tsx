@@ -244,7 +244,7 @@ export function SubmissionReviewCard({ submission: sub, onChanged, groupMates, r
       {sub.status === "pending" && idle && (
         <ConfirmationActions>
           {/* owner 2026-12-15: the card only opens the answer sheet — อนุมัติ / ปฏิเสธ live inside it (with the parent's text), so nobody decides without reading */}
-          <Button size="sm" variant="outline" className="ml-auto" onClick={() => setPreviewing(true)}><EyeIcon /> Preview</Button>
+          <Button size="s" variant="outline" className="ml-auto" onClick={() => setPreviewing(true)}><EyeIcon /> Preview</Button>
         </ConfirmationActions>
       )}
       {previewing && <SubmissionPreviewDialog sub={sub} onClose={() => setPreviewing(false)} editable={sub.status === "pending" && can(me, "session.manage")} onSaved={onChanged}

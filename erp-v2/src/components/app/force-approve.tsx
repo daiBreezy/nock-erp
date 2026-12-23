@@ -27,8 +27,8 @@ export function ForceApprove({ label = "Force Approve", onForce, success }: { la
       <p className="text-xs text-warning-ink">ข้ามผู้ตรวจ — ระบบจะแจ้งเตือน<b>ทุกคนในสาขา</b>และ <b>Director</b> พร้อมเหตุผลนี้</p>
       <Textarea autoFocus rows={2} value={remark} onChange={(e) => setRemark(e.target.value)} placeholder="เหตุผลที่ต้อง Force (จำเป็น) เช่น วันนี้อยู่สาขาคนเดียว ผู้ปกครองรอชำระหน้าเคาน์เตอร์" />
       <div className="flex justify-end gap-2">
-        <Button size="sm" variant="ghost" onClick={() => { setOpen(false); setRemark("") }}>ยกเลิก</Button>
-        <Button size="sm" disabled={!remark.trim()} onClick={() => report(onForce(remark), success) && setOpen(false)}>
+        <Button size="s" variant="ghost" onClick={() => { setOpen(false); setRemark("") }}>ยกเลิก</Button>
+        <Button size="s" disabled={!remark.trim()} onClick={() => report(onForce(remark), success) && setOpen(false)}>
           <ShieldAlertIcon /> ยืนยัน Force
         </Button>
       </div>

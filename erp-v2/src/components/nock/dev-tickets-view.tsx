@@ -91,12 +91,12 @@ export function DevTicketsView({ creating, onCreated }: { creating: boolean; onC
       <Toolbar>
         <Segmented label="แสดง" value={show} onChange={(v) => { setShow(v); setStatus("") }} options={[{ value: "all", label: "All" }, { value: "pending", label: <>Pending{count(OPEN_STATUSES) > 0 && <span className="rounded-full bg-danger-soft px-1.5 text-xs text-danger-ink tabular-nums">{count(OPEN_STATUSES)}</span>}</> }, { value: "done", label: "Done" }]} />
         <ShowChip label="Done" on={showDone === "1" || show === "done"} count={count(DONE_STATUSES)} onChange={(v) => { setShowDone(v ? "1" : "0"); if (!v && show === "done") setShow("all"); setStatus("") }} />
-        {status && <Button size="sm" variant="ghost" onClick={() => setStatus("")}>ดูทุกสถานะ</Button>}
+        {status && <Button size="s" variant="ghost" onClick={() => setStatus("")}>ดูทุกสถานะ</Button>}
       </Toolbar>
       {/* owner 2026-10-13: anyone can send to Dev — so the filters are exactly the question list's: search · Role · Part · columns · branch */}
       <FilterBar search={<SearchBox value={q} onChange={setQ} placeholder="ค้นหาเลขที่ / เรื่อง / ผู้แจ้ง" />}>
-        <NativeSelect className="h-9 w-36" value={role} onChange={(e) => setRole(e.target.value as Role | "")} placeholder="ทุก Role" options={ALL_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))} />
-        <NativeSelect className="h-9 w-44" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="ทุก Part" options={NOCK_LOCATIONS.map((l) => ({ value: l.id, label: l.label }))} />
+        <NativeSelect className="w-36" value={role} onChange={(e) => setRole(e.target.value as Role | "")} placeholder="ทุก Role" options={ALL_ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }))} />
+        <NativeSelect className="w-44" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="ทุก Part" options={NOCK_LOCATIONS.map((l) => ({ value: l.id, label: l.label }))} />
         <ColumnsMenu id="dev-tickets" columns={columns} />
         {scope.select}
       </FilterBar>
@@ -232,7 +232,7 @@ function TicketPanel({ id }: { id: ID }) {
             <Textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={next === "wont_do" ? "เหตุผลที่ไม่ทำ (จำเป็น)" : isDev ? "ตอบกลับคนแจ้ง…" : "เพิ่มข้อมูลให้ Dev…"} />
             {attaching && <ImageAttach value={replyImages} onChange={setReplyImages} />}
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" variant="ghost" onClick={() => setAttaching(!attaching)}><ImagePlusIcon /> รูป{replyImages.length > 0 && ` (${replyImages.length})`}</Button>
+              <Button size="s" variant="ghost" onClick={() => setAttaching(!attaching)}><ImagePlusIcon /> รูป{replyImages.length > 0 && ` (${replyImages.length})`}</Button>
               {/* owner 2026-10-13: the Developer picks the status — กำลังทำ · เสร็จแล้ว · ไม่ทำ · เก็บไว้ก่อน */}
               {isDev && (
                 <span className="flex flex-wrap items-center gap-1">

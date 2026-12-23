@@ -216,7 +216,7 @@ export default function NotificationsPage() {
                     {head}
                   </Button>
                   {/* the arrow is a real icon button: its own 40px area, so the tap target is clear */}
-                  <Button variant="ghost" size="icon" aria-label={isOpen ? tx("ย่อ") : tx("ดูทั้งหมด")} aria-expanded={isOpen} onClick={toggle} className="mr-1 h-10 w-8 shrink-0 rounded-full text-muted-foreground">
+                  <Button variant="ghost" size="icon-s" aria-label={isOpen ? tx("ย่อ") : tx("ดูทั้งหมด")} aria-expanded={isOpen} onClick={toggle} className="mr-1 h-10 w-8 shrink-0 rounded-full text-muted-foreground">
                     <ChevronDownIcon className={cn("size-4.5 transition-transform", isOpen && "rotate-180")} />
                   </Button>
                 </div>
@@ -250,7 +250,7 @@ export default function NotificationsPage() {
 
       {view === "history" && <section>
         <div className="mb-2 flex items-center">
-          {unread.length > 0 && <Button size="sm" variant="ghost" className="ml-auto" onClick={() => s.markNotificationsRead(unread.map((n) => n.id))}><CheckCheckIcon /> อ่านทั้งหมด</Button>}
+          {unread.length > 0 && <Button size="s" variant="ghost" className="ml-auto" onClick={() => s.markNotificationsRead(unread.map((n) => n.id))}><CheckCheckIcon /> อ่านทั้งหมด</Button>}
         </div>
         {history.length === 0 && <Empty>{topic === "all" ? "ยังไม่มีแจ้งเตือน" : "ไม่มีแจ้งเตือนในหัวข้อนี้"}</Empty>}
         <div className="divide-y overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0">
@@ -333,10 +333,10 @@ function TeamMessage({ onClose }: { onClose: () => void }) {
     <section className="space-y-2 rounded-3xl bg-card p-4 shadow-sm ring-1 ring-foreground/5">
       <div className="flex items-center">
         <h2 className="flex items-center gap-2 font-semibold"><MessageSquareIcon className="size-4" /> ส่งข้อความถึงทีม</h2>
-        <Button size="icon-sm" variant="ghost" className="ml-auto" aria-label="ปิด" onClick={onClose}><XIcon /></Button>
+        <Button size="icon-s" variant="ghost" className="ml-auto" aria-label="ปิด" onClick={onClose}><XIcon /></Button>
       </div>
       <div className="flex flex-wrap gap-2">
-        <NativeSelect className="h-9 w-48" value={to} onChange={(e) => setTo(e.target.value)}
+        <NativeSelect className="w-48" value={to} onChange={(e) => setTo(e.target.value)}
           options={[
             { value: "branch", label: `ทุกคนในสาขา${nm(branch.name)}` },
             ...roles.map((r) => ({ value: r, label: `${ROLE_LABEL[r]} ทุกคน (สาขานี้)` })),
@@ -355,7 +355,7 @@ function TeamMessage({ onClose }: { onClose: () => void }) {
         </div>
       )}
       <Textarea rows={2} value={body} onChange={(e) => setBody(e.target.value)} placeholder="เช่น พรุ่งนี้ห้อง 2 แอร์เสีย ย้ายคาบ 13:00 ไปห้อง 3" />
-      <div className="flex justify-end gap-2"><Button size="sm" variant="outline" onClick={onClose}>ยกเลิก</Button><Button size="sm" disabled={!body.trim()} onClick={send}><SendIcon /> ส่ง</Button></div>
+      <div className="flex justify-end gap-2"><Button size="s" variant="outline" onClick={onClose}>ยกเลิก</Button><Button size="s" disabled={!body.trim()} onClick={send}><SendIcon /> ส่ง</Button></div>
     </section>
   )
 }

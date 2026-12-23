@@ -70,8 +70,8 @@ export function PhotoField({ person, value, onChange }: { person: Person; value?
     <div className="flex items-center gap-3">
       <PersonAvatar person={{ ...person, photo: value }} className="size-14" />
       <div className="flex flex-wrap gap-1.5">
-        <Button type="button" variant="outline" size="sm" onClick={() => file.current?.click()}>{value ? <><RefreshCwIcon /> เปลี่ยนรูป</> : <><ImagePlusIcon /> อัปโหลดรูป</>}</Button>
-        {value && <Button type="button" variant="ghost" size="sm" className="text-danger" onClick={() => onChange(undefined)}><Trash2Icon /> เอารูปออก</Button>}
+        <Button type="button" variant="outline" size="s" onClick={() => file.current?.click()}>{value ? <><RefreshCwIcon /> เปลี่ยนรูป</> : <><ImagePlusIcon /> อัปโหลดรูป</>}</Button>
+        {value && <Button type="button" variant="ghost" size="s" className="text-danger" onClick={() => onChange(undefined)}><Trash2Icon /> เอารูปออก</Button>}
       </div>
       <Input ref={file} type="file" accept="image/*" hidden onChange={async (e) => {
         const f = e.target.files?.[0]

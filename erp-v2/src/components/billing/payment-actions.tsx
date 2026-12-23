@@ -30,7 +30,7 @@ export function PaymentMenu({ invoiceId, branchId, payment }: { invoiceId: ID; b
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button size="icon-xs" variant="ghost" aria-label="จัดการรายการรับเงิน" title="แก้ไข / ปฏิเสธ" />}><EllipsisIcon /></DropdownMenuTrigger>
+        <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" aria-label="จัดการรายการรับเงิน" title="แก้ไข / ปฏิเสธ" />}><EllipsisIcon /></DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-max min-w-52">
           <DropdownMenuItem onClick={() => setEditing(true)}><PencilIcon /> แก้ไขรายการ / เปลี่ยนรูปสลิป</DropdownMenuItem>
           {canReject && <DropdownMenuItem variant="destructive" onClick={() => setRejecting(true)}><XCircleIcon /> ปฏิเสธรายการนี้ (Reject)</DropdownMenuItem>}

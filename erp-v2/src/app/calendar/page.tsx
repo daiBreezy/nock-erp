@@ -254,7 +254,7 @@ function CalendarView() {
     .filter((c) => c.sessionIds.every((id) => { const x = branchSessions.find((y) => y.id === id); return !!x && sessionState(x, now) === "upcoming" })), [branchSessions, range, branch, staff, now])
   const clashBtn = conflicts.length > 0 ? (
             <HoverCard>
-              <HoverCardTrigger render={<Button variant="ghost" size="icon" type="button" aria-label={`ชนกัน ${conflicts.length} จุด`} onClick={() => setConflictsOpen(true)} className="relative rounded-full text-danger-ink" />}>
+              <HoverCardTrigger render={<Button variant="ghost" size="icon-s" type="button" aria-label={`ชนกัน ${conflicts.length} จุด`} onClick={() => setConflictsOpen(true)} className="relative rounded-full text-danger-ink" />}>
                 <AlertTriangleIcon />
                 <span className="absolute -top-1 -right-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-2xs font-semibold leading-4 text-white tabular-nums">{conflicts.length}</span>
               </HoverCardTrigger>
@@ -518,18 +518,18 @@ function CalendarView() {
       </MenuSheet>
       {clashBtn}
       {/* owner 2026-12-22: "back to today" = a calendar icon with today's date inside; Day → today · Week → this week · Month → this month. Always there (never moves), the normal grey outline button; faded only when already on it */}
-      <Button variant="ghost" size="icon" type="button" onClick={() => setAnchor(today)} disabled={atToday}
+      <Button variant="ghost" size="icon-s" type="button" onClick={() => setAnchor(today)} disabled={atToday}
         aria-label={single ? "วันนี้" : view === "month" ? "เดือนนี้" : "สัปดาห์นี้"} title={single ? "กลับมาวันนี้" : view === "month" ? "กลับมาเดือนนี้" : "กลับมาสัปดาห์นี้"} className="shrink-0 rounded-full">
         <TodayIcon day={parseDate(today).getDate()} />
       </Button>
       {/* owner 2026-12-22: ONE button — filters and the other actions share the same sheet (the badge counts the filters that are on) */}
       <MenuSheet title="ตัวกรองและเพิ่มเติม" open={moreOpen} onOpenChange={setMoreOpen}
-        trigger={(T) => <T render={<Button variant="ghost" size="icon" type="button" aria-label="ตัวกรองและเพิ่มเติม" className={cn("relative rounded-full", filterCount({ fields: filterFields }) > 0 && "text-primary")} />}><MoreHorizontalIcon />{filterCount({ fields: filterFields }) > 0 && <span className="absolute -top-1 -right-1 rounded-full bg-primary px-1.5 text-xs leading-5 font-semibold text-primary-foreground">{filterCount({ fields: filterFields })}</span>}</T>}>
+        trigger={(T) => <T render={<Button variant="ghost" size="icon-s" type="button" aria-label="ตัวกรองและเพิ่มเติม" className={cn("relative rounded-full", filterCount({ fields: filterFields }) > 0 && "text-primary")} />}><MoreHorizontalIcon />{filterCount({ fields: filterFields }) > 0 && <span className="absolute -top-1 -right-1 rounded-full bg-primary px-1.5 text-xs leading-5 font-semibold text-primary-foreground">{filterCount({ fields: filterFields })}</span>}</T>}>
         <div className="grid gap-3 pb-3"><FilterBody fields={filterFields} /></div>
         {myBranches.length > 1 && (
           <div className="grid gap-1 pb-3">
             <span className="text-sm text-muted-foreground">สาขา</span>
-            <NativeSelect className="h-11 w-full" value={branch.id} onChange={(e) => { setBranch(e.target.value); setMoreOpen(false) }} options={branchOptions} aria-label="สาขา" />
+            <NativeSelect className="w-full" value={branch.id} onChange={(e) => { setBranch(e.target.value); setMoreOpen(false) }} options={branchOptions} aria-label="สาขา" />
           </div>
         )}
         {canCreate && <SheetAction icon={PlusIcon} onClick={() => setPrefill({ date: anchor })}>สร้างคลาส</SheetAction>}
@@ -572,7 +572,7 @@ function CalendarView() {
           {/* owner 2026-12-21: how-to icon sits in the header next to the clash icon, in front of the CTA */}
           {calView && (
             <HoverCard>
-              <HoverCardTrigger render={<Button variant="outline" size="icon" type="button" aria-label="วิธีใช้ปฏิทิน" className="rounded-full max-sm:hidden" onClick={() => setHelpOpen(true)} />}>
+              <HoverCardTrigger render={<Button variant="outline" size="icon-s" type="button" aria-label="วิธีใช้ปฏิทิน" className="rounded-full max-sm:hidden" onClick={() => setHelpOpen(true)} />}>
                 <CircleHelpIcon />
               </HoverCardTrigger>
               <HoverCardContent>วิธีใช้ปฏิทิน</HoverCardContent>
@@ -603,7 +603,7 @@ function CalendarView() {
             {/* owner 2026-11-13: a view option, not a filter — an icon toggle (collapse / expand) in front of "ตัวกรอง", name on hover */}
             {showFold && !phone && (
               <HoverCard>
-                <HoverCardTrigger render={<Button variant="outline" size="icon" type="button" aria-pressed={foldOn} aria-label={foldName}
+                <HoverCardTrigger render={<Button variant="outline" size="icon-s" type="button" aria-pressed={foldOn} aria-label={foldName}
                   className={cn("rounded-full", foldOn && "border-primary bg-primary/10 text-primary hover:bg-primary/15")}
                   onClick={toggleFold} />}>
                   {foldOn ? <UnfoldVerticalIcon /> : <FoldVerticalIcon />}
@@ -783,7 +783,7 @@ function SessionCard({ s, conflictIds, now, onOpen, classes, compact, boxH, canM
       <HoverCardContent side="right" align="start" className="space-y-2 p-3">
         <p className="flex items-center gap-1.5 text-sm font-medium text-danger"><AlertTriangleIcon className="size-4 shrink-0" /> คาบนี้ชนกับคาบอื่น</p>
         <p className="text-xs text-muted-foreground">{fix.message}</p>
-        <Button size="sm" variant="destructive" type="button" onClick={(e) => { e.stopPropagation(); openFix(fix.ids) }}>แก้ปัญหา</Button>
+        <Button size="s" variant="destructive" type="button" onClick={(e) => { e.stopPropagation(); openFix(fix.ids) }}>แก้ปัญหา</Button>
       </HoverCardContent>
     </HoverCard>
   )

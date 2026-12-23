@@ -71,9 +71,9 @@ export function LineMessageBox({ box, autoEdit, showTranslation = true }: { box:
             <p className="text-xs text-muted-foreground">{box.hint}</p>
           </div>
         )}
-        {renaming ? <Button type="button" size="sm" onClick={() => setRenaming(false)}>เสร็จ</Button> : (
+        {renaming ? <Button type="button" size="s" onClick={() => setRenaming(false)}>เสร็จ</Button> : (
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" aria-label="เมนูข้อความ" />}><MoreHorizontalIcon /></DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button variant="ghost" size="icon-s" aria-label="เมนูข้อความ" />}><MoreHorizontalIcon /></DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => setRenaming(true)}><PencilIcon />แก้ชื่อ / คำอธิบาย</DropdownMenuItem>
               {box.edited && <DropdownMenuItem onClick={() => { revert(box.key); toast.success("คืนเป็นข้อความที่ระบบสร้างแล้ว") }}><RotateCcwIcon />คืนค่าเดิมของระบบ</DropdownMenuItem>}

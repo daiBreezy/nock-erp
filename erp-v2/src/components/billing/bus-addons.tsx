@@ -84,7 +84,7 @@ export function BusAddOns({ stu, initialDate, autoStart }: { stu: Student; /** o
                 <label key={k} className="flex items-center gap-1.5"><Checkbox checked={d[k]} onCheckedChange={(v) => patch(i, { [k]: !!v })} />{k === "pickup" ? "รับ" : "ส่ง"}</label>
               ))}
               <span className="text-xs tabular-nums text-muted-foreground">{fmtMoney(busAddOnAmount(d, rate))}</span>
-              {days.length > 1 && <Button size="icon-xs" variant="ghost" aria-label="เอาวันนี้ออก" onClick={() => setDays((ds) => ds.filter((_, j) => j !== i))}><XIcon /></Button>}
+              {days.length > 1 && <Button size="icon-s" variant="ghost" aria-label="เอาวันนี้ออก" onClick={() => setDays((ds) => ds.filter((_, j) => j !== i))}><XIcon /></Button>}
             </div>
           ))}
           <Button size="xs" variant="ghost" disabled={!firstFree(days.map((d) => d.date))} onClick={() => setDays((ds) => [...ds, { date: firstFree(ds.map((d) => d.date)) ?? "", pickup: true, dropoff: true }])}><PlusIcon /> เพิ่มอีกวัน</Button>
@@ -101,8 +101,8 @@ export function BusAddOns({ stu, initialDate, autoStart }: { stu: Student; /** o
           </div>
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium tabular-nums">รวม {fmtMoney(total)}</span>
-            <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setOpen(false)}>ยกเลิก</Button>
-            <Button size="sm" onClick={save}>บันทึก</Button>
+            <Button size="s" variant="ghost" className="ml-auto" onClick={() => setOpen(false)}>ยกเลิก</Button>
+            <Button size="s" onClick={save}>บันทึก</Button>
           </div>
         </div>
       )}
@@ -119,7 +119,7 @@ export function BusAddOns({ stu, initialDate, autoStart }: { stu: Student; /** o
                   <td className="text-right tabular-nums">{a.cancel || a.companion ? "—" : fmtMoney(a.amount)}</td>
                   {/* owner 2026-10-19: a ride the parent cancelled — the bus doesn't come, nothing to charge or refund */}
                   <td className="pl-2 text-right">{a.cancel ? <Pill tone="gray">ยกเลิกรอบ</Pill> : a.companion ? <Pill tone="special">ไม่คิดเงิน</Pill> : inv ? <span className="text-xs">ใบ {inv.number ?? "—"}</span> : <Pill tone="amber">รอเรียกเก็บ</Pill>}</td>
-                  <td className="w-7 text-right">{manage && !inv && <Button size="icon-xs" variant="ghost" aria-label="ลบ" onClick={() => report(remove(a.id), "ลบรอบรถเพิ่มแล้ว")}><TrashIcon /></Button>}</td>
+                  <td className="w-7 text-right">{manage && !inv && <Button size="icon-s" variant="ghost" aria-label="ลบ" onClick={() => report(remove(a.id), "ลบรอบรถเพิ่มแล้ว")}><TrashIcon /></Button>}</td>
                 </tr>
               )
             })}

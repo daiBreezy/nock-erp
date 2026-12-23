@@ -51,10 +51,10 @@ export function TransportSettings({ branch }: { branch: Branch }) {
               <Input value={v.name} placeholder="ชื่อรถ" onChange={(e) => putV(v.id, { name: e.target.value })} />
               <Input value={v.plate} placeholder="ทะเบียน" onChange={(e) => putV(v.id, { plate: e.target.value })} />
               <span className="flex items-center gap-1 text-xs text-muted-foreground"><Input className="text-right tabular-nums" type="number" min={1} value={v.seats} onChange={(e) => putV(v.id, { seats: Number(e.target.value) })} />ที่</span>
-              <NativeSelect className="h-9" value={v.driverId ?? ""} placeholder={drivers.length ? "คนขับประจำ" : "เพิ่มคนขับในการ์ดด้านล่างก่อน"} onChange={(e) => putV(v.id, { driverId: e.target.value || undefined })}
+              <NativeSelect value={v.driverId ?? ""} placeholder={drivers.length ? "คนขับประจำ" : "เพิ่มคนขับในการ์ดด้านล่างก่อน"} onChange={(e) => putV(v.id, { driverId: e.target.value || undefined })}
                 options={drivers.map((d) => ({ value: d.id, label: d.vendor ? `${nm(d.nickname)} (Outsource)` : d.nickname }))} />
               <label className="flex items-center gap-1.5 text-xs text-muted-foreground"><Switch checked={v.active} onCheckedChange={(x) => putV(v.id, { active: x })} />ใช้งาน</label>
-              <Button size="icon-sm" variant="ghost" aria-label="ลบ" disabled={rounds.some((r) => r.vehicleId === v.id)} title={rounds.some((r) => r.vehicleId === v.id) ? "ยังมีรอบรถใช้คันนี้อยู่" : undefined}
+              <Button size="icon-s" variant="ghost" aria-label="ลบ" disabled={rounds.some((r) => r.vehicleId === v.id)} title={rounds.some((r) => r.vehicleId === v.id) ? "ยังมีรอบรถใช้คันนี้อยู่" : undefined}
                 onClick={() => setB({ ...b, vehicles: vehicles.filter((x) => x.id !== v.id) })}><TrashIcon /></Button>
             </div>
           ))}
@@ -75,11 +75,11 @@ export function TransportSettings({ branch }: { branch: Branch }) {
                   <Button variant="chip" size="inline" key={d} type="button" onClick={() => putR(r.id, { weekdays: on ? r.weekdays.filter((x) => x !== d) : [...r.weekdays, d] })} aria-pressed={on} className="h-7 min-w-8 px-1.5 text-xs">{weekdayShort(d)}</Button>
                 ) })}
               </span>
-              <NativeSelect className="h-9 w-40" value={r.vehicleId ?? ""} placeholder="เลือกรถ" onChange={(e) => putR(r.id, { vehicleId: e.target.value || undefined })}
+              <NativeSelect className="w-40" value={r.vehicleId ?? ""} placeholder="เลือกรถ" onChange={(e) => putR(r.id, { vehicleId: e.target.value || undefined })}
                 options={vehicles.map((v) => ({ value: v.id, label: nm(v.name) }))} />
               <span className="flex items-center gap-1 text-xs text-muted-foreground"><Input className="w-16 text-right tabular-nums" type="number" min={1} value={r.seats} onChange={(e) => putR(r.id, { seats: Number(e.target.value) })} />ที่นั่ง</span>
               <Input className="min-w-28 flex-1" value={r.name ?? ""} placeholder="ชื่อรอบ (ไม่บังคับ) เช่น สายเหนือ" onChange={(e) => putR(r.id, { name: e.target.value || undefined })} />
-              <Button size="icon-sm" variant="ghost" aria-label="ลบ" onClick={() => setB({ ...b, busRounds: rounds.filter((x) => x.id !== r.id) })}><TrashIcon /></Button>
+              <Button size="icon-s" variant="ghost" aria-label="ลบ" onClick={() => setB({ ...b, busRounds: rounds.filter((x) => x.id !== r.id) })}><TrashIcon /></Button>
             </div>
           ))}
         </div>

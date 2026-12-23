@@ -36,6 +36,7 @@ import { Empty } from "@/components/app/empty"
 
 // the map loads only when a parent opens "ปักหมุดบ้าน" (Leaflet is big — the rest of the app stays light in LINE)
 import type { DetailInfo } from "@/app/liff/catalog/catalog-app"
+import { Chip } from "@/components/app/chip"
 const CatalogApp = dynamic(() => import("@/app/liff/catalog/catalog-app").then((m) => m.CatalogApp), { ssr: false, loading: () => <div className="h-40 animate-pulse rounded-lg bg-muted" /> })
 // the SAME address block as the LINE form / family panel (owner 2026-11-09: pin home = the parent's address, one thing)
 const AddressFields = dynamic(() => import("@/components/people/person-fields").then((m) => m.AddressFields), { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-2xl bg-muted" /> })
@@ -256,7 +257,7 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
           {courseView ? (
             <div className="flex items-center gap-1.5" style={{ height: "calc(2.75rem - var(--p) * 0.25rem)" }}>
               {/* scrolls → the sub line goes and the title gets smaller; the arrow keeps its size (the header keeps only what it needs) */}
-              <Button variant="ghost" size="icon-lg" type="button" aria-label={t.back} onClick={goBack} className="-ml-2.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon className="size-5" /></Button>
+              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={goBack} className="-ml-2.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon className="size-5" /></Button>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold" style={{ fontSize: "calc(1.125rem - var(--p) * 0.25rem)", lineHeight: "calc(1.75rem - var(--p) * 0.5rem)" }}>{t.schedule}</p>
                 <p className="truncate overflow-hidden text-xs leading-4 text-muted-foreground" style={{ maxHeight: "calc((1 - var(--p)) * 1rem)", opacity: "calc(1 - var(--p) * 1.5)" }}>{nick(child)} · {family}</p>
@@ -264,14 +265,14 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
             </div>
           ) : summaryKid ? (
             <div className="flex items-center gap-1.5">
-              <Button variant="ghost" size="icon-md" type="button" aria-label={t.back} onClick={goBack} className="-ml-1.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon className="size-5" /></Button>
+              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={goBack} className="-ml-1.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon className="size-5" /></Button>
               {/* the child's name; the family sits on the line under it (owner 2026-12-09) */}
               <p className="min-w-0 flex-1 truncate"><span className="text-lg font-semibold">{nick(summaryKid)}</span></p>
               <Pill tone="blue">{summaryKid.grade}</Pill>
             </div>
           ) : catalogOpen ? (
             <div className="flex items-center gap-1.5" style={{ height: "calc(2.75rem - var(--p) * 0.25rem)" }}>
-              <Button variant="ghost" size="icon-lg" type="button" aria-label={t.back} onClick={catalogOpen.back} className="-ml-2.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon className="size-5" /></Button>
+              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={catalogOpen.back} className="-ml-2.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon className="size-5" /></Button>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold" style={{ fontSize: "calc(1.125rem - var(--p) * 0.25rem)", lineHeight: "calc(1.75rem - var(--p) * 0.5rem)" }}>{catalogOpen.info?.title ?? family}</p>
                 {catalogOpen.info?.sub !== "" && <p className="truncate overflow-hidden text-xs leading-4 text-muted-foreground" style={{ maxHeight: "calc((1 - var(--p)) * 1rem)", opacity: "calc(1 - var(--p) * 1.5)" }}>{catalogOpen.info?.sub ?? `${brand === "liclass" ? "Liclass" : "NockAcademy"} · ${child?.branchName ?? ""}`}</p>}
@@ -328,17 +329,6 @@ const daysBetween = (a: string, b: string) => Math.round((new Date(`${b}T12:00:0
 type T = (typeof DICT)["th"]
 
 /** one chip look for every pick-one / toggle in the parent app — same as ShowChip / FilterChipGroup in the ERP (h-9 · pill · picked = pink outline) */
-function Chip({ on, onClick, children, disabled, state }: { on?: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean; state?: "add" | "cancel" | "booked" }) {
-  return (
-    <Button variant="ghost" size="inline" type="button" aria-pressed={!!on} disabled={disabled} onClick={onClick}
-      className={cn("inline-flex h-9 items-center gap-1.5 rounded-3xl border px-3 text-sm whitespace-nowrap transition-colors disabled:opacity-40",
-        state === "add" ? "border-success/50 bg-success-soft font-medium text-success-ink" : state === "cancel" ? "border-danger/40 bg-danger-soft/50 text-danger line-through" : state === "booked" ? "border-info/40 bg-info-soft text-info-ink"
-          : on ? "border-primary bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-muted/50")}>
-      {children}
-    </Button>
-  )
-}
-
 /** owner 2026-12-08: Special Period announcement bar — one quiet line under the header (the current / next period, +N when more), tap → a popup with every period touching the family and how many classes it stops per child */
 function PeriodBar({ periods, kids, t, lang, today, nick }: { periods: ParentPeriod[]; kids: ParentChild[]; t: T; lang: FormLang; today: string; nick: (c: ParentChild) => string }) {
   const [open, setOpen] = useState(false)
@@ -839,7 +829,7 @@ function ClassCard({ hit, dayText, isToday, c, first, child, t, hasBus, tag, onR
             <>
           <div className={cn("grid gap-2", hasBus && first ? "grid-cols-2" : "grid-cols-1")}>
             {([["leave", t.chipLeave, CalendarOffIcon], ...(hasBus && first ? [["bus", t.chipBus, BusIcon]] as const : [])] as const).map(([k, label, Icon]) => (
-              <Button key={k} type="button" variant={act === k ? "default" : "outline"} size="lg" aria-pressed={act === k} onClick={() => setAct(act === k ? null : k)} className="w-full"><Icon className="size-4" />{label}</Button>
+              <Button key={k} type="button" variant={act === k ? "default" : "outline"} size="s" aria-pressed={act === k} onClick={() => setAct(act === k ? null : k)} className="w-full"><Icon className="size-4" />{label}</Button>
             ))}
           </div>
           {act === "leave" && (
@@ -867,7 +857,7 @@ function ClassCard({ hit, dayText, isToday, c, first, child, t, hasBus, tag, onR
           )}
           {act && <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t.noteLabel} />}
           {act && (
-            <Button className="w-full" size="lg" disabled={!ready || busy || !onRequest} onClick={send}>
+            <Button className="w-full" size="s" disabled={!ready || busy || !onRequest} onClick={send}>
               {busy && <LoaderCircleIcon className="animate-spin" />}{!onRequest ? t.preview : busy ? t.sending : t.send}
             </Button>
           )}
@@ -1134,7 +1124,7 @@ function RequestTab({ paid, setLang, updatedAt, view, child, t, lang, today, onR
               <section className="space-y-2.5">
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{t.homeReq}</p><p className="text-xs text-muted-foreground">{t.homePickHint}</p></div>
-                  <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={() => openHome("new")}><PlusIcon /> {t.homeAdd}</Button>
+                  <Button type="button" size="s" variant="outline" className="shrink-0" onClick={() => openHome("new")}><PlusIcon /> {t.homeAdd}</Button>
                 </div>
                 <div className="space-y-2">
                   {homes.map((h) => {
@@ -1154,7 +1144,7 @@ function RequestTab({ paid, setLang, updatedAt, view, child, t, lang, today, onR
                             {h.addr.addressNote.trim() && <span className="block text-xs text-muted-foreground">{h.addr.addressNote}</span>}
                           </span>
                         </Button>
-                        <Button type="button" variant="ghost" size="icon" aria-label={t.homeEdit} onClick={() => openHome(h.id)} className="m-1 shrink-0 self-start rounded-full text-muted-foreground"><PencilIcon /></Button>
+                        <Button type="button" variant="ghost" size="icon-s" aria-label={t.homeEdit} onClick={() => openHome(h.id)} className="m-1 shrink-0 self-start rounded-full text-muted-foreground"><PencilIcon /></Button>
                       </div>
                     )
                   })}
@@ -1193,8 +1183,8 @@ function RequestTab({ paid, setLang, updatedAt, view, child, t, lang, today, onR
           {/* owner 2026-12-09: the call-to-action never scrolls away — pinned right above the tab bar */}
           {!homeSummary && <div className="sticky bottom-[var(--nav,0px)] z-[5] -mx-3 border-t bg-background/95 px-3 py-3 backdrop-blur">
 <div className="flex gap-2">
-              {mode === "home" && homes.length > 0 && <Button size="lg" variant="outline" disabled={busy} onClick={() => setEditId(null)}>{t.homeCancel}</Button>}
-                          <Button className="flex-1" size="lg" disabled={!ready || busy || (!onRequest && mode !== "home")} onClick={submit}>
+              {mode === "home" && homes.length > 0 && <Button size="s" variant="outline" disabled={busy} onClick={() => setEditId(null)}>{t.homeCancel}</Button>}
+                          <Button className="flex-1" size="s" disabled={!ready || busy || (!onRequest && mode !== "home")} onClick={submit}>
               {busy && <LoaderCircleIcon className="animate-spin" />}{mode === "home" ? (busy ? t.sending : t.homeSave) : !onRequest ? t.preview : busy ? t.sending : t.send}
             </Button>
             </div>

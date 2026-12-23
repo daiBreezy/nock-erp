@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button"
 
 const SECTIONS: { key: string; title: string; tall?: boolean }[] = [
   { key: "buttons", title: "Button — ทุก variant / size" },
+  { key: "sizes", title: "ขนาด — Button · Menu list · Field", tall: true },
+  { key: "radius", title: "Radius — มุมโค้งตามขนาด", tall: true },
   { key: "badges", title: "Badge · Pill" },
   { key: "tags", title: "Tags · Chips · Grade · Package" },
   { key: "cards", title: "Card" },

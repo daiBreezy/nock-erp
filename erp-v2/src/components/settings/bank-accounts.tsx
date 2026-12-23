@@ -42,7 +42,7 @@ export function BankAccounts() {
 
   return (
     <SettingsCard title="Bank Account" hint={tx("บัญชีรับเงินบนใบแจ้งหนี้ — สร้างที่นี่ที่เดียว เลือกว่าใช้กับธุรกิจหรือสาขาไหน · กดบันทึก = ส่งไปทุกสาขาที่เลือกทันที")}
-      action={<Button size="sm" onClick={() => setEditing(blank())}><PlusIcon /> New Bank Account</Button>}>
+      action={<Button size="s" onClick={() => setEditing(blank())}><PlusIcon /> New Bank Account</Button>}>
       {entries.length === 0 ? (
         <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">{tx("ยังไม่มีบัญชี — กด New Bank Account")}</p>
       ) : (
@@ -58,8 +58,8 @@ export function BankAccounts() {
                   {e.account.qrImage ? <span className="text-muted-foreground">{tx("QR ที่อัปโหลด")}</span> : e.account.promptPayId ? <span className="text-muted-foreground">{tx("QR จาก PromptPay ID")}</span> : <span className="text-muted-foreground">{tx("ไม่มี QR บนใบแจ้งหนี้")}</span>}
                 </p>
               </div>
-              <Button size="icon-sm" variant="ghost" aria-label={tx("แก้บัญชี")} title={tx("แก้บัญชี")} onClick={() => setEditing(e)}><PencilIcon /></Button>
-              <Button size="icon-sm" variant="ghost" aria-label={tx("ลบบัญชี")} title={tx("ลบบัญชี")} onClick={() => setDeleting(e)}><Trash2Icon /></Button>
+              <Button size="icon-s" variant="ghost" aria-label={tx("แก้บัญชี")} title={tx("แก้บัญชี")} onClick={() => setEditing(e)}><PencilIcon /></Button>
+              <Button size="icon-s" variant="ghost" aria-label={tx("ลบบัญชี")} title={tx("ลบบัญชี")} onClick={() => setDeleting(e)}><Trash2Icon /></Button>
             </li>
           ))}
         </ul>
@@ -129,9 +129,9 @@ function BankForm({ entry, others, onClose, onSave }: { entry: BankAccountEntry;
               <p className="max-w-64 text-xs text-muted-foreground">{tx("QR ประจำบัญชีหลัก Nockacademy — ล็อกไว้ ใช้บนใบแจ้งหนี้ตลอด (เปลี่ยน/ลบไม่ได้)")}</p>
             ) : (
               <>
-                {a.qrImage !== NA_QR && <Button size="sm" variant="tonal" onClick={() => setA({ qrImage: NA_QR })}><QrCodeIcon /> {tx("ใช้ QR ประจำ Nockacademy")}</Button>}
-                <Button size="sm" variant="outline" onClick={() => file.current?.click()}><ImagePlusIcon /> {a.qrImage ? tx("เปลี่ยนรูป QR") : tx("อัปโหลด QR")}</Button>
-                {a.qrImage && <Button size="sm" variant="ghost" className="text-danger" onClick={() => setA({ qrImage: undefined })}>{tx("เอา QR ออก")}</Button>}
+                {a.qrImage !== NA_QR && <Button size="s" variant="tonal" onClick={() => setA({ qrImage: NA_QR })}><QrCodeIcon /> {tx("ใช้ QR ประจำ Nockacademy")}</Button>}
+                <Button size="s" variant="outline" onClick={() => file.current?.click()}><ImagePlusIcon /> {a.qrImage ? tx("เปลี่ยนรูป QR") : tx("อัปโหลด QR")}</Button>
+                {a.qrImage && <Button size="s" variant="ghost" className="text-danger" onClick={() => setA({ qrImage: undefined })}>{tx("เอา QR ออก")}</Button>}
                 <p className="max-w-64 text-xs text-muted-foreground">{tx("ใช้รูป QR ที่อัปโหลดบนใบแจ้งหนี้ — ถ้าไม่อัปโหลด ระบบสร้าง QR จาก PromptPay ID (พร้อมยอดเงิน) ให้")}</p>
               </>
             )}

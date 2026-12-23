@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { createPortal } from "react-dom"
-import { CalendarRangeIcon } from "lucide-react"
+import { CalendarRangeIcon, ChevronRightIcon } from "lucide-react"
+import { listItemClass, ListItemContent } from "./list-row"
 import type { DateRange } from "react-day-picker"
 import { enUS, ja, th } from "react-day-picker/locale"
 import { Calendar } from "@/components/ui/calendar"
@@ -21,7 +22,9 @@ const LOCALES = { th, en: enUS, ja } as const
  * shadcn date-range picker (owner 2026-10-07): one chip that opens a two-month calendar — pick the first day, then
  * the last. Days after `max` can't be picked. Closes once both ends are chosen.
  */
-export function DateRangePicker({ from, to, min, max, active, onChange, className, segment, plain, labelOnly, week }: {
+export function DateRangePicker({ from, to, min, max, active, onChange, className, segment, plain, labelOnly, week, row }: {
+  /** a phone menu list: drawn as ONE list row (icon · label · ›) of the shared ListItem, not a chip — on desktop it stays the chip */
+  row?: boolean
   from: DateStr; to: DateStr; min?: DateStr; max?: DateStr; active?: boolean
   /** owner 2026-12-09: pick ONE day → the whole week (Mon–Sun) around it is chosen · one month shown (the parent app's week stepper) */
   week?: boolean
@@ -59,7 +62,11 @@ export function DateRangePicker({ from, to, min, max, active, onChange, classNam
   if (isMobile) {
     return (
       <>
-        <Button variant="ghost" size="inline" type="button" aria-pressed={!!active} className={triggerClass} onClick={() => setOpen(true)}>{triggerInner}</Button>
+        {row
+          ? <Button variant="ghost" size="inline" type="button" aria-pressed={!!active} className={cn(listItemClass(), active && "font-medium text-primary")} onClick={() => setOpen(true)}>
+              <ListItemContent icon={CalendarRangeIcon} iconClass={active ? "text-primary" : undefined} label={active ? `${fmtDate(from, { year: from.slice(0, 4) !== to.slice(0, 4) })} – ${fmtDate(to, { year: true })}` : tx("กำหนดเอง")} trailing={<ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />} />
+            </Button>
+          : <Button variant="ghost" size="inline" type="button" aria-pressed={!!active} className={triggerClass} onClick={() => setOpen(true)}>{triggerInner}</Button>}
         {open && createPortal(
           <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-6" onClick={close}>
             <div className="w-full rounded-3xl bg-popover p-2 shadow-xl ring-1 ring-foreground/10" onClick={(e) => e.stopPropagation()}>

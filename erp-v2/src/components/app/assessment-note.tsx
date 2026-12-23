@@ -49,7 +49,7 @@ export function AssessmentResult({ a, editable, compact = true }: { a: Assessmen
         <div className="flex items-center gap-2">
           {a.notedAt && <p className="text-2xs text-muted-foreground">บันทึกโดย {who ?? "—"} · {fmtDateTime(a.notedAt)}</p>}
           {/* owner 2026-11-27: the button that turns the result into the Edit card must be easy to see */}
-          {editable && <Button size="sm" variant="outline" className="ml-auto border-primary/40 text-primary hover:text-primary" onClick={() => setEditing(true)}><PencilIcon /> แก้ไข</Button>}
+          {editable && <Button size="s" variant="outline" className="ml-auto border-primary/40 text-primary hover:text-primary" onClick={() => setEditing(true)}><PencilIcon /> แก้ไข</Button>}
         </div>
       </div>
     )
@@ -57,7 +57,7 @@ export function AssessmentResult({ a, editable, compact = true }: { a: Assessmen
   return (
     <div className="flex items-center gap-2">
       <p className="text-xs text-muted-foreground">ยังไม่มีบันทึกผล</p>
-      {editable && compact && <Button size="sm" variant="outline" className="ml-auto border-primary/40 text-primary hover:text-primary" onClick={() => setEditing(true)}><PencilIcon /> บันทึกผล</Button>}
+      {editable && compact && <Button size="s" variant="outline" className="ml-auto border-primary/40 text-primary hover:text-primary" onClick={() => setEditing(true)}><PencilIcon /> บันทึกผล</Button>}
     </div>
   )
 }

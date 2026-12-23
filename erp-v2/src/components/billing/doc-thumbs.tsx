@@ -109,13 +109,13 @@ function Viewer({ docs, index, onIndex, onClose }: { docs: DocItem[]; index: num
         <div className="flex shrink-0 items-center gap-2">
           {docs.length > 1 && (
             <>
-              <Button size="icon-sm" variant="outline" aria-label="ใบก่อนหน้า" disabled={index === 0} onClick={() => onIndex(index - 1)}><ChevronLeftIcon /></Button>
+              <Button size="icon-s" variant="outline" aria-label="ใบก่อนหน้า" disabled={index === 0} onClick={() => onIndex(index - 1)}><ChevronLeftIcon /></Button>
               <span className="text-xs tabular-nums text-muted-foreground">{index + 1} / {docs.length}</span>
-              <Button size="icon-sm" variant="outline" aria-label="ใบถัดไป" disabled={index === docs.length - 1} onClick={() => onIndex(index + 1)}><ChevronRightIcon /></Button>
+              <Button size="icon-s" variant="outline" aria-label="ใบถัดไป" disabled={index === docs.length - 1} onClick={() => onIndex(index + 1)}><ChevronRightIcon /></Button>
             </>
           )}
-          <Button size="sm" variant="outline" className="ml-auto" onClick={download}><DownloadIcon /> ดาวน์โหลด</Button>
-          <Button size="sm" onClick={share}><Share2Icon /> แชร์</Button>
+          <Button size="s" variant="outline" className="ml-auto" onClick={download}><DownloadIcon /> ดาวน์โหลด</Button>
+          <Button size="s" onClick={share}><Share2Icon /> แชร์</Button>
         </div>
         <div className="min-h-0 flex-1 overflow-auto rounded-lg border bg-neutral-100">
           {doc.kind === "slip" ? (

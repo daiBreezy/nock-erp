@@ -134,8 +134,8 @@ function SubjectCatalog() {
             {editing === s ? (
               <>
                 <Input autoFocus className="h-8 flex-1" value={name} onChange={(e) => setName(e.target.value)} />
-                <Button size="icon-sm" aria-label={tx("บันทึก")} onClick={() => report(rename(s, name), tx("เปลี่ยนชื่อเป็น {0} ทุกที่แล้ว", [name.trim()])) && setEditing(null)}><CheckIcon /></Button>
-                <Button size="icon-sm" variant="ghost" aria-label={tx("ยกเลิก")} onClick={() => setEditing(null)}><XIcon /></Button>
+                <Button size="icon-s" aria-label={tx("บันทึก")} onClick={() => report(rename(s, name), tx("เปลี่ยนชื่อเป็น {0} ทุกที่แล้ว", [name.trim()])) && setEditing(null)}><CheckIcon /></Button>
+                <Button size="icon-s" variant="ghost" aria-label={tx("ยกเลิก")} onClick={() => setEditing(null)}><XIcon /></Button>
               </>
             ) : (
               <>
@@ -158,7 +158,7 @@ function SubjectCatalog() {
                       report(saveSystem({ ...sys, subjectNames: { ...sys.subjectNames, [s]: { ...sys.subjectNames?.[s], [l]: v || undefined } } }), tx("บันทึกชื่อ{0}ของ {1} แล้ว", [l === "en" ? tx("ภาษาอังกฤษ") : tx("ภาษาญี่ปุ่น"), s]))
                     }} />
                 ))}
-                <Button size="icon-sm" variant="ghost" aria-label={tx("เปลี่ยนชื่อ")} onClick={() => { setEditing(s); setName(s) }}><PencilIcon /></Button>
+                <Button size="icon-s" variant="ghost" aria-label={tx("เปลี่ยนชื่อ")} onClick={() => { setEditing(s); setName(s) }}><PencilIcon /></Button>
               </>
             )}
           </div>
@@ -167,7 +167,7 @@ function SubjectCatalog() {
       <div className="mt-2 flex gap-2">
         <SubjectColorPicker label={adding.trim() || tx("วิชาใหม่")} value={addColor ?? freeColor} onChange={setAddColor} />
         <Input className="h-8 max-w-60" value={adding} onChange={(e) => setAdding(e.target.value)} placeholder={tx("เพิ่มวิชาใหม่ เช่น Eng (Grammar)")} />
-        <Button size="sm" variant="outline" disabled={!adding.trim()} onClick={() => report(saveSystem({ ...sys, subjects: [...subjects, adding.trim()], subjectColors: { ...sys.subjectColors, [adding.trim()]: addColor ?? freeColor } }), tx("เพิ่มวิชา {0} แล้ว — เปิดใช้ที่แท็บ Subjects ของแต่ละสาขา", [adding.trim()])) && (setAdding(""), setAddColor(null))}><PlusIcon />  {tx("เพิ่ม")}</Button>
+        <Button size="s" variant="outline" disabled={!adding.trim()} onClick={() => report(saveSystem({ ...sys, subjects: [...subjects, adding.trim()], subjectColors: { ...sys.subjectColors, [adding.trim()]: addColor ?? freeColor } }), tx("เพิ่มวิชา {0} แล้ว — เปิดใช้ที่แท็บ Subjects ของแต่ละสาขา", [adding.trim()])) && (setAdding(""), setAddColor(null))}><PlusIcon />  {tx("เพิ่ม")}</Button>
       </div>
     </SettingsCard>
   )
@@ -199,7 +199,7 @@ function LossReasons() {
               <td className="py-1 pr-1"><Input className="h-8" value={r.label} onChange={(e) => put(r.id, { label: e.target.value })} placeholder={tx("ชื่อเหตุผล")} />{r.contactOnly && <span className="text-2xs text-muted-foreground">{tx("ใช้เมื่อยังติดต่อไม่ได้")}</span>}</td>
               <td className="py-1 pr-1"><Input className="h-8" value={r.en ?? ""} onChange={(e) => put(r.id, { en: e.target.value })} /></td>
               <td className="py-1 pr-1"><Input className="h-8" value={r.ja ?? ""} onChange={(e) => put(r.id, { ja: e.target.value })} /></td>
-              <td className="py-1 pr-1"><NativeSelect className="h-8 w-40" value={r.for} onChange={(e) => put(r.id, { for: e.target.value as LossReason["for"] })} options={FOR} /></td>
+              <td className="py-1 pr-1"><NativeSelect className="w-40" value={r.for} onChange={(e) => put(r.id, { for: e.target.value as LossReason["for"] })} options={FOR} /></td>
               <td className="text-center"><Switch size="sm" checked={r.active} onCheckedChange={(v) => put(r.id, { active: v })} aria-label={tx("ใช้งาน")} /></td>
             </tr>
           ))}</tbody>
@@ -244,7 +244,7 @@ function YearlySurvey() {
       <div className="flex flex-wrap items-end gap-3">
         <Field label={tx("เริ่มส่ง (ทุกปี)")}><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" /></Field>
         <Field label={tx("ปิดรับคำตอบ")}><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" /></Field>
-        {dirty && <Button size="sm" onClick={() => report(saveWindow({ from: from.slice(5), to: to.slice(5) }), tx("บันทึกช่วงแบบสอบถามแล้ว"))}>{tx("บันทึกช่วง")}</Button>}
+        {dirty && <Button size="s" onClick={() => report(saveWindow({ from: from.slice(5), to: to.slice(5) }), tx("บันทึกช่วงแบบสอบถามแล้ว"))}>{tx("บันทึกช่วง")}</Button>}
       </div>
       <div className="mt-4 rounded-2xl bg-muted/50 p-3 text-sm">
         {current ? (
@@ -252,9 +252,9 @@ function YearlySurvey() {
             <p className="font-medium">{tx("ปี")} {yearOf(year)}{tx(": ส่งแล้ว")} {fmtDate(current.sentAt.slice(0, 10))} · {current.recipients.length}  {tx("ครอบครัว · ตอบแล้ว")} {answered} ({current.recipients.length ? Math.round((answered / current.recipients.length) * 100) : 0}%)</p>
             <p className="text-xs text-muted-foreground">{tx("ทาง LINE")} {current.recipients.filter((x) => x.viaLine).length}  {tx("· ไม่มี LINE")} {current.recipients.filter((x) => !x.viaLine).length}  {tx("(ส่งลิงก์เอง) ·")} {current.remindedAt ? tx("เตือนแล้ว {0}", [fmtDate(current.remindedAt.slice(0, 10))]) : tx("เตือนได้ตั้งแต่ {0}", [fmtDate(addDays(current.sentAt.slice(0, 10), Survey.REMIND_AFTER_DAYS))])}</p>
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" disabled={busy || !Survey.canRemind(current, today)} onClick={remind}>{tx("ส่งเตือนคนที่ยังไม่ตอบ (")}{waiting.filter((x) => x.viaLine).length})</Button>
-              <Button size="sm" variant="ghost" onClick={() => setShowLinks((v) => !v)}>{tx("ลิงก์ของครอบครัวที่ไม่มี LINE (")}{waiting.filter((x) => !x.viaLine).length})</Button>
-              <Button size="sm" variant="ghost" nativeButton={false} render={<Link href="/reports?tab=satisfaction" />}>{tx("ดูผล ›")}</Button>
+              <Button size="s" variant="outline" disabled={busy || !Survey.canRemind(current, today)} onClick={remind}>{tx("ส่งเตือนคนที่ยังไม่ตอบ (")}{waiting.filter((x) => x.viaLine).length})</Button>
+              <Button size="s" variant="ghost" onClick={() => setShowLinks((v) => !v)}>{tx("ลิงก์ของครอบครัวที่ไม่มี LINE (")}{waiting.filter((x) => !x.viaLine).length})</Button>
+              <Button size="s" variant="ghost" nativeButton={false} render={<Link href="/reports?tab=satisfaction" />}>{tx("ดูผล ›")}</Button>
             </div>
             {showLinks && (
               <ul className="max-h-48 space-y-1 overflow-y-auto text-xs">{waiting.filter((x) => !x.viaLine).map((x) => (
@@ -266,7 +266,7 @@ function YearlySurvey() {
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <p>{tx("ปี")} {yearOf(year)}  {tx("ยังไม่ได้ส่ง")} {today < from ? tx("· ถึงช่วงส่ง {0}", [fmtDate(from)]) : ""}</p>
-            <Button size="sm" className="ml-auto" disabled={busy} onClick={send}>{tx("ส่งแบบสอบถามปี")} {yearOf(year)}  {tx("ตอนนี้")}</Button>
+            <Button size="s" className="ml-auto" disabled={busy} onClick={send}>{tx("ส่งแบบสอบถามปี")} {yearOf(year)}  {tx("ตอนนี้")}</Button>
           </div>
         )}
         <p className="mt-2 text-xs text-muted-foreground">{tx("ดูตัวอย่างฟอร์ม:")} <a className="text-primary underline" href="/liff/survey?preview=1" target="_blank" rel="noreferrer">{tx("เปิด")}</a></p>

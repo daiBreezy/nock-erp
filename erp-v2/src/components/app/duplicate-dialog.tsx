@@ -35,7 +35,7 @@ export function DuplicateDialog<T extends { id: string }>({ title, description, 
                 <div className="text-sm">{render(h.record)}</div>
                 <div className="flex flex-wrap gap-1">{h.reasons.map((r) => <span key={r} className="rounded-full bg-warning-soft px-2 py-0.5 text-2xs text-warning-ink">{r}</span>)}</div>
               </div>
-              <Button size="sm" variant="outline" onClick={() => onMerge(h.record)}><MergeIcon /> {mergeLabel}</Button>
+              <Button size="s" variant="outline" onClick={() => onMerge(h.record)}><MergeIcon /> {mergeLabel}</Button>
             </li>
           ))}
         </ul>

@@ -43,8 +43,8 @@ export function DriversCard({ branch }: { branch: Branch }) {
               <span className="flex items-center gap-1.5 font-medium">{nm(d.nickname)}{d.vendor && <span className="rounded-full bg-muted px-1.5 text-2xs font-normal text-muted-foreground">Outsource</span>}{!d.active && <span className="rounded-full bg-muted px-1.5 text-2xs font-normal text-muted-foreground">ปิดใช้งาน</span>}</span>
               <span className="block text-xs text-muted-foreground">{[d.name, d.phone].filter(Boolean).join(" · ")}</span>
             </span>
-            <Button size="sm" variant="outline" onClick={() => copy(d)}><CopyIcon /> ลิงก์แอปคนขับ</Button>
-            <Button size="sm" variant="ghost" onClick={() => setDraft(d)}>แก้ไข</Button>
+            <Button size="s" variant="outline" onClick={() => copy(d)}><CopyIcon /> ลิงก์แอปคนขับ</Button>
+            <Button size="s" variant="ghost" onClick={() => setDraft(d)}>แก้ไข</Button>
           </div>
         ))}
         {draft && (
@@ -54,8 +54,8 @@ export function DriversCard({ branch }: { branch: Branch }) {
             <Input value={draft.phone ?? ""} placeholder="เบอร์โทร" onChange={(e) => put({ phone: e.target.value })} />
             <label className="flex items-center gap-1.5 text-xs text-muted-foreground"><Switch checked={!!draft.vendor} onCheckedChange={(x) => put({ vendor: x || undefined })} />Outsource (จ้างภายนอก)</label>
             <label className="flex items-center gap-1.5 text-xs text-muted-foreground"><Switch checked={draft.active} onCheckedChange={(x) => put({ active: x })} />ใช้งาน</label>
-            <Button size="sm" onClick={save}><SaveIcon /> บันทึก</Button>
-            <Button size="icon-sm" variant="ghost" aria-label="ยกเลิก" onClick={() => setDraft(null)}><XIcon /></Button>
+            <Button size="s" onClick={save}><SaveIcon /> บันทึก</Button>
+            <Button size="icon-s" variant="ghost" aria-label="ยกเลิก" onClick={() => setDraft(null)}><XIcon /></Button>
           </div>
         )}
       </div>

@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { PeriodNote } from "@/components/app/period-note"
 import { nm } from "@/lib/i18n"
+import { Chip } from "@/components/app/chip"
 
 const CHANNEL_ICON = { call: PhoneIcon, line: MessageCircleIcon, other: MoreHorizontalIcon } as const
 const RESULTS: ContactResult[] = ["talked", "replied", "no_answer", "no_reply", "call_back", "wrong_number"]
@@ -25,15 +26,6 @@ const RESULTS_FOR: Record<ContactChannel, ContactResult[]> = {
   call: ["talked", "no_answer", "call_back", "wrong_number"],
   line: ["replied", "no_reply", "wrong_number"],
   other: RESULTS,
-}
-
-function Chip({ on, onClick, children, tone }: { on: boolean; onClick: () => void; children: React.ReactNode; tone?: "red" | "green" }) {
-  return (
-    <Button variant="ghost" size="inline" type="button" aria-pressed={on} onClick={onClick}
-      className={cn("rounded-full border px-2.5 py-1 text-xs", on ? (tone === "red" ? "border-danger bg-danger-soft/40 font-medium text-danger" : tone === "green" ? "border-success bg-success-soft/40 font-medium text-success" : "border-primary bg-primary/10 font-medium text-primary") : "hover:bg-muted")}>
-      {children}
-    </Button>
-  )
 }
 
 /**
@@ -66,17 +58,17 @@ export function FollowUpSection({ lead, canManage, onClose }: { lead: Lead; canM
         <div className="space-y-2 rounded-lg border p-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {(["call", "line", "other"] as ContactChannel[]).map((c) => { const Icon = CHANNEL_ICON[c]; return (
-              <Chip key={c} on={channel === c} onClick={() => { setChannel(c); setResult(null) }}><span className="flex items-center gap-1"><Icon className="size-3.5" />{Loss.CHANNEL_LABEL[c]}</span></Chip>
+              <Chip size="xs" key={c} on={channel === c} onClick={() => { setChannel(c); setResult(null) }}><span className="flex items-center gap-1"><Icon className="size-3.5" />{Loss.CHANNEL_LABEL[c]}</span></Chip>
             ) })}
             <span className="mx-1 h-4 w-px bg-border" />
             {RESULTS_FOR[channel].map((r) => (
-              <Chip key={r} on={result === r} tone={Loss.REACHED.includes(r) ? "green" : "red"} onClick={() => setResult(r)}>{Loss.RESULT_LABEL[r]}</Chip>
+              <Chip size="xs" key={r} on={result === r} tone={Loss.REACHED.includes(r) ? "green" : "red"} onClick={() => setResult(r)}>{Loss.RESULT_LABEL[r]}</Chip>
             ))}
           </div>
           {result && (
             <div className="flex gap-1.5">
               <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="ได้คุยอะไร / นัดอะไรไว้ (ไม่บังคับ)" className="h-8" onKeyDown={(e) => e.key === "Enter" && save()} />
-              <Button size="sm" onClick={save}><CheckIcon /> บันทึก</Button>
+              <Button size="s" onClick={save}><CheckIcon /> บันทึก</Button>
             </div>
           )}
         </div>
@@ -133,13 +125,13 @@ export function LeadLostDialog({ lead, onClose }: { lead: Lead; onClose: () => v
         <div className="grid grid-cols-[6rem_1fr] items-center gap-2 text-sm">
           <Label>หยุดที่ขั้น</Label>
           {/* the 4 columns (owner 2026-10-05) — staying in the lead's own column keeps its exact step */}
-          <NativeSelect className="h-9" value={groupOf(stage).key} onChange={(e) => setStage(e.target.value === groupOf(lead.stage).key ? lead.stage : STAGE_FOR_GROUP[e.target.value])}
+          <NativeSelect value={groupOf(stage).key} onChange={(e) => setStage(e.target.value === groupOf(lead.stage).key ? lead.stage : STAGE_FOR_GROUP[e.target.value])}
             options={BOARD_GROUPS.map((g) => ({ value: g.key, label: g.label }))} />
         </div>
         <div className="space-y-1.5">
           <Label>เหตุผลหลัก *</Label>
           <div className="flex flex-wrap gap-1.5">
-            {reasons.map((r) => <Chip key={r.id} on={reasonId === r.id} onClick={() => setReasonId(r.id)}>{r.label}</Chip>)}
+            {reasons.map((r) => <Chip size="xs" key={r.id} on={reasonId === r.id} onClick={() => setReasonId(r.id)}>{r.label}</Chip>)}
           </div>
         </div>
         {reasonId === "lr_competitor" && (
@@ -159,7 +151,7 @@ export function LeadLostDialog({ lead, onClose }: { lead: Lead; onClose: () => v
           <Button variant="link" size="inline" type="button" className="text-xs text-primary" onClick={() => setMore((m) => !m)}>{more ? "▾" : "▸"} เหตุผลอื่นด้วย (เลือกได้หลายข้อ){others.length ? ` · ${others.length}` : ""}</Button>
           {more && (
             <div className="flex flex-wrap gap-1.5">
-              {reasons.filter((r) => r.id !== reasonId).map((r) => <Chip key={r.id} on={others.includes(r.id)} onClick={() => setOthers((o) => (o.includes(r.id) ? o.filter((x) => x !== r.id) : [...o, r.id]))}>{r.label}</Chip>)}
+              {reasons.filter((r) => r.id !== reasonId).map((r) => <Chip size="xs" key={r.id} on={others.includes(r.id)} onClick={() => setOthers((o) => (o.includes(r.id) ? o.filter((x) => x !== r.id) : [...o, r.id]))}>{r.label}</Chip>)}
             </div>
           )}
         </div>

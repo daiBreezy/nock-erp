@@ -118,7 +118,7 @@ function NockMenuButton() {
   const { setOpenMobile } = useSidebar()
   const t = useT()
   return (
-    <Button variant="outline" size="sm" className="h-12 w-full justify-start gap-2" onClick={() => { setOpenMobile(false); window.dispatchEvent(new Event("nock:open")) }}>
+    <Button variant="outline" size="s" className="h-12 w-full justify-start gap-2" onClick={() => { setOpenMobile(false); window.dispatchEvent(new Event("nock:open")) }}>
       <AiAvatar size="xs" /><span className="truncate">{t("ถาม Nock")}</span>
     </Button>
   )
@@ -240,7 +240,7 @@ function SidebarToggle() {
   const { toggleSidebar } = useSidebar()
   const t = useT()
   return (
-    <Button variant="ghost" size="icon-sm" type="button" onClick={toggleSidebar} aria-label={t("เมนู")} data-sidebar="trigger"
+    <Button variant="ghost" size="icon-s" type="button" onClick={toggleSidebar} aria-label={t("เมนู")} data-sidebar="trigger"
       className="absolute top-3.5 right-2 hidden lg:inline-flex group-data-[collapsible=icon]:static group-data-[collapsible=icon]:mx-auto">
       <PanelLeftIcon />
     </Button>

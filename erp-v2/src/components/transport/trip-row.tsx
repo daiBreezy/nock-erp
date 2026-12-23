@@ -161,9 +161,9 @@ export function TripDetail({ r }: { r: TripRowData }) {
                   </td>
                   <td className={cn(STOP_TD, "text-right")}><StopStatusChip s={x.status} /></td>
                   <td className={STOP_TD}>
-                    {edit ? <Button size="icon-sm" variant="ghost" aria-label="เอาออก" onClick={() => report(s.removeRiderFromTrip(t.round.id, t.date, x.rider.studentId, x.rider.leg), `เอา${x.rider.nickname}ออกจากเที่ยวนี้แล้ว`)}><XIcon /></Button> : (
+                    {edit ? <Button size="icon-s" variant="ghost" aria-label="เอาออก" onClick={() => report(s.removeRiderFromTrip(t.round.id, t.date, x.rider.studentId, x.rider.leg), `เอา${x.rider.nickname}ออกจากเที่ยวนี้แล้ว`)}><XIcon /></Button> : (
                       <DropdownMenu>
-                        <DropdownMenuTrigger render={<Button size="icon-sm" variant="ghost" aria-label="จัดการ" />}><EllipsisIcon /></DropdownMenuTrigger>
+                        <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" aria-label="จัดการ" />}><EllipsisIcon /></DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-56">
                           {others.filter((o) => o.round.id !== t.round.id && (o.round.kind === x.rider.leg || o.round.kind === "both") && o.status !== "cancelled").length > 0 && (
                             <DropdownMenuSub>
@@ -211,11 +211,11 @@ export function TripDetail({ r }: { r: TripRowData }) {
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        {!cancelled && <Button size="sm" variant="outline" onClick={() => a.setDlg("add")}><PlusIcon /> เพิ่มผู้โดยสาร</Button>}
-        {!cancelled && <Button size="sm" variant="ghost" onClick={() => a.setDlg("sheet")} disabled={!t.stops.length}><MapIcon /> แผนที่ & ใบงาน</Button>}
+        {!cancelled && <Button size="s" variant="outline" onClick={() => a.setDlg("add")}><PlusIcon /> เพิ่มผู้โดยสาร</Button>}
+        {!cancelled && <Button size="s" variant="ghost" onClick={() => a.setDlg("sheet")} disabled={!t.stops.length}><MapIcon /> แผนที่ & ใบงาน</Button>}
         <span className="ml-auto flex gap-2">
-          {!cancelled && t.stops.length > 1 && <Button size="sm" variant={edit ? "default" : "outline"} onClick={() => setEdit(!edit)}><PencilIcon /> {edit ? "เสร็จ" : "แก้ไข"}</Button>}
-          {!cancelled && t.stops.length > 0 && (t.status === "draft" || t.status === "changed" || t.status === "scheduled") && <Button size="sm" onClick={a.send}><SendIcon /> {t.status === "changed" ? "ส่งใหม่" : "อนุมัติ & ส่ง"}</Button>}
+          {!cancelled && t.stops.length > 1 && <Button size="s" variant={edit ? "default" : "outline"} onClick={() => setEdit(!edit)}><PencilIcon /> {edit ? "เสร็จ" : "แก้ไข"}</Button>}
+          {!cancelled && t.stops.length > 0 && (t.status === "draft" || t.status === "changed" || t.status === "scheduled") && <Button size="s" onClick={a.send}><SendIcon /> {t.status === "changed" ? "ส่งใหม่" : "อนุมัติ & ส่ง"}</Button>}
         </span>
       </div>
       {a.dialogs}
@@ -261,7 +261,7 @@ function TripMenu({ t, onDlg, onSend, onCopyLink }: { t: TripPlan; onDlg: (d: "t
   const del = useStore((s) => s.deleteExtraTrip)
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button size="icon-sm" variant="ghost" aria-label="จัดการเที่ยวนี้" />}><EllipsisIcon /></DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" aria-label="จัดการเที่ยวนี้" />}><EllipsisIcon /></DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         {t.status === "cancelled" ? <DropdownMenuItem onClick={() => report(restore(t.round.id, t.date), "กู้คืนเที่ยวนี้แล้ว")}><RotateCcwIcon /> กู้คืนเที่ยวนี้</DropdownMenuItem> : <>
           {t.stops.length > 0 && <DropdownMenuItem onClick={onSend}><SendIcon /> {t.status === "sent" || t.status === "otw" || t.status === "done" ? "ส่งให้คนขับอีกครั้ง" : "อนุมัติ & ส่งให้คนขับ"}</DropdownMenuItem>}

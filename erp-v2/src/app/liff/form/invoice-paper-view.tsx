@@ -76,12 +76,12 @@ function FullScreen({ p, labels, onClose }: { p: InvoicePaperData; labels: Paper
       <ZoomPaper className="min-h-0 flex-1 overflow-auto" labels={{ out: labels.zoomOut, in: labels.zoomIn, fit: labels.fit }}
         bar={(c) => (
           <div className="flex shrink-0 items-center gap-1.5 px-2 pt-2">
-            <Button type="button" size="icon-sm" variant="secondary" aria-label={labels.close} title={labels.close} onClick={onClose}><XIcon /></Button>
+            <Button type="button" size="icon-s" variant="secondary" aria-label={labels.close} title={labels.close} onClick={onClose}><XIcon /></Button>
             <span className="min-w-0 flex-1 truncate font-mono text-xs text-background">{p.number}</span>
             {msg && <span className="hidden text-xs text-background sm:inline">{msg}</span>}
             <ZoomButtons c={c} onDark />
-            <Button type="button" size="icon-sm" variant="secondary" aria-label={labels.save} title={labels.save} disabled={busy} onClick={() => run("save")}>{busy ? <LoaderCircleIcon className="animate-spin" /> : <DownloadIcon />}</Button>
-            {canShare && <Button type="button" size="icon-sm" variant="secondary" aria-label={labels.share} title={labels.share} disabled={busy} onClick={() => run("share")}><Share2Icon /></Button>}
+            <Button type="button" size="icon-s" variant="secondary" aria-label={labels.save} title={labels.save} disabled={busy} onClick={() => run("save")}>{busy ? <LoaderCircleIcon className="animate-spin" /> : <DownloadIcon />}</Button>
+            {canShare && <Button type="button" size="icon-s" variant="secondary" aria-label={labels.share} title={labels.share} disabled={busy} onClick={() => run("share")}><Share2Icon /></Button>}
           </div>
         )}>
         <Paper p={p} />

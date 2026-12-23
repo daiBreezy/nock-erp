@@ -32,7 +32,7 @@ export function ExamSubjectsDialog({ branch, onClose }: { branch: Branch; onClos
           {list.map((s) => (
             <span key={s} className="inline-flex h-8 items-center gap-1 rounded-full bg-muted pl-3 pr-1 text-sm">
               {s}
-              <Button size="icon-xs" variant="ghost" aria-label={`เอา ${s} ออก`} disabled={list.length <= 1} onClick={() => setList(list.filter((x) => x !== s))}><XIcon /></Button>
+              <Button size="icon-s" variant="ghost" aria-label={`เอา ${s} ออก`} disabled={list.length <= 1} onClick={() => setList(list.filter((x) => x !== s))}><XIcon /></Button>
             </span>
           ))}
         </div>

@@ -108,7 +108,7 @@ export default function TransportPage() {
         description="Bus Route — ใครนั่งเที่ยวไหนระบบจัดให้จากใบแจ้งหนี้และคำขอ · คนขับรายงานผ่านแอป · Admin ดูคำเตือน แล้วอนุมัติ & ส่ง"
         actions={<>
           {allBranches(me) && busBranches.length > 1 && (view === "week" || view === "report") && (
-            <NativeSelect className="h-9 w-40" value={fBranch} placeholder={`สาขา: ${nm(branch.name)}`} onChange={(e) => setFBranch(e.target.value)}
+            <NativeSelect className="w-40" value={fBranch} placeholder={`สาขา: ${nm(branch.name)}`} onChange={(e) => setFBranch(e.target.value)}
               options={[{ value: "*", label: "ทุกสาขาที่มีรถ" }, ...busBranches.filter((b) => b.id !== branch.id).map((b) => ({ value: b.id, label: nm(b.name) }))]} />
           )}
           {view === "week" && hasBus && toSend.length > 0 && <Button onClick={approveAll}><CheckIcon /> {`อนุมัติทั้งหมด & ส่ง (${toSend.length})`}</Button>}
@@ -168,7 +168,7 @@ export default function TransportPage() {
                       <h3 className="text-base font-semibold">{fmtDate(d, { weekday: true })}</h3>
                       <span className="text-sm text-muted-foreground">{`${rows.length} เที่ยว · ${Math.round(rows.filter((r) => r.trip.status !== "cancelled").reduce((n, r) => n + r.trip.km, 0))} กม.`}</span>
                       {d === today && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">วันนี้</span>}
-                      <Button size="sm" variant="outline" className="ml-auto" onClick={() => setAdding({ date: d, branch: scope.length === 1 ? scope[0] : branch })}><PlusIcon /> เพิ่มเที่ยว</Button>
+                      <Button size="s" variant="outline" className="ml-auto" onClick={() => setAdding({ date: d, branch: scope.length === 1 ? scope[0] : branch })}><PlusIcon /> เพิ่มเที่ยว</Button>
                     </div>
                     {issues.length > 0 && (
                       <div className="space-y-1.5 rounded-2xl bg-warning-soft/60 p-3 text-sm ring-1 ring-warning/30">
@@ -176,13 +176,13 @@ export default function TransportPage() {
                         {issues.map((x, j) => x.type === "u" ? (
                           <div key={`u${j}`} className="flex flex-wrap items-center gap-2 rounded-xl bg-background px-3 py-1.5">
                             <span className="min-w-0 flex-1"><span className="font-medium">{nm(x.u.rider.nickname)}</span><span className="text-muted-foreground">{` · ${x.u.kind === "pickup" ? "รับ" : "ส่ง"} · ${x.u.reason}`}</span></span>
-                            <NativeSelect className="h-8 w-auto min-w-44" value="" placeholder="ใส่เข้าเที่ยว…" onChange={(e) => e.target.value && report(moveRider(d, x.u.rider.studentId, e.target.value), "ใส่เข้าเที่ยวแล้ว")}
+                            <NativeSelect className="w-auto min-w-44" value="" placeholder="ใส่เข้าเที่ยว…" onChange={(e) => e.target.value && report(moveRider(d, x.u.rider.studentId, e.target.value), "ใส่เข้าเที่ยวแล้ว")}
                               options={x.plan.trips.filter((t) => (t.round.kind === x.u.kind || t.round.kind === "both") && t.status !== "cancelled").map((t) => ({ value: t.round.id, label: `${t.round.time} · ${nm(t.vehicle?.name ?? "")} · ${t.used}/${t.seats}` }))} />
                           </div>
                         ) : (
                           <div key={`r${j}`} className="flex flex-wrap items-center gap-2 rounded-xl bg-background px-3 py-1.5">
                             <span className="min-w-0 flex-1"><span className="font-medium">{x.r.studentNickname}</span><span className="text-muted-foreground"> · ผู้ปกครองขอ / ยกเลิกรอบรถ — ยังไม่ได้อนุมัติ</span></span>
-                            <Button size="sm" variant="outline" nativeButton={false} render={<Link href={`/inbox?conversation=line_${x.r.lineUserId}`} />}><MessagesSquareIcon /> อนุมัติในแชท</Button>
+                            <Button size="s" variant="outline" nativeButton={false} render={<Link href={`/inbox?conversation=line_${x.r.lineUserId}`} />}><MessagesSquareIcon /> อนุมัติในแชท</Button>
                           </div>
                         ))}
                       </div>

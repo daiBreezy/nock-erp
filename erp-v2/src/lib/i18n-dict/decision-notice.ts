@@ -27,7 +27,7 @@ export const DECISION_NOTICE_DICT: Record<string, Entry> = {
   "ภาษาเดิม": { en: "Original language", ja: "元の言語" },
   "คอร์ส · {0}": { en: "Course · {0}", ja: "コース · {0}" },
   "ข้อความทั้งหมด": { en: "All messages", ja: "すべてのメッセージ" },
-  "เรื่องที่เกิดขึ้นตอนนี้ + ประวัติที่ส่งไปแล้ว — ระบบไม่ส่งเอง Staff กดส่งเสมอ": { en: "What is happening now + what was already sent — the system never sends by itself; staff always press send", ja: "現在の対象 + 送信済みの履歴 — システムは自動送信せず、必ずスタッフが送信します" },
+  "Staff กดส่งเองเสมอ ระบบไม่ส่งให้": { en: "Staff always press send — the system never does", ja: "送信は常にスタッフが行います（システムは自動送信しません）" },
   "เกิดขึ้นตอนนี้": { en: "Happening now", ja: "現在の対象" },
   "ยังไม่มีเรื่องที่ต้องแจ้ง": { en: "Nothing to tell the parent right now", ja: "現在お知らせする内容はありません" },
   "ส่งแล้ว {0} · {1}": { en: "Sent {0} · {1}", ja: "送信済み {0} · {1}" },

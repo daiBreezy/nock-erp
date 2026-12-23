@@ -13,6 +13,7 @@ import type { DateStr } from "@/domain/types"
 import { tx } from "@/lib/i18n"
 import { useIsPhone } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
+import { Chip } from "@/components/app/chip"
 
 /**
  * Reports filter (owner 2026-11-18) — two buttons, not a row of chips (Stripe / Odoo / QuickBooks all do it so):
@@ -45,16 +46,6 @@ export function spanName(s: FilterState): string {
   if (s.span === "month") return tx(MONTHS[s.month])
   if (s.span === "custom") return tx("กำหนดเอง")
   return s.span.toUpperCase()
-}
-
-function Chip({ on, onClick, children, disabled }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
-  return (
-    <Button variant="ghost" size="inline" type="button" aria-pressed={on} disabled={disabled} onClick={onClick}
-      className={cn("inline-flex h-8 max-sm:h-11 max-sm:text-base min-w-12 items-center justify-center rounded-full border px-3 text-sm whitespace-nowrap transition-colors",
-        on ? "border-primary bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground", disabled && "pointer-events-none opacity-40")}>
-      {children}
-    </Button>
-  )
 }
 
 const Group = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -117,7 +108,7 @@ export function ReportFilterBar({ today, years, state, onChange, filter }: {
       </div>
       <MenuSheet open={open} onOpenChange={setOpen} title={tx("ช่วงเวลา")} align="end" className="gap-4" bodyClassName="flex flex-col gap-4"
         trigger={(T) => (
-          <T render={<Button variant="outline" size="icon" type="button" aria-label={tx("ตัวกรอง")} className="relative size-10 shrink-0 rounded-full" />}>
+          <T render={<Button variant="outline" size="icon-s" type="button" aria-label={tx("ตัวกรอง")} className="relative size-10 shrink-0 rounded-full" />}>
             <SlidersHorizontalIcon />
             {changed && <span className="absolute top-0.5 right-0.5 size-2.5 rounded-full bg-primary ring-2 ring-background" />}
           </T>
@@ -135,13 +126,13 @@ export function ReportFilterBar({ today, years, state, onChange, filter }: {
         <Group title={tx("เดือน")}>
           {Array.from({ length: 12 }, (_, m) => <Chip key={m} on={state.span === "month" && state.month === m} disabled={running && m >= curMonth} onClick={() => set({ span: "month", month: m })}>{monthShort(m)}</Chip>)}
         </Group>
-        <div className="flex flex-wrap items-center gap-1.5 border-t pt-3">
+        <div className="flex flex-wrap items-center gap-1.5 border-t pt-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-0">
           {!running && <Chip on={state.span === "year"} onClick={() => set({ span: "year" })}>{tx("ทั้งปี")}</Chip>}
-          <DateRangePicker from={state.custom.from} to={state.custom.to} max={today} active={state.span === "custom"} onChange={(r) => set({ custom: r, span: "custom" })} />
+          <DateRangePicker row from={state.custom.from} to={state.custom.to} max={today} active={state.span === "custom"} onChange={(r) => set({ custom: r, span: "custom" })} />
         </div>
         <div className="space-y-1.5 border-t pt-3">
           <p className="text-xs text-muted-foreground">{tx("เทียบกับ")}</p>
-          <NativeSelect className="h-11 w-full" aria-label={tx("เทียบกับ")} value={String(compare)} onChange={(e) => set({ cmp: e.target.value === "none" || e.target.value === "prev" ? e.target.value : Number(e.target.value) }, false)} options={compareOptions} />
+          <NativeSelect className="w-full" aria-label={tx("เทียบกับ")} value={String(compare)} onChange={(e) => set({ cmp: e.target.value === "none" || e.target.value === "prev" ? e.target.value : Number(e.target.value) }, false)} options={compareOptions} />
         </div>
         {changed && (
           <Button variant="outline" type="button" className="h-11 w-full text-muted-foreground" onClick={() => { onChange(initialFilter(today)); setOpen(false) }}>
@@ -166,9 +157,9 @@ export function ReportFilterBar({ today, years, state, onChange, filter }: {
         )}>
           {/* year */}
           <div className="flex items-center justify-between">
-            <Button variant="ghost" size="icon" type="button" aria-label={tx("ปีก่อนหน้า")} disabled={state.year <= lo} onClick={() => pickYear(state.year - 1)}><ChevronLeftIcon /></Button>
+            <Button variant="ghost" size="icon-s" type="button" aria-label={tx("ปีก่อนหน้า")} disabled={state.year <= lo} onClick={() => pickYear(state.year - 1)}><ChevronLeftIcon /></Button>
             <span className="text-base font-semibold tabular-nums">{yearOf(state.year)}</span>
-            <Button variant="ghost" size="icon" type="button" aria-label={tx("ปีถัดไป")} disabled={state.year >= hi} onClick={() => pickYear(state.year + 1)}><ChevronRightIcon /></Button>
+            <Button variant="ghost" size="icon-s" type="button" aria-label={tx("ปีถัดไป")} disabled={state.year >= hi} onClick={() => pickYear(state.year + 1)}><ChevronRightIcon /></Button>
           </div>
           {running && (
             <Group title={tx("สะสมถึงวันนี้")}>
@@ -181,9 +172,9 @@ export function ReportFilterBar({ today, years, state, onChange, filter }: {
           <Group title={tx("เดือน")}>
             {Array.from({ length: 12 }, (_, m) => <Chip key={m} on={state.span === "month" && state.month === m} disabled={running && m >= curMonth} onClick={() => set({ span: "month", month: m })}>{monthShort(m)}</Chip>)}
           </Group>
-          <div className="flex flex-wrap items-center gap-1.5 border-t pt-3">
+          <div className="flex flex-wrap items-center gap-1.5 border-t pt-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-0">
             {!running && <Chip on={state.span === "year"} onClick={() => set({ span: "year" })}>{tx("ทั้งปี")}</Chip>}
-            <DateRangePicker from={state.custom.from} to={state.custom.to} max={today} active={state.span === "custom"} onChange={(r) => set({ custom: r, span: "custom" })} />
+            <DateRangePicker row from={state.custom.from} to={state.custom.to} max={today} active={state.span === "custom"} onChange={(r) => set({ custom: r, span: "custom" })} />
           </div>
       </MenuSheet>
 
@@ -191,12 +182,12 @@ export function ReportFilterBar({ today, years, state, onChange, filter }: {
         {/* on a phone the period and the comparison share ONE row — the select names itself ("ปีก่อน (YoY)"), so the word is dropped there */}
         <span className="shrink-0 max-sm:sr-only">{tx("เทียบกับ")}</span>
         {/* tonal alone (quiet text) while nothing is compared · tonal + outline + medium dark text once a comparison is chosen (the default one counts) */}
-        <NativeSelect className={cn("w-44 max-sm:h-10 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1", compare !== "none" && "[&_[data-slot=select-trigger]]:border-border max-sm:[&_[data-slot=select-trigger]]:border-transparent [&_[data-slot=select-trigger]]:font-medium [&_[data-slot=select-trigger]]:text-foreground")} aria-label={tx("เทียบกับ")} value={String(compare)}
+        <NativeSelect className={cn("w-44 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1", compare !== "none" && "[&_[data-slot=select-trigger]]:border-border max-sm:[&_[data-slot=select-trigger]]:border-transparent [&_[data-slot=select-trigger]]:font-medium [&_[data-slot=select-trigger]]:text-foreground")} aria-label={tx("เทียบกับ")} value={String(compare)}
           onChange={(e) => set({ cmp: e.target.value === "none" || e.target.value === "prev" ? e.target.value : Number(e.target.value) }, false)} options={compareOptions} />
       </span>
 
       {changed && (
-        <Button variant="ghost" size="sm" type="button" className="text-muted-foreground" onClick={() => onChange(initialFilter(today))}>
+        <Button variant="ghost" size="s" type="button" className="text-muted-foreground" onClick={() => onChange(initialFilter(today))}>
           <RotateCcwIcon /> {tx("รีเซ็ต")}
         </Button>
       )}

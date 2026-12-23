@@ -16,6 +16,7 @@ import { useStore } from "@/store/store"
 import { tx } from "@/lib/i18n"
 import { PeriodNote } from "@/components/app/period-note"
 import { Box, CapList } from "@/components/app/student-room"
+import { Chip } from "@/components/app/chip"
 
 const DAY_CHOICES = [1, 2, 3, 4, 5, 6, 7, 10, 14, 30]
 const CHANNEL_ICON = { call: PhoneIcon, line: MessageCircleIcon, other: MoreHorizontalIcon } as const
@@ -23,15 +24,6 @@ const RESULTS_FOR: Record<ContactChannel, ContactResult[]> = {
   call: ["talked", "no_answer", "call_back", "wrong_number"],
   line: ["replied", "no_reply", "call_back", "wrong_number"],
   other: ["talked", "replied", "no_answer", "no_reply", "call_back", "wrong_number"],
-}
-
-function Chip({ on, onClick, children, tone }: { on: boolean; onClick: () => void; children: React.ReactNode; tone?: "red" | "green" }) {
-  return (
-    <Button variant="ghost" size="inline" type="button" aria-pressed={on} onClick={onClick}
-      className={cn("rounded-full border px-3 py-1 text-xs", on ? (tone === "red" ? "border-danger bg-danger-soft/40 font-medium text-danger" : tone === "green" ? "border-success bg-success-soft/40 font-medium text-success" : "border-primary bg-primary/10 font-medium text-primary") : "border-border bg-background hover:bg-muted")}>
-      {children}
-    </Button>
-  )
 }
 
 /**
@@ -77,14 +69,14 @@ export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canMa
             <div className="flex flex-wrap items-center gap-1.5">
               {(["call", "line", "other"] as ContactChannel[]).map((c) => {
                 const Icon = CHANNEL_ICON[c]
-                return <Chip key={c} on={channel === c} onClick={() => { setChannel(c); setResult(null) }}><span className="flex items-center gap-1"><Icon className="size-3.5" />{tx(Loss.CHANNEL_LABEL[c])}</span></Chip>
+                return <Chip size="xs" key={c} on={channel === c} onClick={() => { setChannel(c); setResult(null) }}><span className="flex items-center gap-1"><Icon className="size-3.5" />{tx(Loss.CHANNEL_LABEL[c])}</span></Chip>
               })}
             </div>
             {channel && <>
               <span className="pt-1.5 text-xs text-muted-foreground">{tx("ผลลัพธ์")}</span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {RESULTS_FOR[channel].map((r) => (
-                  <Chip key={r} on={result === r} tone={Loss.REACHED.includes(r) ? "green" : "red"} onClick={() => setResult(r)}>{tx(Loss.RESULT_LABEL[r])}</Chip>
+                  <Chip size="xs" key={r} on={result === r} tone={Loss.REACHED.includes(r) ? "green" : "red"} onClick={() => setResult(r)}>{tx(Loss.RESULT_LABEL[r])}</Chip>
                 ))}
               </div>
             </>}
@@ -96,7 +88,7 @@ export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canMa
                 <div className="flex flex-wrap items-center gap-2">
                   <Segmented value={mode} onChange={(v) => setMode(v as "days" | "date")} options={[{ value: "days", label: tx("อีกกี่วัน") }, { value: "date", label: tx("เลือกวันเอง") }]} />
                   {mode === "days"
-                    ? <NativeSelect className="h-8 w-28" value={days} onChange={(e) => setDays(e.target.value)} options={[{ value: "", label: tx("เลือกจำนวนวัน") }, ...DAY_CHOICES.map((n) => ({ value: String(n), label: tx("อีก {0} วัน", [n]) }))]} />
+                    ? <NativeSelect className="w-28" value={days} onChange={(e) => setDays(e.target.value)} options={[{ value: "", label: tx("เลือกจำนวนวัน") }, ...DAY_CHOICES.map((n) => ({ value: String(n), label: tx("อีก {0} วัน", [n]) }))]} />
                     : <Input type="date" min={today} value={pickedDate} onChange={(e) => setPickedDate(e.target.value)} className="h-8 w-40" />}
                   <Input type="time" step={300} value={nextTryAt} disabled={!nextTryOn} aria-label={tx("เวลา")} onChange={(e) => setNextTryAt(e.target.value)} className="h-8 w-24" />
                 </div>
@@ -104,7 +96,7 @@ export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canMa
                 <PeriodNote date={nextTryOn} className="w-full" />
               </div>
               <span />
-              <div className="flex items-center gap-2"><Button size="sm" onClick={save}><CheckIcon /> {tx("บันทึก")}</Button><Button size="sm" variant="ghost" onClick={reset}>{tx("ยกเลิก")}</Button></div>
+              <div className="flex items-center gap-2"><Button size="s" onClick={save}><CheckIcon /> {tx("บันทึก")}</Button><Button size="s" variant="ghost" onClick={reset}>{tx("ยกเลิก")}</Button></div>
             </>}
           </div>
         </div>

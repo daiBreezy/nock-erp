@@ -94,13 +94,13 @@ export function CatalogManager({ kind, items, onClose }: { kind: "book" | "topic
               {editing === x.id ? (
                 <div className="flex gap-1.5">
                   <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} />
-                  <Button size="sm" onClick={() => report(rename(kind, x.id, name), "แก้ชื่อแล้ว") && setEditing(null)}>บันทึก</Button>
-                  <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>ยกเลิก</Button>
+                  <Button size="s" onClick={() => report(rename(kind, x.id, name), "แก้ชื่อแล้ว") && setEditing(null)}>บันทึก</Button>
+                  <Button size="s" variant="ghost" onClick={() => setEditing(null)}>ยกเลิก</Button>
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5">
                   <span className="flex-1">{nm(x.name)}</span>
-                  <Button size="icon-xs" variant="ghost" aria-label="แก้ชื่อ" onClick={() => { setEditing(x.id); setName(x.name); setMerging(null) }}><PencilIcon /></Button>
+                  <Button size="icon-s" variant="ghost" aria-label="แก้ชื่อ" onClick={() => { setEditing(x.id); setName(x.name); setMerging(null) }}><PencilIcon /></Button>
                   {items.length > 1 && <Button size="xs" variant="ghost" onClick={() => setMerging(merging === x.id ? null : x.id)}><MergeIcon /> รวมเข้ากับ…</Button>}
                 </div>
               )}

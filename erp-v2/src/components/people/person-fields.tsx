@@ -125,7 +125,7 @@ export function ParentFields({ t, value: p, onChange, linked, errors = {}, bareN
               {k === 0 ? <span className="shrink-0 rounded-full bg-primary/10 px-2 py-1 text-2xs text-primary">{t.defaultTag}</span> : (
                 <>
                   <Button size="xs" variant="ghost" className="shrink-0" onClick={() => onChange({ phones: [ph, ...p.phones.filter((_, j) => j !== k)] })}>{t.makeDefault}</Button>
-                  <Button size="icon-xs" variant="ghost" className="shrink-0 text-danger" aria-label={t.remove} onClick={() => onChange({ phones: p.phones.filter((_, j) => j !== k) })}><TrashIcon /></Button>
+                  <Button size="icon-s" variant="ghost" className="shrink-0 text-danger" aria-label={t.remove} onClick={() => onChange({ phones: p.phones.filter((_, j) => j !== k) })}><TrashIcon /></Button>
                 </>
               )}
             </div>
@@ -365,7 +365,7 @@ export function AddressFields({ t, value: f, onChange, errors = {}, title, sub, 
   const heading = (
     <div className="flex items-start gap-2">
       <div className="min-w-0 flex-1">{lead ?? <>{title && <p className="text-sm font-semibold">{title}</p>}{sub && <p className="text-xs text-muted-foreground">{sub}</p>}</>}</div>
-      {open && <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={() => locateRef.current?.()}><LocateFixedIcon /> {t.locate}</Button>}
+      {open && <Button type="button" size="s" variant="outline" className="shrink-0" onClick={() => locateRef.current?.()}><LocateFixedIcon /> {t.locate}</Button>}
     </div>
   )
   if (!open) return <section className={cn("space-y-2.5", (title || lead) && !first && "border-t pt-4")}>{heading}</section>

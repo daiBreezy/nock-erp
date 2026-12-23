@@ -28,7 +28,7 @@ function Group({ title, hint, boxes, onAdd, autoEditKey, showTranslation }: { ti
     <section className="space-y-4 border-t pt-6 first:border-t-0 first:pt-0">
       <div className="flex items-end justify-between gap-3">
         <div><h2 className="text-base font-semibold">{title}</h2><p className="text-sm text-muted-foreground">{hint}</p></div>
-        <Button type="button" variant="outline" size="sm" onClick={onAdd}><PlusIcon />เพิ่มข้อความ</Button>
+        <Button type="button" variant="outline" size="s" onClick={onAdd}><PlusIcon />เพิ่มข้อความ</Button>
       </div>
       {boxes.length === 0 ? <p className="text-sm text-muted-foreground">ไม่มีข้อความในกลุ่มนี้</p>
         : <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-3">{boxes.map((x) => <LineMessageBox key={x.key} box={x} autoEdit={x.key === autoEditKey} showTranslation={showTranslation} />)}</div>}
@@ -129,7 +129,7 @@ export function LineMessagesTab() {
         <Segmented value={brand} onChange={setBrand} label="แบรนด์" options={[{ value: "liclass", label: "Liclass" }, { value: "nockacademy", label: "NockAcademy" }]} />
         <Button type="button" variant="chip" aria-pressed={showTranslation} onClick={() => setShowTranslation((v) => !v)}><LanguagesIcon />{showTranslation ? "ซ่อนคำแปล English" : "แสดงคำแปล English"}</Button>
         <InfoTip text="ข้อความจริงที่ระบบส่งให้ผู้ปกครอง · Liclass = ญี่ปุ่น + อังกฤษ · NockAcademy = ไทย + อังกฤษ · ภาษาอังกฤษเป็นตัวอย่างคำแปล กดปุ่มเพื่อซ่อน/แสดง — แก้ / เพิ่ม / ลบได้อิสระเพื่อคุยกับ Admin และ Dev เป็นร่างสเปกเท่านั้น (บันทึกในเครื่องนี้ ไม่เปลี่ยนข้อความที่ระบบส่งจริง)" />
-        {removedHere > 0 && <Button type="button" variant="ghost" size="sm" onClick={() => restoreAll(brand)}>กู้คืนที่ลบ ({removedHere})</Button>}
+        {removedHere > 0 && <Button type="button" variant="ghost" size="s" onClick={() => restoreAll(brand)}>กู้คืนที่ลบ ({removedHere})</Button>}
       </div>
       {!sample ? (
         <Empty>ยังไม่มีใบแจ้งหนี้ของแบรนด์นี้ให้ทำตัวอย่าง</Empty>

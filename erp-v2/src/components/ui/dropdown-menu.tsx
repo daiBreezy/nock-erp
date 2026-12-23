@@ -1,5 +1,6 @@
 "use client"
 
+import { listItemClass } from "@/components/app/list-row"
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { cn } from "cn"
@@ -18,8 +19,8 @@ import { useInlineMenus } from "@/components/ui/inline-menu-context"
 const PhoneCtx = React.createContext<{ phone: boolean; close: () => void }>({ phone: false, close: () => {} })
 const usePhoneMenu = () => React.useContext(PhoneCtx)
 
-// a row of the phone sheet: 48px, hairline under it (a Button carries `border border-transparent`, so the line is set per side)
-const SHEET_ROW = "flex h-12 w-full shrink-0 items-center justify-start gap-3 rounded-none border-x-0 border-t-0 border-b border-b-border px-3.5 text-base font-normal last:border-b-0 hover:bg-transparent [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*=text-])]:text-muted-foreground"
+// a row of the phone sheet — height comes from the shared list ladder (components/app/list-row.tsx: s 48 · m 56 · l 72 · xl 88); hairline under it (a Button carries `border border-transparent`, set per side)
+const SHEET_ROW = cn(listItemClass(), "[&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*=text-])]:text-muted-foreground")
 
 function DropdownMenu({ open, defaultOpen, onOpenChange, ...props }: MenuPrimitive.Root.Props) {
   const phone = useIsPhone()
@@ -139,8 +140,8 @@ function DropdownMenuItem({
   if (menu.phone) {
     const { onClick, closeOnClick, render, disabled, title, children } = props as { onClick?: (e: React.MouseEvent) => void; closeOnClick?: boolean; render?: React.ReactElement; disabled?: boolean; title?: string; children?: React.ReactNode }
     return (
-      <Button variant="ghost" type="button" role="menuitem" nativeButton={!render} render={render} disabled={disabled} title={title}
-        className={cn(SHEET_ROW, "text-left [&_span]:text-left", /* owner 2026-12-21: a two-line row (title + hint) is 64px with air above and below, hint a step lighter — 48px squeezed it */ "has-[span.text-xs]:h-auto has-[span.text-xs]:min-h-16 has-[span.text-xs]:py-3 [&_span.text-xs]:text-muted-foreground/80 [&_span.flex-col]:gap-0.5", variant === "destructive" && "text-destructive hover:text-destructive [&_svg:not([class*=text-])]:text-destructive!", className as string)}
+      <Button variant="ghost" size="inline" type="button" role="menuitem" nativeButton={!render} render={render} disabled={disabled} title={title}
+        className={cn(SHEET_ROW, "text-left [&_span]:text-left", /* owner 2026-12-21: a two-line row (title + hint) stays 72px (a one-off, not on the ladder: l/xl removed 2026-12-23), hint a step lighter — 48px squeezed it */ "has-[span.text-xs]:h-18 [&_span.text-xs]:text-muted-foreground/80 [&_span.flex-col]:gap-0.5", variant === "destructive" && "text-destructive hover:text-destructive [&_svg:not([class*=text-])]:text-destructive!", className as string)}
         onClick={(e) => { onClick?.(e); if (closeOnClick !== false) menu.close() }}>{children}</Button>
     )
   }
@@ -178,7 +179,7 @@ function DropdownMenuSubTrigger({
   const sub = React.useContext(SubCtx)
   if (usePhoneMenu().phone) {
     return (
-      <Button variant="ghost" type="button" role="menuitem" aria-expanded={sub.open} disabled={props.disabled} className={cn(SHEET_ROW, className as string)} onClick={sub.toggle}>
+      <Button variant="ghost" size="inline" type="button" role="menuitem" aria-expanded={sub.open} disabled={props.disabled} className={cn(SHEET_ROW, className as string)} onClick={sub.toggle}>
         {children}
         <ChevronDownIcon className={cn("ml-auto transition-transform", sub.open && "rotate-180")} />
       </Button>
@@ -236,7 +237,7 @@ function DropdownMenuCheckboxItem({
   if (menu.phone) {
     const { onCheckedChange, closeOnClick, disabled } = props as { onCheckedChange?: (c: boolean, ev?: unknown) => void; closeOnClick?: boolean; disabled?: boolean }
     return (
-      <Button variant="ghost" type="button" role="menuitemcheckbox" aria-checked={!!checked} disabled={disabled} className={cn(SHEET_ROW, "justify-between", className as string)}
+      <Button variant="ghost" size="inline" type="button" role="menuitemcheckbox" aria-checked={!!checked} disabled={disabled} className={cn(SHEET_ROW, "justify-between", className as string)}
         onClick={() => { onCheckedChange?.(!checked); if (closeOnClick) menu.close() }}>
         <span className="flex min-w-0 items-center gap-3">{children}</span>
         <CheckIcon className={cn("size-5", !checked && "invisible")} />
@@ -294,7 +295,7 @@ function DropdownMenuRadioItem({
     const { value, closeOnClick, disabled } = props as { value?: unknown; closeOnClick?: boolean; disabled?: boolean }
     const on = radio.value === value
     return (
-      <Button variant="ghost" type="button" role="menuitemradio" aria-checked={on} disabled={disabled} className={cn(SHEET_ROW, "justify-between", on && "font-medium", className as string)}
+      <Button variant="ghost" size="inline" type="button" role="menuitemradio" aria-checked={on} disabled={disabled} className={cn(SHEET_ROW, "justify-between", on && "font-medium", className as string)}
         onClick={() => { radio.onValueChange?.(value); if (closeOnClick) menu.close() }}>
         <span className="flex min-w-0 items-center gap-3">{children}</span>
         <CheckIcon className={cn("size-5", !on && "invisible")} />

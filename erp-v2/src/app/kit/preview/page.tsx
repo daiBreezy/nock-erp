@@ -8,7 +8,7 @@ import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import {
   BookOpenIcon, DoorOpenIcon, LayoutGridIcon, ListIcon, PencilIcon, PlusIcon,
-  RefreshCwIcon, SettingsIcon, Trash2Icon, UserRoundIcon, UsersIcon,
+  ChevronDownIcon, DownloadIcon, RefreshCwIcon, SettingsIcon, Trash2Icon, UserRoundIcon, UsersIcon,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
@@ -27,6 +27,11 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { Chip } from "@/components/app/chip"
+import { RadiusTable } from "@/components/app/radius-table"
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
+import { NativeSelect } from "@/components/app/native-select"
+import { ListItemContent, listItemClass, LIST_ROW_SIZE, type ListRowSize } from "@/components/app/list-row"
 import type { SessionState } from "@/domain/rules/scheduling"
 
 /** a labelled block so each component reads clearly inside its frame */
@@ -39,21 +44,163 @@ function Demo({ label, children, className }: { label: string; children: React.R
   )
 }
 
-const BTN_VARIANTS = ["default", "outline", "secondary", "ghost", "destructive", "link"] as const
-const BTN_SIZES = ["lg", "default", "sm", "xs"] as const
+const BTN_VARIANTS = ["default", "elevated", "tonal", "outline", "secondary", "ghost", "destructive", "link"] as const
 const BADGE_VARIANTS = ["default", "secondary", "destructive", "outline", "ghost"] as const
+
+/** every Button as a table: row = size (name · px), column = variant — each cell is that exact button */
+const BTN_ROWS: { size: "xs" | "s" | "m" | "icon-s" | "icon-m"; px: string; note: string }[] = [
+  { size: "xs", px: "ปุ่ม 32px · Tap area 48px · Font 14", note: "ปุ่มเล็กในตาราง/แถบแน่น" },
+  { size: "s", px: "ปุ่ม 40px · Tap area 48px · Font 14", note: "ปุ่มมาตรฐาน (ค่าเริ่มต้น — ไม่ใส่ size = s)" },
+  { size: "m", px: "ปุ่ม 56px · Tap area = ตัวปุ่ม · Font 16", note: "ปุ่มเด่น (มือถือ CTA)" },
+  { size: "icon-s", px: "ปุ่ม 40px · Tap area 48px", note: "ไอคอนมาตรฐาน" },
+  { size: "icon-m", px: "56px วงกลม", note: "ไอคอนใหญ่" },
+]
 
 function ButtonsDemo() {
   return (
+    <div className="overflow-x-auto rounded-card-sm ring-1 ring-foreground/5">
+      <table className="w-full min-w-[56rem] border-collapse text-sm">
+        <thead>
+          <tr className="h-10 bg-muted/50 text-left text-xs text-muted-foreground">
+            <th className="px-4 font-medium">ชื่อ (size) · ความสูง px</th>
+            {BTN_VARIANTS.map((v) => <th key={v} className="px-3 font-medium">{v}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {BTN_ROWS.map((r) => (
+            <tr key={r.size} className="border-t">
+              <td className="px-4 py-3">
+                <div className="font-medium">size=&quot;{r.size}&quot;</div>
+                <div className="text-xs text-muted-foreground">{r.px}</div>
+                <div className="text-xs text-muted-foreground">{r.note}</div>
+              </td>
+              {BTN_VARIANTS.map((v) => (
+                <td key={v} className="px-3 py-3">
+                  {r.size.startsWith("icon") ? <Button variant={v} size={r.size} aria-label={`${v} ${r.size}`}><PlusIcon /></Button> : <Button variant={v} size={r.size}>Default</Button>}
+                </td>
+              ))}
+            </tr>
+          ))}
+          {(["s", "m"] as const).map((z) => (
+            <tr key={`arrow-${z}`} className="border-t">
+              <td className="px-4 py-3">
+                <div className="font-medium">มีลูกศร ▾ · size=&quot;{z}&quot;</div>
+                <div className="text-xs text-muted-foreground">{z === "s" ? "ปุ่ม 40px" : "ปุ่ม 56px"} · ▾ อยู่ในปุ่มเดียว (กดตรงไหนก็เปิดเมนู ไม่มี action หลัก)</div>
+              </td>
+              {BTN_VARIANTS.map((v) => (
+                <td key={v} className="px-3 py-3"><Button variant={v} size={z}>Default <ChevronDownIcon /></Button></td>
+              ))}
+            </tr>
+          ))}
+          <tr className="border-t">
+            <td className="px-4 py-3">
+              <div className="font-medium">disabled</div>
+              <div className="text-xs text-muted-foreground">size=&quot;s&quot; + disabled</div>
+            </td>
+            {BTN_VARIANTS.map((v) => <td key={v} className="px-3 py-3"><Button variant={v} disabled>disabled</Button></td>)}
+          </tr>
+          <tr className="border-t">
+            <td className="px-4 py-3">
+              <div className="font-medium">มีไอคอน</div>
+              <div className="text-xs text-muted-foreground">size=&quot;s&quot; + ไอคอนหน้าข้อความ</div>
+            </td>
+            {BTN_VARIANTS.map((v) => <td key={v} className="px-3 py-3"><Button variant={v}><PlusIcon /> มีไอคอน</Button></td>)}
+          </tr>
+          <tr className="border-t">
+            <td className="px-4 py-3">
+              <div className="font-medium">มีไอคอน</div>
+              <div className="text-xs text-muted-foreground">size=&quot;m&quot; + ไอคอนหน้าข้อความ (ปุ่ม 56px)</div>
+            </td>
+            {BTN_VARIANTS.map((v) => <td key={v} className="px-3 py-3"><Button variant={v} size="m"><PlusIcon /> มีไอคอน</Button></td>)}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** the size ladder — Button / Button Icon / Button with a dropdown arrow */
+function ChipDemo() {
+  const [on, setOn] = useState<string[]>(["a"])
+  const t = (k: string) => setOn((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))
+  return (
+    <>
+      <Chip on={on.includes("a")} onClick={() => t("a")}>s · ปกติ</Chip>
+      <Chip on={on.includes("b")} onClick={() => t("b")}>s · ไม่เลือก</Chip>
+      <Chip check on={on.includes("c")} onClick={() => t("c")}>check</Chip>
+      <Chip size="xs" on={on.includes("d")} onClick={() => t("d")}>xs</Chip>
+      <Chip on tone="green" onClick={() => {}}>tone green</Chip>
+      <Chip on tone="red" onClick={() => {}}>tone red</Chip>
+      <Chip state="add" onClick={() => {}}>state add</Chip>
+      <Chip state="cancel" onClick={() => {}}>state cancel</Chip>
+      <Chip state="booked" onClick={() => {}}>state booked</Chip>
+      <Chip disabled onClick={() => {}}>disabled</Chip>
+    </>
+  )
+}
+
+function ButtonLadderDemo() {
+  const sizes = ["xs", "s", "m"] as const
+  const icon = { s: "icon-s", m: "icon-m" } as const
+  return (
     <div className="space-y-4">
-      {BTN_VARIANTS.map((v) => (
-        <Demo key={v} label={`variant: ${v}`}>
-          {BTN_SIZES.map((s) => <Button key={s} variant={v} size={s}>{s}</Button>)}
-          <Button variant={v} size="icon" aria-label="เพิ่ม"><PlusIcon /></Button>
-          <Button variant={v} size="sm" disabled>disabled</Button>
-          <Button variant={v}><PlusIcon /> มีไอคอน</Button>
-        </Demo>
+      <Demo label="Button — Xs 32 · S 40 · M 56">
+        {sizes.map((z) => <Button key={z} size={z === "xs" ? "xs" : z}>{z.toUpperCase()}</Button>)}
+      </Demo>
+      <Demo label="Button Icon — ไล่ขนาดเดียวกัน">
+        {(["s", "m"] as const).map((z) => <Button key={z} size={icon[z]} variant="outline" aria-label={z}><PlusIcon /></Button>)}
+      </Demo>
+      <Demo label="Button + ลูกศร dropdown (ท้ายปุ่ม)">
+        <Button size="s" variant="outline">ส่งออก <ChevronDownIcon /></Button>
+        <Button size="s">เพิ่ม <ChevronDownIcon /></Button>
+        <Button size="m" variant="secondary"><DownloadIcon /> ดาวน์โหลด <ChevronDownIcon /></Button>
+        <Button size="s" variant="ghost">ตัวกรอง <ChevronDownIcon /></Button>
+      </Demo>
+    </div>
+  )
+}
+
+/** Menu list — one row item, four heights */
+function ListDemo() {
+  const sizes = Object.keys(LIST_ROW_SIZE) as ListRowSize[]
+  return (
+    <div className="max-w-sm space-y-4">
+      {sizes.map((z) => (
+        <section key={z} className="space-y-1">
+          <p className="text-xs font-medium text-muted-foreground">size {z} · {LIST_ROW_SIZE[z]}px{z === "s" ? " (ค่าเริ่มต้น)" : ""}</p>
+          <div>
+            <Button variant="ghost" size="inline" type="button" className={listItemClass(z)}><ListItemContent icon={DownloadIcon} label=".PDF" hint="หน้าที่เปิดอยู่" /></Button>
+            <Button variant="ghost" size="inline" type="button" className={listItemClass(z)}><ListItemContent icon={ListIcon} label="Need Attention" badge={<span className="min-w-5 rounded-full bg-danger px-1.5 text-center text-xs leading-5 font-semibold text-white">14</span>} /></Button>
+            <Button variant="ghost" size="inline" type="button" className={listItemClass(z)}><ListItemContent icon={SettingsIcon} label="ตัวเลือกที่เลือกอยู่" on /></Button>
+            <Button variant="ghost" size="inline" type="button" className={listItemClass(z)}><ListItemContent icon={Trash2Icon} label="ลบ" destructive /></Button>
+          </div>
+        </section>
       ))}
+    </div>
+  )
+}
+
+/** Field — select / stepper share the list ladder: 48 on a phone, 36 from sm up */
+function FieldDemo() {
+  const opts = [{ value: "a", label: "ปีก่อน (YoY) · 2568" }, { value: "b", label: "เดือนก่อน (MoM)" }]
+  return (
+    <div className="max-w-sm space-y-4">
+      <Demo label="Select — ตัว 40 · Tap area 48" className="flex-col items-stretch"><NativeSelect options={opts} value="a" onChange={() => {}} aria-label="s" /></Demo>
+      <Demo label="Stepper — ตัวเดียวกัน 2 สไตล์ (พื้นเทา soft · พื้นขาวมีเส้น)">
+        <RangeStepper soft label="2569" onPrev={() => {}} onNext={() => {}} />
+        <RangeStepper label="สัปดาห์นี้" onPrev={() => {}} onNext={() => {}} />
+      </Demo>
+    </div>
+  )
+}
+
+/** every size ladder on ONE page: Button (+ icon, ▾, split) · Menu list · Field */
+function SizesDemo() {
+  return (
+    <div className="space-y-8">
+      <section className="space-y-3"><h3 className="text-xs font-semibold text-foreground">Button</h3><ButtonLadderDemo /></section>
+      <section className="space-y-3"><h3 className="text-xs font-semibold text-foreground">Menu list</h3><ListDemo /></section>
+      <section className="space-y-3"><h3 className="text-xs font-semibold text-foreground">Field</h3><FieldDemo /></section>
     </div>
   )
 }
@@ -93,6 +240,9 @@ function TagsDemo() {
           <span key={k} className={cn("rounded-full px-2 py-0.5 text-xs font-medium", tagChip("studentStatus", k))}>{k}</span>
         ))}
       </Demo>
+      <Demo label="Chip — ตัวเลือกกดได้ตัวเดียวทั้งแอป (s 36 · xs 28 · tone · state · check)">
+        <ChipDemo />
+      </Demo>
       <Demo label="GradeChips — ชั้นเรียนในคาบ">
         <GradeChips grades={["ป.4", "ป.4", "ป.5", "ม.1"]} />
         <GradeChips grades={[]} planned={["ป.6", "ม.2"]} />
@@ -114,10 +264,10 @@ function CardsDemo() {
         <CardHeader>
           <CardTitle>การ์ดมาตรฐาน</CardTitle>
           <CardDescription>Card · CardHeader · CardContent · CardFooter</CardDescription>
-          <CardAction><Button size="icon-sm" variant="ghost" aria-label="ตั้งค่า"><SettingsIcon /></Button></CardAction>
+          <CardAction><Button size="icon-s" variant="ghost" aria-label="ตั้งค่า"><SettingsIcon /></Button></CardAction>
         </CardHeader>
         <CardContent className="text-muted-foreground">เนื้อหาในการ์ด — มุมโค้ง เงานุ่ม ตามสไตล์ base-luma</CardContent>
-        <CardFooter className="border-t"><Button size="sm" variant="outline">ปุ่มใน footer</Button></CardFooter>
+        <CardFooter className="border-t"><Button size="s" variant="outline">ปุ่มใน footer</Button></CardFooter>
       </Card>
       <Card size="sm">
         <CardHeader><CardTitle>การ์ดเล็ก (size=sm)</CardTitle></CardHeader>
@@ -276,6 +426,8 @@ function PanelDemo() {
 
 const SECTIONS: Record<string, { title: string; node: React.ReactNode }> = {
   buttons: { title: "Button", node: <ButtonsDemo /> },
+  sizes: { title: "ขนาด — Button · Menu list · Field", node: <SizesDemo /> },
+  radius: { title: "Radius — มุมโค้งตามขนาด", node: <RadiusTable /> },
   badges: { title: "Badge · Pill", node: <BadgesDemo /> },
   tags: { title: "Tags · Chips · Package", node: <TagsDemo /> },
   cards: { title: "Card", node: <CardsDemo /> },
@@ -315,7 +467,7 @@ function PreviewInner() {
 
   // `.dark` on this wrapper: tokens (--background/--card…) are redefined here and inherit down, and the dark: variant
   // (&:is(.dark *)) fires on every descendant — so the whole frame renders in the chosen mode (globals.css)
-  return <div className={cn("min-h-screen bg-background p-4 text-foreground", dark && "dark")}>{body}</div>
+  return <div className={cn("min-h-screen bg-background py-4 text-foreground max-sm:px-4", dark && "dark")}>{body}</div>
 }
 
 export default function KitPreviewPage() {

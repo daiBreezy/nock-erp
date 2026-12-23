@@ -88,8 +88,8 @@ export function AiSettings() {
         </Field>
       </div>
       <div className="mt-4 flex items-center gap-2">
-        {status?.source === "settings" && <Button size="sm" variant="ghost" className="text-danger" disabled={!!busy} onClick={clear}><TrashIcon /> เอา key ออก</Button>}
-        <Button size="sm" className="ml-auto" disabled={!!busy || (!apiKey.trim() && !(status?.source === "settings" && status.provider === provider))} onClick={save}>
+        {status?.source === "settings" && <Button size="s" variant="ghost" className="text-danger" disabled={!!busy} onClick={clear}><TrashIcon /> เอา key ออก</Button>}
+        <Button size="s" className="ml-auto" disabled={!!busy || (!apiKey.trim() && !(status?.source === "settings" && status.provider === provider))} onClick={save}>
           {busy === "save" && <LoaderCircleIcon className="animate-spin" />} บันทึก
         </Button>
       </div>

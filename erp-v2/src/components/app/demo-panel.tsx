@@ -59,7 +59,7 @@ export function DemoPanel({ extra, row }: { extra?: React.ReactNode; row?: boole
             <FlaskConicalIcon className="size-5 text-muted-foreground" /><span className="min-w-0 flex-1 truncate text-left">โหมดสาธิต</span><ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" />
           </T>
         ) : (
-        <T render={<Button variant="outline" size="sm" className="w-full justify-start gap-2 max-lg:h-12 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0" />}>
+        <T render={<Button variant="outline" size="s" className="w-full justify-start gap-2 max-lg:h-12 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0" />}>
         <FlaskConicalIcon />
         <span className="truncate group-data-[collapsible=icon]:hidden">โหมดสาธิต</span>
         </T>
@@ -69,7 +69,7 @@ export function DemoPanel({ extra, row }: { extra?: React.ReactNode; row?: boole
         {/* owner 2026-12-23: inside the phone user sheet (row) the person switch already sits one level up — not repeated here */}
         {!row && <div>
           <div className="mb-1 text-xs font-medium text-muted-foreground max-sm:mb-2 max-sm:text-sm">ใช้งานในฐานะ</div>
-          <NativeSelect sheet aria-label="ใช้งานในฐานะ" className="max-sm:h-12"
+          <NativeSelect sheet aria-label="ใช้งานในฐานะ"
             value={userId}
             onChange={(e) => {
               setUser(e.target.value)
@@ -125,9 +125,9 @@ export function DemoPanel({ extra, row }: { extra?: React.ReactNode; row?: boole
           </div>
         )}
         {/* owner 2026-12-23: not on a phone (the demo sheet keeps only what a phone tester needs) */}
-        {!row && <Button size="sm" variant="outline" className="w-full max-sm:h-14 max-sm:justify-start max-sm:gap-3 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:border-t max-sm:border-border max-sm:bg-transparent max-sm:px-0 max-sm:text-base max-sm:font-normal max-sm:hover:bg-transparent max-sm:[&_svg]:size-5" onClick={() => DEMO_NOTIS.forEach((n) => notify({ kind: n.kind, title: n.title, body: n.body, action: n.action ? { label: n.action, onClick: () => toast.success(n.action!) } : undefined }))}><BellRingIcon /> จำลอง Noti หลายใบ</Button>}
+        {!row && <Button size="s" variant="outline" className="w-full max-sm:h-14 max-sm:justify-start max-sm:gap-3 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:border-t max-sm:border-border max-sm:bg-transparent max-sm:px-0 max-sm:text-base max-sm:font-normal max-sm:hover:bg-transparent max-sm:[&_svg]:size-5" onClick={() => DEMO_NOTIS.forEach((n) => notify({ kind: n.kind, title: n.title, body: n.body, action: n.action ? { label: n.action, onClick: () => toast.success(n.action!) } : undefined }))}><BellRingIcon /> จำลอง Noti หลายใบ</Button>}
         <Button
-          size="sm"
+          size="s"
           variant="destructive"
           className="w-full max-sm:h-14 max-sm:justify-start max-sm:gap-3 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:border-t max-sm:border-border max-sm:bg-transparent max-sm:px-0 max-sm:text-base max-sm:font-normal max-sm:hover:bg-transparent max-sm:[&_svg]:size-5 max-sm:text-danger max-sm:hover:text-danger"
           onClick={() => {

@@ -41,7 +41,7 @@ export function StringList({ values, onChange, placeholder, addLabel }: { values
       {values.map((v, i) => (
         <div key={i} className="flex gap-1.5">
           <Input value={v} placeholder={placeholder} onChange={(e) => onChange(values.map((x, j) => (j === i ? e.target.value : x)))} />
-          <Button size="icon" variant="ghost" aria-label={tx("ลบ")} onClick={() => onChange(values.filter((_, j) => j !== i))}><TrashIcon /></Button>
+          <Button size="icon-s" variant="ghost" aria-label={tx("ลบ")} onClick={() => onChange(values.filter((_, j) => j !== i))}><TrashIcon /></Button>
         </div>
       ))}
       <Button size="xs" variant="outline" onClick={() => onChange([...values, ""])}><PlusIcon /> {addLabel}</Button>
@@ -76,8 +76,8 @@ function BranchInfoForm({ branch, onDone }: { branch: Branch; onDone: () => void
       header={<><h2 className="font-semibold">{tx("แก้ไขข้อมูลสาขา")}</h2><p className="text-xs text-muted-foreground">{tx("ข้อมูลทั่วไปของสาขา — รหัสสาขาใช้ในเลขใบแจ้งหนี้/ใบเสร็จ")}</p></>}
       footer={<div className="flex items-center justify-end gap-2">
         {dirty && <span className="mr-auto text-xs text-warning">{tx("มีการแก้ไขที่ยังไม่บันทึก")}</span>}
-        <Button variant="ghost" size="sm" onClick={() => { reset(); onDone() }}>{tx("ยกเลิก")}</Button>
-        <Button size="sm" disabled={!dirty} onClick={() => { if (save(tx("บันทึกข้อมูลสาขาแล้ว"))) onDone() }}>{tx("บันทึก")}</Button>
+        <Button variant="ghost" size="s" onClick={() => { reset(); onDone() }}>{tx("ยกเลิก")}</Button>
+        <Button size="s" disabled={!dirty} onClick={() => { if (save(tx("บันทึกข้อมูลสาขาแล้ว"))) onDone() }}>{tx("บันทึก")}</Button>
       </div>}>
       <FormGroup title={tx("ข้อมูลสาขา")} hint={tx("แบรนด์ ชื่อ และรหัสที่ใช้ในเลขเอกสาร")} first>
         <Field label={tx("แบรนด์ (School type)")}>
@@ -113,10 +113,10 @@ function BranchInfoForm({ branch, onDone }: { branch: Branch; onDone: () => void
             {b.rooms.map((r, i) => (
               <div key={r.id} className="flex items-center gap-1">
                 <Input className="w-32" value={r.name} onChange={(e) => setB({ ...b, rooms: b.rooms.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
-                <Button size="icon-sm" variant="ghost" aria-label={tx("ลบห้อง")} onClick={() => setB({ ...b, rooms: b.rooms.filter((_, j) => j !== i) })}><TrashIcon /></Button>
+                <Button size="icon-s" variant="ghost" aria-label={tx("ลบห้อง")} onClick={() => setB({ ...b, rooms: b.rooms.filter((_, j) => j !== i) })}><TrashIcon /></Button>
               </div>
             ))}
-            <Button size="sm" variant="outline" onClick={() => setB({ ...b, rooms: [...b.rooms, { id: uid("rm"), name: tx("ห้อง {0}", [b.rooms.length + 1]) }] })}><PlusIcon />  {tx("เพิ่มห้อง")}</Button>
+            <Button size="s" variant="outline" onClick={() => setB({ ...b, rooms: [...b.rooms, { id: uid("rm"), name: tx("ห้อง {0}", [b.rooms.length + 1]) }] })}><PlusIcon />  {tx("เพิ่มห้อง")}</Button>
           </div>
         </Field>
         {/* owner 2026-11-19: the yearly grade change — Manual (the Admin approves, default) or Auto (the system does it on the day the Director set) */}
@@ -144,6 +144,11 @@ export function BranchInfoTab({ branch, onJump }: { branch: Branch; onJump: (tab
   const [editing, setEditing] = useState(false)
   const now = useNow()
   const staff = useStore((s) => s.staff)
+  // owner 2026-12-08: the LINE card here shows the live OA status, not the last one saved from the LINE tab
+  const setLineConnected = useStore((s) => s.setLineOaConnected)
+  useEffect(() => {
+    fetch("/api/line/status").then((r) => r.json()).then((d: { connected?: boolean }) => setLineConnected(branch.id, !!d.connected)).catch(() => {})
+  }, [branch.id, setLineConnected])
   if (editing) return <BranchInfoForm branch={branch} onDone={() => setEditing(false)} />
   const b = branch
   const people = staff.filter((x) => x.active && staffInBranch(x, b.id))
@@ -171,7 +176,7 @@ export function BranchInfoTab({ branch, onJump }: { branch: Branch; onJump: (tab
   return (
     <div className="space-y-4">
       <SettingsCard title={tx("ข้อมูลสาขา")} hint={tx("ข้อมูลทั่วไปของสาขา — รหัสสาขาใช้ในเลขใบแจ้งหนี้/ใบเสร็จ")}
-        action={<Button size="sm" variant="outline" onClick={() => setEditing(true)}><PencilIcon /> {tx("แก้ไข")}</Button>}>
+        action={<Button size="s" variant="outline" onClick={() => setEditing(true)}><PencilIcon /> {tx("แก้ไข")}</Button>}>
         {/* owner 2026-12-08: a page you skim — the Family / Student panel facts (icon + value, label on hover), one size up */}
         <p className="mb-3 text-base font-medium">{nm(b.name)}{(b.nameEn || romanizeName(b.name)) && <span className="ml-1.5 font-normal text-muted-foreground">({b.nameEn || romanizeName(b.name)})</span>}</p>
         <InfoGrid lg rows={[
@@ -189,7 +194,7 @@ export function BranchInfoTab({ branch, onJump }: { branch: Branch; onJump: (tab
       <div className="grid gap-4 sm:grid-cols-2">
         <SettingsCard title={tx("บัญชีธนาคาร")} action={<span className="flex items-center gap-1">
           {/* owner 2026-12-08: ONE copy button for the whole account (bank · number · name) */}
-          {bankText && <Button size="icon-xs" variant="ghost" aria-label={tx("คัดลอกข้อมูลบัญชีทั้งชุด")} title={tx("คัดลอกทั้งชุด")} onClick={() => { navigator.clipboard?.writeText(bankText).catch(() => undefined); report({ ok: true, value: undefined }, tx("คัดลอกแล้ว")) }}><CopyIcon /></Button>}
+          {bankText && <Button size="icon-s" variant="ghost" aria-label={tx("คัดลอกข้อมูลบัญชีทั้งชุด")} title={tx("คัดลอกทั้งชุด")} onClick={() => { navigator.clipboard?.writeText(bankText).catch(() => undefined); report({ ok: true, value: undefined }, tx("คัดลอกแล้ว")) }}><CopyIcon /></Button>}
           {edit("bank")}
         </span>}>
           <div className="flex items-start gap-4">
@@ -359,7 +364,7 @@ export function LineTab({ branch }: { branch: Branch }) {
               <div className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={lo.qrImageDataUrl} alt="LINE QR" className="size-20 rounded-lg border object-contain" />
-                <Button size="icon-xs" variant="destructive" className="absolute -top-1.5 -right-1.5 rounded-full" aria-label={tx("ลบ QR")} onClick={() => setLo({ qrImageDataUrl: undefined })}><XIcon /></Button>
+                <Button size="icon-s" variant="destructive" className="absolute -top-1.5 -right-1.5 rounded-full" aria-label={tx("ลบ QR")} onClick={() => setLo({ qrImageDataUrl: undefined })}><XIcon /></Button>
               </div>
             ) : (
               <label className="flex size-20 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-muted-foreground hover:bg-muted/50">
@@ -380,7 +385,7 @@ export function LineTab({ branch }: { branch: Branch }) {
         <Field label={tx("Webhook URL — ตั้งให้อัตโนมัติเมื่อรัน npm run line")} className="sm:col-span-2">
           <div className="flex gap-1.5">
             <Input value={webhookUrl} readOnly className="font-mono text-muted-foreground" />
-            <Button size="icon" variant="outline" aria-label={tx("คัดลอก")} onClick={() => { navigator.clipboard.writeText(webhookUrl); report({ ok: true, value: undefined }, tx("คัดลอกแล้ว")) }}><CopyIcon /></Button>
+            <Button size="icon-s" variant="outline" aria-label={tx("คัดลอก")} onClick={() => { navigator.clipboard.writeText(webhookUrl); report({ ok: true, value: undefined }, tx("คัดลอกแล้ว")) }}><CopyIcon /></Button>
           </div>
           {status?.webhook && <p className={cn("mt-1 text-xs", status.webhookActive ? "text-success" : "text-warning")}>{status.webhookActive ? tx("LINE ส่งข้อความเข้ามาที่นี่อยู่") : tx("ยังไม่ได้เปิด Use webhook ใน LINE Developers")}</p>}
         </Field>

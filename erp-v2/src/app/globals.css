@@ -72,6 +72,12 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* Card corners from Apple's rule (owner 2026-12-23): radius = short side × 22.37%, kept in 12–28px (radiusFor() in components/app/sizes.ts).
+     tall card (Card, ≥ ~125px)  → 28px  ·  short card (Kpi, ~74px) → 17px */
+  --radius-card: 1.75rem;
+  --radius-card-sm: 1.0625rem;
+  /* Dialog (owner 2026-12-23): 48px (trying 32 → 40 → 48), above the 28px cap on purpose — a floating surface reads rounder than a card on the page */
+  --radius-dialog: 3rem;
   /* Soft shadow scale (Design System 2026-11-12) — base-luma "การ์ดเงานุ่ม": wide blur, low opacity,
      layered (tight contact + diffuse ambient), no hard spread. Overrides Tailwind defaults so every
      shadow-sm/md/lg/xl across the app + /kit softens at once. Colour per theme = --shadow-color.
@@ -208,6 +214,17 @@
   }
   html {
     @apply font-sans;
+  }
+}
+/* Apple "squircle" (continuous corners) — ONLY for the corners of CARDS and surfaces (owner 2026-12-23), never buttons / chips / fields / pills.
+   Cards = the Card component, dialogs / sheets / popovers / menus, and any box that paints itself as a card (`bg-card` / `bg-popover` + a radius).
+   Everything else keeps the plain round corner. Browsers without `corner-shape` (Chrome < 139, Safari, Firefox as of writing) keep the plain corner too. */
+@supports (corner-shape: squircle) {
+  [data-slot="card"],
+  [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"],
+  [data-slot="popover-content"], [data-slot="hover-card-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"],
+  :is([class*="bg-card"], [class*="bg-popover"]):not(button, input, select, textarea, [data-slot="button"], [class*="rounded-full"]) {
+    corner-shape: squircle;
   }
 }
 /* Reports → PDF (owner 2026-10-01): print only the page content — no sidebar, top bar or demo panel */

@@ -47,8 +47,8 @@ function IconAction({ label, icon: Icon, onClick, href, disabled }: { label: str
     <HoverCard>
       <HoverCardTrigger render={<span className="inline-flex" />}>
         {href && !disabled
-          ? <Button variant="ghost" size="icon-sm" className={cls} aria-label={label} nativeButton={false} render={<a href={href} target="_blank" rel="noreferrer" />}><Icon className="size-4" /></Button>
-          : <Button variant="ghost" size="icon-sm" className={cls} aria-label={label} disabled={disabled} onClick={onClick}><Icon className="size-4" /></Button>}
+          ? <Button variant="ghost" size="icon-s" className={cls} aria-label={label} nativeButton={false} render={<a href={href} target="_blank" rel="noreferrer" />}><Icon className="size-4" /></Button>
+          : <Button variant="ghost" size="icon-s" className={cls} aria-label={label} disabled={disabled} onClick={onClick}><Icon className="size-4" /></Button>}
       </HoverCardTrigger>
       <HoverCardContent side="top" className="w-auto px-2.5 py-1.5 text-xs">{label}</HoverCardContent>
     </HoverCard>
@@ -143,7 +143,7 @@ export function SalesTaxDialog({ open, onOpenChange, onOpenInvoice }: { open?: b
           </DialogHeader>
         </div>
         {/* toolbar band — its own row under the header (fixed-height modal: nothing jumps whether there is data or not) */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-6 pb-3">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-6 group-data-[side=bottom]/dlg:px-0 pb-3">
           <div className="flex flex-wrap items-center gap-2">
             <Segmented label="ชุดรายงาน" value={tab} onChange={setTab} options={[{ value: "tax", label: "รายงานภาษีขาย" }, { value: "sets", label: "ชุดเอกสารต่อใบ" }]} />
             {tab === "tax" && (
@@ -163,7 +163,7 @@ export function SalesTaxDialog({ open, onOpenChange, onOpenInvoice }: { open?: b
               pick={{ from: range.from, to: range.to, onPick: setRange }} />
           </div>
         </div>
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 py-4">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 group-data-[side=bottom]/dlg:px-0 py-4">
           {tab === "sets" && (
             <table className="w-full rounded-xl border text-xs">
               <tbody>
@@ -250,12 +250,12 @@ export function SalesTaxDialog({ open, onOpenChange, onOpenInvoice }: { open?: b
               const stu = s.students.find((x) => x.id === inv.studentId)
               const r = OUTSTANDING[reason]
               return (
-                <li key={inv.id} className="flex items-center gap-2 px-6 py-2 text-xs">
+                <li key={inv.id} className="flex items-center gap-2 px-6 group-data-[side=bottom]/dlg:px-0 py-2 text-xs">
                   <BranchCode code={s.branches.find((b) => b.id === inv.branchId)?.code ?? ""} />
                   <span className="w-36 shrink-0 truncate font-mono">{inv.number ?? "ร่าง"}</span>
                   <span className="min-w-0 flex-1 truncate">{nm(stu?.nickname ?? "—")}</span>
                   <Pill tone={r.tone}>{r.label}</Pill>
-                  {onOpenInvoice && <Button variant="outline" size="sm" className="h-7 shrink-0" onClick={() => { setShowOpen(false); onOpenInvoice(inv.id) }}>เปิดใบ</Button>}
+                  {onOpenInvoice && <Button variant="outline" size="s" className="h-7 shrink-0" onClick={() => { setShowOpen(false); onOpenInvoice(inv.id) }}>เปิดใบ</Button>}
                 </li>
               )
             })}

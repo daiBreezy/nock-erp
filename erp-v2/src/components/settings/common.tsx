@@ -47,8 +47,8 @@ export function SaveRow({ dirty, onSave, onReset, label = tx("บันทึก
       {dirty ? (
         <>
           <span className="mr-auto text-xs text-warning">{tx("มีการแก้ไขที่ยังไม่บันทึก")}</span>
-          <Button variant="ghost" size="sm" onClick={onReset}>{tx("ยกเลิก")}</Button>
-          <Button size="sm" onClick={onSave}>{label}</Button>
+          <Button variant="ghost" size="s" onClick={onReset}>{tx("ยกเลิก")}</Button>
+          <Button size="s" onClick={onSave}>{label}</Button>
         </>
       ) : (
         <span className="flex items-center gap-1 text-xs text-muted-foreground"><CheckIcon className="size-3.5" />  {tx("บันทึกครบแล้ว")}</span>

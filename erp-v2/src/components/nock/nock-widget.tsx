@@ -218,7 +218,7 @@ function NockPanel({ onClose, corner }: { onClose: () => void; corner: Corner })
         {/* owner 2026-10-14: header kept quiet — no subtext; ส่งถึง Dev + คลังคำถาม live in the ⋯ next to close */}
         <p className="min-w-0 flex-1 text-sm font-semibold">{view === "dev" ? "ส่งถึง Dev" : "Nock"}</p>
         <DropdownMenu>
-          <DropdownMenuTrigger render={<Button size="icon-sm" variant="ghost" className="text-muted-foreground data-[popup-open]:bg-muted" aria-label="เมนู" title="เมนู" />}>
+          <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" className="text-muted-foreground data-[popup-open]:bg-muted" aria-label="เมนู" title="เมนู" />}>
             <EllipsisIcon />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="z-[60] w-60">
@@ -231,7 +231,7 @@ function NockPanel({ onClose, corner }: { onClose: () => void; corner: Corner })
             <p className="px-2 pt-1.5 pb-1 text-2xs text-muted-foreground">{model === undefined ? "…" : model ? `ตอบด้วย ${model}` : "ตอบจากคู่มือ + คำตอบของทีม"}</p>
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button size="icon-sm" variant="ghost" className="text-muted-foreground" aria-label="ปิด" onClick={onClose}><XIcon /></Button>
+        <Button size="icon-s" variant="ghost" className="text-muted-foreground" aria-label="ปิด" onClick={onClose}><XIcon /></Button>
       </div>
 
       {view === "dev" ? <DevTicketForm key={devFrom?.id ?? "new"} from={devFrom} onDone={() => setView("chat")} onLink={onClose} /> : <>
@@ -265,7 +265,7 @@ function NockPanel({ onClose, corner }: { onClose: () => void; corner: Corner })
             className="block max-h-28 min-h-8 w-full resize-none bg-transparent px-2.5 py-1.5 text-sm outline-none placeholder:text-muted-foreground" />
           <div className="flex items-center gap-1">
             <LocationPicker value={locs} onChange={setLocs} />
-            <Button type="submit" size="icon-sm" className="ml-auto rounded-full" disabled={!text.trim() || !!pending} aria-label="ส่ง"><ArrowUpIcon /></Button>
+            <Button type="submit" size="icon-s" className="ml-auto rounded-full" disabled={!text.trim() || !!pending} aria-label="ส่ง"><ArrowUpIcon /></Button>
           </div>
         </div>
         {mine.length > 0 && <p className="pt-1.5 text-center text-2xs text-muted-foreground">Nock อาจตอบผิดได้</p>}
@@ -293,8 +293,8 @@ function DevTicketForm({ from, onDone, onLink }: { from?: NockQuestion | null; o
       <p className="font-semibold">ส่งถึง Dev แล้ว · {sent}</p>
       <p className="text-sm text-muted-foreground">ทีมพัฒนาจะตอบกลับในเรื่องนี้ — คุณจะได้แจ้งเตือนทุกครั้งที่มีความคืบหน้า</p>
       <div className="flex gap-2">
-        <Button size="sm" variant="outline" nativeButton={false} render={<Link href="/nock?tab=dev" onClick={onLink} />}>ดูเรื่องที่ส่ง</Button>
-        <Button size="sm" onClick={onDone}>กลับไปคุยกับ Nock</Button>
+        <Button size="s" variant="outline" nativeButton={false} render={<Link href="/nock?tab=dev" onClick={onLink} />}>ดูเรื่องที่ส่ง</Button>
+        <Button size="s" onClick={onDone}>กลับไปคุยกับ Nock</Button>
       </div>
     </div>
   )
@@ -312,8 +312,8 @@ function DevTicketForm({ from, onDone, onLink }: { from?: NockQuestion | null; o
       <LocationPicker value={locs} onChange={setLocs} placeholder="เลือก Part ของระบบ (จำเป็น)" />
       <p className="text-2xs text-muted-foreground">แนบให้อัตโนมัติ: หน้า {pageUrl} · สาขา{nm(branch?.name)} · {me.roles.map((r) => ROLE_LABEL[r]).join(", ")}</p>
       <div className="flex justify-end gap-2">
-        <Button size="sm" variant="ghost" onClick={onDone}>ยกเลิก</Button>
-        <Button size="sm" disabled={!title.trim() || !detail.trim() || !locs.length} onClick={() => { const r = send({ kind, title, detail, locations: locs, pageUrl }); if (r.ok) setSent(r.value.number); else toast.error(r.error) }}><SendIcon /> ส่งถึง Dev</Button>
+        <Button size="s" variant="ghost" onClick={onDone}>ยกเลิก</Button>
+        <Button size="s" disabled={!title.trim() || !detail.trim() || !locs.length} onClick={() => { const r = send({ kind, title, detail, locations: locs, pageUrl }); if (r.ok) setSent(r.value.number); else toast.error(r.error) }}><SendIcon /> ส่งถึง Dev</Button>
       </div>
     </div>
   )
@@ -381,11 +381,11 @@ function Exchange({ q, onRate, onLink, onDev }: { q: NockQuestion; onRate: (help
       )}
       <div className="flex items-center gap-0.5 pl-8 text-xs text-muted-foreground">
         {q.aiAnswer && !inBank && (q.helpful === undefined ? <>
-          <Button variant="ghost" size="icon-xs" type="button" aria-label="ตอบตรง" title="ตอบตรง" onClick={() => onRate(true)} className="rounded-full hover:bg-muted"><ThumbsUpIcon className="size-3.5 text-success" /></Button>
-          <Button variant="ghost" size="icon-xs" type="button" aria-label="ไม่ตรง" title="ไม่ตรง" onClick={() => onRate(false)} className="rounded-full hover:bg-muted"><ThumbsDownIcon className="size-3.5 text-danger" /></Button>
+          <Button variant="ghost" size="icon-s" type="button" aria-label="ตอบตรง" title="ตอบตรง" onClick={() => onRate(true)} className="rounded-full hover:bg-muted"><ThumbsUpIcon className="size-3.5 text-success" /></Button>
+          <Button variant="ghost" size="icon-s" type="button" aria-label="ไม่ตรง" title="ไม่ตรง" onClick={() => onRate(false)} className="rounded-full hover:bg-muted"><ThumbsDownIcon className="size-3.5 text-danger" /></Button>
         </> : <span className="px-1">ขอบคุณที่บอก</span>)}
         <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" type="button" aria-label="เพิ่มเติม" title="เพิ่มเติม" className="rounded-full hover:bg-muted data-[popup-open]:bg-muted" />}>
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon-s" type="button" aria-label="เพิ่มเติม" title="เพิ่มเติม" className="rounded-full hover:bg-muted data-[popup-open]:bg-muted" />}>
             <EllipsisIcon className="size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="z-[60] w-72">

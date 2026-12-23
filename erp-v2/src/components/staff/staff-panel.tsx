@@ -355,7 +355,7 @@ function NotesTab({ s, canAdd }: { s: Staff; canAdd: boolean }) {
       {canAdd && (
         <div className="space-y-1.5">
           <Textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="บันทึกเกี่ยวกับบุคลากรคนนี้ เช่น ขอสอนแค่ช่วงเย็น" />
-          <div className="flex justify-end"><Button size="sm" disabled={!text.trim()} onClick={() => report(add(s.id, text), "บันทึกโน้ตแล้ว") && setText("")}><PlusIcon /> เพิ่มโน้ต</Button></div>
+          <div className="flex justify-end"><Button size="s" disabled={!text.trim()} onClick={() => report(add(s.id, text), "บันทึกโน้ตแล้ว") && setText("")}><PlusIcon /> เพิ่มโน้ต</Button></div>
         </div>
       )}
       {!s.notes?.length ? <Empty text="ยังไม่มีโน้ต" /> : (
@@ -436,7 +436,7 @@ function StaffEdit({ staff: initial, onCancel, onSaved }: { staff?: Staff; onCan
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-semibold">งานแต่ละสาขา{f.roles.some((r) => GLOBAL_ROLES.includes(r)) && <span className="font-normal text-muted-foreground"> (ถ้าสอน / ทำงานประจำสาขาด้วย)</span>}</h3>
             {free.length > 0 && (
-              <NativeSelect className="ml-auto h-8 w-48" value="" placeholder="+ เพิ่มสาขา"
+              <NativeSelect className="ml-auto w-48" value="" placeholder="+ เพิ่มสาขา"
                 onChange={(e) => e.target.value && setRows([...rows, { branchId: e.target.value, roles: ["teacher"], subjects: [], weekdays: [] }])}
                 options={free.map((b) => ({ value: b.id, label: nm(b.name) }))} />
             )}
@@ -449,7 +449,7 @@ function StaffEdit({ staff: initial, onCancel, onSaved }: { staff?: Staff; onCan
               <div key={r.branchId} className={cn("space-y-2 rounded-2xl border p-3", e && "border-danger/40")}>
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{nm(b?.name ?? r.branchId)}</span>
-                  <Button size="icon-sm" variant="ghost" className="ml-auto" aria-label="เอาสาขานี้ออก" onClick={() => setRows(rows.filter((_, j) => j !== i))}><TrashIcon /></Button>
+                  <Button size="icon-s" variant="ghost" className="ml-auto" aria-label="เอาสาขานี้ออก" onClick={() => setRows(rows.filter((_, j) => j !== i))}><TrashIcon /></Button>
                 </div>
                 <Chips label="บทบาท" items={BRANCH_ROLES.map((x) => ({ key: x, label: ROLE_LABEL[x] }))} on={(k) => r.roles.includes(k as never)} toggle={(k) => setRow(i, { roles: toggle(r.roles, k as never) })} />
                 {r.roles.includes("teacher") && (

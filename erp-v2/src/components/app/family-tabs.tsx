@@ -36,7 +36,7 @@ import { SpanTip } from "@/components/app/span-tip"
 /** owner 2026-11-20: a DROPDOWN (not a segmented control) — "everyone" + one entry per child; only when the family has more than one child */
 function KidFilter({ kids, value, onChange }: { kids: Student[]; value: ID | "all"; onChange: (v: ID | "all") => void }) {
   if (kids.length < 2) return null
-  return <NativeSelect className="h-9 w-36 shrink-0" value={value} onChange={(e) => onChange(e.target.value as ID | "all")} options={[{ value: "all", label: tx("ทุกคน") }, ...kids.map((k) => ({ value: k.id, label: nm(k.nickname) }))]} />
+  return <NativeSelect className="w-36 shrink-0" value={value} onChange={(e) => onChange(e.target.value as ID | "all")} options={[{ value: "all", label: tx("ทุกคน") }, ...kids.map((k) => ({ value: k.id, label: nm(k.nickname) }))]} />
 }
 
 /** Billing tab = the student's own Billing tab for the picked child (or every child at once) — the child dropdown sits in the table's own toolbar, before the columns icon */
@@ -90,8 +90,8 @@ export function InfoGrid({ rows, className, lg, one }: { rows: InfoRow[]; classN
             {r.action && !(r.action.kind === "copy" && r.action.noIcon) && (
               <span className="grid size-6 shrink-0 place-items-center">
                 {r.action.kind === "copy"
-                  ? <Button type="button" size="icon-xs" variant="ghost" className={hoverIcon} aria-label={`${tx("คัดลอก")} ${r.label}`} title={tx("คัดลอก")} onClick={() => copyText((r.action as { text: string }).text, "คัดลอกแล้ว")}><CopyIcon /></Button>
-                  : <Button type="button" size="icon-xs" variant="ghost" className={hoverIcon} aria-label={tx("เปิดแผนที่")} title={tx("เปิดใน Google Maps")} nativeButton={false} render={<a href={r.action.url} target="_blank" rel="noreferrer" />}><NavigationIcon /></Button>}
+                  ? <Button type="button" size="icon-s" variant="ghost" className={hoverIcon} aria-label={`${tx("คัดลอก")} ${r.label}`} title={tx("คัดลอก")} onClick={() => copyText((r.action as { text: string }).text, "คัดลอกแล้ว")}><CopyIcon /></Button>
+                  : <Button type="button" size="icon-s" variant="ghost" className={hoverIcon} aria-label={tx("เปิดแผนที่")} title={tx("เปิดใน Google Maps")} nativeButton={false} render={<a href={r.action.url} target="_blank" rel="noreferrer" />}><NavigationIcon /></Button>}
               </span>
             )}
           </div>
@@ -118,7 +118,7 @@ export function PhoneValue({ numbers }: { numbers: (string | undefined)[] }) {
             {/* owner 2026-11-20: the first number is the main one — a star marks it, the others keep an empty slot so the numbers line up */}
             <span className="grid size-3.5 shrink-0 place-items-center" title={i === 0 ? tx("เบอร์หลัก") : undefined}>{i === 0 && <StarIcon className="size-3.5 fill-muted-foreground/40 text-muted-foreground/60" aria-label={tx("เบอร์หลัก")} />}</span>
             <span className="tabular-nums">{n}</span>
-            <Button size="icon-xs" variant="ghost" aria-label={`${tx("คัดลอก")} ${n}`} title={tx("คัดลอก")} onClick={() => copyText(n, "คัดลอกเบอร์แล้ว")}><CopyIcon /></Button>
+            <Button size="icon-s" variant="ghost" aria-label={`${tx("คัดลอก")} ${n}`} title={tx("คัดลอก")} onClick={() => copyText(n, "คัดลอกเบอร์แล้ว")}><CopyIcon /></Button>
           </div>
         ))}
       </HoverCardContent>

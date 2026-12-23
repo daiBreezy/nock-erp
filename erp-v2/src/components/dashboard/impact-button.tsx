@@ -16,7 +16,7 @@ export function ImpactButton({ total, children }: { total: number; children: (cl
   return (
     <>
       <HoverCard>
-        <HoverCardTrigger render={<Button variant="outline" size="icon-sm" className="relative" aria-label={tx("ผลกระทบ")} onClick={() => setOpen(true)} />}>
+        <HoverCardTrigger render={<Button variant="outline" size="icon-s" className="relative" aria-label={tx("ผลกระทบ")} onClick={() => setOpen(true)} />}>
           <SunIcon />
           {total > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-4 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums">{total}</span>}
         </HoverCardTrigger>

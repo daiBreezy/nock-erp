@@ -1,29 +1,22 @@
 "use client"
 
-import { CourseKindTag } from "@/components/app/course-kind"
-import { FitChips } from "@/components/app/chip-overflow"
-import { CourseThumb } from "@/components/app/course-thumb"
-import { SubjectChip } from "@/components/app/subject-chip"
-import { tx, nm } from "@/lib/i18n"
+import { useCourseColumns, useCourseStats } from "@/components/courses/course-columns"
+import { tx } from "@/lib/i18n"
 import { ListPage, ShowChip, SearchBox } from "@/components/app/page-layout"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { Pager, usePage, useSort } from "@/components/app/data-table"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { BookOpenIcon, PlusIcon, StarIcon, UsersIcon, WalletIcon } from "lucide-react"
-import { Pill } from "@/components/app/badges"
 import { Kpi, kpiMoney } from "@/components/app/kpi"
 import { FilterMenu } from "@/components/app/filter-menu"
-import { gradeTone } from "@/components/app/subject-color"
 import { emptyCourse } from "@/components/courses/course-dialog"
 import { CoursePanel } from "@/components/courses/course-panel"
 import { Button } from "@/components/ui/button"
-import { fmtDate, fmtMoney, toDateStr } from "@/domain/dates"
-import { invoiceTotals } from "@/domain/rules/billing"
-import { PACKAGE_LEGEND, PackageBadge } from "@/components/app/package-badge"
+import { toDateStr } from "@/domain/dates"
 import { can } from "@/domain/rules/permissions"
-import { gradeRanges, PACKAGE_LABEL } from "@/domain/rules/settings"
-import { matchesPeriod, PeriodCell, usePeriodFilterOptions, usePeriods } from "@/components/app/period-tag"
+import { PACKAGE_LABEL } from "@/domain/rules/settings"
+import { matchesPeriod, usePeriodFilterOptions, usePeriods } from "@/components/app/period-tag"
 import type { Course, ID, PriceUnit } from "@/domain/types"
 import { useBranch, useNow } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
@@ -35,11 +28,7 @@ type SortKey = "subject" | "name" | "kind" | "package" | "price" | "students" | 
 export default function CoursesPage() {
   const branch = useBranch()
   const me = useStore((s) => s.me())
-  const branches = useStore((s) => s.branches)
   const courses = useStore((s) => s.courses)
-  const classes = useStore((s) => s.classes)
-  const invoices = useStore((s) => s.invoices)
-  const holidays = useStore((s) => s.holidays)
   const entitlements = useStore((s) => s.entitlements)
   const today = toDateStr(useNow())
   const manage = can(me, "course.manage")
@@ -64,19 +53,8 @@ export default function CoursesPage() {
   const archivedCount = scopedAll.filter((c) => c.archived).length
   const scoped = showArchived ? scopedAll : scopedAll.filter((c) => !c.archived)
 
-  // per-course stats: enrolled = students holding a still-valid package of the course; revenue = paid invoices
-  const stats = useMemo(() => {
-    const m = new Map<string, { students: number; revenue: number; classes: number }>()
-    courses.forEach((c) => {
-      const students = new Set(entitlements.filter((e) => e.courseId === c.id && e.to >= today).map((e) => e.studentId)).size
-      const revenue = invoices
-        .filter((i) => i.status === "paid" && i.lines.some((l) => l.courseId === c.id))
-        .reduce((a, i) => a + invoiceTotals(i, { branch: branches.find((b) => b.id === i.branchId)!, courses, classes, holidays }).lines
-          .filter((l) => l.line.courseId === c.id).reduce((x, l) => x + l.amount + l.courseFee - l.promotion, 0), 0)
-      m.set(c.id, { students, revenue, classes: classes.filter((k) => k.courseId === c.id).length })
-    })
-    return m
-  }, [courses, entitlements, invoices, classes, holidays, branches, today])
+  // per-course stats (shared with the select-course dialog): enrolled = students holding a still-valid package; revenue = paid invoices
+  const stats = useCourseStats(today, { revenue: true })
 
   const subjects = [...new Set(scoped.flatMap((c) => c.subjects))]
   const needle = q.trim().toLowerCase()
@@ -110,33 +88,10 @@ export default function CoursesPage() {
     revenue: activeCourses.reduce((a, c) => a + stats.get(c.id)!.revenue, 0),
   }
 
+  // the SAME columns as the select-course dialog (components/courses/course-columns.tsx); only the branch code is this page's own
+  const baseColumns = useCourseColumns(stats)
   const columns: Column<Course>[] = [
-    { id: "thumb", label: "IMG", width: "72px", media: true, cell: (c) => <CourseThumb course={c} className="size-9 sm:size-12" /> },
-    { id: "subject", label: "วิชา", width: "170px", min: "84px", grow: 0, sort: "subject", cell: (c) => <FitChips items={c.subjects} label={(x) => tx(x)} render={(x) => <SubjectChip subject={x} />} /> },
-    { id: "name", label: "ชื่อคอร์ส", width: "220px", min: "160px", grow: 2, sort: "name", required: true, cell: (c) => (
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="flex items-center gap-1.5"><span className="font-medium">{nm(c.name)}</span>{c.archived && <Pill tone="gray">เก็บเข้าคลัง</Pill>}</span>
-        {(() => {
-          // a Special Period course runs the period's own dates unless it has its own (owner 2026-12-03: every special period has a start and an end)
-          const per = c.periodId ? allPeriods.find((x) => x.id === c.periodId) : undefined
-          const from = c.from ?? per?.from, to = c.to ?? per?.to
-          return from && <span className="text-xs tabular-nums text-muted-foreground">{fmtDate(from, { year: true })}{to && ` – ${fmtDate(to, { year: true })}`}</span>
-        })()}
-      </span>
-    ) },
-    { id: "grades", label: "ระดับชั้น", width: "110px", min: "84px", grow: 0, cell: (c) => <FitChips items={gradeRanges(c.grades)} render={(g) => <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", gradeTone(g))}>{g}</span>} /> },
-    { id: "period", label: "ช่วงพิเศษ", width: "130px", grow: 0, align: "center", leftWhenWide: true, sort: "period", cell: (c) => <PeriodCell periodId={c.periodId} /> },
-    { id: "kind", label: "ประเภท", width: "100px", min: "56px", grow: 0, align: "center", leftWhenWide: true, sort: "kind", cell: (c) => <CourseKindTag kind={c.kind} /> },
-    { id: "package", label: "Package", width: "96px", grow: 0, sort: "package", info: PACKAGE_LEGEND, cell: (c) => <PackageBadge course={c} /> },
-    { id: "price", label: "ราคา", width: "110px", grow: 0, sort: "price", align: "right", className: "tabular-nums", cell: (c) => <span className="font-medium" title={c.courseFee > 0 ? `+ Course fee ${fmtMoney(c.courseFee)}` : undefined}>{fmtMoney(c.price)}</span> },
-    // owner 2026-10-12: counts centred, start date right-aligned
-    { id: "students", label: "นักเรียน", width: "96px", grow: 0, sort: "students", align: "center", className: "tabular-nums", cell: (c) => {
-      // owner 2026-10-13: with a Max Student the cell reads enrolled / max (red when full)
-      const n = stats.get(c.id)!.students
-      if (c.maxStudents) return <span className={cn(n >= c.maxStudents && "font-medium text-danger")} title={n >= c.maxStudents ? "คอร์สเต็ม" : `รับได้อีก ${c.maxStudents - n} คน`}>{n}/{c.maxStudents}</span>
-      return n || <span className="text-muted-foreground">—</span>
-    } },
-    { id: "classes", label: "คลาสที่ผูก", width: "100px", grow: 0, sort: "classes", align: "center", className: "tabular-nums", cell: (c) => stats.get(c.id)!.classes || <span className="text-muted-foreground">—</span> },
+    ...baseColumns,
     ...(scope.many ? [{ id: "branch", label: "สาขา", width: "72px", grow: 0, cell: (c) => <BranchCode code={scope.code(c.branchId)} /> } as Column<Course>] : []),
   ]
 

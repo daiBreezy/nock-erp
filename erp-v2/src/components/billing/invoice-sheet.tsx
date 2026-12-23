@@ -387,7 +387,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
       extra: inv.sentAt && fam && inv.delivery !== "no_line" ? (
         <div className="mt-1 flex items-center gap-2 text-xs">
           <span className="min-w-0 truncate text-muted-foreground">ส่งให้ <span className="font-medium text-foreground">{familyDisplay(fam.name)}</span>{fam.parents.find((p) => p.primary) ? ` · ${nm(fam.parents.find((p) => p.primary)!.name)}` : ""}</span>
-          <Button size="icon-sm" variant="outline" className="rounded-full" disabled={!conv} aria-label="เปิดแชท LINE ในหน้า Inbox" title={conv ? "เปิดแชท LINE กับผู้ปกครองใน Inbox" : "ครอบครัวนี้ยังไม่มีแชท LINE ใน Inbox"} nativeButton={!conv} render={conv ? <Link href={`/inbox?conversation=${conv.id}`} /> : undefined}><MessagesSquareIcon /></Button>
+          <Button size="icon-s" variant="outline" className="rounded-full" disabled={!conv} aria-label="เปิดแชท LINE ในหน้า Inbox" title={conv ? "เปิดแชท LINE กับผู้ปกครองใน Inbox" : "ครอบครัวนี้ยังไม่มีแชท LINE ใน Inbox"} nativeButton={!conv} render={conv ? <Link href={`/inbox?conversation=${conv.id}`} /> : undefined}><MessagesSquareIcon /></Button>
         </div>
       ) : undefined,
     },
@@ -583,8 +583,8 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
             <Textarea rows={2} autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder="เช่น ใส่คอร์สผิด จะออกใบใหม่" />
             {inv.payments.length > 0 && <p className="text-xs text-danger">มีการรับเงินแล้ว ยกเลิกไม่ได้</p>}
             <div className="flex justify-end gap-2">
-              <Button size="sm" variant="ghost" onClick={() => setVoiding(false)}>ไม่ยกเลิก</Button>
-              <Button size="sm" variant="destructive" disabled={!reason.trim() || inv.payments.length > 0} onClick={() => { if (report(act.void(inv.id, reason), "ยกเลิกใบแจ้งหนี้แล้ว")) { void syncEnrollInvoice(inv.id, "void"); setVoiding(false) } }}>ยืนยันยกเลิก</Button>
+              <Button size="s" variant="ghost" onClick={() => setVoiding(false)}>ไม่ยกเลิก</Button>
+              <Button size="s" variant="destructive" disabled={!reason.trim() || inv.payments.length > 0} onClick={() => { if (report(act.void(inv.id, reason), "ยกเลิกใบแจ้งหนี้แล้ว")) { void syncEnrollInvoice(inv.id, "void"); setVoiding(false) } }}>ยืนยันยกเลิก</Button>
             </div>
           </section>
         )}

@@ -32,7 +32,7 @@ export function ActivityButton({ events, today, branchIds, studentIds }: { event
         </Button>
       ) : (
       <HoverCard>
-        <HoverCardTrigger render={<Button variant="outline" size="icon-sm" className="relative" aria-label={tx("ความเคลื่อนไหว")} onClick={() => setOpen(true)} />}>
+        <HoverCardTrigger render={<Button variant="outline" size="icon-s" className="relative" aria-label={tx("ความเคลื่อนไหว")} onClick={() => setOpen(true)} />}>
           <ActivityIcon />
           {todayCount > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-4 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums">{todayCount}</span>}
         </HoverCardTrigger>

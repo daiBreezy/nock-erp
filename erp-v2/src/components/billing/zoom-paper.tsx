@@ -21,9 +21,9 @@ const TH_LABELS: ZoomLabels = { out: "ซูมออก", in: "ซูมเข�
 export function ZoomButtons({ c, onDark }: { c: ZoomControls; /** on a dark bar (the parent's full-screen paper): the % is light text */ onDark?: boolean }) {
   return (
     <>
-      <Button size="icon-xs" variant="outline" aria-label={c.labels.out} title={c.labels.out} disabled={!c.canOut} onClick={c.out}><ZoomOutIcon /></Button>
+      <Button size="icon-s" variant="outline" aria-label={c.labels.out} title={c.labels.out} disabled={!c.canOut} onClick={c.out}><ZoomOutIcon /></Button>
       <Button type="button" variant="ghost" size="inline" className={cn("min-w-12 rounded-md px-1 text-center text-xs tabular-nums", onDark ? "text-background hover:bg-background/15 hover:text-background" : "text-muted-foreground hover:bg-muted")} aria-label={c.labels.fit} title={c.labels.fit} onClick={c.reset}>{Math.round(c.zoom * 100)}%</Button>
-      <Button size="icon-xs" variant="outline" aria-label={c.labels.in} title={c.labels.in} disabled={!c.canIn} onClick={c.in}><ZoomInIcon /></Button>
+      <Button size="icon-s" variant="outline" aria-label={c.labels.in} title={c.labels.in} disabled={!c.canIn} onClick={c.in}><ZoomInIcon /></Button>
     </>
   )
 }

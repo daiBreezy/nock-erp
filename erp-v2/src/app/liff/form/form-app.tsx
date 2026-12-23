@@ -420,14 +420,14 @@ export function LiffForm() {
 
         {phase === "done" ? (declinedDone ? null : summary) : step === "parent" ? (
           <section className="space-y-3">
-            <SectionHead icon={UsersIcon} title={t.parentTitle} sub={t.parentSub} action={<Button size="sm" variant="secondary" onClick={() => setParents((ps) => [...ps, emptyParent("", brandId === "liclass")])}><PlusIcon /> {t.addParent}</Button>} />
+            <SectionHead icon={UsersIcon} title={t.parentTitle} sub={t.parentSub} action={<Button size="s" variant="secondary" onClick={() => setParents((ps) => [...ps, emptyParent("", brandId === "liclass")])}><PlusIcon /> {t.addParent}</Button>} />
             <Section t={t} n={1} total={SEC_TOTAL} title={t.secParent} required info={known ? t.known : undefined}>
             {parents.map((p, i) => p.editing ? (
               <div key={i} className="space-y-3 border-t pt-4">
                 {parents.length > 1 && (
                   <div className="flex items-center justify-between">
                     <p className="text-sm font-semibold">{t.parentN(i + 1)}</p>
-                    <Button size="icon-xs" variant="ghost" className="text-danger" aria-label={t.remove} onClick={() => { setParents((ps) => ps.filter((_, j) => j !== i)); setPrimaryIdx(0) }}><TrashIcon /></Button>
+                    <Button size="icon-s" variant="ghost" className="text-danger" aria-label={t.remove} onClick={() => { setParents((ps) => ps.filter((_, j) => j !== i)); setPrimaryIdx(0) }}><TrashIcon /></Button>
                   </div>
                 )}
                 <ParentFields bareName errors={parentErrs[i]} t={t} value={p} onChange={(patch) => setParent(i, patch)} linked={i === 0 && lineUserId ? displayName : undefined} />
@@ -435,7 +435,7 @@ export function LiffForm() {
                   <label className="flex items-center gap-2 rounded-2xl bg-muted/60 px-3 py-2 text-sm"><Checkbox checked={primaryIdx === i} onCheckedChange={() => setPrimaryIdx(i)} /> {t.primaryParent}</label>
                 )}
                 {/* owner 2026-11-30: "Done" sits at the bottom of the card — fill it from the top, then fold it away (pencil to edit again) */}
-                <div className="flex justify-end"><Button size="sm" disabled={!p.first.trim() || !p.phones[0]?.trim()} onClick={() => setParent(i, { editing: false })}><CheckIcon /> {t.done}</Button></div>
+                <div className="flex justify-end"><Button size="s" disabled={!p.first.trim() || !p.phones[0]?.trim()} onClick={() => setParent(i, { editing: false })}><CheckIcon /> {t.done}</Button></div>
               </div>
             ) : (
               <ParentCard key={i} t={t} lang={lang} p={p} linked={i === 0 && lineUserId ? displayName : undefined} primary={primaryIdx === i && parents.length > 1} onEdit={() => setParent(i, { editing: true })} />
@@ -456,7 +456,7 @@ export function LiffForm() {
           </section>
         ) : step === "student" ? (
           <section className="space-y-3">
-            <SectionHead icon={UserRoundIcon} title={t.studentTitle} sub={enroll ? (invoice ? te.studentSubInvoiced : te.studentSub) : t.studentSub} action={<Button size="sm" variant="secondary" onClick={() => setStudents((ss) => [...ss, emptyStudent("", offers.map((o) => o.subject), brandId === "liclass")])}><PlusIcon /> {t.addStudent}</Button>} />
+            <SectionHead icon={UserRoundIcon} title={t.studentTitle} sub={enroll ? (invoice ? te.studentSubInvoiced : te.studentSub) : t.studentSub} action={<Button size="s" variant="secondary" onClick={() => setStudents((ss) => [...ss, emptyStudent("", offers.map((o) => o.subject), brandId === "liclass")])}><PlusIcon /> {t.addStudent}</Button>} />
             {students.map((s, i) => (
               <StudentCard key={s.key} lastPh={parentLast} t={t} lang={lang} names={names} n={i + 1} formType={formType} student={s} grades={grades} offers={offers} enroll={enroll} invoiced={!!invoice} separate={separate} together={together} unionSubjects={unionSubjects} pickVisit={pickVisit} showErr={!!attempt.student}
                 onChange={(patch) => setStudent(s.key, patch)} onRemove={students.length > 1 ? () => setStudents((ss) => ss.filter((x) => x.key !== s.key)) : undefined} />
@@ -505,7 +505,7 @@ function ParentCard({ t, lang, p, primary, linked, onEdit }: { t: T; lang: FormL
           <p className="truncate font-semibold">{fullName(p)}</p>
           <p className="text-xs text-muted-foreground">{[p.rel ? t.rel[p.rel] : "", primary ? t.primaryParent : ""].filter(Boolean).join(" · ")}</p>
         </div>
-        {onEdit && <Button size="icon-sm" variant="outline" aria-label={t.edit} onClick={onEdit}><PencilIcon /></Button>}
+        {onEdit && <Button size="icon-s" variant="outline" aria-label={t.edit} onClick={onEdit}><PencilIcon /></Button>}
       </div>
       <div className="grid gap-1.5 text-sm sm:grid-cols-2">
         {p.phones.filter(Boolean).map((ph, k) => <Line key={k} icon={PhoneIcon}>{ph}{k === 0 && p.phones.length > 1 && <span className="ml-1 text-xs text-muted-foreground">({t.defaultTag})</span>}</Line>)}
@@ -539,12 +539,12 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
         <>
           {onRemove && (
             <div className="flex justify-end">
-              <Button size="icon-xs" variant="ghost" className="text-danger" aria-label={t.remove} onClick={onRemove}><TrashIcon /></Button>
+              <Button size="icon-s" variant="ghost" className="text-danger" aria-label={t.remove} onClick={onRemove}><TrashIcon /></Button>
             </div>
           )}
           <StudentFields bareName t={t} value={s} onChange={onChange} grades={grades} gradeLabel={names.grade} lastPh={lastPh} errors={{ name: showErr && !s.first.trim() ? t.errRequired : undefined, grade: showErr && !s.grade ? t.errGrade : undefined }} />
           {/* owner 2026-11-30: same "Done" at the bottom as the parent card */}
-          <div className="flex justify-end"><Button size="sm" disabled={!s.first.trim() || !s.grade} onClick={() => onChange({ editing: false })}><CheckIcon /> {t.done}</Button></div>
+          <div className="flex justify-end"><Button size="s" disabled={!s.first.trim() || !s.grade} onClick={() => onChange({ editing: false })}><CheckIcon /> {t.done}</Button></div>
         </>
       ) : (
         <div className="space-y-1.5">
@@ -552,7 +552,7 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
             <span className="grid size-10 place-items-center rounded-full bg-primary/10 font-semibold text-primary">{(s.nickname || s.first).slice(0, 1)}</span>
             <p className="min-w-0 flex-1 truncate font-semibold">{fullName(s)}{s.nickname && <span className="font-normal text-muted-foreground"> ({s.nickname})</span>}</p>
             <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-ink">{names.grade(s.grade)}</span>
-            <Button size="icon-sm" variant="outline" aria-label={t.edit} onClick={() => onChange({ editing: true })}><PencilIcon /></Button>
+            <Button size="icon-s" variant="outline" aria-label={t.edit} onClick={() => onChange({ editing: true })}><PencilIcon /></Button>
           </div>
           {s.birthDate && <Line icon={CakeIcon}>{fmtBirth(s.birthDate, lang)}{age !== null && ` · ${t.age(age)}`}</Line>}
           {s.school && <Line icon={SchoolIcon}>{s.school}</Line>}
@@ -650,7 +650,7 @@ function Summary({ t, lang, names, parents, primaryIdx, fam, linked, students, o
       <Fold t={t} head={<>
           <UsersIcon className="size-5 text-muted-foreground" />
           <p className="flex-1 font-semibold">{fam.name.trim() || t.familyNamePh(parents[primaryIdx]?.last ?? "")}{fam.nameEn.trim() && <span className="font-normal text-muted-foreground"> · {fam.nameEn}</span>}</p>
-</>} edit={onEdit && <Button size="icon-sm" variant="outline" aria-label={t.edit} onClick={() => onEdit("parent")}><PencilIcon /></Button>}>
+</>} edit={onEdit && <Button size="icon-s" variant="outline" aria-label={t.edit} onClick={() => onEdit("parent")}><PencilIcon /></Button>}>
         {parents.map((p, i) => (
           <div key={i} className="space-y-1 border-t pt-2 text-sm">
             <p className="font-medium">{fullName(p)} <span className="font-normal text-muted-foreground">{[p.rel ? t.rel[p.rel] : "", i === primaryIdx && parents.length > 1 ? t.primaryParent : ""].filter(Boolean).join(" · ")}</span></p>
@@ -703,7 +703,7 @@ function Summary({ t, lang, names, parents, primaryIdx, fam, linked, students, o
               <span className="grid size-10 place-items-center rounded-full bg-primary/10 font-semibold text-primary">{(s.nickname || s.first).slice(0, 1)}</span>
               <p className="min-w-0 flex-1 truncate font-semibold">{fullName(s)}{s.nickname && <span className="font-normal text-muted-foreground"> ({s.nickname})</span>}</p>
               <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-ink">{names.grade(s.grade)}</span>
-</>} edit={onEdit && <Button size="icon-sm" variant="outline" aria-label={t.edit} onClick={() => onEdit("student")}><PencilIcon /></Button>}>
+</>} edit={onEdit && <Button size="icon-s" variant="outline" aria-label={t.edit} onClick={() => onEdit("student")}><PencilIcon /></Button>}>
             {s.birthDate && <Line icon={CakeIcon}>{fmtBirth(s.birthDate, lang)}{age !== null && ` · ${t.age(age)}`}</Line>}
             {s.school && <Line icon={SchoolIcon}>{s.school}</Line>}
             {s.note && <Line icon={StickyNoteIcon}>{s.note}</Line>}
@@ -752,7 +752,7 @@ function Fold({ t, head, edit, peek, children }: { t: T; head: React.ReactNode; 
       <div className="flex items-center gap-2">
         {head}
         {edit}
-        <Button size="icon-sm" variant="outline" aria-expanded={open} aria-label={open ? t.collapse : t.expand} onClick={() => setOpen((v) => !v)}><ChevronDownIcon className={cn("transition-transform", open && "rotate-180")} /></Button>
+        <Button size="icon-s" variant="outline" aria-expanded={open} aria-label={open ? t.collapse : t.expand} onClick={() => setOpen((v) => !v)}><ChevronDownIcon className={cn("transition-transform", open && "rotate-180")} /></Button>
       </div>
       {peek}
       {open && children}

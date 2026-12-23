@@ -54,7 +54,7 @@ export function FormsList() {
   const sorted = [...forms].sort((a, b) => (a.kind === b.kind ? b.updatedAt.localeCompare(a.updatedAt) : a.kind === "custom" ? -1 : 1))
   return (
     <SettingsCard title={tx("ฟอร์ม")} hint={tx("สร้างฟอร์มของบริษัทเอง เลือกคำถามได้ทุกแบบ · ฟอร์มของระบบปรับได้ (ช่องที่ระบบต้องใช้ล็อกไว้)")}
-      action={<Button size="sm" onClick={create}><PlusIcon /> {tx("สร้างฟอร์ม")}</Button>}>
+      action={<Button size="s" onClick={create}><PlusIcon /> {tx("สร้างฟอร์ม")}</Button>}>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className={HEAD}><tr className="[&>th]:px-3 [&>th]:py-2 [&>th]:text-left [&>th]:font-normal">
@@ -192,7 +192,7 @@ export function FormBuilder({ form }: { form: FormDef }) {
 function AddMenu({ onAdd, wide }: { onAdd: (t: FormFieldType) => void; wide?: boolean }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" size={wide ? "default" : "sm"} className={cn(wide && "w-full border-dashed")} />}><PlusIcon /> {tx("เพิ่มคำถาม")} <ChevronDownIcon className="text-muted-foreground" /></DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" size="s" className={cn(wide && "w-full border-dashed")} />}><PlusIcon /> {tx("เพิ่มคำถาม")} <ChevronDownIcon className="text-muted-foreground" /></DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-[70vh] w-64 overflow-y-auto">
         {FB.FIELD_GROUPS.map((g, gi) => (
           <DropdownMenuGroup key={g.id}>
@@ -262,8 +262,8 @@ function FieldCard({ f, open, error, before, inGroup, dragging, dropHere, dropBe
             {FB.answerable(f) && <label className="flex items-center gap-2"><Switch checked={f.required} onCheckedChange={(v) => onChange({ required: v })} />{tx("ต้องตอบ")}</label>}
             {(f.type === "single" || f.type === "multi") && <label className="flex items-center gap-2"><Switch checked={!!f.allowOther} onCheckedChange={(v) => onChange({ allowOther: v || undefined })} />{tx("มีช่อง “อื่นๆ”")}</label>}
             <div className="ml-auto flex gap-1">
-              <Button size="sm" variant="ghost" onClick={onCopy}><CopyIcon /> {tx("ทำซ้ำ")}</Button>
-              {FB.canRemove(f) && <Button size="sm" variant="ghost" className="text-danger hover:text-danger" onClick={onRemove}><Trash2Icon /> {tx("ลบ")}</Button>}
+              <Button size="s" variant="ghost" onClick={onCopy}><CopyIcon /> {tx("ทำซ้ำ")}</Button>
+              {FB.canRemove(f) && <Button size="s" variant="ghost" className="text-danger hover:text-danger" onClick={onRemove}><Trash2Icon /> {tx("ลบ")}</Button>}
             </div>
           </div>
         </div>
@@ -333,10 +333,10 @@ function OptionsEditor({ f, onChange }: { f: FormField; onChange: (p: Partial<Fo
         <li key={i} className="flex items-center gap-2">
           <span className="w-5 text-right text-xs text-muted-foreground tabular-nums">{i + 1}</span>
           <Input value={o} onChange={(e) => set(i, e.target.value)} aria-invalid={!o.trim()} />
-          <Button size="icon-sm" variant="ghost" disabled={opts.length <= 2} onClick={() => onChange({ options: opts.filter((_, j) => j !== i) })} aria-label={tx("ลบตัวเลือก")}><XIcon /></Button>
+          <Button size="icon-s" variant="ghost" disabled={opts.length <= 2} onClick={() => onChange({ options: opts.filter((_, j) => j !== i) })} aria-label={tx("ลบตัวเลือก")}><XIcon /></Button>
         </li>
       ))}</ul>
-      <Button size="sm" variant="ghost" className="mt-1" onClick={() => onChange({ options: [...opts, tx("ตัวเลือก {0}", [opts.length + 1])] })}><PlusIcon /> {tx("เพิ่มตัวเลือก")}</Button>
+      <Button size="s" variant="ghost" className="mt-1" onClick={() => onChange({ options: [...opts, tx("ตัวเลือก {0}", [opts.length + 1])] })}><PlusIcon /> {tx("เพิ่มตัวเลือก")}</Button>
     </div>
   )
 }
@@ -367,7 +367,7 @@ export function FormResponses({ form }: { form: FormDef }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm"><span className="text-2xl font-semibold tabular-nums">{rs.length}</span> <span className="text-muted-foreground">{tx("ครอบครัวตอบแล้ว")}</span></p>
-        <Button variant="outline" size="sm" className="ml-auto" onClick={download}><DownloadIcon /> {tx("ดาวน์โหลด (.csv)")}</Button>
+        <Button variant="outline" size="s" className="ml-auto" onClick={download}><DownloadIcon /> {tx("ดาวน์โหลด (.csv)")}</Button>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         {qs.map((q) => <SummaryCard key={q.id} q={q} rs={rs} form={form} />)}

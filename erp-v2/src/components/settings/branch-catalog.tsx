@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 import { Segmented } from "@/components/app/page-layout"
 import Link from "next/link"
 import { useState } from "react"
-import { CheckIcon, PlusIcon, XIcon } from "lucide-react"
+import { PlusIcon, XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { defaultLeaveQuota, durationsOf, GRADE_GROUPS, LEAVE_EVERY_SESSIONS, HOURS_PER_SESSION, setLeaveQuota, PACKAGE_LABEL, brandPriceUnits, priceOf, setPrice, sortGrades } from "@/domain/rules/settings"
@@ -13,14 +13,7 @@ import { useStore } from "@/store/store"
 import { SaveRow, SettingsCard, useBranchDraft } from "./common"
 import { durationText, tx, nm } from "@/lib/i18n"
 import { Empty } from "@/components/app/empty"
-
-function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) {
-  return (
-    <Button variant="chip" size="inline" type="button" aria-pressed={on} onClick={onClick} className="flex items-center gap-1.5 px-3 py-1.5 text-sm">
-      {on && <CheckIcon className="size-3.5" />}{children}
-    </Button>
-  )
-}
+import { Chip } from "@/components/app/chip"
 
 const toggle = (list: string[], x: string) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x])
 
@@ -31,7 +24,7 @@ export function SubjectsTab({ branch }: { branch: Branch }) {
     <SettingsCard title={tx("วิชา (Subjects)")} hint={tx("วิชาที่สาขานี้สอน — กำหนดว่าวิชาไหนขึ้นในตารางราคา คอร์ส และคลาส · เพิ่ม/เปลี่ยนชื่อวิชาที่ Settings → System")}
       action={<Button size="xs" variant="outline" nativeButton={false} render={<Link href="/settings?view=system" />}>{tx("แคตตาล็อกวิชา")}</Button>}>
       <div className="flex flex-wrap gap-2">
-        {catalog.map((s) => <Chip key={s} on={b.subjects.includes(s)} onClick={() => setB({ ...b, subjects: toggle(b.subjects, s) })}>{s}</Chip>)}
+        {catalog.map((s) => <Chip check key={s} on={b.subjects.includes(s)} onClick={() => setB({ ...b, subjects: toggle(b.subjects, s) })}>{s}</Chip>)}
       </div>
       <SaveRow dirty={dirty} onReset={reset} onSave={() => save(tx("บันทึกวิชาแล้ว"))} />
     </SettingsCard>
@@ -53,7 +46,7 @@ export function GradesTab({ branch }: { branch: Branch }) {
               })()}
             </div>
             <div className="flex flex-wrap gap-2">
-              {g.grades.map((gr) => <Chip key={gr} on={b.grades.includes(gr)} onClick={() => setB({ ...b, grades: sortGrades(toggle(b.grades, gr)) })}>{gr}</Chip>)}
+              {g.grades.map((gr) => <Chip check key={gr} on={b.grades.includes(gr)} onClick={() => setB({ ...b, grades: sortGrades(toggle(b.grades, gr)) })}>{gr}</Chip>)}
             </div>
           </div>
         ))}
@@ -147,7 +140,7 @@ export function PackagesTab({ branch }: { branch: Branch }) {
       ) : (
         <>
           <div className="mb-2 flex flex-wrap gap-1.5">
-            {b.subjects.map((s) => <Chip key={s} on={subject === s} onClick={() => setSubject(s)}>{s}</Chip>)}
+            {b.subjects.map((s) => <Chip check key={s} on={subject === s} onClick={() => setSubject(s)}>{s}</Chip>)}
           </div>
           <div className="overflow-x-auto rounded-2xl border">
             <table className="w-full text-sm">

@@ -1,6 +1,6 @@
 "use client"
 
-import type { ComponentProps, CSSProperties, ReactNode } from "react"
+import { useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react"
 import { XIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
@@ -18,11 +18,39 @@ import { cn } from "cn"
  */
 export const BottomSheet = Sheet
 
-export function BottomSheetContent({ className, children, handleClassName, ...props }: Omit<ComponentProps<typeof SheetContent>, "side" | "showCloseButton"> & { handleClassName?: string }) {
+export function BottomSheetContent({ className, children, handleClassName, style, ...props }: Omit<ComponentProps<typeof SheetContent>, "side" | "showCloseButton"> & { handleClassName?: string }) {
+  // owner 2026-12-23: EVERY bottom sheet's height is draggable by its grab handle (up = taller, down = shorter; a plain tap still closes). One place → every sheet.
+  const [h, setH] = useState<number | null>(null)
+  // owner 2026-12-23: drag to the very top → the sheet becomes a full page (only when it has its own ✕ to close it); drag back down → a sheet again
+  const [full, setFull] = useState(false)
+  const drag = useRef<{ y: number; h: number; moved: boolean; canFull: boolean } | null>(null)
+  const moved = useRef(false)
+  const lim = () => ({ min: Math.round(window.innerHeight * 0.3), max: Math.round(window.innerHeight * 0.92) })
   return (
-    <SheetContent side="bottom" showCloseButton={false} className={cn("max-h-[92dvh] rounded-t-3xl", className)} {...props}>
-      {/* the grab handle is a real tap area (a wide 24px strip, tap = close): a 6px bar alone is too thin to hit */}
-      <SheetClose render={<button type="button" aria-label="ปิด" className={cn("mx-auto mt-0.5 flex h-6 w-24 shrink-0 items-center justify-center", handleClassName)} />}>
+    <SheetContent side="bottom" showCloseButton={false} style={full ? { ...(typeof style === "object" ? style : {}), height: "100dvh" } : h ? { ...(typeof style === "object" ? style : {}), height: h } : style} className={cn("max-h-[92dvh] rounded-t-3xl", className, full && "max-h-none rounded-t-none")} {...props}>
+      {/* the grab handle is a real tap area (a wide 24px strip, tap = close, drag = resize): a 6px bar alone is too thin to hit */}
+      <SheetClose render={<button type="button" aria-label="ปิด" data-slot="sheet-handle" className={cn("relative z-20 mx-auto mt-0.5 flex h-6 w-24 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing", handleClassName)}
+        onPointerDown={(e) => {
+          const pop = e.currentTarget.closest("[data-slot=sheet-content]") as HTMLElement | null
+          if (!pop) return
+          e.currentTarget.setPointerCapture(e.pointerId)
+          drag.current = { y: e.clientY, h: pop.getBoundingClientRect().height, moved: false, canFull: !!pop.querySelector("[data-slot=sheet-close],[data-slot=dialog-close]") }
+          moved.current = false
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current
+          if (!d) return
+          if (!d.moved && Math.abs(e.clientY - d.y) < 6) return
+          d.moved = true; moved.current = true
+          const { min, max } = lim()
+          const raw = Math.round(d.h + d.y - e.clientY)
+          const toFull = d.canFull && raw >= window.innerHeight * 0.95
+          setFull(toFull)
+          if (!toFull) setH(Math.min(max, Math.max(min, raw)))
+        }}
+        onPointerUp={() => { drag.current = null }}
+        onPointerCancel={() => { drag.current = null }}
+        onClick={(e) => { if (moved.current) { moved.current = false; (e as unknown as { preventBaseUIHandler?: () => void }).preventBaseUIHandler?.(); e.preventDefault() } }} />}>
         <span className="h-1.5 w-10 rounded-full bg-muted" />
       </SheetClose>
       {children}
@@ -58,7 +86,7 @@ export function BottomSheetHeaderFrame({ leading, eyebrow, below, tabs, children
       <div className="flex items-center gap-3">
         {leading}
         <div className={cn("flex min-w-0 flex-1 flex-col gap-0.5", contentClassName)}>{children}</div>
-        {closeButton && <SheetClose render={<Button variant="ghost" size="icon" className="-mt-1 -mr-2 shrink-0 self-start text-muted-foreground" aria-label="ปิด" />}><XIcon /></SheetClose>}
+        {closeButton && <SheetClose render={<Button variant="ghost" size="icon-s" className="-mt-1 -mr-2 shrink-0 self-start text-muted-foreground" aria-label="ปิด" />}><XIcon /></SheetClose>}
       </div>
       {below}
       {tabs && <div className="-mx-4 sm:-mx-6">{tabs}</div>}
@@ -103,5 +131,5 @@ export function BottomSheetBody({ children, className, hasFooter }: { children: 
 
 /** THE bottom bar (CTAs): divider on top, 16px sides, buttons HUG their content and wrap on a phone. Panels, dialogs, menus all use this one. */
 export function BottomSheetFooter({ children, className }: { children: ReactNode; className?: string }) {
-  return <div data-slot="bottom-sheet-footer" className={cn("flex shrink-0 flex-wrap items-center gap-2 border-t bg-popover px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]", className)}>{children}</div>
+  return <div data-slot="bottom-sheet-footer" className={cn("mt-auto flex shrink-0 flex-wrap items-center gap-2 border-t bg-popover px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]", className)}>{children}</div>
 }

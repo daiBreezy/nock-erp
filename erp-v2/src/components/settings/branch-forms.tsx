@@ -51,7 +51,7 @@ export function FormsTab({ branch }: { branch: Branch }) {
       picker={<h2 className="mr-auto text-sm font-semibold">{tx("ตัวอย่างฟอร์ม")} · {nm(f.name)}</h2>}
       controls={<>
         <NativeSelect className="w-[4.5rem]" aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value as FormLang)} options={[{ value: "th", label: "TH" }, { value: "en", label: "EN" }, { value: "ja", label: "JP" }]} />
-        <Button size="icon" variant="ghost" aria-label={tx("เปิดตัวอย่าง")} nativeButton={false} render={<a href={url} target="_blank" rel="noreferrer" />}><ExternalLinkIcon /></Button>
+        <Button size="icon-s" variant="ghost" aria-label={tx("เปิดตัวอย่าง")} nativeButton={false} render={<a href={url} target="_blank" rel="noreferrer" />}><ExternalLinkIcon /></Button>
       </>}
       panel={{
         title: <div className="min-w-0"><h2 className="text-base font-semibold">{tx("ตั้งค่าฟอร์มของสาขา")}</h2><p className="truncate text-xs text-muted-foreground">{nm(branch.name)}</p></div>,
@@ -71,7 +71,7 @@ export function FormsTab({ branch }: { branch: Branch }) {
                 </Button>
                 {!isFormOn(b, x.key) && <Pill tone="gray">{tx("ปิดอยู่")}</Pill>}
                 <DropdownMenu>
-                  <DropdownMenuTrigger render={<Button size="icon" variant="ghost" className="rounded-full" aria-label={`${nm(x.name)} · ${tx("เพิ่มเติม")}`} />}><EllipsisIcon /></DropdownMenuTrigger>
+                  <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" className="rounded-full" aria-label={`${nm(x.name)} · ${tx("เพิ่มเติม")}`} />}><EllipsisIcon /></DropdownMenuTrigger>
                   <DropdownMenuContent align="end" side="bottom" className="w-max min-w-40">
                     <DropdownMenuCheckboxItem checked={isFormOn(b, x.key)} onCheckedChange={(on) => toggle(x.key, !!on)}>Active</DropdownMenuCheckboxItem>
                     <DropdownMenuItem onClick={() => setKey(x.key)}><PencilIcon /> Edit</DropdownMenuItem>
@@ -142,7 +142,7 @@ function SourcesSection({ branch, b, setB, formOn }: { branch: Branch; b: Branch
                   className="grid size-7 shrink-0 cursor-grab place-items-center rounded-full text-muted-foreground hover:bg-muted active:cursor-grabbing"><GripVerticalIcon className="size-4" /></span>
                 <Input value={v} placeholder={tx("เช่น ป้ายหน้าโรงเรียน")} autoFocus={v === "" && i === rows.length - 1} onChange={(e) => set(rows.map((x, j) => (j === i ? e.target.value : x)))} />
                 {v.trim() && usedCount(usage, v) > 0 && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{usedCount(usage, v)}</span>}
-                <Button size="icon" variant="ghost" aria-label={tx("ลบ")} onClick={() => ask(i)}><TrashIcon /></Button>
+                <Button size="icon-s" variant="ghost" aria-label={tx("ลบ")} onClick={() => ask(i)}><TrashIcon /></Button>
               </li>
             ))}
           </ul>

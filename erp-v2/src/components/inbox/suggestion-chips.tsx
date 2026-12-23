@@ -54,7 +54,7 @@ function CaseChip({ s, shrink, disabled, onUse }: { s: Suggestion; shrink: numbe
   const [full, setFull] = useState(0)
   const open = 1 - shrink
   return (
-    <Button size="sm" variant="ghost" aria-label={label} title={shrink > 0.5 ? label : undefined} disabled={disabled}
+    <Button size="s" variant="ghost" aria-label={label} title={shrink > 0.5 ? label : undefined} disabled={disabled}
       className="h-8 min-w-8 shrink-0 justify-start gap-0 rounded-full bg-primary/10 px-2 font-normal text-primary transition-none hover:bg-primary/15"
       onClick={() => onUse(s)}>
       <BellRingIcon />
@@ -70,7 +70,7 @@ export function AllMessagesChip({ conversation, kids, branchId, onUse }: { conve
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button size="sm" variant="ghost" aria-label={tx("ข้อความทั้งหมด")} className="group/all h-8 min-w-8 shrink-0 gap-0 rounded-full bg-muted px-0 font-normal text-muted-foreground hover:gap-1 hover:bg-muted/70 hover:px-3" onClick={() => setOpen(true)}>
+      <Button size="s" variant="ghost" aria-label={tx("ข้อความทั้งหมด")} className="group/all h-8 min-w-8 shrink-0 gap-0 rounded-full bg-muted px-0 font-normal text-muted-foreground hover:gap-1 hover:bg-muted/70 hover:px-3" onClick={() => setOpen(true)}>
         <ListChecksIcon />
         <span className="max-w-0 overflow-hidden whitespace-nowrap transition-[max-width] duration-200 group-hover/all:max-w-24">{tx("ทั้งหมด")}</span>
       </Button>
@@ -89,9 +89,9 @@ function AllMessagesDialog({ conversation, ctx, now, onClose, onUse }: { convers
       <DialogContent className="flex max-h-[90vh] flex-col gap-0 p-0 lg:max-w-lg">
         <DialogHeader className="border-b px-5 pb-3 pt-5">
           <DialogTitle>{tx("ข้อความถึงผู้ปกครอง")}</DialogTitle>
-          <DialogDescription>{tx("เรื่องที่เกิดขึ้นตอนนี้ + ประวัติที่ส่งไปแล้ว — ระบบไม่ส่งเอง Staff กดส่งเสมอ")}</DialogDescription>
+          <DialogDescription>{tx("Staff กดส่งเองเสมอ ระบบไม่ส่งให้")}</DialogDescription>
         </DialogHeader>
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-3 text-sm">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 group-data-[side=bottom]/dlg:px-0 py-3 text-sm">
           {/* every kind of message is listed here: the ones true now first, then the ones staff can still make by hand; a click puts the text in the chat bar */}
           {([[true, "เกิดขึ้นตอนนี้"], [false, "สร้างเองได้"]] as const).map(([active, title]) => {
             const list = rows.filter((r) => r.active === active)
@@ -113,7 +113,7 @@ function AllMessagesDialog({ conversation, ctx, now, onClose, onUse }: { convers
                           {last && (again ? ` · ${tx("ส่งซ้ำได้ {0}", [fmtDate(again)])}` : ` · ${tx("ส่งครั้งเดียว")}`)}
                         </p>
                       </div>
-                      <Button size="sm" variant={sent ? "ghost" : "outline"} onClick={() => onUse(s)}>{sent ? tx("ส่งซ้ำ") : tx("ใช้ข้อความนี้")}</Button>
+                      <Button size="s" variant={sent ? "ghost" : "outline"} onClick={() => onUse(s)}>{sent ? tx("ส่งซ้ำ") : tx("ใช้ข้อความนี้")}</Button>
                     </div>
                   )
                 })}
@@ -124,7 +124,7 @@ function AllMessagesDialog({ conversation, ctx, now, onClose, onUse }: { convers
                       <p className="font-medium">{tx(SUGGEST_KIND_LABEL[k])}</p>
                       <p className="text-xs text-muted-foreground">{tx(SUGGEST_KIND_NEEDS[k])}</p>
                     </div>
-                    <Button size="sm" variant="outline" disabled>{tx("ใช้ข้อความนี้")}</Button>
+                    <Button size="s" variant="outline" disabled>{tx("ใช้ข้อความนี้")}</Button>
                   </div>
                 ))}
               </section>

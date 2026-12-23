@@ -128,9 +128,9 @@ export function ExtraTripDialog({ branch, date, trip, onClose }: { branch: Branc
           <DialogDescription>{`${fmtDate(date, { weekday: true })} วันเดียว — เช่น ทัศนศึกษา วันสอบ · เพิ่มเด็กเข้าเที่ยวได้หลังสร้าง`}</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-2">
-          <div className="space-y-1"><Label className="text-xs">ประเภท</Label><NativeSelect className="h-9" value={d.kind} onChange={(e) => setD({ ...d, kind: e.target.value as "pickup" | "dropoff" | "both" })} options={[{ value: "pickup", label: "รอบรับ (P)" }, { value: "dropoff", label: "รอบส่ง (D)" }, { value: "both", label: "รับ-ส่ง (Both)" }]} /></div>
+          <div className="space-y-1"><Label className="text-xs">ประเภท</Label><NativeSelect value={d.kind} onChange={(e) => setD({ ...d, kind: e.target.value as "pickup" | "dropoff" | "both" })} options={[{ value: "pickup", label: "รอบรับ (P)" }, { value: "dropoff", label: "รอบส่ง (D)" }, { value: "both", label: "รับ-ส่ง (Both)" }]} /></div>
           <div className="space-y-1"><Label className="text-xs">{d.kind === "pickup" ? "ถึงสาขาก่อน" : "ออกจากสาขา"}</Label><Input type="time" value={d.time} onChange={(e) => setD({ ...d, time: e.target.value })} /></div>
-          <div className="space-y-1"><Label className="text-xs">รถ</Label><NativeSelect className="h-9" value={d.vehicleId ?? ""} placeholder="เลือกรถ" onChange={(e) => setD({ ...d, vehicleId: e.target.value || undefined })} options={vans.map((v) => ({ value: v.id, label: `${nm(v.name)} · ${v.driverName}` }))} /></div>
+          <div className="space-y-1"><Label className="text-xs">รถ</Label><NativeSelect value={d.vehicleId ?? ""} placeholder="เลือกรถ" onChange={(e) => setD({ ...d, vehicleId: e.target.value || undefined })} options={vans.map((v) => ({ value: v.id, label: `${nm(v.name)} · ${v.driverName}` }))} /></div>
           <div className="space-y-1"><Label className="text-xs">ที่นั่ง</Label><Input type="number" min={1} value={d.seats} onChange={(e) => setD({ ...d, seats: Number(e.target.value) })} /></div>
           <div className="col-span-2 space-y-1"><Label className="text-xs">ชื่อเที่ยว (ไม่บังคับ)</Label><Input value={d.name ?? ""} onChange={(e) => setD({ ...d, name: e.target.value })} placeholder="เช่น ทัศนศึกษา" /></div>
         </div>
@@ -166,8 +166,8 @@ export function DayCrewDialog({ t, branch, onClose }: { t: TripPlan; branch: Bra
           <DialogTitle>เปลี่ยนรถ / คนขับวันนี้</DialogTitle>
           <DialogDescription>{`${KIND_LABEL[t.round.kind]} ${t.round.time} · ${fmtDate(t.date, { weekday: true })} เท่านั้น — รอบประจำไม่เปลี่ยน`}</DialogDescription>
         </DialogHeader>
-        <div className="space-y-1"><Label className="text-xs">รถ</Label><NativeSelect className="h-9" value={van} onChange={(e) => setVan(e.target.value)} options={vans.map((v) => ({ value: v.id, label: `${nm(v.name)} · ${v.plate}` }))} /></div>
-        <div className="space-y-1"><Label className="text-xs">คนขับ</Label><NativeSelect className="h-9" value={drv} placeholder="คนขับประจำรถ" onChange={(e) => setDrv(e.target.value)} options={drivers.map((d) => ({ value: d.id, label: `${nm(d.nickname)} · ${nm(d.name)}${d.vendor ? " (Outsource)" : ""}` }))} /></div>
+        <div className="space-y-1"><Label className="text-xs">รถ</Label><NativeSelect value={van} onChange={(e) => setVan(e.target.value)} options={vans.map((v) => ({ value: v.id, label: `${nm(v.name)} · ${v.plate}` }))} /></div>
+        <div className="space-y-1"><Label className="text-xs">คนขับ</Label><NativeSelect value={drv} placeholder="คนขับประจำรถ" onChange={(e) => setDrv(e.target.value)} options={drivers.map((d) => ({ value: d.id, label: `${nm(d.nickname)} · ${nm(d.name)}${d.vendor ? " (Outsource)" : ""}` }))} /></div>
         <p className="text-xs text-muted-foreground">คนขับ Outsource เพิ่มได้ที่แท็บ รถ & คนขับ</p>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>ยกเลิก</Button>

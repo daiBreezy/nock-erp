@@ -51,8 +51,8 @@ export function DaySessions({ todays, now, attendance, mineOnly, onOpen, bare }:
           {todays.length > 0 && (
             <div className="flex items-center gap-1.5">
               <span className="text-xs tabular-nums text-muted-foreground">{tx("วันนี้ {0}/{1} คาบ", [past.length, todays.length])}</span>
-              <Button size="icon-xs" variant="ghost" aria-label={tx("ก่อนหน้า")} disabled={!edge.left} onClick={() => step(-1)}><ChevronLeftIcon /></Button>
-              <Button size="icon-xs" variant="ghost" aria-label={tx("ถัดไป")} disabled={!edge.right} onClick={() => step(1)}><ChevronRightIcon /></Button>
+              <Button size="icon-s" variant="ghost" aria-label={tx("ก่อนหน้า")} disabled={!edge.left} onClick={() => step(-1)}><ChevronLeftIcon /></Button>
+              <Button size="icon-s" variant="ghost" aria-label={tx("ถัดไป")} disabled={!edge.right} onClick={() => step(1)}><ChevronRightIcon /></Button>
             </div>
           )}
         </div>

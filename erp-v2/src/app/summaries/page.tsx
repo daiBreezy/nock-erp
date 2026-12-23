@@ -198,8 +198,8 @@ function SessionSummaryTab({ head }: { head: Head }) {
                     // real Button when you can act, and the plain Pill only when there's nothing to do about it
                     {/* owner 2026-11-13: อนุมัติ = an in-between step (outline) · ส่งผู้ปกครอง = the one that actually reaches
                         someone outside the team (filled) — same weight the panel's own buttons use for this pair */}
-                    if (canApproveNow) return <Button variant="tonal" size="sm" onClick={() => report(approve(sm.id), "อนุมัติแล้ว")}><CheckIcon /> อนุมัติ</Button>
-                    if (canSendNow) return <Button size="sm" onClick={() => report(send(sm.id), "ส่งถึงผู้ปกครองแล้ว")}><SendIcon /> ส่งผู้ปกครอง</Button>
+                    if (canApproveNow) return <Button variant="tonal" size="s" onClick={() => report(approve(sm.id), "อนุมัติแล้ว")}><CheckIcon /> อนุมัติ</Button>
+                    if (canSendNow) return <Button size="s" onClick={() => report(send(sm.id), "ส่งถึงผู้ปกครองแล้ว")}><SendIcon /> ส่งผู้ปกครอง</Button>
                     const label = b === "sent" && sm && Sum.keptOnly(sm) ? "เก็บเป็น History" : BUCKETS.find((x) => x.key === b)!.label
                     return (
                       <Pill tone={PILL_TONE[b]} title={b === "submitted" && approveCheck && !approveCheck.ok ? approveCheck.error : undefined}>{label}</Pill>

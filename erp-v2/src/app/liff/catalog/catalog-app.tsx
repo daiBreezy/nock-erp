@@ -184,7 +184,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
                   <p className="text-xs text-muted-foreground">{meta(open)}</p>
                 </div>
                 {history.length > 0 && (
-                  <Button type="button" variant="outline" size="sm" aria-expanded={sentOpen === open.id} onClick={() => setSentOpen(sentOpen === open.id ? null : open.id)} className="h-9 shrink-0 gap-1.5 rounded-full px-3 text-xs text-success">
+                  <Button type="button" variant="outline" size="s" aria-expanded={sentOpen === open.id} onClick={() => setSentOpen(sentOpen === open.id ? null : open.id)} className="h-9 shrink-0 gap-1.5 rounded-full px-3 text-xs text-success">
                     <SendIcon className="size-3.5" />{tx("ส่งแล้ว")} {history.length}
                   </Button>
                 )}
@@ -220,7 +220,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
                     {open.packages.filter((c) => c.unit === u).map((c) => {
                       const on = pkgId === c.id
                       return (
-                        <Button key={c.id} type="button" variant="outline" size="sm" aria-pressed={on} onClick={() => { setPkgId(on ? null : c.id); setNote("") }}
+                        <Button key={c.id} type="button" variant="outline" size="s" aria-pressed={on} onClick={() => { setPkgId(on ? null : c.id); setNote("") }}
                           className={cn("h-9 rounded-full px-4", on && "border-primary bg-primary/10 text-primary")}>
                           {sentCourses.has(c.id) && <CheckIcon className="text-success" />}{pkgLabel(c)}
                         </Button>
@@ -266,7 +266,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
               </div>
               <div className="flex items-center gap-2">
                 <Input type="date" min={toDateStr(new Date())} value={startDate} onChange={(e) => setStartDate(e.target.value)} className="min-w-0 flex-1" aria-label={tx("วันเริ่มเรียน")} />
-                {startDate && <Button type="button" variant="ghost" size="icon-lg" aria-label={tx("ล้างวันที่")} onClick={() => setStartDate("")} className="shrink-0 rounded-full text-muted-foreground"><XIcon className="size-4" /></Button>}
+                {startDate && <Button type="button" variant="ghost" size="icon-s" aria-label={tx("ล้างวันที่")} onClick={() => setStartDate("")} className="shrink-0 rounded-full text-muted-foreground"><XIcon className="size-4" /></Button>}
               </div>
             </section>
 
@@ -294,7 +294,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
             <div className="flex gap-2">
               <NativeSelect className="min-w-0 flex-1" value={grade} onChange={(e) => setGrade(e.target.value)} placeholder={tx("ทุกระดับชั้น")} options={t.grades.map((g) => ({ value: g, label: g }))} />
               <NativeSelect className="min-w-0 flex-1" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={tx("ทุกวิชา")} options={t.subjects.map((s) => ({ value: s, label: subjectName(s) }))} />
-              <Button variant="ghost" size="icon" type="button" aria-pressed={onlyFav} aria-label={tx("บันทึกไว้")} onClick={() => setOnlyFav(!onlyFav)} className={cn("shrink-0 rounded-full border", onlyFav ? "border-primary bg-primary/10" : "")}>
+              <Button variant="ghost" size="icon-s" type="button" aria-pressed={onlyFav} aria-label={tx("บันทึกไว้")} onClick={() => setOnlyFav(!onlyFav)} className={cn("shrink-0 rounded-full border", onlyFav ? "border-primary bg-primary/10" : "")}>
                 <BookmarkIcon className={cn("size-4", onlyFav ? "fill-primary text-primary" : "text-muted-foreground")} />
               </Button>
             </div>

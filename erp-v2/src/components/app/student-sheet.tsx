@@ -161,7 +161,7 @@ function Body({ id, onEdit, invoiceOnOpen, back, onOpenStudent }: { id: ID; onEd
       <PanelHeader bordered={false}
         leading={<>
           {/* owner 2026-11-20: Back sits in front of the thumb — no extra row of its own; the name of where it goes is its tooltip */}
-          {back && <Button variant="ghost" size="icon" className="-ml-2 shrink-0 text-muted-foreground" aria-label={`ย้อนกลับ · ${back.label}`} title={`ย้อนกลับ · ${back.label}`} onClick={back.onBack}><ChevronLeftIcon /></Button>}
+          {back && <Button variant="ghost" size="icon-s" className="-ml-2 shrink-0 text-muted-foreground" aria-label={`ย้อนกลับ · ${back.label}`} title={`ย้อนกลับ · ${back.label}`} onClick={back.onBack}><ChevronLeftIcon /></Button>}
           <PhotoCell person={stu} size="size-11" disabled={!can(me, "student.manage")} onSave={(photo, msg) => report(saveStudent({ ...stu, photo }), msg)} />
         </>}
         title={<>{nm(stu.nickname)} <span className="font-normal text-muted-foreground max-sm:hidden">{nm(stu.name)}</span></>}
@@ -332,7 +332,7 @@ function ClassTransferList({ e, stu, today }: { e: Entitlement; stu: Student; to
           </span>
           {canMove && (
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" type="button" aria-label={tx("เพิ่มเติม")} className="shrink-0 text-muted-foreground hover:text-foreground" />}><EllipsisIcon /></DropdownMenuTrigger>
+              <DropdownMenuTrigger render={<Button variant="ghost" size="icon-s" type="button" aria-label={tx("เพิ่มเติม")} className="shrink-0 text-muted-foreground hover:text-foreground" />}><EllipsisIcon /></DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={() => setMoveFrom(next)}><CalendarClockIcon /> {tx("ย้ายวัน/คาบ")}</DropdownMenuItem>
               </DropdownMenuContent>
@@ -593,7 +593,7 @@ function SessionList({ kids, ents }: { kids: Student[]; ents: Entitlement[] }) {
         <NativeSelect className="w-48" value={subject} onChange={(e) => setSubject(e.target.value)}
           options={[{ value: "", label: `ทุกวิชา (${all.length})` }, ...subjects.map((x) => ({ value: x, label: `${x} (${all.filter((s) => subjectsOf(s).includes(x)).length})` }))]} />
         {/* owner Row 25 (2026-11-02): add this student into a class straight from the panel — no new-student form needed */}
-        {can(me, "session.manage") && !many && <Button size="sm" variant="outline" className="ml-auto" onClick={() => setAdding(true)}><PlusIcon /> เพิ่มเข้าคลาส</Button>}
+        {can(me, "session.manage") && !many && <Button size="s" variant="outline" className="ml-auto" onClick={() => setAdding(true)}><PlusIcon /> เพิ่มเข้าคลาส</Button>}
         <span className={cn((can(me, "session.manage") && !many) || "ml-auto")}><ColumnsMenu id={many ? "family-sessions" : "student-sessions"} columns={columns} /></span>
       </div>
       <DataTable id={many ? "family-sessions" : "student-sessions"} columns={columns} rows={mine} rowKey={(r) => `${r.s.id}:${r.k.id}`} minWidth={520} maxHeight="calc(100dvh - 16rem)"
@@ -859,7 +859,7 @@ export function StudentNotes({ kids, filter, initialSeg = "internal" }: { kids: 
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send() }
             }}
             className={cn("max-h-40 min-h-9 flex-1", text ? "field-sizing-content" : "h-9 overflow-hidden whitespace-nowrap", "resize-none border-0 bg-transparent px-3 py-2 text-sm shadow-none outline-none placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-0")} />
-          <Button size="icon" className="rounded-full" disabled={!text.trim()} aria-label="บันทึกโน้ต" onClick={send}><ArrowUpIcon /></Button>
+          <Button size="icon-s" className="rounded-full" disabled={!text.trim()} aria-label="บันทึกโน้ต" onClick={send}><ArrowUpIcon /></Button>
         </div>
       </div></>}
     </div>

@@ -68,7 +68,7 @@ export function RolloverBanner({ branchId }: { branchId: ID }) {
           <p className="font-semibold">{n.title}</p>
           <p className="text-xs">{n.sub}</p>
         </div>
-        {n.action && <Button size="sm" onClick={() => setOpen(true)}>{n.action}</Button>}
+        {n.action && <Button size="s" onClick={() => setOpen(true)}>{n.action}</Button>}
       </div>
       {open && <RolloverDialog branchId={branchId} onClose={() => setOpen(false)} />}
     </>

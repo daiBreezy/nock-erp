@@ -34,8 +34,9 @@ export function FinanceKpi({ received, receivedN, waiting, soon, late, waitingN,
           <p className="text-3xl leading-tight font-semibold tracking-tight tabular-nums">{kpiMoney(received)}</p>
           <p className="mt-1 truncate text-sm text-muted-foreground">{tx("รับแล้วเดือนนี้")} <span className="tabular-nums">· {tx("{0} ใบ", [receivedN])}</span></p>
         </div>
-        <div className="min-w-0">
-          <p className="text-3xl leading-tight font-semibold tracking-tight tabular-nums text-foreground/50">{kpiMoney(owed)}</p>
+        {/* owner 2026-12-23 (phone): the owed column hugs the right edge, in line with the amounts of the rows below */}
+        <div className="min-w-0 max-sm:text-right">
+          <p className="text-3xl leading-tight font-semibold tracking-tight tabular-nums text-foreground/50 max-sm:font-medium">{kpiMoney(owed)}</p>
           <p className="mt-1 truncate text-sm text-muted-foreground">{tx("รอชำระ")} <span className="tabular-nums">· {tx("{0} ใบ", [waitingN + soonN + lateN])}</span></p>
         </div>
       </div>

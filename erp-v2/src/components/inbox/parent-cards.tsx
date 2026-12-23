@@ -84,7 +84,7 @@ export function EnrollSubmissionChatCard({ message, conversation }: { message: C
         </ConfirmationBody>
         {sub?.status === "pending" && (
           <ConfirmationActions>
-            <Button size="sm" onClick={() => setOpen(true)}><ReceiptIcon /> {sub.declined ? "ดูและจัดการ" : "สร้างนักเรียน + ใบแจ้งหนี้"}</Button>
+            <Button size="s" onClick={() => setOpen(true)}><ReceiptIcon /> {sub.declined ? "ดูและจัดการ" : "สร้างนักเรียน + ใบแจ้งหนี้"}</Button>
           </ConfirmationActions>
         )}
       </Confirmation>

@@ -340,7 +340,7 @@ function Body({ id, onClose, onOpenStudent }: { id: ID; onClose: () => void; onO
         {/* owner 2026-11-04: a teacher can manage their own session (edit / add / remove) — the admin is notified */}
         {(canManage || mine) && !s.cancelled && (
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button size="icon" variant="outline" aria-label="จัดการคลาส" />}><EllipsisVerticalIcon /></DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button size="icon-s" variant="outline" aria-label="จัดการคลาส" />}><EllipsisVerticalIcon /></DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-60">
               <DropdownMenuItem disabled={locked} onClick={() => setAdding(true)}><UserPlusIcon /> เพิ่มนักเรียน</DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -513,7 +513,7 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
             44px trigger on phones so it's easy to tap (owner 2026-11-02) */}
         {!movedTo && (canManage || mine) && !locked && !s.cancelled ? (
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button size="icon-sm" variant="ghost" className="size-9 shrink-0 self-start sm:size-8" aria-label={`จัดการ ${nm(stu?.nickname)}`} />}><EllipsisVerticalIcon /></DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" className="size-9 shrink-0 self-start sm:size-8" aria-label={`จัดการ ${nm(stu?.nickname)}`} />}><EllipsisVerticalIcon /></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64">
               {/* owner 2026-11-26: grouped — what happens to this class (ลา · ย้ายคาบ · เวลาเรียน) / who (โปรไฟล์ · ประวัติสรุป) / remove */}
               {/* owner 2026-11-20: ย้ายวัน and ย้ายคาบ were the same action — it lives only here, in ⋮ (also for a Test / Trial) */}
@@ -570,7 +570,7 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
           {/* owner 2026-11-26: a header — "Summary" on the left, a close icon on the right (closing drops what was not saved) */}
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold">Summary</span>
-            <Button variant="ghost" size="icon" type="button" aria-label="ปิด Summary" title="ปิด (ไม่บันทึกที่ยังไม่ได้ Save)" className="-mr-1 size-8 text-muted-foreground"
+            <Button variant="ghost" size="icon-s" type="button" aria-label="ปิด Summary" title="ปิด (ไม่บันทึกที่ยังไม่ได้ Save)" className="-mr-1 size-8 text-muted-foreground"
               onClick={() => { setText(summaries.find((x) => x.sessionId === s.id && x.studentId === sid)?.text ?? ""); setSummaryOpen(false) }}><XIcon /></Button>
           </div>
           <LessonPart key={`${s.id}|${sid}|${summaries.find((x) => x.sessionId === s.id && x.studentId === sid)?.lessonLink ?? ""}`} session={s} studentId={sid} canEdit={canManage || mine} />
@@ -668,7 +668,7 @@ export function StudentSessionMenu({ s, studentId }: { s: Session; studentId: ID
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button size="icon-sm" variant="ghost" aria-label="จัดการคาบนี้" onClick={(e) => e.stopPropagation()} />}><EllipsisVerticalIcon /></DropdownMenuTrigger>
+        <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" aria-label="จัดการคาบนี้" onClick={(e) => e.stopPropagation()} />}><EllipsisVerticalIcon /></DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64">
           <DropdownMenuItem disabled={!canMove || locked || !!a || s.cancelled} onClick={() => setOpen("reschedule")}>
             <CalendarClockIcon /><span className="flex flex-col"><span>ย้ายคาบ (Re-schedule)</span><span className="text-xs text-muted-foreground">ครั้งเดียว (สัปดาห์นี้ / หน้า) หรือถาวร</span></span>
@@ -833,7 +833,7 @@ function LeaveDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onC
               <InfoTip className="ml-1 align-middle" text={`${nm(L.student(studentId)?.nickname ?? "")} · ${tx("เริ่ม")} ${fmtDate(start.date, { weekday: true })} ${start.start} · ${group.length ? tx("ลดจำนวน = กลับมาเรียนก่อน, เพิ่ม = ลาต่อ") : tx("ไม่มา = ลา เลือกแบบตามดุลพินิจ")}`} />
             </DialogDescription>
           </div>
-          <DialogClose render={<Button variant="ghost" size="icon-sm" className="shrink-0 bg-secondary" aria-label="ปิด" />}><XIcon /></DialogClose>
+          <DialogClose render={<Button variant="ghost" size="icon-s" className="shrink-0 bg-secondary" aria-label="ปิด" />}><XIcon /></DialogClose>
         </DialogHeader>
         {/* owner 2026-11-26: the type of leave is a Tab menu (the DS underline tabs), not a segmented switch */}
         <Tabs<"quota" | "long"> value={noQuota ? "long" : "quota"} onChange={(v) => setNoQuota(v === "long")} className="px-6"
@@ -1092,11 +1092,11 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
         )}
         </> : <>
         <div className="flex flex-wrap items-center gap-2">
-          <NativeSelect className="h-9 w-32" value={subject} onChange={(e) => { setSubject(e.target.value); setPick(null) }} placeholder="ทุกวิชา" options={branch.subjects.map((x) => ({ value: x, label: x }))} />
+          <NativeSelect className="w-32" value={subject} onChange={(e) => { setSubject(e.target.value); setPick(null) }} placeholder="ทุกวิชา" options={branch.subjects.map((x) => ({ value: x, label: x }))} />
           <div className="ml-auto flex items-center gap-1 rounded-full bg-muted px-1 py-1">
-            <Button size="icon-sm" variant="ghost" aria-label="วันก่อน" disabled={weekLock ? day <= monday : day <= toDateStr(now)} onClick={() => { setDay(addDays(day, -1)); setPick(null) }}><ChevronLeftIcon /></Button>
+            <Button size="icon-s" variant="ghost" aria-label="วันก่อน" disabled={weekLock ? day <= monday : day <= toDateStr(now)} onClick={() => { setDay(addDays(day, -1)); setPick(null) }}><ChevronLeftIcon /></Button>
             <span className="min-w-28 text-center text-sm font-medium">{fmtDate(day, { weekday: true })}{day === from.date && <span className="block text-2xs font-normal text-muted-foreground">วันเดิม</span>}</span>
-            <Button size="icon-sm" variant="ghost" aria-label="วันถัดไป" disabled={weekLock && day >= lastDay} onClick={() => { setDay(addDays(day, 1)); setPick(null) }}><ChevronRightIcon /></Button>
+            <Button size="icon-s" variant="ghost" aria-label="วันถัดไป" disabled={weekLock && day >= lastDay} onClick={() => { setDay(addDays(day, 1)); setPick(null) }}><ChevronRightIcon /></Button>
           </div>
         </div>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-0.5 py-1">
@@ -1191,9 +1191,9 @@ function ClassMovePicker({ from, studentId, value, onChange, entitlementTo }: { 
       <div className="shrink-0 space-y-2">
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาคลาส / วิชา / ชั้น / ครู" className="h-9" />
         <div className="grid grid-cols-3 gap-2">
-          <NativeSelect className="h-9" value={dayF} onChange={(e) => setDayF(e.target.value)} placeholder="ทุกวัน" options={dayOptions.map((d) => ({ value: String(d), label: TH_DAYS_FULL[d] }))} />
-          <NativeSelect className="h-9" value={subjF} onChange={(e) => setSubjF(e.target.value)} placeholder="ทุกวิชา" options={subjOptions.map((x) => ({ value: x, label: x }))} />
-          <NativeSelect className="h-9" value={teacherF} onChange={(e) => setTeacherF(e.target.value)} placeholder="ครูทุกคน" options={teacherOptions.map((t) => ({ value: t, label: L.teacher(t).label }))} />
+          <NativeSelect value={dayF} onChange={(e) => setDayF(e.target.value)} placeholder="ทุกวัน" options={dayOptions.map((d) => ({ value: String(d), label: TH_DAYS_FULL[d] }))} />
+          <NativeSelect value={subjF} onChange={(e) => setSubjF(e.target.value)} placeholder="ทุกวิชา" options={subjOptions.map((x) => ({ value: x, label: x }))} />
+          <NativeSelect value={teacherF} onChange={(e) => setTeacherF(e.target.value)} placeholder="ครูทุกคน" options={teacherOptions.map((t) => ({ value: t, label: L.teacher(t).label }))} />
         </div>
         {current && <p className="text-xs text-muted-foreground">คลาสเดิม: <b className="text-foreground">{nm(current.name)}</b> · ทุก{TH_DAYS_FULL[current.weekday]} {current.start}–{endTime(current.start, current.minutes)}</p>}
       </div>
@@ -1562,7 +1562,7 @@ function SummaryInline({ session, sessionId, studentId, summary, viewOnly, text,
             )}
             {/* history hugs the left gutter · Save only as wide as it needs · Send fills to the right gutter */}
             {historyCount > 0 && onHistory && (
-              <Button variant="ghost" size="icon" aria-label={`ประวัติสรุป ${historyCount} ครั้ง`} title={`ประวัติสรุป ${historyCount} ครั้ง`}
+              <Button variant="ghost" size="icon-s" aria-label={`ประวัติสรุป ${historyCount} ครั้ง`} title={`ประวัติสรุป ${historyCount} ครั้ง`}
                 className="mr-auto text-muted-foreground" onClick={onHistory}>
                 <HistoryIcon className="size-4" />
               </Button>
@@ -1575,7 +1575,7 @@ function SummaryInline({ session, sessionId, studentId, summary, viewOnly, text,
           // owner 2026-11-13: collapsed Preview — เขียน/บันทึกไว้แล้ว, "แก้ไข" reopens the form
           <>
             {historyCount > 0 && onHistory && (
-              <Button variant="ghost" size="icon" aria-label={`ประวัติสรุป ${historyCount} ครั้ง`} title={`ประวัติสรุป ${historyCount} ครั้ง`}
+              <Button variant="ghost" size="icon-s" aria-label={`ประวัติสรุป ${historyCount} ครั้ง`} title={`ประวัติสรุป ${historyCount} ครั้ง`}
                 className="mr-auto text-muted-foreground" onClick={onHistory}>
                 <HistoryIcon className="size-4" />
               </Button>

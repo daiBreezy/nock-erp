@@ -81,7 +81,7 @@ function OperatingHours({ branch }: { branch: Branch }) {
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-muted/40 p-2 text-sm">
           
           {tx("คัดลอกเวลาของ")}
-          <NativeSelect className="h-8 w-40" value={String(copyFrom)} onChange={(e) => setCopyFrom(Number(e.target.value) as Weekday)} options={WEEK.map((d) => ({ value: String(d), label: weekdayLong(d) }))} />
+          <NativeSelect className="w-40" value={String(copyFrom)} onChange={(e) => setCopyFrom(Number(e.target.value) as Weekday)} options={WEEK.map((d) => ({ value: String(d), label: weekdayLong(d) }))} />
           
           {tx("ไปที่")}
           <Button size="xs" variant="outline" onClick={() => setB({ ...b, hours: copyHours(b.hours, copyFrom, "weekdays") })}>{tx("วันธรรมดา (จ.–ศ.)")}</Button>
@@ -145,7 +145,7 @@ function SpecialPeriodsCard({ branch }: { branch: Branch }) {
   return (
     <SettingsCard bare hintAsInfo title={tx("ช่วงเวลาพิเศษ ({0})", [b.specialPeriods.length])}
       hint={tx("ช่วงวันที่ที่โรงเรียนเปิด-ปิดไม่เหมือนปกติ เช่น Summer เปิด 08:00–22:00 ทุกวัน — ระหว่างช่วงนี้ระบบใช้เวลาของช่วงแทนเวลาปกติ (ตอนสร้างคลาส/ย้ายคาบ/ฟอร์ม Trial) · วันปิดทั้งวันใส่ที่แท็บวันหยุด")}
-      action={<Button size="sm" onClick={add}><PlusIcon />  {tx("เพิ่มช่วง")}</Button>}>
+      action={<Button size="s" onClick={add}><PlusIcon />  {tx("เพิ่มช่วง")}</Button>}>
       {list.length === 0 && <Empty>{tx("ยังไม่มีช่วงเวลาพิเศษ")}</Empty>}
       <div className={cn("divide-y", list.length > 0 && "rounded-xl border px-3")}>
         {list.map((p) => (
@@ -228,13 +228,13 @@ function SpecialPeriodEditor({ p, branchId, saved, normal, today, startOpen, cla
           <Field label={tx("ไอคอน")}>
             <div className="flex flex-wrap gap-1.5">
               {Object.entries(PERIOD_ICONS).map(([k, { Icon, label }]) => (
-                <Button key={k} type="button" size="icon-sm" variant={(p.icon ?? "") === k ? "default" : "outline"} aria-label={label} title={label} aria-pressed={(p.icon ?? "") === k} onClick={() => onChange({ icon: k })}><Icon /></Button>
+                <Button key={k} type="button" size="icon-s" variant={(p.icon ?? "") === k ? "default" : "outline"} aria-label={label} title={label} aria-pressed={(p.icon ?? "") === k} onClick={() => onChange({ icon: k })}><Icon /></Button>
               ))}
             </div>
           </Field>
           <Field label={tx("ช่วงวันที่")}><DateRangePicker plain from={p.from} to={p.to} onChange={(r) => onChange({ from: r.from, to: r.to })} /></Field>
           <div>
-            <Button size="sm" variant="outline" onClick={() => setMsgOpen(true)}><MessageSquareTextIcon /> {tx("ข้อความถึงผู้ปกครอง")}</Button>
+            <Button size="s" variant="outline" onClick={() => setMsgOpen(true)}><MessageSquareTextIcon /> {tx("ข้อความถึงผู้ปกครอง")}</Button>
             <Dialog open={msgOpen} onOpenChange={setMsgOpen}>
               <DialogContent className="max-h-[88vh] overflow-y-auto lg:max-w-xl">
                 <DialogHeader>
@@ -267,7 +267,7 @@ function SpecialPeriodEditor({ p, branchId, saved, normal, today, startOpen, cla
             ))}
           </div>
           </div>
-          <div className="flex justify-end border-t pt-2"><Button size="sm" variant="ghost" className="text-danger" onClick={onRemove}><TrashIcon /> {tx("ลบช่วงนี้")}</Button></div>
+          <div className="flex justify-end border-t pt-2"><Button size="s" variant="ghost" className="text-danger" onClick={onRemove}><TrashIcon /> {tx("ลบช่วงนี้")}</Button></div>
         </div>
       )}
     </div>

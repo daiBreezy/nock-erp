@@ -30,7 +30,7 @@ export function PasswordInput({ value, onChange, invalid, autoComplete, placehol
   return (
     <div className="relative">
       <Input type={shown ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={invalid} autoComplete={autoComplete} placeholder={placeholder ?? t("กรอกรหัสผ่าน")} className={cn(inputClass, "pr-14")} />
-      <Button type="button" variant="ghost" size="icon-lg" aria-label={t(shown ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน")} aria-pressed={shown} onClick={() => setShown((s) => !s)} className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground">
+      <Button type="button" variant="ghost" size="icon-s" aria-label={t(shown ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน")} aria-pressed={shown} onClick={() => setShown((s) => !s)} className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground">
         {shown ? <EyeOffIcon /> : <EyeIcon />}
       </Button>
     </div>

@@ -118,7 +118,7 @@ export function PanelMore({ items, className, side = "top", align = "start" }: {
   return (
     <DropdownMenu>
       {/* owner 2026-12-15: on a phone ⋯ is a plain vertical ⋮ — no outline */}
-      <DropdownMenuTrigger render={<Button size="icon" variant="outline" className={cn("rounded-full max-sm:border-transparent max-sm:bg-transparent max-sm:hover:bg-muted max-sm:dark:bg-transparent", className)} aria-label="เพิ่มเติม" />}><EllipsisIcon className="max-sm:hidden" /><EllipsisVerticalIcon className="sm:hidden" /></DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button size="icon-s" variant="outline" className={cn("rounded-full max-sm:border-transparent max-sm:bg-transparent max-sm:hover:bg-muted max-sm:dark:bg-transparent", className)} aria-label="เพิ่มเติม" />}><EllipsisIcon className="max-sm:hidden" /><EllipsisVerticalIcon className="sm:hidden" /></DropdownMenuTrigger>
       <DropdownMenuContent title="เพิ่มเติม" align={align} side={side} className="w-max min-w-52 max-w-sm">
         {list.map((it, i) => {
           const Icon = it.icon

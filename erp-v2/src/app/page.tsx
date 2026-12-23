@@ -5,7 +5,7 @@ import { RolloverDialog, useRolloverNotice } from "@/components/students/rollove
 import Link from "next/link"
 import { useState } from "react"
 import { BanknoteIcon, CalendarDaysIcon, ChevronRightIcon, GraduationCapIcon, RefreshCwIcon, UserSearchIcon } from "lucide-react"
-import { KpiRow, Page, PageHeader, RangeStepper, Segmented } from "@/components/app/page-layout"
+import { KpiRow, Page, PageHeader, RangeStepper, Segmented, Tabs } from "@/components/app/page-layout"
 import { useBranchScope } from "@/components/app/branch-scope"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { PileCard, orderPiles } from "@/components/dashboard/desk"
@@ -109,6 +109,10 @@ export default function DashboardPage() {
   // Day / Week toggle controls the whole page (default Day). No month here — month+ lives in Reports.
   const [rangeParam, setRange] = useQueryState<string>("range", "today")
   const range: RangeKey = rangeParam === "week" ? "week" : "today"
+  // owner 2026-12-23 (phone only): the three tiers become tabs — Overview · To do (opens here) · Movement. From sm up every tier shows at once
+  const [tabParam, setTab] = useQueryState<string>("tab", "work")
+  const tab = tabParam === "overview" || tabParam === "movement" ? tabParam : "work"
+  const onlyOn = (t: string) => tab !== t && "max-sm:hidden"
   // owner 2026-12-01: one filter for every chart of the "branch movement" section (default 30 days)
   const [mvParam, setMvDays] = useQueryState<string>("mv", "30")
   const mvDays = [7, 30, 90].includes(Number(mvParam)) ? Number(mvParam) : 30
@@ -381,7 +385,10 @@ export default function DashboardPage() {
         {rolloverOpen && <RolloverDialog branchId={branch.id} onClose={() => setRolloverOpen(false)} />}
 
         {/* tier 1 · a glance (owner 2026-12-01): ONE big finance card (2 columns × 2 rows: money in + money owed + how close the owed money is to its due date); beside it two small cards, stacked */}
-        <div className="@container">
+        <Tabs className="-mb-5 sm:hidden" value={tab} onChange={setTab}
+          options={[{ value: "overview", label: tx("ภาพรวม") }, { value: "work", label: tx("ต้องทำ") }, { value: "movement", label: tx("ความเคลื่อนไหวของสาขา") }]} />
+
+        <div className={cn("@container", onlyOn("overview"))}>
           <KpiGroup className="grid grid-cols-2 gap-4 @3xl:grid-cols-4 max-sm:gap-x-0 max-sm:gap-y-0 max-sm:[&>*:nth-child(1)]:border-b max-sm:[&>*:nth-child(2)]:pr-4 max-sm:[&>*:nth-child(3)]:border-l max-sm:[&>*:nth-child(3)]:pl-4">
             <FinanceKpi className="col-span-2" received={monthRev} receivedN={new Set(revRows.filter((r) => !r.credit && r.date >= mb.from && r.date <= today).map((r) => r.invoiceId)).size}
               waiting={owedWaiting} soon={owedSoon} late={owedLate} waitingN={owedN((d) => d >= 3)} soonN={owedN((d) => d >= 0 && d < 3)} lateN={owedN((d) => d < 0)} />
@@ -396,7 +403,7 @@ export default function DashboardPage() {
         </div>
 
         {/* tier 2 · the work — the HERO: big numbers, strong shadow, an accent edge; every row opens the place where it is done */}
-        <section className="@container flex flex-1 flex-col gap-5">
+        <section className={cn("@container flex flex-1 flex-col gap-5", onlyOn("work"))}>
           {/* owner 2026-12-15 (phone): the heading + counts on one line, the hint UNDER them; the impact icon at the end of the first line */}
           <div className="flex items-start gap-2.5 sm:flex-wrap sm:items-center">
             <div className="flex min-w-0 flex-1 flex-col gap-1 sm:contents">
@@ -455,14 +462,14 @@ export default function DashboardPage() {
         </section>
 
         {/* tier 3 · movement — always shown (owner 2026-12-01: not folded), but the quietest: a small muted heading, no big title */}
-        <section className="space-y-4">
+        <section className={cn("space-y-4", onlyOn("movement"))}>
           {/* owner 2026-12-15 (phone): heading over its sub-line, the range is a dropdown; from sm up the old one-line row with the switch */}
           <div className="flex items-start justify-between gap-3 sm:flex-wrap sm:items-center sm:justify-start sm:gap-x-2.5 sm:gap-y-2">
             <div className="flex min-w-0 flex-col gap-0.5 sm:contents">
             <h2 className="text-base font-medium text-muted-foreground">{tx("ความเคลื่อนไหวของสาขา")}</h2>
-            <span className="text-xs text-muted-foreground">{tx("ดูแนวโน้ม เพื่อคาดการณ์สิ่งที่จะเกิดขึ้น")}</span>
+            <span className="text-xs text-muted-foreground">{tx("แนวโน้ม · คาดการณ์ล่วงหน้า")}</span>
             </div>
-            <NativeSelect className="w-28 shrink-0 max-sm:h-10 sm:hidden" aria-label={tx("ช่วงเวลา")} value={String(mvDays)} onChange={(e) => setMvDays(e.target.value)}
+            <NativeSelect className="w-28 shrink-0 sm:hidden" aria-label={tx("ช่วงเวลา")} value={String(mvDays)} onChange={(e) => setMvDays(e.target.value)}
               options={[{ value: "7", label: tx("7 วัน") }, { value: "30", label: tx("30 วัน") }, { value: "90", label: tx("90 วัน") }]} />
             <Segmented className="ml-auto max-sm:hidden" label={tx("ช่วงเวลา")} value={String(mvDays)} onChange={(v) => setMvDays(v)}
               options={[{ value: "7", label: tx("7 วัน") }, { value: "30", label: tx("30 วัน") }, { value: "90", label: tx("90 วัน") }]} />

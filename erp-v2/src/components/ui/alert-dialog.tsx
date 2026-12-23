@@ -6,14 +6,16 @@ import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
 import { BottomSheetContent } from "@/components/ui/bottom-sheet"
+import { useDialogMotion } from "@/components/ui/dialog"
 import { useSidePanel } from "@/hooks/use-mobile"
 
 /**
  * Confirm box. owner 2026-12-17: built on the Dialog primitive so that on a phone it is THE bottom sheet (ui/bottom-sheet.tsx) like every other
  * sheet; on a wide landscape screen it stays a small centred box. Outside-click does not dismiss it (it is a question that needs an answer).
  */
-function AlertDialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="alert-dialog" disablePointerDismissal {...props} />
+function AlertDialog({ open, onOpenChange, ...props }: DialogPrimitive.Root.Props) {
+  const m = useDialogMotion(open, onOpenChange) // see ui/dialog.tsx — slides in when mounted already open, slides out before the caller unmounts it
+  return <DialogPrimitive.Root data-slot="alert-dialog" disablePointerDismissal open={m.open} onOpenChange={m.onOpenChange} {...props} />
 }
 
 function AlertDialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
@@ -119,7 +121,7 @@ function AlertDialogAction({ className, ...props }: React.ComponentProps<typeof 
 function AlertDialogCancel({
   className,
   variant = "outline",
-  size = "default",
+  size = "s",
   ...props
 }: DialogPrimitive.Close.Props & Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
   return <DialogPrimitive.Close data-slot="alert-dialog-cancel" className={cn(className)} render={<Button variant={variant} size={size} />} {...props} />

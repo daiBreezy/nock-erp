@@ -165,7 +165,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
             <p className="flex items-center gap-1 text-sm font-medium">เลือกคอร์ส <span className="text-xs font-normal text-muted-foreground">(ไม่บังคับ)</span>
               <InfoTip text={course ? `${course.subjects.join(" + ")} · ${packageLabel(course)} — คาบของคลาสนี้หักจากแพ็กเกจของคอร์สนี้` : "ผูกเพื่อให้รู้ว่าคาบนี้หักจากแพ็กเกจไหน และขึ้นในหน้าคอร์ส"} /></p>
           </div>
-          <NativeSelect className="h-9 w-full sm:w-64" value={courseId} onChange={(e) => pickCourse(e.target.value)} placeholder="ไม่ผูกคอร์ส"
+          <NativeSelect className="w-full sm:w-64" value={courseId} onChange={(e) => pickCourse(e.target.value)} placeholder="ไม่ผูกคอร์ส"
             options={courses.map((c) => ({ value: c.id, label: nm(c.name) }))} />
         </div>
 
@@ -236,7 +236,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
             <p className="text-sm font-semibold">วันและเวลา</p>
             {periods.length > 0 && (
               <Field label="ช่วงเวลาพิเศษ" className="ml-auto">
-                <NativeSelect className="h-8 w-48" value={periodId} onChange={(e) => pickPeriod(e.target.value)} placeholder="คลาสปกติ (ไม่ใช่ช่วงพิเศษ)"
+                <NativeSelect className="w-48" value={periodId} onChange={(e) => pickPeriod(e.target.value)} placeholder="คลาสปกติ (ไม่ใช่ช่วงพิเศษ)"
                   options={periods.map((p) => ({ value: p.id, label: `${nm(p.name)} · ${fmtDate(p.from)}–${fmtDate(p.to)}` }))} />
               </Field>
             )}
@@ -250,7 +250,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
               <div key={r.key} className={cn("rounded-2xl border p-2.5", (mine.some((x) => x.level === "block") || clashWith.length) && "border-danger/40 bg-danger-soft/30")}>
                 <div className="flex flex-wrap items-end gap-2">
                   <Field label="วัน">
-                    <NativeSelect className="h-9 w-32" value={String(r.weekday)} onChange={(e) => setRow(r.key, { weekday: Number(e.target.value) as Weekday })}
+                    <NativeSelect className="w-32" value={String(r.weekday)} onChange={(e) => setRow(r.key, { weekday: Number(e.target.value) as Weekday })}
                       options={WEEK.map((d) => ({ value: String(d), label: TH_DAYS_FULL[d] }))} />
                   </Field>
                   <Field label="เวลาเริ่ม"><Input className="h-9 w-28" type="time" step={300} value={r.start} onChange={(e) => setRow(r.key, { start: e.target.value, end: fromMinutes(toMinutes(e.target.value) + Math.max(mins, 5)) })} /></Field>
@@ -268,7 +268,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
                       })}
                     </span>
                   )}
-                  {rows.length > 1 && <Button size="icon-sm" variant="ghost" className="mb-0.5 ml-auto" aria-label="ลบแถว" onClick={() => setRows(rows.filter((x) => x.key !== r.key))}><TrashIcon /></Button>}
+                  {rows.length > 1 && <Button size="icon-s" variant="ghost" className="mb-0.5 ml-auto" aria-label="ลบแถว" onClick={() => setRows(rows.filter((x) => x.key !== r.key))}><TrashIcon /></Button>}
                 </div>
                 {(mine.length > 0 || clashWith.length > 0) && (
                   <ul className="mt-2 space-y-1 text-xs">

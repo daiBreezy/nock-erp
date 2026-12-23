@@ -225,7 +225,7 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
       extra: sentAt && fam && dl !== "no_line" ? (
         <div className="mt-1 flex items-center gap-2 text-xs">
           <span className="min-w-0 truncate text-muted-foreground">ส่งให้ <span className="font-medium text-foreground">{familyDisplay(fam.name)}</span>{fam.parents.find((x) => x.primary) ? ` · ${nm(fam.parents.find((x) => x.primary)!.name)}` : ""}</span>
-          <Button size="icon-sm" variant="outline" className="rounded-full" disabled={!conv} aria-label="เปิดแชท LINE ในหน้า Inbox" title={conv ? "เปิดแชท LINE กับผู้ปกครองใน Inbox" : "ครอบครัวนี้ยังไม่มีแชท LINE ใน Inbox"} nativeButton={!conv} render={conv ? <Link href={`/inbox?conversation=${conv.id}`} /> : undefined}><MessagesSquareIcon /></Button>
+          <Button size="icon-s" variant="outline" className="rounded-full" disabled={!conv} aria-label="เปิดแชท LINE ในหน้า Inbox" title={conv ? "เปิดแชท LINE กับผู้ปกครองใน Inbox" : "ครอบครัวนี้ยังไม่มีแชท LINE ใน Inbox"} nativeButton={!conv} render={conv ? <Link href={`/inbox?conversation=${conv.id}`} /> : undefined}><MessagesSquareIcon /></Button>
         </div>
       ) : undefined },
     { label: "รับเงิน (บันทึก + ยืนยันโดยอีกคน)", state: allPaid ? "done" : allPays.length > 0 || waitingPay ? "current" : "todo",
@@ -275,7 +275,7 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
               </Button>
               <Pill tone={invoiceTone(inv)}>{Bill.invoiceStatusLabel(inv)}</Pill>
               <span className="w-24 text-right tabular-nums">{fmtMoney(total)}</span>
-              {canRegroup && <Button size="icon-xs" variant="ghost" aria-label={members.length > 2 ? "ถอดออกจากชุด" : "แยกเป็นใบๆ"} onClick={() => report(act.unlink(inv.id), members.length > 2 ? "ถอดออกจากชุดแล้ว" : "แยกเป็นใบๆ แล้ว")}><UnlinkIcon /></Button>}
+              {canRegroup && <Button size="icon-s" variant="ghost" aria-label={members.length > 2 ? "ถอดออกจากชุด" : "แยกเป็นใบๆ"} onClick={() => report(act.unlink(inv.id), members.length > 2 ? "ถอดออกจากชุดแล้ว" : "แยกเป็นใบๆ แล้ว")}><UnlinkIcon /></Button>}
             </div>
           ))}
           <div className="flex items-center gap-2 bg-muted/40 p-2.5 text-sm font-semibold"><span className="flex-1">ยอดรวมทั้งชุด</span><span className="tabular-nums">{fmtMoney(grand)}</span></div>
@@ -307,8 +307,8 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
             <Label className="text-xs">เหตุผลการยกเลิกทั้งชุด *</Label>
             <Textarea rows={2} autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder="เช่น ใส่คอร์สผิด จะสร้างชุดใหม่" />
             <div className="flex justify-end gap-2">
-              <Button size="sm" variant="ghost" onClick={() => setVoiding(false)}>ไม่ยกเลิก</Button>
-              <Button size="sm" variant="destructive" disabled={!reason.trim()} onClick={() => each(members, (i) => act.void(i.id, reason)) && (report({ ok: true, value: undefined }, "ยกเลิกทั้งชุดแล้ว"), setVoiding(false))}>ยืนยันยกเลิกทั้งชุด</Button>
+              <Button size="s" variant="ghost" onClick={() => setVoiding(false)}>ไม่ยกเลิก</Button>
+              <Button size="s" variant="destructive" disabled={!reason.trim()} onClick={() => each(members, (i) => act.void(i.id, reason)) && (report({ ok: true, value: undefined }, "ยกเลิกทั้งชุดแล้ว"), setVoiding(false))}>ยืนยันยกเลิกทั้งชุด</Button>
             </div>
           </section>
         )}

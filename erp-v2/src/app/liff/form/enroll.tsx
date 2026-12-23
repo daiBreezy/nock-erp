@@ -310,10 +310,10 @@ export function InvoicePay({ t, inv, slips, onSlips, reviewOnly, onDecline }: { 
         {(!inv.papers || inv.papers.length > 1) && <div className="flex items-baseline gap-2 border-t pt-2"><span className="flex-1 text-sm font-semibold">{inv.status === "paid" ? t.invoicePaid : t.invoiceOwed}</span><span className="text-lg font-semibold tabular-nums">{baht(inv.owed)}</span></div>}
         {open && (
           <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-            {onDecline && <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={onDecline}>{t.declineOpen}</Button>}
+            {onDecline && <Button type="button" variant="ghost" size="s" className="text-muted-foreground" onClick={onDecline}>{t.declineOpen}</Button>}
             <span className="ml-auto" />
-            {inv.papers?.length ? <Button type="button" variant="outline" size="sm" onClick={() => setFull(0)}>{t.previewBtn}</Button> : null}
-            <Button type="button" size="sm" aria-expanded={payShown} onClick={() => setPayOpen((v) => !v)}><WalletIcon /> {t.payBtn}</Button>
+            {inv.papers?.length ? <Button type="button" variant="outline" size="s" onClick={() => setFull(0)}>{t.previewBtn}</Button> : null}
+            <Button type="button" size="s" aria-expanded={payShown} onClick={() => setPayOpen((v) => !v)}><WalletIcon /> {t.payBtn}</Button>
           </div>
         )}
       </div>

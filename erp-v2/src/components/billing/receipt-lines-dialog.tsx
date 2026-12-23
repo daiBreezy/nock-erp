@@ -58,7 +58,7 @@ export function ReceiptLinesDialog({ receiptNumber, onClose }: { receiptNumber: 
                 <span className="min-w-0 flex-1 truncate font-medium">{m.label}</span>
                 <span className="text-xs text-muted-foreground">{m.keys.length} บรรทัด</span>
                 <span className="tabular-nums">{fmtMoney(sum(m.keys))}</span>
-                <Button size="icon-xs" variant="ghost" aria-label="เลิกรวมรายการนี้" onClick={() => setMerges((x) => x.filter((_, j) => j !== i))}><XIcon /></Button>
+                <Button size="icon-s" variant="ghost" aria-label="เลิกรวมรายการนี้" onClick={() => setMerges((x) => x.filter((_, j) => j !== i))}><XIcon /></Button>
               </li>
             ))}
           </ul>

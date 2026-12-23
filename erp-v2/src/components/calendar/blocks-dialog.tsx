@@ -88,7 +88,7 @@ export function BlocksDialog({ branch, date, onClose, scope: initialScope = "day
               <span className="text-muted-foreground">–</span>
               <Input type="time" step={900} value={b.end} aria-label="เวลาจบ" className="h-9 rounded-3xl bg-input/50 px-3" onChange={(e) => put(i, { end: e.target.value })} />
               <span className="text-xs text-muted-foreground tabular-nums">{b.start && b.end && toMinutes(b.end) > toMinutes(b.start) ? `${(toMinutes(b.end) - toMinutes(b.start)) / 60} ชม.` : ""}</span>
-              <Button size="icon-xs" variant="ghost" className="ml-auto" aria-label="ลบช่วง" onClick={() => setBlocks((x) => x.filter((_, j) => j !== i))}><TrashIcon /></Button>
+              <Button size="icon-s" variant="ghost" className="ml-auto" aria-label="ลบช่วง" onClick={() => setBlocks((x) => x.filter((_, j) => j !== i))}><TrashIcon /></Button>
             </div>
           ))}
           {!blocks.length && <p className="text-xs text-muted-foreground">ไม่มีช่วง — ตารางครูจะแสดงตามเวลาของคาบที่มีจริง</p>}

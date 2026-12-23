@@ -8,6 +8,7 @@ import { MenuSheet } from "./menu-sheet"
 import { useIsPhone } from "@/hooks/use-mobile"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { cn } from "@/lib/utils"
+import { listRowClass } from "./list-row"
 import { useStore } from "@/store/store"
 import { HEAD, ROW, type SortState } from "./data-table"
 import { Button } from "@/components/ui/button"
@@ -393,7 +394,7 @@ const autoPin = phone && autoLocked.includes(c.id) && !L.locked.includes(c.id)
                 // how much room this header has while it is hovered (0 = everything fits)
                 const lv = hoverCol === c.id ? (room[c.id] ?? 0) : 0
                 // owner 2026-11-26: the three header icons (sort · pin · drag) are the same size and the same colour — a 20px box each, no extra spacers
-                const ICON = "grid size-5 shrink-0 place-items-center text-muted-foreground hover:bg-transparent hover:text-foreground aria-expanded:bg-transparent"
+                const ICON = "grid size-5 shrink-0 place-items-center max-sm:relative max-sm:after:absolute max-sm:after:-inset-x-2.5 max-sm:after:-inset-y-3.5 max-sm:after:content-[''] text-muted-foreground hover:bg-transparent hover:text-foreground aria-expanded:bg-transparent"
                 const pinBtn = (
                       <Button variant="ghost" size="inline" type="button" onClick={() => L.toggleLock(c.id)} disabled={autoPin} aria-pressed={isLocked}
                         title={isLocked ? "เลิกปักหมุด — กลับไปที่เดิม" : "ปักหมุดคอลัมน์ — ไว้ด้านหน้า ไม่เลื่อนตาม"} aria-label={isLocked ? `เลิกปักหมุด ${c.label}` : `ปักหมุด ${c.label}`}
@@ -534,13 +535,13 @@ export function ColumnsMenu<R>({ id, columns }: { id: string; columns: Column<R>
   if (phone) { const vis = L.display.filter((c) => !L.hidden.includes(c.id)); let i = 0; while (i < vis.length && vis[i].media) autoLocked.push(vis[i++].id); if (i < vis.length) autoLocked.push(vis[i].id); for (const c of vis) if (c.defaultLocked && !autoLocked.includes(c.id)) autoLocked.push(c.id) }
   return (
     <MenuSheet title="คอลัมน์" hint="ลากเพื่อเรียง · ติ๊กเพื่อแสดง · หมุด = ปักไว้ด้านหน้า"
-      // phone: the reset is the sheet's bottom CTA bar — only once something was changed (L.custom)
-      footer={L.custom ? <Button variant="outline" type="button" onClick={L.reset} className="h-12 w-full gap-2 rounded-3xl text-base"><RotateCcwIcon className="size-4" />คืนค่าเริ่มต้น</Button> : undefined}
+      // phone: the reset is the sheet's CTA section — pinned under the list with a full-width divider; a quiet row (not a filled button): dimmed (disabled) until something is changed (L.custom), then active
+      footer={<Button variant="ghost" size="inline" type="button" disabled={!L.custom} onClick={L.reset} className="h-14 w-full gap-3 rounded-none text-base font-normal text-foreground hover:bg-transparent"><RotateCcwIcon className="size-4 shrink-0 text-muted-foreground" />คืนค่าเริ่มต้น</Button>}
       align="end" className="w-64 gap-0 p-1.5" bodyClassName="gap-0"
       // owner 2026-10-12: icon only — "การจัดการคอลัมน์" on hover
       trigger={(T) => (
       <HoverCard>
-        <HoverCardTrigger render={<T render={<Button variant="ghost" size="icon" type="button" aria-label="การจัดการคอลัมน์" className={cn("relative shrink-0 rounded-full max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']", L.custom ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground hover:text-foreground")} />} />}>
+        <HoverCardTrigger render={<T render={<Button variant="ghost" size="icon-s" type="button" aria-label="การจัดการคอลัมน์" className={cn("relative shrink-0 rounded-full max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']", L.custom ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground hover:text-foreground")} />} />}>
           <Columns3Icon className="size-4" />
           {L.hidden.length > 0 && <span className="absolute -top-1 -right-1 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums">{L.hidden.length}</span>}
         </HoverCardTrigger>
@@ -569,15 +570,15 @@ const autoPin = phone && autoLocked.includes(c.id) && !L.locked.includes(c.id)
                 onDragLeave={() => setOver((o) => (o === c.id ? null : o))}
                 onDrop={(e) => { const src = e.dataTransfer.getData(DRAG_TYPE); setOver(null); if (src) L.move(src, c.id) }}
                 onDragEnd={() => setOver(null)}
-                className={cn("flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-sm hover:bg-muted max-sm:gap-3 max-sm:rounded-none max-sm:h-12 max-sm:border-b max-sm:px-0 max-sm:py-0 max-sm:text-base max-sm:last:border-b-0", over === c.id && "bg-primary/10 shadow-[inset_0_2px_0_var(--primary)]")}>
-                <span className="grid shrink-0 cursor-grab place-items-center max-sm:order-last max-sm:size-12"><GripVerticalIcon className="size-4 text-muted-foreground/60" aria-hidden /></span>
+                className={cn("flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-sm hover:bg-muted", listRowClass("s", { phoneOnly: true }), over === c.id && "bg-primary/10 shadow-[inset_0_2px_0_var(--primary)]")}>
+                <span className="grid shrink-0 cursor-grab place-items-center max-sm:order-last max-sm:size-10"><GripVerticalIcon className="size-4 text-muted-foreground/60" aria-hidden /></span>
                 <label className={cn("flex min-w-0 flex-1 items-center gap-2 max-sm:gap-3.5 max-sm:pl-3.5", c.required ? "cursor-default" : "cursor-pointer")}>
                   <Checkbox className="max-sm:size-5 max-sm:after:-inset-3.75" checked={isShown} disabled={c.required || (isShown && shown <= 1)} onCheckedChange={() => L.toggleHidden(c.id)} />
                   <span className={cn("truncate", !isShown && "text-muted-foreground")}>{c.label}</span>
                 </label>
                 <Button variant="ghost" size="inline" type="button" onClick={() => L.toggleLock(c.id)} disabled={autoPin} aria-pressed={isLocked} aria-label={isLocked ? `เลิกปักหมุด ${c.label}` : `ปักหมุด ${c.label}`}
                   title={isLocked ? "เลิกปักหมุด — กลับไปที่เดิม" : "ปักไว้ด้านหน้า"}
-                  className={cn("grid size-6 shrink-0 place-items-center rounded-md hover:bg-background max-sm:-mr-3 max-sm:size-12", isLocked ? "text-primary" : "text-muted-foreground/60")}>
+                  className={cn("grid size-6 shrink-0 place-items-center rounded-md hover:bg-background max-sm:-mr-2 max-sm:size-10", isLocked ? "text-primary" : "text-muted-foreground/60")}>
                   {isLocked ? <PinIcon className="size-3.5" /> : <PinOffIcon className="size-3.5" />}
                 </Button>
               </li>

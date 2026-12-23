@@ -172,7 +172,7 @@ function Body({ round }: { round: Sum.EntitlementRound }) {
           <section className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <p className="flex items-center gap-1 text-sm font-semibold">สรุปทั้งคอร์ส<InfoTip text={`รวบรวมจาก ${sessionSummaries.length} สรุปคาบ — แก้ไขได้ตามจริง${bundle ? " · Bundle: เขียนแยกบรรทัดตามวิชา เช่น คณิต: …" : ""}`} /></p>
-              <Button size="sm" variant="outline" className={cn("gap-1", AI_TONE.button)} disabled={!sessionSummaries.length || thinking} onClick={generate}>
+              <Button size="s" variant="outline" className={cn("gap-1", AI_TONE.button)} disabled={!sessionSummaries.length || thinking} onClick={generate}>
                 <SparklesIcon className={cn("size-3.5", thinking && "animate-pulse")} /> {thinking ? "AI กำลังเขียน…" : "Generate Summary"}
               </Button>
             </div>

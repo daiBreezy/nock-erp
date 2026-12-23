@@ -6,11 +6,13 @@
 //   Toolbar — branch chip first · search · filters · (right) view switch / count
 //   Content — the table, full width
 // Same width and spacing everywhere; Calendar and Inbox stay full-screen work areas.
+import { fieldHeightClass } from "./list-row"
+import { TAP_Y } from "./sizes"
 import { Children, Fragment, cloneElement, isValidElement, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { KpiGroup } from "@/components/app/kpi"
 import { EllipsisIcon, MenuIcon, XIcon, SlidersHorizontalIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, MinusIcon, PlusIcon, SearchIcon } from "lucide-react"
 import Link from "next/link"
-import { useSidebar } from "@/components/ui/sidebar"
+import { useSidebarOptional } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { DateRangePicker } from "@/components/app/date-range-picker"
@@ -22,6 +24,7 @@ import { useIsPhone } from "@/hooks/use-mobile"
 import { PhoneMoreCtx, PhoneMoreProvider, useMergedIntoSheet } from "@/components/app/phone-more"
 import { InlineMenusCtx } from "@/components/ui/inline-menu-context"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
+import { Chip } from "./chip"
 
 export function Page({ children, className }: { children: React.ReactNode; className?: string }) {
   return <div className={cn("mx-auto max-w-7xl space-y-4", className)}>{children}</div>
@@ -29,8 +32,10 @@ export function Page({ children, className }: { children: React.ReactNode; class
 
 /** owner 2026-12-15: the app has no top bar — on a phone each page's own header starts with this ☰ (opens the menu drawer); from lg up the sidebar has its own toggle */
 export function MenuButton({ className }: { className?: string }) {
-  const { toggleSidebar } = useSidebar()
-  return <Button variant="ghost" size="icon" type="button" aria-label="เมนู" onClick={toggleSidebar} className={cn("-ml-3 size-10 shrink-0 lg:hidden", className)}><MenuIcon /></Button>
+  const sidebar = useSidebarOptional()
+  if (!sidebar) return null // the component gallery (/kit/preview) has no shell, so no menu to open
+  const { toggleSidebar } = sidebar
+  return <Button variant="ghost" size="icon-s" type="button" aria-label="เมนู" onClick={toggleSidebar} className={cn("-ml-3 size-10 shrink-0 lg:hidden", className)}><MenuIcon /></Button>
 }
 
 /**
@@ -53,9 +58,9 @@ export function PageHeader({ title, description, actions, phoneNav, back, pinned
   return (
     <div className="max-sm:contents sm:flex sm:flex-wrap sm:items-end sm:gap-3">
       <div data-page-pin={pinned ? "" : undefined} className={cn("flex items-end gap-3 max-sm:gap-2 sm:contents", pinned && "max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:bg-background", "max-sm:-mx-4 max-sm:-mt-4 max-sm:py-3 max-sm:pl-3", actions && back ? "max-sm:pr-3" : "max-sm:pr-4", (!actions || back || inSheet) && "max-sm:mb-1")}>
-        <MenuButton className={cn("self-center max-sm:ml-0 max-sm:h-12 max-sm:w-10", back && "max-sm:hidden")} />
+        <MenuButton className={cn("self-center max-sm:ml-0", back && "max-sm:hidden")} />
         {/* owner 2026-12-15: on a phone a detail page's ← sits where the ☰ would (same 48px box, no ring) */}
-        {back && <Button size="icon" variant="outline" className="shrink-0 self-center rounded-full max-sm:h-12 max-sm:w-10 max-sm:border-0 max-sm:bg-transparent" aria-label={back.label} title={back.label} nativeButton={false} render={<Link href={back.href} />}><ChevronLeftIcon /></Button>}
+        {back && <Button size="icon-s" variant="outline" className="shrink-0 self-center rounded-full max-sm:border-0 max-sm:bg-transparent" aria-label={back.label} title={back.label} nativeButton={false} render={<Link href={back.href} />}><ChevronLeftIcon /></Button>}
         {phoneNav && <div className="flex min-w-0 flex-1 self-center sm:hidden">{phoneNav}</div>}
         <div className={cn("min-w-0", phoneNav && "max-sm:hidden")}>
           <h1 className="text-xl font-semibold">{title}</h1>
@@ -86,11 +91,11 @@ export function PageMoreSheet({ children, badge = 0 }: { children?: ReactNode; b
   }, [open])
   return (
     <MenuSheet open={open} onOpenChange={setOpen} title="ตัวเลือกของหน้านี้" hint="ปุ่มหลัก · สาขา · ตัวกรอง"
-      trigger={(T) => <T render={<Button variant="ghost" size="icon" type="button" aria-label="ตัวเลือกของหน้านี้ (เพิ่ม · สาขา · ตัวกรอง)" className="relative ml-auto size-10 shrink-0 self-center rounded-full max-sm:h-12" />}><EllipsisIcon />{badge > 0 && <span className="absolute top-1.5 right-0 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums">{badge}</span>}</T>}>
+      trigger={(T) => <T render={<Button variant="ghost" size="icon-s" type="button" aria-label="ตัวเลือกของหน้านี้ (เพิ่ม · สาขา · ตัวกรอง)" className="relative ml-auto size-10 shrink-0 self-center rounded-full" />}><EllipsisIcon />{badge > 0 && <span className="absolute top-1.5 right-0 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums">{badge}</span>}</T>}>
       {children && (
         <InlineMenusCtx.Provider value={{ inline: true, close: () => setOpen(false) }}>
           <div ref={actionsRef}
-            className="contents [&_.w-40]:h-11 [&_.w-40]:w-full [&>*]:order-2 [&>*]:w-full [&>*:has([data-slot=select-trigger])]:order-first [&>*:has([data-slot=select-trigger])]:mb-3 [&>[role=group]]:order-[-1] [&>[role=group]]:mt-1 [&>[role=group]]:mb-3 [&>[role=group]]:h-10 [&>[role=group]]:max-w-none [&>[role=group]>button]:h-[38px] [&>[role=group]>button]:flex-1 [&>[role=group]>button]:justify-center [&>[data-slot=button]]:h-12 [&>[data-slot=button]]:justify-start [&>[data-slot=button]]:rounded-none [&>[data-slot=button]]:border-x-0 [&>[data-slot=button]]:border-t-0 [&>[data-slot=button]]:border-b-border [&>[data-slot=button]:last-of-type]:border-b-0 [&>[data-slot=button]]:bg-transparent [&>[data-slot=button]]:px-0 [&>[data-slot=button]]:text-base [&>[data-slot=button]]:font-normal [&>[data-slot=button]]:text-foreground [&>[data-slot=button]]:hover:bg-transparent [&>[data-slot=button]_svg]:text-muted-foreground"
+            className="contents [&_.w-40]:h-11 [&_.w-40]:w-full [&>*]:order-2 [&>*]:w-full [&>*:has([data-slot=select-trigger])]:order-first [&>*:has([data-slot=select-trigger])]:mb-3 [&>[role=group]]:order-[-1] [&>[role=group]]:mt-1 [&>[role=group]]:mb-3 [&>[role=group]]:h-10 [&>[role=group]]:max-w-none [&>[role=group]>button]:h-[38px] [&>[role=group]>button]:flex-1 [&>[role=group]>button]:justify-center [&>[data-slot=button]]:h-12 [&>[data-slot=button]]:after:hidden [&>[data-slot=button]]:justify-start [&>[data-slot=button]]:rounded-none [&>[data-slot=button]]:border-x-0 [&>[data-slot=button]]:border-t-0 [&>[data-slot=button]]:border-b-border [&>[data-slot=button]:last-of-type]:border-b-0 [&>[data-slot=button]]:bg-transparent [&>[data-slot=button]]:px-0 [&>[data-slot=button]]:text-base [&>[data-slot=button]]:font-normal [&>[data-slot=button]]:text-foreground [&>[data-slot=button]]:hover:bg-transparent [&>[data-slot=button]_svg]:text-muted-foreground"
             onClick={(e) => { const b = (e.target as HTMLElement).closest("button"); if (b && !b.hasAttribute("aria-haspopup") && !b.closest("[role=menuitem],[role=group],[data-keep-sheet]")) setTimeout(() => setOpen(false), 0) }}>
             {children}
           </div>
@@ -98,7 +103,7 @@ export function PageMoreSheet({ children, badge = 0 }: { children?: ReactNode; b
       )}
       {/* filters / show menus of the page land here */}
       <div ref={more?.setSlot} className="order-1" />
-      {children && hasActions && <div role="separator" className="order-1 -mx-4 mt-3 mb-1 h-px shrink-0 bg-border" />}
+      {children && hasActions && <div role="separator" className="order-1 -mx-4 mt-3 mb-3 h-px shrink-0 bg-border" />}
     </MenuSheet>
   )
 }
@@ -141,7 +146,7 @@ export function KpiRow({ children }: { children: React.ReactNode }) {
 }
 
 /** filters on the left (branch chip first), `end` on the right */
-/** The one search box for list pages (owner 2026-10-13: Sessions · Attendance · Summaries got one too) — h-9 like every toolbar control.
+/** The one search box for list pages (owner 2026-10-13: Sessions · Attendance · Summaries got one too) — 40px (+ 48 tap area) like every toolbar control.
  *  Design System (2026-11-10): full width on phones · 160–240px from 640 up · 16px text on phones so iPhone Safari
  *  doesn't zoom in on focus. No className — the width belongs to the system, not the page. */
 export function SearchBox({ value, onChange, placeholder, block, autoFocus, compact, onFocus, onBlur }: {
@@ -158,12 +163,12 @@ export function SearchBox({ value, onChange, placeholder, block, autoFocus, comp
   const icon = !!compact && !open && !value
   useEffect(() => { if (open) ref.current?.focus() }, [open])
   return (
-    <div className={cn("relative", block ? "w-full" : "min-w-0 sm:w-auto sm:max-w-60 sm:min-w-48 sm:flex-1", !block && (icon ? "max-sm:flex-none" : compact ? "max-sm:basis-full" : "max-sm:flex-1"))}>
-      {icon && <Button type="button" variant="outline" size="icon" aria-label={placeholder} title={placeholder} className="relative size-9 rounded-full max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-[''] sm:hidden" onClick={() => setOpen(true)}><SearchIcon /></Button>}
-      <SearchIcon className={cn("pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground max-sm:left-1 max-sm:size-10 max-sm:p-3", icon && "max-sm:hidden")} />
+    <label className={cn("relative block", !icon && "after:absolute after:content-[''] after:-inset-y-1 after:inset-x-0", block ? "w-full" : "min-w-0 sm:w-auto sm:max-w-60 sm:min-w-48 sm:flex-1", !block && (icon ? "max-sm:flex-none" : compact ? "max-sm:basis-full" : "max-sm:flex-1"))}>
+      {icon && <Button type="button" variant="outline" size="icon-s" aria-label={placeholder} title={placeholder} className="rounded-full sm:hidden" onClick={() => setOpen(true)}><SearchIcon /></Button>}
+      <SearchIcon className={cn("pointer-events-none absolute top-1/2 left-0 size-10 -translate-y-1/2 p-3 text-muted-foreground", icon && "max-sm:hidden")} />
       <input ref={ref} type="search" value={value} onChange={(e) => onChange(e.target.value)} onFocus={onFocus} onBlur={() => { onBlur?.(); if (!value) setOpen(false) }} placeholder={placeholder} autoFocus={autoFocus}
-        className={cn("h-9 w-full min-w-0 rounded-3xl border border-transparent bg-input/50 pr-3 pl-8 max-sm:h-12 max-sm:rounded-full max-sm:pl-12 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 sm:text-sm", icon && "max-sm:hidden")} />
-    </div>
+        className={cn(fieldHeightClass(), "w-full min-w-0 rounded-full border border-transparent bg-input/50 pr-3 pl-10 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 sm:text-sm", icon && "max-sm:hidden")} />
+    </label>
   )
 }
 
@@ -233,44 +238,57 @@ export function ListBar({ status, search, period, view, children }: { status?: R
   const barRef = useRef<HTMLDivElement>(null)
   // phone, search sits beside only filter icons (no status / view switch): focusing the field makes it take the whole line (✕ or a tap elsewhere gives the line back)
   const [focused, setFocused] = useState(false)
-  if (phone && !(status || view) && isValidElement(search) && search.type === SearchBox) {
+  // owner 2026-12-23: the search box stretches between a min and a max; when the buttons beside it leave it less than the min (11rem) it turns into a round icon button
+  const lineRef = useRef<HTMLDivElement>(null)
+  const sideRef = useRef<HTMLDivElement>(null)
+  const [tight, setTight] = useState(false)
+  useLayoutEffect(() => {
+    const line = lineRef.current, side = sideRef.current
+    if (!phone || !line || !side) return
+    const measure = () => setTight(line.clientWidth - side.scrollWidth - 8 < 176)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(line); ro.observe(side)
+    return () => ro.disconnect()
+  })
+  if (phone && !(status || view) && !tight && isValidElement(search) && search.type === SearchBox) {
     const sp = (search as React.ReactElement<{ value: string; onChange: (v: string) => void; placeholder: string }>).props
     return (
       <div className="space-y-2">
         {period && <div className="flex flex-wrap items-center gap-2">{period}</div>}
-        <div className="flex min-h-12 items-center gap-2">
+        <div ref={lineRef} className="flex min-h-12 items-center gap-2">
           <div className={cn("relative min-w-0 flex-1 [&_input::-webkit-search-cancel-button]:hidden", focused && "[&_input]:pr-11")}>
             <SearchBox block value={sp.value} onChange={sp.onChange} placeholder={sp.placeholder} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
-            <Button variant="ghost" size="icon" type="button" aria-label="ปิดการค้นหา" aria-hidden={!focused} tabIndex={focused ? 0 : -1} onPointerDown={(e) => e.preventDefault()} onClick={() => { sp.onChange(""); setFocused(false); (document.activeElement as HTMLElement | null)?.blur() }} className={cn("absolute top-1 right-1 size-10 rounded-full transition-opacity duration-200 after:absolute after:-inset-1 after:content-['']", focused ? "opacity-100" : "pointer-events-none opacity-0")}><XIcon className="size-4" /></Button>
+            <Button variant="ghost" size="icon-s" type="button" aria-label="ปิดการค้นหา" aria-hidden={!focused} tabIndex={focused ? 0 : -1} onPointerDown={(e) => e.preventDefault()} onClick={() => { sp.onChange(""); setFocused(false); (document.activeElement as HTMLElement | null)?.blur() }} className={cn("absolute top-1 right-1 size-10 rounded-full transition-opacity duration-200 after:absolute after:-inset-1 after:content-['']", focused ? "opacity-100" : "pointer-events-none opacity-0")}><XIcon className="size-4" /></Button>
           </div>
           {/* the buttons beside the field slide away (width → 0) while the field grows into their room */}
-          {children && <div className={cn("flex shrink-0 items-center gap-1.5 transition-[max-width,opacity,margin] duration-200 ease-out", focused ? "-ml-2 max-w-0 overflow-hidden opacity-0" : "max-w-48 opacity-100")}>{children}</div>}
+          {children && <div ref={sideRef} className={cn("flex shrink-0 items-center gap-1.5 transition-[max-width,opacity,margin] duration-200 ease-out", focused ? "-ml-2 max-w-0 overflow-hidden opacity-0" : "max-w-48 opacity-100")}>{children}</div>}
         </div>
       </div>
     )
   }
-  if (phone && (status || view) && isValidElement(search) && search.type === SearchBox) {
+  if (phone && (status || view || tight) && isValidElement(search) && search.type === SearchBox) {
     const sp = (search as React.ReactElement<{ value: string; onChange: (v: string) => void; placeholder: string }>).props
     return (
       <div className="space-y-2">
         {period && <div className="flex flex-wrap items-center gap-2">{period}</div>}
         {/* the search bar grows out of the right end (where the icon is) over the row — both layers stay mounted so it can animate */}
-        <div className="relative">
+        <div ref={lineRef} className="relative">
           <div className={cn("flex min-h-12 flex-wrap items-center gap-2 transition-opacity duration-200", searching && "pointer-events-none opacity-0")} inert={searching}>
             <div className="flex max-w-full shrink-0 items-center gap-2 max-sm:flex-wrap">{status}{view}</div>
             <div className="ml-auto flex items-center gap-1.5">
-              <Button variant="ghost" size="icon" type="button" aria-label={sp.placeholder} title={sp.placeholder} onClick={() => { setSearching(true); requestAnimationFrame(() => barRef.current?.querySelector("input")?.focus()) }} className="relative size-9 shrink-0 rounded-full bg-input/50 hover:bg-input/70 max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']">
+              <Button variant="ghost" size="icon-s" type="button" aria-label={sp.placeholder} title={sp.placeholder} onClick={() => { setSearching(true); requestAnimationFrame(() => barRef.current?.querySelector("input")?.focus()) }} className="relative size-9 shrink-0 rounded-full bg-input/50 hover:bg-input/70 max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']">
                 <SearchIcon className="size-4" />
                 {sp.value && <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-primary" />}
               </Button>
-              {children}
+              <div ref={sideRef} className="flex items-center gap-1.5">{children}</div>
             </div>
           </div>
           <div ref={barRef} inert={!searching}
             className={cn("absolute inset-0 [&_input::-webkit-search-cancel-button]:hidden [&_input]:pr-11 transition-[clip-path,opacity] duration-300 ease-out",
               searching ? "opacity-100 [clip-path:inset(0_0_0_0_round_1.5rem)]" : "pointer-events-none opacity-0 [clip-path:inset(0_0_0_calc(100%-3rem)_round_1.5rem)]")}>
             <SearchBox block value={sp.value} onChange={sp.onChange} placeholder={sp.placeholder} onBlur={() => { if (!sp.value) setSearching(false) }} />
-            <Button variant="ghost" size="icon" type="button" aria-label="ปิดการค้นหา" onPointerDown={(e) => e.preventDefault()} onClick={() => { sp.onChange(""); setSearching(false); (document.activeElement as HTMLElement | null)?.blur() }} className="absolute top-1 right-1 size-9 rounded-full max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']"><XIcon className="size-4" /></Button>
+            <Button variant="ghost" size="icon-s" type="button" aria-label="ปิดการค้นหา" onPointerDown={(e) => e.preventDefault()} onClick={() => { sp.onChange(""); setSearching(false); (document.activeElement as HTMLElement | null)?.blur() }} className="absolute top-1 right-1 size-9 rounded-full max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']"><XIcon className="size-4" /></Button>
           </div>
         </div>
       </div>
@@ -330,30 +348,29 @@ export function RangeStepper({ label, current = true, onPrev, onNext, onToday, p
   return (
     <div className={cn("flex items-center gap-2 max-sm:w-full", full && "w-full")}>
       {todaySide === "left" && slot}
-      <div className={cn("inline-flex h-9 items-center rounded-full border max-sm:h-12 max-sm:min-w-0 max-sm:flex-1", soft ? "border-transparent bg-muted/60" : "bg-background", full && "w-full")}>
-        <button type="button" aria-label={plusMinus ? "ลด" : "ก่อนหน้า"} onClick={onPrev} disabled={prevDisabled} className="grid h-full w-9 place-items-center rounded-l-full hover:bg-muted disabled:pointer-events-none disabled:opacity-40 max-sm:w-12">{plusMinus ? <MinusIcon className="size-4" /> : <ChevronLeftIcon className="size-4" />}</button>
+      <div className={cn("inline-flex items-center rounded-full border max-sm:min-w-0 max-sm:flex-1", fieldHeightClass(), soft ? "border-transparent bg-muted/60" : "bg-background", full && "w-full")}>
+        <button type="button" aria-label={plusMinus ? "ลด" : "ก่อนหน้า"} onClick={onPrev} disabled={prevDisabled} className={cn("grid h-full w-10 place-items-center rounded-l-full hover:bg-muted disabled:pointer-events-none disabled:opacity-40", TAP_Y)}>{plusMinus ? <MinusIcon className="size-4" /> : <ChevronLeftIcon className="size-4" />}</button>
         {/* owner 2026-12-21 (phone): "วันนี้" sits INSIDE the pill, right of the date text (the outside slot is hidden on a phone) */}
         <div className="flex min-w-0 flex-1 items-center justify-center gap-1 sm:contents">
           {field ? <div className="min-w-0 flex-1">{field}</div> : pick
             ? <DateRangePicker labelOnly={label} week={pick.week} from={pick.from} to={pick.to} onChange={pick.onPick} />
             : <span className={cn("min-w-36 px-1 text-center text-sm font-medium whitespace-nowrap tabular-nums max-sm:min-w-0", !(onToday && !current) && "max-sm:flex-1")}>{label}</span>}
-          {onToday && !current && <Button variant="tonal" size="sm" type="button" onClick={onToday} className="relative shrink-0 rounded-full after:absolute after:-inset-y-2 after:-left-1 after:right-0 after:content-[''] sm:hidden">วันนี้</Button>}
+          {onToday && !current && <Button variant="tonal" size="s" type="button" onClick={onToday} className="relative shrink-0 rounded-full after:absolute after:-inset-y-2 after:-left-1 after:right-0 after:content-[''] sm:hidden">วันนี้</Button>}
         </div>
-        <button type="button" aria-label={plusMinus ? "เพิ่ม" : "ถัดไป"} onClick={onNext} className="grid h-full w-9 place-items-center rounded-r-full hover:bg-muted max-sm:w-12">{plusMinus ? <PlusIcon className="size-4" /> : <ChevronRightIcon className="size-4" />}</button>
+        <button type="button" aria-label={plusMinus ? "เพิ่ม" : "ถัดไป"} onClick={onNext} className={cn("grid h-full w-10 place-items-center rounded-r-full hover:bg-muted", TAP_Y)}>{plusMinus ? <PlusIcon className="size-4" /> : <ChevronRightIcon className="size-4" />}</button>
       </div>
       {todaySide === "right" && slot}
     </div>
   )
 }
 
-/** show / hide toggle with a dashed outline when off (Billing Done / Void, CRM closed leads …) — same h-9 as every chip */
+/** show / hide toggle with a dashed outline when off (Billing Done / Void, CRM closed leads …) — same 40px as every chip */
 export function ShowChip({ label, on, count, onChange }: { label: string; on: boolean; count?: number; onChange: (v: boolean) => void }) {
   return (
-    <button type="button" aria-pressed={on} onClick={() => onChange(!on)}
-      className={cn("inline-flex h-9 items-center gap-1.5 rounded-3xl border px-3 text-sm transition-colors", on ? "border-primary bg-primary/10 font-medium text-primary" : "border-dashed text-muted-foreground hover:bg-muted/50")}>
+    <Chip on={on} onClick={() => onChange(!on)} className={cn("gap-1.5", !on && "border-dashed")}>
       {on ? <EyeIcon className="size-4" /> : <EyeOffIcon className="size-4" />}{label}
       {count !== undefined && <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">{count}</span>}
-    </button>
+    </Chip>
   )
 }
 
@@ -372,7 +389,7 @@ function ShowMenuPopover({ label, items, pick }: {
     <DropdownMenu>
       <DropdownMenuTrigger render={
         <button type="button" aria-label={label}
-          className="relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap max-sm:size-10 max-sm:px-0 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-[''] outline-none transition-colors hover:bg-input/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
+          className="relative inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap max-sm:size-10 max-sm:px-0 after:absolute after:content-[''] after:-inset-y-1.25 after:inset-x-0 max-sm:after:-inset-1.25 outline-none transition-colors hover:bg-input/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
       }>
         <EyeIcon className="size-4 sm:hidden" />
         <span className="max-sm:hidden">{label}{(picked || on.length > 0) && <> · {[picked?.label, ...on.map((i) => i.label)].filter(Boolean).join(", ")}</>}</span>
@@ -417,7 +434,7 @@ function FilterMenuPopover({ label, groups, onClear }: {
     <DropdownMenu>
       <DropdownMenuTrigger render={
         <button type="button" aria-label={label}
-          className="relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap max-sm:size-10 max-sm:px-0 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-[''] outline-none transition-colors hover:bg-input/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
+          className="relative inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-transparent bg-input/50 px-3 text-sm whitespace-nowrap max-sm:size-10 max-sm:px-0 after:absolute after:content-[''] after:-inset-y-1.25 after:inset-x-0 max-sm:after:-inset-1.25 outline-none transition-colors hover:bg-input/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30" />
       }>
         <SlidersHorizontalIcon className="size-4 sm:hidden" />
         <span className="max-sm:hidden">{label}{on.length > 0 && <> · {on.slice(0, 2).map((i) => i.label).join(", ")}{on.length > 2 && ` +${on.length - 2}`}</>}</span>
@@ -455,15 +472,17 @@ export interface SegmentOption<T extends string> { value: T; label: React.ReactN
 
 /**
  * Grey segmented switch (owner 2026-10-09) — for "pick one, the whole view changes": view, range, mode.
- * h-9 like every toolbar control; the picked one is a white pill. Filters stay dropdowns, show / hide stays ShowChip.
+ * 40px like every toolbar control; the picked one is a white pill. Filters stay dropdowns, show / hide stays ShowChip.
  */
 export function Segmented<T extends string>({ value, onChange, options, className, label, iconOnly }: { value: T; onChange: (v: T) => void; options: SegmentOption<T>[]; className?: string; label?: string
   /** owner 2026-10-12: icons only (e.g. Kanban / ตาราง) — the name shows on hover */
   iconOnly?: boolean }) {
   return (
-    <div role="group" aria-label={label} className={cn("inline-flex h-9 shrink-0 items-center rounded-full bg-muted/60 p-px max-sm:h-10 max-sm:max-w-full max-sm:overflow-x-auto max-sm:[scrollbar-width:none]", className)}>
+    // the outer box only scrolls sideways and has 4px above / below: room for each button's 48px tap area (a scroll box clips whatever sticks out of it)
+    <div role="group" aria-label={label} className={cn("-my-1 inline-flex shrink-0 py-1 max-sm:max-w-full max-sm:overflow-x-auto max-sm:[scrollbar-width:none]", className)}>
+     <div className="inline-flex h-10 items-center rounded-full bg-muted/60 p-px">
       {options.map((o) => {
-        const cls = cn("flex h-[34px] items-center gap-1.5 rounded-full text-sm whitespace-nowrap max-sm:h-[38px]", iconOnly && o.icon ? "w-9 justify-center max-sm:w-[38px]" : "px-4", value === o.value ? "bg-card font-medium shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground")
+        const cls = cn("relative flex h-[38px] items-center gap-1.5 rounded-full text-sm whitespace-nowrap after:absolute after:content-[''] after:-inset-y-1.25 after:inset-x-0", iconOnly && o.icon ? "w-[38px] justify-center" : "px-4", value === o.value ? "bg-card font-medium shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground")
         if (iconOnly && o.icon) {
           const Icon = o.icon
           return (
@@ -481,6 +500,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
           </button>
         )
       })}
+     </div>
     </div>
   )
 }
@@ -491,10 +511,10 @@ export function Tabs<T extends string>({ value, onChange, options, className }: 
   return (
     // sideways only: `overflow-x-auto` alone makes the other axis scroll too, and the old `-mb-px` tab overlapped the border by 1px → a vertical scroll + scrollbars.
     // The baseline is an inset line UNDER the tabs (the active tab's 2px underline covers it), nothing sticks out, scrollbars hidden on a phone (swipe)
-    <div role="tablist" className={cn("flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--border)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden", className)}>
+    <div role="tablist" className={cn("-mt-2 flex gap-1 overflow-x-auto overflow-y-hidden pt-2 shadow-[inset_0_-1px_0_var(--border)] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden", className)}>
       {options.map((o) => (
         <button key={o.value} type="button" role="tab" aria-selected={value === o.value} title={o.title} onClick={() => onChange(o.value)}
-          className={cn("flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm whitespace-nowrap", value === o.value ? "border-primary font-medium text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
+          className={cn("relative flex h-10 shrink-0 items-center gap-1.5 border-b-2 px-3 text-sm whitespace-nowrap after:absolute after:content-[''] after:inset-x-0 after:-top-2 after:-bottom-0.5", value === o.value ? "border-primary font-medium text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
           {o.icon && <o.icon className="size-4" />}{o.label}
         </button>
       ))}
@@ -508,7 +528,7 @@ type FilterMenuProps = { label: string; groups: { label: string; items: { key: s
 /** the round 36px icon button that opens a phone sheet, with the number picked in a corner badge */
 function SheetIconTrigger({ T, label, icon: Icon, n }: { T: React.ComponentType<{ render: React.ReactElement; children?: React.ReactNode }>; label: string; icon: React.ComponentType<{ className?: string }>; n: number }) {
   return (
-    <T render={<Button variant="ghost" size="icon" type="button" aria-label={label} className="relative size-9 shrink-0 rounded-full bg-input/50 hover:bg-input/70 max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1 max-sm:after:content-['']" />}>
+    <T render={<Button variant="ghost" size="icon-s" type="button" aria-label={label} className="relative size-9 shrink-0 rounded-full bg-input/50 hover:bg-input/70 max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']" />}>
       <Icon className="size-4" />
       {n > 0 && <span className="absolute -top-1 -right-1 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums">{n}</span>}
     </T>

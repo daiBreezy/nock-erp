@@ -105,7 +105,7 @@ function ClassView({ id, onEdit, onClose }: { id: ID; onEdit: () => void; onClos
                       <Button size="xs" variant="ghost" onClick={() => setRemoving(null)}>ไม่</Button>
                     </span>
                   ) : (
-                    <Button size="icon-xs" variant="ghost" aria-label="เอาออกจากคลาส" onClick={() => setRemoving(sid)}><UserMinusIcon /></Button>
+                    <Button size="icon-s" variant="ghost" aria-label="เอาออกจากคลาส" onClick={() => setRemoving(sid)}><UserMinusIcon /></Button>
                   ))}
                 </li>
               )
@@ -119,8 +119,8 @@ function ClassView({ id, onEdit, onClose }: { id: ID; onEdit: () => void; onClos
             <p className="text-sm">เก็บคลาสเข้าคลังจะ <b>ยกเลิก {future.length} คาบที่ยังไม่เริ่ม</b> และคลาสนี้จะไม่ถูกเสนอให้ย้ายเรียนชดเชยอีก · ประวัติที่เรียนไปแล้วยังอยู่ · เอากลับมาได้</p>
             <Textarea rows={2} placeholder="เหตุผล (จำเป็น)" value={reason} onChange={(e) => setReason(e.target.value)} />
             <div className="flex justify-end gap-2">
-              <Button size="sm" variant="ghost" onClick={() => setClosing(false)}>ไม่เก็บ</Button>
-              <Button size="sm" variant="destructive" disabled={!reason.trim()} onClick={() => report(deactivate(k.id, reason), (v) => `เก็บคลาสเข้าคลังแล้ว · ยกเลิก ${v.cancelled} คาบ`) && onClose()}>ยืนยันเก็บเข้าคลัง</Button>
+              <Button size="s" variant="ghost" onClick={() => setClosing(false)}>ไม่เก็บ</Button>
+              <Button size="s" variant="destructive" disabled={!reason.trim()} onClick={() => report(deactivate(k.id, reason), (v) => `เก็บคลาสเข้าคลังแล้ว · ยกเลิก ${v.cancelled} คาบ`) && onClose()}>ยืนยันเก็บเข้าคลัง</Button>
             </div>
           </section>
         )}

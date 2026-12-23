@@ -2,7 +2,6 @@
 
 import type { ComponentType, ReactElement, ReactNode } from "react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CheckIcon } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
 import { SheetClose, SheetTrigger } from "@/components/ui/sheet"
@@ -10,6 +9,7 @@ import { BottomSheet, BottomSheetBody, BottomSheetContent, BottomSheetFooter, Bo
 import { useInlineMenus } from "@/components/ui/inline-menu-context"
 import { useIsPhone } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
+import { listItemClass, ListItemContent, type ListRowSize } from "./list-row"
 
 type TriggerComp = ComponentType<{ render: ReactElement; children?: ReactNode }>
 
@@ -69,9 +69,7 @@ export function MenuSheet({ trigger, title, hint, footer, align = "end", side, o
   )
 }
 
-/* ---- rows for a phone sheet: the WHOLE row is the tap area, 48px tall, hairline between rows ---- */
-// a Button carries `border border-transparent`, so the line is set per side: no left/right/top, a visible bottom (a lighter line in light mode, a clearer one in dark)
-const ROW = "flex h-12 w-full shrink-0 items-center gap-3 border-x-0 border-t-0 border-b border-b-border text-base last:border-b-0"
+/* ---- rows for a phone sheet: the WHOLE row is the tap area, hairline between rows — heights come from components/app/list-row.tsx (s 48 · m 56 · l 72 · xl 88) ---- */
 
 /** a small caption above a group of rows */
 export function SheetSection({ children }: { children: ReactNode }) {
@@ -79,57 +77,48 @@ export function SheetSection({ children }: { children: ReactNode }) {
 }
 
 /** tick row — the label, an optional icon and a count; tapping anywhere on the row toggles it */
-export function SheetCheckRow({ label, icon: Icon, count, on, onChange }: { label: ReactNode; icon?: ComponentType<{ className?: string }>; count?: number; on: boolean; onChange: (v: boolean) => void }) {
+export function SheetCheckRow({ label, icon: Icon, count, on, onChange, size }: { size?: ListRowSize; label: ReactNode; icon?: ComponentType<{ className?: string }>; count?: number; on: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className={cn(ROW, "cursor-pointer gap-3.5 pl-0")}>
+    <label className={cn(listItemClass(size), "cursor-pointer")}>
       <Checkbox checked={on} onCheckedChange={(v) => onChange(!!v)} className="size-5 after:-inset-3.75" />
-      {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" />}
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      {count !== undefined && <span className="rounded-full bg-muted px-2 text-sm text-muted-foreground tabular-nums">{count}</span>}
+      <ListItemContent icon={Icon} label={label} badge={count !== undefined && <span className="rounded-full bg-muted px-2 text-sm text-muted-foreground tabular-nums">{count}</span>} />
     </label>
   )
 }
 
 /** pick-one row — a ✓ on the right when chosen */
-export function SheetRadioRow({ label, on, onSelect }: { label: ReactNode; on: boolean; onSelect: () => void }) {
+export function SheetRadioRow({ label, on, onSelect, size }: { size?: ListRowSize; label: ReactNode; on: boolean; onSelect: () => void }) {
   return (
-    <Button variant="ghost" type="button" aria-pressed={on} onClick={onSelect} className={cn(ROW, "h-12 justify-between rounded-none px-0 text-base font-normal hover:bg-transparent", on && "font-medium")}>
-      <span className="min-w-0 truncate">{label}</span>
-      {on && <CheckIcon className="size-5 shrink-0" />}
+    <Button variant="ghost" size="inline" type="button" aria-pressed={on} onClick={onSelect} className={cn(listItemClass(size), on && "font-medium")}>
+      <ListItemContent label={label} on={on} />
     </Button>
   )
 }
 
 /** an action row (create / export …) — tapping it closes the sheet and runs the action */
-export function SheetAction({ icon: Icon, onClick, destructive, disabled, title, children }: { icon?: ComponentType<{ className?: string }>; onClick: () => void; destructive?: boolean; disabled?: boolean; title?: string; children: ReactNode }) {
+export function SheetAction({ icon, onClick, destructive, disabled, title, children, size }: { size?: ListRowSize; icon?: ComponentType<{ className?: string }>; onClick: () => void; destructive?: boolean; disabled?: boolean; title?: string; children: ReactNode }) {
   return (
-    <SheetClose render={<Button variant="ghost" type="button" disabled={disabled} title={title} onClick={onClick} className={cn(ROW, "h-12 justify-start rounded-none px-0 text-base font-normal hover:bg-transparent", destructive && "text-destructive hover:text-destructive")} />}>
-      {Icon && <Icon className={cn("size-4 shrink-0", destructive ? "text-destructive" : "text-muted-foreground")} />}
-      <span className="min-w-0 truncate">{children}</span>
+    <SheetClose render={<Button variant="ghost" size="inline" type="button" disabled={disabled} title={title} onClick={onClick} className={cn(listItemClass(size), destructive && "text-destructive hover:text-destructive")} />}>
+      <ListItemContent icon={icon} label={children} destructive={destructive} />
     </SheetClose>
   )
 }
 
 /** pick-one row that also closes the sheet — a single choice (branch, status …) is done the moment it is tapped */
-export function SheetPickRow({ label, icon: Icon, on, disabled, onSelect }: { label: ReactNode; icon?: ComponentType<{ className?: string }>; on: boolean; disabled?: boolean; onSelect: () => void }) {
+export function SheetPickRow({ label, icon, thumb, lead, on, disabled, onSelect, size }: { size?: ListRowSize; label: ReactNode; icon?: ComponentType<{ className?: string }>; /** a picture (a person) before the label — wins over `icon` */ thumb?: ReactNode; /** reserve the picture slot even when this row has none (the list mixes rows with and without) */ lead?: boolean; on: boolean; disabled?: boolean; onSelect: () => void }) {
   return (
-    <SheetClose render={<Button variant="ghost" type="button" disabled={disabled} aria-pressed={on} onClick={onSelect} className={cn(ROW, "h-12 justify-between rounded-none px-0 text-base font-normal hover:bg-transparent", on && "font-medium")} />}>
-      <span className="flex min-w-0 items-center gap-3.5">
-        {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" />}
-        <span className="min-w-0 truncate">{label}</span>
-      </span>
-      {on && <CheckIcon className="size-5 shrink-0" />}
+    <SheetClose render={<Button variant="ghost" size="inline" type="button" disabled={disabled} aria-pressed={on} onClick={onSelect} className={cn(listItemClass(size), on && "font-medium")} />}>
+      <ListItemContent icon={icon} thumb={thumb} lead={lead} label={label} on={on} />
     </SheetClose>
   )
 }
 
-/** a taller pick row (min 56px) for lists with a picture / two lines (people, branches): whole row is the tap area, a visible line under it, ✓ on the right */
-export function SheetRow({ on, onClick, children }: { on?: boolean; onClick: () => void; children: ReactNode }) {
+/** a pick row for free-form content (a picture + two lines): whole row is the tap area, ✓ on the right */
+export function SheetRow({ on, onClick, children, size }: { size?: ListRowSize; on?: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <Button variant="ghost" type="button" aria-pressed={on} onClick={onClick}
-      className="flex h-auto min-h-14 w-full shrink-0 items-center gap-3 rounded-none border-x-0 border-t-0 border-b border-b-border px-0 py-2 text-left text-base font-normal last:border-b-0 hover:bg-transparent">
+    <Button variant="ghost" size="inline" type="button" aria-pressed={on} onClick={onClick} className={listItemClass(size)}>
       <span className="flex min-w-0 flex-1 items-center gap-3">{children}</span>
-      <CheckIcon className={cn("size-5 shrink-0", !on && "invisible")} />
+      <ListItemContent label={null} on={!!on} />
     </Button>
   )
 }

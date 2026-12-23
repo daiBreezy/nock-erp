@@ -79,7 +79,7 @@ function NoteCard({ n, who, manage }: { n: CreditNote; who: (id?: string) => str
           {voiding && (
             <div className="flex w-full gap-2">
               <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="เหตุผลการยกเลิก" />
-              <Button size="sm" variant="destructive" disabled={!reason.trim()} onClick={() => report(act.void(n.id, reason), "ยกเลิกใบลดหนี้แล้ว") && setVoiding(false)}>ยืนยัน</Button>
+              <Button size="s" variant="destructive" disabled={!reason.trim()} onClick={() => report(act.void(n.id, reason), "ยกเลิกใบลดหนี้แล้ว") && setVoiding(false)}>ยืนยัน</Button>
             </div>
           )}
         </div>

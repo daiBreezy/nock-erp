@@ -114,8 +114,8 @@ export function FeatureTree() {
           <p className="text-sm text-muted-foreground">{FEATURE_LISTS.length} List · {tx("เขียนละเอียด")} {written.length - drafts} · {tx("ตรวจกับโค้ดแล้ว")} {drafts} · Pending {pending} · Hold {hold}</p>
           <span className="ml-auto flex flex-wrap items-center gap-2">
             <ShowChip label={`${tx("เฉพาะ")} Pending ${pending} / Hold ${hold}`} on={only} onChange={setOnly} />
-            <Button variant="outline" size="sm" onClick={() => pick("all")}>{tx("กางทั้งหมด")}</Button>
-            <Button variant="outline" size="sm" onClick={() => pick("none")}>{tx("พับทั้งหมด")}</Button>
+            <Button variant="outline" size="s" onClick={() => pick("all")}>{tx("กางทั้งหมด")}</Button>
+            <Button variant="outline" size="s" onClick={() => pick("none")}>{tx("พับทั้งหมด")}</Button>
           </span>
         </div>
         <div key={ver} className="space-y-3">

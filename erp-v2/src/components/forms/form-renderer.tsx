@@ -69,8 +69,8 @@ export function FormRenderer({ form, answers, onChange, onSubmit, submitting, hi
 
   const buttons = (
     <div className="flex gap-2">
-      {step > 0 && <Button variant="outline" size="lg" onClick={() => setAt(step - 1)} disabled={submitting}><ChevronLeftIcon /> {tx("ย้อนกลับ")}</Button>}
-      <Button className="flex-1" size="lg" onClick={next} disabled={submitting}>
+      {step > 0 && <Button variant="outline" size="s" onClick={() => setAt(step - 1)} disabled={submitting}><ChevronLeftIcon /> {tx("ย้อนกลับ")}</Button>}
+      <Button className="flex-1" size="s" onClick={next} disabled={submitting}>
         {submitting ? <LoaderCircleIcon className="animate-spin" /> : last ? <SendIcon /> : null}{submitting ? tx("กำลังส่ง…") : last ? tx("ส่งคำตอบ") : tx("ถัดไป")}
       </Button>
     </div>
@@ -124,7 +124,7 @@ function Item({ it, answers, set, errors, highlight, onPick, count }: {
           <div key={i} className="space-y-4 border-t pt-4 first:border-t-0 first:pt-0">
             <div className="flex items-center">
               <p className="text-sm font-semibold">{g.label} {list.length > 1 && i + 1}</p>
-              {list.length > 1 && <Button size="icon-sm" variant="ghost" className="ml-auto text-muted-foreground" aria-label={tx("ลบ")} onClick={(e) => { e.stopPropagation(); set(g.id, list.filter((_, j) => j !== i)) }}><Trash2Icon /></Button>}
+              {list.length > 1 && <Button size="icon-s" variant="ghost" className="ml-auto text-muted-foreground" aria-label={tx("ลบ")} onClick={(e) => { e.stopPropagation(); set(g.id, list.filter((_, j) => j !== i)) }}><Trash2Icon /></Button>}
             </div>
             {it.fields.map((f) => !isShown(f, en, answers) ? null : f.type === "section" ? <Heading key={f.id} f={f} /> : (
               <div key={f.id} className={ring(f.id)} {...pick(f.id)}>

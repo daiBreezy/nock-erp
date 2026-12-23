@@ -125,9 +125,9 @@ export function useLogView(rows: LogRow[], o: { id: string; branchCode?: (id: ID
   return {
     search: <SearchBox value={q} onChange={setQ} placeholder="ค้นหาการกระทำ / รายละเอียด / ผู้ทำ" />,
     filters: <>
-      <NativeSelect className="h-9 w-36" value={range} onChange={(e) => setRange(e.target.value as Range)} options={Object.entries(RANGES).map(([v, l]) => ({ value: v, label: tx(l) }))} />
-      <NativeSelect className="h-9 w-40" value={area} onChange={(e) => setArea(e.target.value as Area | "")} options={[{ value: "", label: tx("ทุกหมวด") }, ...(Object.keys(AREA) as Area[]).filter((a) => rows.some((r) => r.area === a)).map((a) => ({ value: a, label: `${tx(AREA[a].label)} (${rows.filter((r) => r.area === a).length})` }))]} />
-      {people.length > 1 && <NativeSelect className="h-9 w-36" value={by} onChange={(e) => setBy(e.target.value)} options={[{ value: "", label: tx("ทุกคน") }, ...people.map((id) => ({ value: id, label: nick(id) }))]} />}
+      <NativeSelect className="w-36" value={range} onChange={(e) => setRange(e.target.value as Range)} options={Object.entries(RANGES).map(([v, l]) => ({ value: v, label: tx(l) }))} />
+      <NativeSelect className="w-40" value={area} onChange={(e) => setArea(e.target.value as Area | "")} options={[{ value: "", label: tx("ทุกหมวด") }, ...(Object.keys(AREA) as Area[]).filter((a) => rows.some((r) => r.area === a)).map((a) => ({ value: a, label: `${tx(AREA[a].label)} (${rows.filter((r) => r.area === a).length})` }))]} />
+      {people.length > 1 && <NativeSelect className="w-36" value={by} onChange={(e) => setBy(e.target.value)} options={[{ value: "", label: tx("ทุกคน") }, ...people.map((id) => ({ value: id, label: nick(id) }))]} />}
       <ColumnsMenu id={o.id} columns={columns} />
     </>,
     body: <>

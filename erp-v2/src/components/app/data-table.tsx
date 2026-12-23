@@ -39,9 +39,9 @@ export function Pager({ page, pages, total, size, setPage, unit = "รายก�
       <span>{from.toLocaleString()}–{to.toLocaleString()} จาก {total.toLocaleString()} {unit}</span>
       {pages > 1 && (
         <span className="ml-auto flex items-center gap-1">
-          <Button size="icon-xs" variant="ghost" aria-label="หน้าก่อน" disabled={page === 0} onClick={() => setPage(page - 1)}><ChevronLeftIcon /></Button>
+          <Button size="icon-s" variant="ghost" aria-label="หน้าก่อน" disabled={page === 0} onClick={() => setPage(page - 1)}><ChevronLeftIcon /></Button>
           หน้า {page + 1}/{pages}
-          <Button size="icon-xs" variant="ghost" aria-label="หน้าถัดไป" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}><ChevronRightIcon /></Button>
+          <Button size="icon-s" variant="ghost" aria-label="หน้าถัดไป" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}><ChevronRightIcon /></Button>
         </span>
       )}
     </div>

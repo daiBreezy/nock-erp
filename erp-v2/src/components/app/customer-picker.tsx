@@ -91,11 +91,11 @@ export function CustomerPicker({
         <SearchBox value={q} onChange={(v) => { setQ(v); page.setPage(0) }} placeholder="ค้นหาชื่อ / ชื่อเล่น / ครอบครัว / เบอร์" block autoFocus />
         <div className="flex items-center gap-1.5 sm:flex-wrap">
           {kinds.length > 1 && (
-            <NativeSelect className="h-8 min-w-0 flex-1 sm:w-32 sm:flex-none" value={on.length === kinds.length ? "" : on[0]} onChange={(e) => { setOn(e.target.value ? [e.target.value as CustomerKind] : kinds); page.setPage(0) }} placeholder="ทุกประเภท"
+            <NativeSelect className="min-w-0 flex-1 sm:w-32 sm:flex-none" value={on.length === kinds.length ? "" : on[0]} onChange={(e) => { setOn(e.target.value ? [e.target.value as CustomerKind] : kinds); page.setPage(0) }} placeholder="ทุกประเภท"
               options={kinds.map((k) => ({ value: k, label: CUSTOMER_KIND_LABEL[k] }))} />
           )}
-          <NativeSelect className="h-8 min-w-0 flex-1 sm:w-28 sm:flex-none" value={grade} onChange={(e) => { setGrade(e.target.value); page.setPage(0) }} placeholder="ทุกชั้น" options={branch.grades.map((g) => ({ value: g, label: g }))} />
-          <NativeSelect className="h-8 min-w-0 flex-1 sm:w-32 sm:flex-none" value={sort} onChange={(e) => setSort(e.target.value as CustomerSort)} options={[{ value: "name", label: "เรียงตามชื่อ" }, { value: "grade", label: "เรียงตามชั้น" }, { value: "recent", label: "เพิ่มล่าสุด" }]} />
+          <NativeSelect className="min-w-0 flex-1 sm:w-28 sm:flex-none" value={grade} onChange={(e) => { setGrade(e.target.value); page.setPage(0) }} placeholder="ทุกชั้น" options={branch.grades.map((g) => ({ value: g, label: g }))} />
+          <NativeSelect className="min-w-0 flex-1 sm:w-32 sm:flex-none" value={sort} onChange={(e) => setSort(e.target.value as CustomerSort)} options={[{ value: "name", label: "เรียงตามชื่อ" }, { value: "grade", label: "เรียงตามชั้น" }, { value: "recent", label: "เพิ่มล่าสุด" }]} />
           {filtered && <Button variant="link" size="inline" type="button" className="ml-auto text-sm text-primary" onClick={() => { setQ(""); setGrade(""); setOn(kinds); page.setPage(0) }}>ล้างทั้งหมด</Button>}
         </div>
         <ul className="-mx-1 min-h-0 flex-1 space-y-1 overflow-y-auto px-1">

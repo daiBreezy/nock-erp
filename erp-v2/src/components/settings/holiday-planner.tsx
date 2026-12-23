@@ -117,7 +117,7 @@ export function HolidayPlanner({ branch }: { branch?: Branch }) {
               {isBranch ? tx("วันหยุดบริษัท (จาก System) เปิด/ปิดได้ต่อสาขา + วันหยุดของสาขาเอง") : tx("มีผลกับทุกสาขา — แต่ละสาขาเลือกเปิดทำการในวันไหนก็ได้")}
             </p>
           </div>
-          {(isBranch ? manageBranch : manageCompany) && <Button size="sm" variant="outline" onClick={() => openAdd()}><PlusIcon />  {tx("เพิ่ม")}</Button>}
+          {(isBranch ? manageBranch : manageCompany) && <Button size="s" variant="outline" onClick={() => openAdd()}><PlusIcon />  {tx("เพิ่ม")}</Button>}
         </div>
         {!isBranch && (
           <Segmented<"all" | Brand> value={brandFilter} onChange={setBrandFilter} label={tx("แบรนด์")} className="w-full [&>button]:flex-1 [&>button]:justify-center"
@@ -125,7 +125,7 @@ export function HolidayPlanner({ branch }: { branch?: Branch }) {
               value, label: <>{label}<span className="tabular-nums text-muted-foreground">{n}</span></>,
             }))} />
         )}
-        <NativeSelect className="h-9 w-44" value={scope} onChange={(e) => setScope(e.target.value as "year" | "month")}
+        <NativeSelect className="w-44" value={scope} onChange={(e) => setScope(e.target.value as "year" | "month")}
           options={[{ value: "year", label: tx("ทั้งปี {0}", [yearOf(Number(year))]) }, { value: "month", label: tx("เฉพาะ{0}", [tx(TH_MONTH[first.getMonth()])]) }]} />
         <div ref={listRef} className={cn("-m-1 space-y-1.5 overflow-y-auto p-1", isBranch ? "max-h-[32rem]" : "min-h-0 flex-1")}>
           {listed.length === 0 && <Empty>{tx("ไม่มีวันหยุดในช่วงนี้")}</Empty>}
@@ -156,8 +156,8 @@ export function HolidayPlanner({ branch }: { branch?: Branch }) {
                     ) : canEdit(h) && (
                       // owner 2026-11-09: the edit / delete icons show only on hover
                       <span className="flex shrink-0 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100" onClick={(e) => e.stopPropagation()}>
-                        <Button size="icon-sm" variant="ghost" aria-label={tx("แก้")} onClick={() => setDraft({ id: h.id, name: nm(h.name), date: h.date, category: h.category, brand: h.brand, seriesId: h.seriesId, repeat: 0, scope: "one" })}><PencilIcon /></Button>
-                        <Button size="icon-sm" variant="ghost" aria-label={tx("ลบ")} onClick={() => (h.seriesId ? setRemoving(h) : report(act.remove(h.id), tx("ลบวันหยุดแล้ว (คาบที่ยกเลิกไปแล้วไม่ถูกคืนอัตโนมัติ)")))}><TrashIcon /></Button>
+                        <Button size="icon-s" variant="ghost" aria-label={tx("แก้")} onClick={() => setDraft({ id: h.id, name: nm(h.name), date: h.date, category: h.category, brand: h.brand, seriesId: h.seriesId, repeat: 0, scope: "one" })}><PencilIcon /></Button>
+                        <Button size="icon-s" variant="ghost" aria-label={tx("ลบ")} onClick={() => (h.seriesId ? setRemoving(h) : report(act.remove(h.id), tx("ลบวันหยุดแล้ว (คาบที่ยกเลิกไปแล้วไม่ถูกคืนอัตโนมัติ)")))}><TrashIcon /></Button>
                       </span>
                     )}
                   </div>
@@ -167,7 +167,7 @@ export function HolidayPlanner({ branch }: { branch?: Branch }) {
           ))}
         </div>
         {!isBranch && manageCompany && (
-          <Button size="sm" variant="ghost" className="w-full" onClick={() => report(act.loadThai(), (v) => (v.added ? tx("เพิ่มวันหยุดไทยตัวอย่าง {0} วัน", [v.added]) : tx("มีวันหยุดไทยตัวอย่างครบแล้ว")))}>
+          <Button size="s" variant="ghost" className="w-full" onClick={() => report(act.loadThai(), (v) => (v.added ? tx("เพิ่มวันหยุดไทยตัวอย่าง {0} วัน", [v.added]) : tx("มีวันหยุดไทยตัวอย่างครบแล้ว")))}>
             <PlusIcon /> {tx("ใส่ชุดวันหยุดไทย (ตัวอย่าง · 13 วัน/ปี)")}
           </Button>
         )}
@@ -175,10 +175,10 @@ export function HolidayPlanner({ branch }: { branch?: Branch }) {
 
       <section className={cn("rounded-3xl bg-card p-3 shadow-sm ring-1 ring-foreground/5", !isBranch && "flex min-h-0 flex-col")}>
         <div className="mb-2 flex items-center gap-2">
-          <Button size="icon-sm" variant="outline" aria-label={tx("เดือนก่อน")} onClick={() => setAnchor(shiftMonth(anchor, -1))}><ChevronLeftIcon /></Button>
+          <Button size="icon-s" variant="outline" aria-label={tx("เดือนก่อน")} onClick={() => setAnchor(shiftMonth(anchor, -1))}><ChevronLeftIcon /></Button>
           <span className="min-w-36 text-center font-medium">{tx(TH_MONTH[first.getMonth()])} {yearOf(first.getFullYear())}</span>
-          <Button size="icon-sm" variant="outline" aria-label={tx("เดือนถัดไป")} onClick={() => setAnchor(shiftMonth(anchor, 1))}><ChevronRightIcon /></Button>
-          <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setAnchor(monthStart(today))}>{tx("วันนี้")}</Button>
+          <Button size="icon-s" variant="outline" aria-label={tx("เดือนถัดไป")} onClick={() => setAnchor(shiftMonth(anchor, 1))}><ChevronRightIcon /></Button>
+          <Button size="s" variant="ghost" className="ml-auto" onClick={() => setAnchor(monthStart(today))}>{tx("วันนี้")}</Button>
         </div>
         {periods.length > 0 && (
           <div className="mb-2 space-y-1">
