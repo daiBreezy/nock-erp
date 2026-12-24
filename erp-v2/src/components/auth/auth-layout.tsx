@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { ZapIcon } from "lucide-react"
+import { ZapIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { InfoTip } from "@/components/app/info-tip"
 import { LanguageChip } from "@/components/app/app-shell"

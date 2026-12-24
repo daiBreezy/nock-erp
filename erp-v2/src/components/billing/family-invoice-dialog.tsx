@@ -2,7 +2,7 @@
 
 import { familyDisplay } from "@/domain/rules/people"
 import { useMemo, useState } from "react"
-import { CheckIcon, UsersRoundIcon, UserRoundSearchIcon } from "lucide-react"
+import { CheckIcon, UsersRoundIcon, UserRoundSearchIcon } from "@/components/icons"
 import { GradeCell, Pager, usePage } from "@/components/app/data-table"
 import { SearchBox } from "@/components/app/page-layout"
 import { avatarTone, gradeTone, initial } from "@/components/app/subject-color"

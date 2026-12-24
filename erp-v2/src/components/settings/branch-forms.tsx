@@ -1,11 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import { ExternalLinkIcon, GripVerticalIcon, PlusIcon, TrashIcon } from "lucide-react"
+import { ExternalLinkIcon, GripVerticalIcon, PlusIcon, TrashIcon } from "@/components/icons"
 import { NativeSelect } from "@/components/app/native-select"
 import { PreviewLayout } from "@/components/forms/preview-layout"
 import { cn } from "@/lib/utils"
-import { EllipsisIcon, EyeIcon, PencilIcon } from "lucide-react"
+import { EllipsisIcon, EyeIcon, PencilIcon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
@@ -50,7 +50,7 @@ export function FormsTab({ branch }: { branch: Branch }) {
     <PreviewLayout onRestart={() => setReload((n) => n + 1)}
       picker={<h2 className="mr-auto text-sm font-semibold">{tx("ตัวอย่างฟอร์ม")} · {nm(f.name)}</h2>}
       controls={<>
-        <NativeSelect className="w-[4.5rem]" aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value as FormLang)} options={[{ value: "th", label: "TH" }, { value: "en", label: "EN" }, { value: "ja", label: "JP" }]} />
+        <NativeSelect className="w-20" aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value as FormLang)} options={[{ value: "th", label: "TH" }, { value: "en", label: "EN" }, { value: "ja", label: "JP" }]} />
         <Button size="icon-s" variant="ghost" aria-label={tx("เปิดตัวอย่าง")} nativeButton={false} render={<a href={url} target="_blank" rel="noreferrer" />}><ExternalLinkIcon /></Button>
       </>}
       panel={{
@@ -64,7 +64,7 @@ export function FormsTab({ branch }: { branch: Branch }) {
           <p className="text-xs text-muted-foreground">{tx("ฟอร์มพื้นฐานของระบบ — เลือกว่าสาขานี้ใช้ฟอร์มไหน (ปิดแล้วจะไม่ส่งฟอร์มนั้นให้ผู้ปกครองของสาขานี้)")}</p>
           <ul className="space-y-0.5">
             {FORM_TEMPLATES.map((x) => (
-              <li key={x.key} className={cn("flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors", key === x.key ? "bg-primary/10" : "hover:bg-muted/50")}>
+              <li key={x.key} className={cn("flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors", key === x.key ? "bg-primary-soft" : "hover:bg-muted/50")}>
                 <Button type="button" variant="ghost" size="inline" onClick={() => setKey(x.key)} className="h-auto min-w-0 flex-1 flex-col items-start justify-start gap-0 rounded-none px-0 py-0 text-left font-normal hover:bg-transparent" aria-pressed={key === x.key}>
                   <p className="text-sm font-medium">{nm(x.name)}</p>
                   <p className="max-w-full truncate text-xs text-muted-foreground">{tx(x.short)}</p>

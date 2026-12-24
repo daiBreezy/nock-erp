@@ -4,7 +4,7 @@ import { familyDisplay } from "@/domain/rules/people"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { MenuButton, PageMoreSheet, SearchBox } from "@/components/app/page-layout"
-import { ArrowLeftIcon, ListFilterIcon, FlagIcon, BookOpenIcon, CalendarSearchIcon, PlusIcon, RadioIcon, ArrowUpIcon, Loader2Icon, SparklesIcon, UserSearchIcon, UserCheckIcon, ChevronDownIcon, CheckIcon, ClipboardListIcon, FileTextIcon, GraduationCapIcon, HeartHandshakeIcon, ImageIcon, LogOutIcon, MegaphoneIcon, ReceiptIcon, SearchIcon, UserPlusIcon, XIcon, GripVerticalIcon, CheckCircle2Icon, UsersIcon, BadgeCheckIcon, TargetIcon, UserRoundIcon, UsersRoundIcon, UserXIcon } from "lucide-react"
+import { ArrowLeftIcon, ListFilterIcon, FlagIcon, BookOpenIcon, CalendarSearchIcon, PlusIcon, RadioIcon, ArrowUpIcon, Loader2Icon, SparklesIcon, UserSearchIcon, UserCheckIcon, ChevronDownIcon, CheckIcon, ClipboardListIcon, FileTextIcon, GraduationCapIcon, HeartHandshakeIcon, ImageIcon, LogOutIcon, MegaphoneIcon, ReceiptIcon, SearchIcon, UserPlusIcon, XIcon, GripVerticalIcon, CheckCircle2Icon, UsersIcon, BadgeCheckIcon, TargetIcon, UserRoundIcon, UsersRoundIcon, UserXIcon } from "@/components/icons"
 import { NativeSelect } from "@/components/app/native-select"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -357,19 +357,19 @@ export default function InboxPage() {
         // owner 2026-12-23 (phone): the list stays under the chat; opening a chat slides it in from the right, Back slides it out (the list drifts a little the other way)
         "max-sm:transition-transform max-sm:duration-300 max-sm:ease-in-out", chatOpen && "max-sm:-translate-x-1/4")} style={{ "--list-w": `${listWidth}px` } as React.CSSProperties}>
         {/* owner 2026-12-15: the active tab's underline (2px, 5px below the tab) sits ON this section's bottom line — so the bottom padding is only what is left over */}
-        <div className="space-y-2 border-b px-3 pt-3 pb-px max-sm:pr-4">
+        <div className="space-y-2 border-b px-3 pt-3 pb-px max-sm:pr-4 sm:px-6 sm:pt-6">
           <div className="flex items-center justify-between">
             <div className="flex min-w-0 items-center gap-2">
               <MenuButton className="max-sm:ml-0" />
               <div className="min-w-0">
-              <h2 className="font-semibold max-sm:text-xl">Inbox</h2>
-              <p className="text-xs text-muted-foreground max-sm:mt-0.5 max-sm:truncate max-sm:text-sm">{unreadCount(conversations) > 0 ? `${unreadCount(conversations)} ยังไม่อ่าน` : "อ่านครบแล้ว"}</p>
+              <h1 className="text-xl font-semibold">Inbox</h1>
+              <p className="mt-0.5 text-sm text-muted-foreground max-sm:truncate">{unreadCount(conversations) > 0 ? `${unreadCount(conversations)} ยังไม่อ่าน` : "อ่านครบแล้ว"}</p>
               </div>
             </div>
             <div className="flex gap-1.5 max-sm:hidden">
               {/* owner 2026-10-09: search is an icon like Broadcast — opens the box only when needed */}
-              <Button size="icon-s" className="relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']" variant={searching || search ? "default" : "outline"} aria-label="ค้นหา" title="ค้นหาชื่อ" onClick={() => { if (searching && !search) setSearching(false); else setSearching(true) }}><SearchIcon /></Button>
-              <Button size="icon-s" className="relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']" variant="outline" aria-label="Broadcast" title="Broadcast — ส่งถึงทุกคน" onClick={() => setBroadcasting(true)}><MegaphoneIcon /></Button>
+              <Button size="icon-s" variant={searching || search ? "default" : "outline"} aria-label="ค้นหา" title="ค้นหาชื่อ" onClick={() => { if (searching && !search) setSearching(false); else setSearching(true) }}><SearchIcon /></Button>
+              <Button size="icon-s" variant="outline" aria-label="Broadcast" title="Broadcast — ส่งถึงทุกคน" onClick={() => setBroadcasting(true)}><MegaphoneIcon /></Button>
             </div>
             {/* owner 2026-12-23: on a phone search · Broadcast · the two filters live in the page's one ⋯ options sheet, like every other page */}
             <div className="flex items-center sm:hidden">
@@ -384,7 +384,7 @@ export default function InboxPage() {
           {(searching || search) && (
             <div className="relative max-sm:hidden">
               <Input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ค้นหาชื่อ…" className="pr-8" onKeyDown={(e) => { if (e.key === "Escape") { setSearch(""); setSearching(false) } }} />
-              {search && <Button variant="ghost" size="inline" type="button" aria-label="ล้าง" className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground hover:text-foreground" onClick={() => { setSearch(""); setSearching(false) }}><XIcon className="size-4" /></Button>}
+              {search && <Button variant="ghost" size="icon-xs" type="button" aria-label="ล้าง" className="absolute inset-y-0 right-2 my-auto text-muted-foreground" onClick={() => { setSearch(""); setSearching(false) }}><XIcon /></Button>}
             </div>
           )}
           <div className="pl-1 sm:hidden"><SearchBox block value={search} onChange={setSearch} placeholder="ค้นหาชื่อ…" /></div>
@@ -404,7 +404,7 @@ export default function InboxPage() {
             </TabsList>
           </Tabs>
         </div>
-        <div className="flex-1 space-y-1 overflow-y-auto p-2">
+        <div className="flex-1 space-y-1 overflow-y-auto p-2 sm:px-3.5">
           {linkTarget && (
             <LinkLineBanner target={linkTarget} conversations={conversations} onClose={() => setLinkTarget(null)}
               onPick={linkPick} />
@@ -466,14 +466,14 @@ export default function InboxPage() {
         ) : (
           <>
             {/* owner 2026-10-15: like Claude / ChatGPT — no lines between header, chat and the type box */}
-            <div className="flex items-center gap-2 pr-4 pl-0 max-sm:pt-1.25 max-sm:pl-3 sm:gap-3">
+            <div className="flex items-center gap-2 pr-4 pl-0 max-sm:pt-1.25 max-sm:pl-3 sm:gap-3 sm:px-6 sm:pt-6 sm:h-18.5">
               <Button size="icon-s" variant="ghost" type="button" aria-label="กลับไปรายการแชท" className="ml-2 shrink-0 max-sm:-mr-2 max-sm:ml-0 sm:hidden" onClick={() => setChatOpen(false)}><ArrowLeftIcon /></Button>
               {/* owner 2026-12-15: like the phone — while the list is folded (tablet) the chat header starts with ← back to the list; the ☰ stays in the list header */}
               {listHidden && <Button size="icon-s" variant="ghost" type="button" aria-label="กลับไปรายการแชท" className="ml-2 hidden shrink-0 sm:max-lg:inline-flex" onClick={() => toggleList(false)}><ArrowLeftIcon /></Button>}
               {/* owner 2026-12-15: the name bar IS the way to the person's panel (no separate contact button): tap avatar / name → lead · family · group info · link LINE */}
               <Button variant="row" size="inline" type="button" aria-label="เปิดข้อมูลติดต่อ" title="เปิดข้อมูลติดต่อ"
                 onClick={() => { if (selected.group) setGroupInfo(true); else if (lead && conversationType(selected, leads) === "lead") setOpenLeadId(lead.id); else if (family) setOpenFamilyId(family.id); else if (lead) setOpenLeadId(lead.id); else setLinking(true) }}
-                className="flex min-w-0 flex-1 items-center justify-start gap-2 self-stretch rounded-none py-3 pl-2 text-left max-sm:pl-0 sm:gap-3 sm:pl-4">
+                className="flex min-w-0 flex-1 items-center justify-start gap-2 self-stretch rounded-none py-3 pl-2 text-left max-sm:pl-0 sm:gap-3 sm:pl-0">
               {/* owner 2026-12-15: the avatar stays on a phone too — the room comes from the icon-only assign button + the tighter gap */}
               <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold", avatarTone(selected.id))}>{initial(selected.name)}</span>
               <div className="min-w-0 flex-1 text-left">
@@ -494,7 +494,7 @@ export default function InboxPage() {
               )}
               {/* owner 2026-11-20: flag the chat "Follow-up" — a loud tag in the list tells the others to come look; press again to clear */}
               <Button size="icon-s" variant="outline" aria-pressed={!!selected.followUp} aria-label="Follow-up" title={selected.followUp ? "เอา Follow-up ออก" : "ติดธง Follow-up ให้คนอื่นแวะมาดู"}
-                className={cn("relative max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']", selected.followUp ? cn("border-transparent hover:opacity-90", FOLLOW_UP_SOFT) : "text-muted-foreground hover:text-foreground")}
+                className={cn(selected.followUp ? cn("border-transparent hover:opacity-90", FOLLOW_UP_SOFT) : "text-muted-foreground hover:text-foreground")}
                 onClick={() => report(toggleFollowUp(selected.id), (v) => (v.on ? "ติด Follow-up แล้ว" : "เอา Follow-up ออกแล้ว"))}>
                 <FlagIcon className={selected.followUp ? "fill-current" : undefined} />
               </Button>
@@ -547,7 +547,7 @@ export default function InboxPage() {
                     {/* owner 2026-12-15: case chips first (first class tomorrow · sessions low · holiday) — click fills the full text, staff send it; "ข้อความทั้งหมด" = every message + Log */}
                     {!selected.group && <SuggestionChips conversation={selected} kids={kids} branchId={selected.branchId} draft={draft} shrink={chipsShrink} onUse={fillFromSuggestion} />}
                     {QUICK_REPLIES.map((q) => (
-                      <Button key={q} size="s" variant="ghost" disabled={draft.includes(q)} className="shrink-0 rounded-full bg-muted font-normal text-muted-foreground hover:bg-muted/70" onClick={() => addToDraft(q)}>{q}</Button>
+                      <Button key={q} size="xs" variant="ghost" disabled={draft.includes(q)} className="shrink-0 rounded-full bg-muted font-normal text-muted-foreground hover:bg-muted/70" onClick={() => addToDraft(q)}>{q}</Button>
                     ))}
                    </div>
                    {/* pinned at the end — icon only, the word slides out on hover */}

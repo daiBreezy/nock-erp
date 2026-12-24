@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { XIcon } from "lucide-react"
+import { XIcon } from "@/components/icons"
 import { searchStudents } from "@/domain/rules/people"
 import type { Student } from "@/domain/types"
 import { cn } from "@/lib/utils"
@@ -35,9 +35,9 @@ export function StudentSearch({
       {selected.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {selected.map((s) => (
-            <span key={s.id} className="flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pr-1 pl-2.5 text-xs text-primary">
+            <span key={s.id} className="flex items-center gap-1 rounded-full bg-primary-soft py-0.5 pr-0.5 pl-2.5 text-xs text-primary">
               {nm(s.nickname)} · {s.grade}
-              {onRemove && <Button variant="ghost" size="inline" type="button" aria-label={`เอา ${nm(s.nickname)} ออก`} onClick={() => onRemove(s)} className="rounded-full p-0.5 hover:bg-primary/20"><XIcon className="size-3" /></Button>}
+              {onRemove && <Button variant="ghost" size="icon-xs" type="button" aria-label={`เอา ${nm(s.nickname)} ออก`} onClick={() => onRemove(s)}><XIcon /></Button>}
             </span>
           ))}
         </div>

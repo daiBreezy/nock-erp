@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { BusIcon, PlusIcon, TrashIcon, XIcon } from "lucide-react"
+import { BusIcon, PlusIcon, TrashIcon, XIcon } from "@/components/icons"
 import { NativeSelect } from "@/components/app/native-select"
 import { Pill } from "@/components/app/badges"
 import { Button } from "@/components/ui/button"

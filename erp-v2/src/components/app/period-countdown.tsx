@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState } from "react"
-import { ChevronRightIcon, SunIcon } from "lucide-react"
+import { ChevronRightIcon, SunIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { SpanTip } from "@/components/app/span-tip"
 import { HUE } from "@/components/app/tags"
@@ -27,8 +27,7 @@ export function usePeriodCountdown(opts?: { includeRunning?: boolean }): { items
 // owner 2026-11-25: gray / ORANGE / red countdown colours (the orange of "days already gone" in the date picker)
 const TONE: Record<CountdownTone, { text: string; dot: string; chip: string }> = {
   gray: { text: "text-muted-foreground", dot: "bg-muted-foreground/60", chip: "bg-muted text-muted-foreground" },
-  // eslint-disable-next-line no-restricted-syntax -- ds-exception: same orange
-  orange: { text: "text-orange-600 dark:text-orange-400", dot: "bg-orange-500", chip: "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200" },
+  orange: { text: "text-orange-strong dark:text-orange", dot: "bg-orange", chip: HUE.orange.chip },
   red: { text: "text-danger", dot: "bg-danger", chip: "bg-danger-soft text-danger" },
 }
 

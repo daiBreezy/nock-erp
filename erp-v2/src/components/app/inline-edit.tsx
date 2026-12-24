@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { ChevronDownIcon, PencilIcon } from "lucide-react"
+import { ChevronDownIcon, PencilIcon } from "@/components/icons"
 import type { Option } from "@/components/app/native-select"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"

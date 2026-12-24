@@ -1,10 +1,13 @@
 "use client"
 
-import { BanknoteIcon } from "lucide-react"
+import { BanknoteIcon } from "@/components/icons"
 import { kpiMoney } from "@/components/app/kpi"
 import { fmtMoney } from "@/domain/dates"
 import { tx } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+
+/** the box of the big cards on the Dashboard's top row (FinanceKpi + StatKpi). Written once, so /kit can change it for both. */
+export const BIG_KPI_CARD = "relative flex h-full min-w-0 flex-col gap-4 rounded-7xl bg-card p-5 shadow-sm ring-1 ring-foreground/5 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0 max-sm:px-0 max-sm:py-5"
 
 /**
  * owner 2026-12-01 — the BIG money card of the top row (2 columns × 2 rows): money in and money still owed together, with the owed money split by how close it is to its due date.
@@ -26,7 +29,7 @@ export function FinanceKpi({ received, receivedN, waiting, soon, late, waitingN,
     { key: "late", label: tx("เลยกำหนด"), value: late, n: lateN, dot: "bg-danger", red: late > 0 },
   ]
   return (
-    <div className={cn("relative flex h-full min-w-0 flex-col gap-4 rounded-[1.125rem] bg-card p-5 shadow-sm ring-1 ring-foreground/5 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0 max-sm:px-0 max-sm:py-5", className)}>
+    <div className={cn(BIG_KPI_CARD, className)}>
       <p className="flex items-center gap-1.5 text-xs leading-4 text-muted-foreground"><BanknoteIcon className="size-3.5 shrink-0" aria-hidden />{tx("การเงิน")}</p>
       {/* owner 2026-12-01: every figure is NUMBER on top, its name under it, and the groups run left → right */}
       <div className="grid grid-cols-2 gap-x-6">

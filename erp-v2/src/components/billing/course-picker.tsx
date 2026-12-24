@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { AlertTriangleIcon, BookOpenIcon, CheckIcon, PlusIcon } from "lucide-react"
+import { AlertTriangleIcon, BookOpenIcon, CheckIcon, PlusIcon } from "@/components/icons"
 import { tagChip } from "@/components/app/tags"
 import { CourseDialog, emptyCourse } from "@/components/courses/course-dialog"
 import { useCourseColumns, useCourseStats } from "@/components/courses/course-columns"
@@ -140,7 +140,7 @@ export function CoursePicker({ branch, today, studentGrade, studentId, onInvoice
           {/* owner 2026-10-13: a table, not cards — scan many courses at once. owner 2026-12-17: THE shared DataTable (frameless + edge-to-edge on a phone, pinned first columns) */}
           <DataTable id="course-picker-v2" columns={columns} rows={list.slice(0, limit)} rowKey={(c) => c.id} minWidth={1180} maxHeight="52vh"
             onRowClick={(c) => { if (!state(c).blocked) toggle(c.id) }}
-            rowClassName={(c) => { const t = state(c); return cn(t.blocked ? "cursor-default opacity-55" : "cursor-pointer", t.on && !t.already && "bg-primary/5") }}
+            rowClassName={(c) => { const t = state(c); return cn(t.blocked ? "cursor-default opacity-55" : "cursor-pointer", t.on && !t.already && "bg-primary-soft") }}
             empty="ไม่พบคอร์สตามตัวกรอง" />
           {list.length > limit && (
             <div className="py-1 text-center">

@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { BanknoteIcon, CheckIcon, ChevronRightIcon, GraduationCapIcon, LightbulbIcon, SchoolIcon, SunIcon, UserSearchIcon, type LucideIcon } from "lucide-react"
+import { BanknoteIcon, CheckIcon, ChevronRightIcon, GraduationCapIcon, LightbulbIcon, SchoolIcon, SunIcon, UserSearchIcon, type LucideIcon } from "@/components/icons"
 import { PILE_ORDER, type Pile, type PileKey } from "@/domain/rules/desk"
 import { focusHref } from "@/domain/rules/today"
 import { tx } from "@/lib/i18n"
@@ -39,7 +39,7 @@ export function PileCard({ pile, children, className, hero, cell, leading, foote
       {/* owner 2026-12-01 (hero desk): the NUMBER on top, the icon and name under it — the same order as the trend cards below (flex-col-reverse: the name stays first in the markup) */}
       <div className={cn("mb-1 flex gap-2", hero ? "items-center justify-between pb-2 sm:flex-col-reverse sm:items-start sm:justify-start sm:pb-4" : "items-center border-b pb-2")}>
         {/* owner 2026-12-01 (hero desk): the icon is a plain line icon in front of the name — the same as a KPI card — not a tile */}
-        {!hero && <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Icon className="size-4" /></span>}
+        {!hero && <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><Icon className="size-4" /></span>}
         <h2 title={cell && pile.done.length > 0 ? `${tx("เรียบร้อยแล้ว {0}", [pile.done.length])}: ${pile.done.map((x) => x.title).join(" · ")}` : undefined} className={cn("flex min-w-0 flex-1 items-center gap-1.5", hero ? "text-base font-semibold text-foreground" : "text-sm text-muted-foreground")}>{hero && <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}<span className="truncate">{tx(pile.title)}</span></h2>
         <span className={cn("leading-none tabular-nums text-foreground", hero ? "text-2xl font-semibold sm:text-4xl sm:font-light" : "text-2xl font-semibold")}>{pile.total}</span>
       </div>

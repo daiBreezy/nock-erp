@@ -9,7 +9,7 @@ import { BottomSheet, BottomSheetBody, BottomSheetContent, BottomSheetFooter, Bo
 import { useInlineMenus } from "@/components/ui/inline-menu-context"
 import { useIsPhone } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
-import { listItemClass, ListItemContent, type ListRowSize } from "./list-row"
+import { listItemClass, ListItemContent, type ListRowSize, ROW_ON } from "./list-row"
 
 type TriggerComp = ComponentType<{ render: ReactElement; children?: ReactNode }>
 
@@ -89,7 +89,7 @@ export function SheetCheckRow({ label, icon: Icon, count, on, onChange, size }: 
 /** pick-one row — a ✓ on the right when chosen */
 export function SheetRadioRow({ label, on, onSelect, size }: { size?: ListRowSize; label: ReactNode; on: boolean; onSelect: () => void }) {
   return (
-    <Button variant="ghost" size="inline" type="button" aria-pressed={on} onClick={onSelect} className={cn(listItemClass(size), on && "font-medium")}>
+    <Button variant="ghost" size="inline" type="button" aria-pressed={on} onClick={onSelect} className={cn(listItemClass(size), on && ROW_ON)}>
       <ListItemContent label={label} on={on} />
     </Button>
   )
@@ -105,10 +105,10 @@ export function SheetAction({ icon, onClick, destructive, disabled, title, child
 }
 
 /** pick-one row that also closes the sheet — a single choice (branch, status …) is done the moment it is tapped */
-export function SheetPickRow({ label, icon, thumb, lead, on, disabled, onSelect, size }: { size?: ListRowSize; label: ReactNode; icon?: ComponentType<{ className?: string }>; /** a picture (a person) before the label — wins over `icon` */ thumb?: ReactNode; /** reserve the picture slot even when this row has none (the list mixes rows with and without) */ lead?: boolean; on: boolean; disabled?: boolean; onSelect: () => void }) {
+export function SheetPickRow({ label, icon, thumb, lead, wide, on, disabled, onSelect, size }: { size?: ListRowSize; label: ReactNode; icon?: ComponentType<{ className?: string }>; /** a picture (a person) before the label — wins over `icon` */ thumb?: ReactNode; /** reserve the picture slot even when this row has none (the list mixes rows with and without) */ lead?: boolean; /** the list has pictures */ wide?: boolean; on: boolean; disabled?: boolean; onSelect: () => void }) {
   return (
-    <SheetClose render={<Button variant="ghost" size="inline" type="button" disabled={disabled} aria-pressed={on} onClick={onSelect} className={cn(listItemClass(size), on && "font-medium")} />}>
-      <ListItemContent icon={icon} thumb={thumb} lead={lead} label={label} on={on} />
+    <SheetClose render={<Button variant="ghost" size="inline" type="button" disabled={disabled} aria-pressed={on} onClick={onSelect} className={cn(listItemClass(size ?? (thumb || wide ? "media" : "s")), on && ROW_ON)} />}>
+      <ListItemContent icon={icon} thumb={thumb} lead={lead} wide={wide} label={label} on={on} />
     </SheetClose>
   )
 }

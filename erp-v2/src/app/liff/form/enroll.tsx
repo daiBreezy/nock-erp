@@ -5,7 +5,7 @@
 // when to start, bus, and whether the teacher should check the level in the first class. TH / EN / JP.
 
 import { useState } from "react"
-import { CheckIcon, ImageIcon, WalletIcon, XIcon } from "lucide-react"
+import { CheckIcon, ImageIcon, WalletIcon, XIcon } from "@/components/icons"
 import { slipDataUrl } from "@/lib/image"
 import type { EnrollInvoiceSnap } from "@/domain/types"
 import qrcode from "qrcode-generator"
@@ -178,7 +178,7 @@ export function EnrollFields({ t, lang, grade, subjects, subjectLabel, courses, 
             {v.bus && (
               <div className="flex flex-wrap gap-1.5 pl-6">
                 {(["both", "pickup", "dropoff"] as const).map((k) => (
-                  <Button variant="chip" size="inline" key={k} type="button" aria-pressed={(v.busLeg ?? "both") === k} onClick={() => onChange({ busLeg: k })} className="px-3 py-1.5 text-xs">{t.busLegs[k]}</Button>
+                  <Button variant="toggle" size="inline" key={k} type="button" aria-pressed={(v.busLeg ?? "both") === k} onClick={() => onChange({ busLeg: k })} className="px-3 py-1.5 text-xs">{t.busLegs[k]}</Button>
                 ))}
               </div>
             )}
@@ -196,7 +196,7 @@ export function EnrollFields({ t, lang, grade, subjects, subjectLabel, courses, 
         <p className="mb-1.5 text-sm font-semibold">{t.subjects} *</p>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
           {subjects.map((s) => { const on = v.subjects.includes(s); return (
-            <label key={s} className={cn("flex cursor-pointer items-center gap-2 rounded-2xl border px-3 py-2 text-sm", on ? "border-primary bg-primary/5" : "text-muted-foreground")}>
+            <label key={s} className={cn("flex cursor-pointer items-center gap-2 rounded-2xl border px-3 py-2 text-sm", on ? "border-primary bg-primary-soft" : "text-muted-foreground")}>
               <Checkbox checked={on} onCheckedChange={() => toggle("subjects", s)} /> {subjectLabel(s)}
             </label>
           ) })}
@@ -209,7 +209,7 @@ export function EnrollFields({ t, lang, grade, subjects, subjectLabel, courses, 
           <div className="space-y-1.5">
             {fit.map((c) => { const on = v.courseIds.includes(c.id); return (
               <Button variant="row" size="inline" key={c.id} type="button" onClick={() => toggle("courseIds", c.id)}
-                className={cn("flex w-full items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm", on ? "border-primary bg-primary/5" : "hover:bg-muted")}>
+                className={cn("flex w-full items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm", on ? "border-primary bg-primary-soft" : "hover:bg-muted")}>
                 <span className={cn("grid size-4 shrink-0 place-items-center rounded border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3" />}</span>
                 <span className="min-w-0 flex-1"><span className="block truncate">{c.name}</span><span className="block text-xs text-muted-foreground">{courseLine(c, t)}</span></span>
               </Button>
@@ -221,7 +221,7 @@ export function EnrollFields({ t, lang, grade, subjects, subjectLabel, courses, 
         <p className="mb-1.5 text-sm font-semibold">{t.pkg}</p>
         <div className="flex flex-wrap gap-1.5">
           {(["month", "hour", "week", "session", "unsure"] as EnrollPackage[]).map((k) => (
-            <Button variant="chip" size="inline" key={k} type="button" onClick={() => onChange({ pkg: k })} aria-pressed={v.pkg === k} className="px-3 py-1.5 text-sm">{t.pkgs[k]}</Button>
+            <Button variant="toggle" size="inline" key={k} type="button" onClick={() => onChange({ pkg: k })} aria-pressed={v.pkg === k} className="px-3 py-1.5 text-sm">{t.pkgs[k]}</Button>
           ))}
         </div>
       </div>
@@ -235,7 +235,7 @@ export function EnrollFields({ t, lang, grade, subjects, subjectLabel, courses, 
             <div key={p} className="contents">
               <span className="self-center text-left text-muted-foreground">{t.periods[p]}</span>
               {DAY_ORDER.map((d) => { const k = `${d}-${p}`, on = v.times.includes(k); return (
-                <Button variant="chip" size="inline" key={k} type="button" aria-label={timeLabel(k, t)} aria-pressed={on} onClick={() => toggle("times", k)}
+                <Button variant="toggle" size="inline" key={k} type="button" aria-label={timeLabel(k, t)} aria-pressed={on} onClick={() => toggle("times", k)}
                   className="h-9">{on && <CheckIcon className="size-3.5" />}</Button>
               ) })}
             </div>
@@ -253,7 +253,7 @@ export function EnrollFields({ t, lang, grade, subjects, subjectLabel, courses, 
 function PickRow({ on, disabled, onClick, children, trailing }: { on: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode; trailing?: React.ReactNode }) {
   return (
     <Button variant="row" size="inline" type="button" disabled={disabled} aria-pressed={on} onClick={onClick}
-      className={cn("flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left text-sm disabled:opacity-50", on ? "border-primary bg-primary/5" : "hover:bg-muted")}>
+      className={cn("flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left text-sm disabled:opacity-50", on ? "border-primary bg-primary-soft" : "hover:bg-muted")}>
       <span className={cn("grid size-5 shrink-0 place-items-center rounded-md border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3.5" />}</span>
       <span className="min-w-0 flex-1">{children}</span>
       {trailing}
@@ -268,7 +268,7 @@ const CHIP_GRID = "grid grid-cols-3 gap-2 @min-[26rem]:grid-cols-4"
 function PickChip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <Button variant="row" size="inline" type="button" aria-pressed={on} onClick={onClick}
-      className={cn("flex h-11 w-full items-center justify-center whitespace-nowrap rounded-2xl border px-1 text-center text-xs @min-[26rem]:text-sm", on ? "border-primary bg-primary/5 font-medium text-primary" : "border-border bg-card text-foreground hover:bg-muted")}>
+      className={cn("flex h-11 w-full items-center justify-center whitespace-nowrap rounded-2xl border px-1 text-center text-xs @min-[26rem]:text-sm", on ? "border-primary bg-primary-soft font-medium text-primary" : "border-border bg-card text-foreground hover:bg-muted")}>
       {children}
     </Button>
   )
@@ -383,7 +383,7 @@ export function DeclinePanel({ t, lang, reasons, note, onReasons, onNote, error 
           const on = reasons.includes(r.id)
           return (
             <Button key={r.id} type="button" variant="row" size="inline" aria-pressed={on} onClick={() => onReasons(on ? reasons.filter((x) => x !== r.id) : [...reasons, r.id])}
-              className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm", on ? "border-primary bg-primary/5 text-primary" : "hover:bg-muted")}>
+              className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm", on ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>
               {on && <CheckIcon className="size-3.5" />}{r[lang]}
             </Button>
           )

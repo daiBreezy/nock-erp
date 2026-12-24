@@ -11,7 +11,7 @@ import { usePublishParentViews, useSyncRichMenus } from "@/lib/parent-app"
 import { usePublishDriverTrips } from "@/lib/driver"
 import { useLineLinkSync } from "@/lib/line-links"
 import { Fragment, useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
-import { ArrowLeftRightIcon, LogOutIcon, BellIcon, CheckIcon, ChevronDownIcon, ChevronsUpDownIcon, GlobeIcon, LockIcon, MapPinIcon, PanelLeftIcon, SearchIcon, SunIcon } from "lucide-react"
+import { ArrowLeftRightIcon, LogOutIcon, BellIcon, CheckIcon, ChevronDownIcon, ChevronsUpDownIcon, GlobeIcon, LockIcon, MapPinIcon, PanelLeftIcon, SearchIcon, SunIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { readAuth, saveAuth } from "@/lib/auth-proto"
 import { staffAvatar } from "@/lib/avatar"
@@ -32,6 +32,7 @@ import { checklistOpen } from "@/data/checklist"
 import { isUnread, visibleTo } from "@/domain/rules/notifications"
 import { can, inBranch, ROLE_LABEL, type Permission } from "@/domain/rules/permissions"
 import { useStore } from "@/store/store"
+import { PopupRow } from "@/components/app/list-row"
 import { cn } from "@/lib/utils"
 import { LeadSheet } from "@/components/crm/lead-sheet"
 import { BranchTitle } from "./branch-title"
@@ -50,7 +51,7 @@ import { ThemeChip, useThemePrefs } from "./theme-settings"
 import { FocusHighlight } from "./focus-banner"
 import { NotificationPeek } from "./notification-peek"
 import { peekClose, peekEnter, peekLeave } from "./noti-peek-state"
-import { useIsPhone, useSidePanel } from "@/hooks/use-mobile"
+import { useIsDesktop, useIsPhone, useSidePanel } from "@/hooks/use-mobile"
 import { MenuSheet, SheetRow, SheetSection } from "./menu-sheet"
 
 const noopSubscribe = () => () => {}
@@ -84,6 +85,9 @@ configureSubjectColors({
   picked: (subject) => useStore.getState().system?.subjectColors?.[subject],
   spell: (name) => (useUiLang.getState().lang === "th" ? name : nm(name)),
 })
+
+/** pages that take the whole screen: no sidebar, their own ✕ goes back to the page before (owner 2026-12-24) */
+const FULL_SCREEN = ["/kit"]
 
 export const AUTH_PATHS = ["/login", "/signup", "/invite", "/verify", "/forgot-password", "/reset-password"]
 
@@ -146,6 +150,8 @@ function Shell({ children }: { children: ReactNode }) {
   const badges: Record<string, number> = { ...navBadges({ conversations, leads, sessions, attendance, summaries, invoices }, me, branch.id, now), "/checklist": checklistOpen() }
   const t = useT()
   const phone = useIsPhone()
+  const isDesktop = useIsDesktop()
+  const fullScreen = FULL_SCREEN.includes(pathname)
   const lang = useUiLang((s) => s.lang)
   // Design System › ธีมและแบรนด์ (2026-11-12): every business starts on Learno purple — no per-business colour is
   // pre-set; `data-brand` is only a hook for a business that later chooses its own colour.
@@ -155,7 +161,7 @@ function Shell({ children }: { children: ReactNode }) {
 
   return (
     <SidebarProvider>
-      <Sidebar collapsible="icon">
+      {!fullScreen && <Sidebar collapsible="icon">
         {/* top: logo, then search + notifications — always in sight (owner 2026-09-29) */}
         <SidebarHeader className="gap-2">
           <Link href="/" className="flex h-10 items-center px-1.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0" aria-label="Learno">
@@ -174,7 +180,7 @@ function Shell({ children }: { children: ReactNode }) {
         </SidebarHeader>
         <SidebarContent>
           {NAV.map((g, gi) => {
-            const items = g.items.filter((i) => canAny(me, i.perm) && (i.href !== "/transport" || branchHasBus(branch)) && (i.href !== "/summaries" || brandUsesSummary(branch.brand))) // G1: hide what the role can't use · no bus at this branch = no Bus menu (owner 2026-11-19)
+            const items = g.items.filter((i) => canAny(me, i.perm) && (!i.desktopOnly || isDesktop) && (i.href !== "/transport" || branchHasBus(branch)) && (i.href !== "/summaries" || brandUsesSummary(branch.brand))) // G1: hide what the role can't use · no bus at this branch = no Bus menu (owner 2026-11-19)
             if (!items.length) return null
             return (
               <Fragment key={g.group}>
@@ -186,7 +192,7 @@ function Shell({ children }: { children: ReactNode }) {
                     const n = badges[i.href] ?? 0
                     return (
                       <SidebarMenuItem key={i.href}>
-                        <SidebarMenuButton isActive={current?.href === i.href} tooltip={n ? `${t(i.label)} · ${n}` : t(i.label)} render={<Link href={i.href} />} className={cn(i.soon && "text-muted-foreground")}>
+                        <SidebarMenuButton isActive={current?.href === i.href} tooltip={n ? `${t(i.label)} · ${n}` : t(i.label)} render={<Link href={i.href} target={i.newTab ? "_blank" : undefined} />} className={cn(i.soon && "text-muted-foreground")}>
                           <span className="relative">
                             <i.icon className="size-4" />
                             {n > 0 && <span className="absolute -top-1 -right-1 hidden size-2 rounded-full bg-danger ring-2 ring-sidebar group-data-[collapsible=icon]:block" />}
@@ -212,12 +218,12 @@ function Shell({ children }: { children: ReactNode }) {
           <CurrentPeriodChip />
           <UserCard />
         </SidebarFooter>
-      </Sidebar>
+      </Sidebar>}
       <SidebarInset className="min-w-0">
         {/* owner 2026-12-15: no top bar — the sidebar carries the toggle, language, theme, period and branch; on a phone each page header starts with ☰ (MenuButton) */}
         {/* keyed on the language: switching it re-renders every page so all t() calls pick it up */}
         {/* owner 2026-10-15: Inbox runs edge to edge — no padding around it */}
-        <main key={lang} className={cn("min-w-0 flex-1", pathname !== "/inbox" && "p-4 sm:p-6")}>{allowed ? <><FocusHighlight />{children}</> : <NoAccess />}</main>
+        <main key={lang} className={cn("min-w-0 flex-1", pathname !== "/inbox" && (fullScreen ? "p-4" : "p-4 sm:p-6"))}>{allowed ? <><FocusHighlight />{children}</> : <NoAccess />}</main>
         {/* owner 2026-10-13: Nock, the helper — on every page, for everyone */}
         {/* owner 2026-10-15: Settings › ระบบ › AI (Nock) can turn it off for everyone */}
         {nockOn && themePrefs.showNock && <NockWidget />}
@@ -407,7 +413,7 @@ function UserCard() {
                 <li key={x.id}>
                   <Button variant="row" size="inline" type="button"
                     onClick={() => { setUser(x.id); setRoleOpen(false); toast.info(`สลับเป็น ${x.nickname} (${x.roles.map((r) => ROLE_LABEL[r]).join(", ")})`) }}
-                    className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted", x.id === me.id && "bg-primary/10 font-medium text-primary")}>
+                    className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted", x.id === me.id && "bg-primary-soft font-medium text-primary")}>
                     <PersonAvatar person={x} className="size-7" />
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="block truncate">{nm(x.nickname)}</span>
@@ -453,12 +459,8 @@ function UserCard() {
                     <ul>
                       {mine.filter((b) => b.province === r).sort((a, b) => a.brand.localeCompare(b.brand) || a.code.localeCompare(b.code)).map((b) => (
                         <li key={b.id}>
-                          <Button variant="row" size="inline" type="button" onClick={() => { setBranch(b.id); setOpen(false) }}
-                            className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted", b.id === branchId && "bg-primary/10 font-medium text-primary")}>
-                            <BranchTitle b={b} className="min-w-0 flex-1 break-words" />
-                            {!b.active && <Pill className="px-1 py-0 text-2xs">{t("ปิด")}</Pill>}
-                            <CheckIcon className={cn("size-4", b.id !== branchId && "invisible")} />
-                          </Button>
+                          <PopupRow on={b.id === branchId} onClick={() => { setBranch(b.id); setOpen(false) }}
+                            label={<BranchTitle b={b} className="break-words whitespace-normal" />} badge={!b.active && <Pill className="px-1 py-0 text-2xs">{t("ปิด")}</Pill>} />
                         </li>
                       ))}
                     </ul>
@@ -523,7 +525,7 @@ function FilterPick({ title, value, row, children }: { title: string; value: Rea
 }
 
 // owner 2026-12-23: inside the phone sheet the two chips look like the page Filter (h-10 · grey pill · chevron), side by side
-const FILTER_TRIGGER = "h-10 min-w-0 flex-1 justify-between gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm font-normal hover:bg-input/70"
+const FILTER_TRIGGER = "h-(--button-h-s) min-w-0 flex-1 justify-between gap-1.5 rounded-3xl border border-transparent bg-input/50 px-3 text-sm font-normal hover:bg-input/70"
 export function LanguageChip({ filter, side = "top", short }: { filter?: boolean; side?: "top" | "bottom"; /** filter look, but only the code (TH / EN / JP) — no globe, tight padding — for a narrow slot (sign-in header) */ short?: boolean } = {}) {
   const { lang, setLang } = useUiLang()
   const t = useT()

@@ -2,7 +2,7 @@
 
 import { staffAt } from "@/domain/rules/permissions"
 import { useState } from "react"
-import { AlertTriangleIcon, BanIcon, BookOpenIcon, CheckIcon, InfoIcon, PlusIcon, TrashIcon, XIcon } from "lucide-react"
+import { AlertTriangleIcon, BanIcon, BookOpenIcon, CheckIcon, InfoIcon, PlusIcon, TrashIcon, XIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { FormShell } from "@/components/app/form-shell"
 import { Input } from "@/components/ui/input"
@@ -202,7 +202,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
         </div>
 
         {layout === "subject" && (
-        <Field label="ระดับชั้น" action={grades.length > 0 ? <Button variant="link" size="inline" type="button" className="text-xs text-primary underline" onClick={() => setGrades([])}>ล้างทั้งหมด</Button> : undefined}>
+        <Field label="ระดับชั้น" action={grades.length > 0 ? <Button variant="link" size="inline" type="button" className="text-xs text-primary" onClick={() => setGrades([])}>ล้างทั้งหมด</Button> : undefined}>
           <div className="flex flex-wrap gap-1.5">
             {sortGrades(branch.grades).map((g) => {
               const on = grades.includes(g)
@@ -264,7 +264,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
                       {blocksOn(branch, nextWeekday(startDate, r.weekday)).map((b) => {
                         const on = r.start === b.start && r.end === b.end
                         return <Button variant="ghost" size="inline" key={b.start} type="button" onClick={() => setRow(r.key, { start: b.start, end: b.end })}
-                          className={cn("rounded-full border px-2.5 py-0.5 text-xs", on ? "border-primary bg-primary/10 text-primary" : "hover:bg-muted")}>{b.start}–{b.end}</Button>
+                          className={cn("rounded-full border px-2.5 py-0.5 text-xs", on ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>{b.start}–{b.end}</Button>
                       })}
                     </span>
                   )}
@@ -294,9 +294,9 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
                   if (!s) return null
                   // F8 (owner 2026-10-09): no grade warning when putting students into a class — the admin decides
                   return (
-                    <span key={id} className="flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pr-1 pl-2.5 text-xs text-primary">
+                    <span key={id} className="flex items-center gap-1 rounded-full bg-primary-soft py-0.5 pr-0.5 pl-2.5 text-xs text-primary">
                       {nm(s.nickname)} · {s.grade}
-                      <Button variant="ghost" size="inline" type="button" aria-label={`เอา ${nm(s.nickname)} ออก`} onClick={() => setStudentIds((x) => x.filter((y) => y !== id))} className="rounded-full p-0.5 hover:bg-black/10 dark:hover:bg-white/10"><XIcon className="size-3" /></Button>
+                      <Button variant="ghost" size="icon-xs" type="button" aria-label={`เอา ${nm(s.nickname)} ออก`} onClick={() => setStudentIds((x) => x.filter((y) => y !== id))}><XIcon /></Button>
                     </span>
                   )
                 })}

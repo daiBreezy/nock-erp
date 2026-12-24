@@ -125,8 +125,8 @@ export function StudentForm({ student, familyId, onClose, onSaved }: { student?:
           <Field label="ครอบครัว">
             <div className="flex items-center gap-2 rounded-xl border bg-background px-3 py-1.5 text-sm">
               <span className={staffOnly.familyId ? "font-medium" : "text-muted-foreground"}>{nm(families.find((x) => x.id === staffOnly.familyId)?.name ?? "ยังไม่ผูกครอบครัว")}</span>
-              <Button variant="link" size="inline" type="button" className="ml-auto text-xs text-primary underline" onClick={() => setPickingFamily(true)}>{staffOnly.familyId ? "เปลี่ยน" : "เลือกครอบครัว"}</Button>
-              {staffOnly.familyId && <Button variant="link" size="inline" type="button" className="text-xs text-muted-foreground underline" onClick={() => setStaffOnly((x) => ({ ...x, familyId: null }))}>เอาออก</Button>}
+              <Button variant="link" size="inline" type="button" className="ml-auto text-xs text-primary" onClick={() => setPickingFamily(true)}>{staffOnly.familyId ? "เปลี่ยน" : "เลือกครอบครัว"}</Button>
+              {staffOnly.familyId && <Button variant="link" size="inline" type="button" className="text-xs text-muted-foreground" onClick={() => setStaffOnly((x) => ({ ...x, familyId: null }))}>เอาออก</Button>}
             </div>
             {pickingFamily && <CustomerPicker kinds={["family"]} title="เลือกครอบครัว" onClose={() => setPickingFamily(false)} onConfirm={(row) => { setStaffOnly((x) => ({ ...x, familyId: row.id })); setPickingFamily(false) }} />}
           </Field>
@@ -188,7 +188,7 @@ export function ClassPicker({ classes, grade, picked, onToggle, teacherName, has
         return (
           <li key={k.id}>
             <Button variant="row" size="inline" type="button" aria-pressed={on} disabled={disabled} onClick={() => onToggle(k.id)}
-              className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm", on ? "bg-primary/10 ring-1 ring-primary ring-inset" : "hover:bg-muted", !fits(k) && !on && "opacity-60", disabled && "cursor-not-allowed opacity-40")}>
+              className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm", on ? "bg-primary-soft ring-1 ring-primary ring-inset" : "hover:bg-muted", !fits(k) && !on && "opacity-60", disabled && "cursor-not-allowed opacity-40")}>
               <span className="flex gap-1">{subjectsOf(k).map((x) => <span key={x} className={cn("rounded-full px-1.5 text-2xs font-medium", subjectColor(x).chip)}>{x}</span>)}</span>
               <span className="min-w-0 flex-1 truncate font-medium">{nm(k.name)}</span>
               {already && <span className="shrink-0 text-xs font-medium text-success">อยู่แล้ว</span>}

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ChevronDownIcon, ChevronRightIcon, ClipboardListIcon, DoorOpenIcon, MessageSquareHeartIcon, ReceiptIcon, UserPlusIcon, XCircleIcon } from "lucide-react"
+import { ChevronDownIcon, ChevronRightIcon, ClipboardListIcon, DoorOpenIcon, MessageSquareHeartIcon, ReceiptIcon, UserPlusIcon, XCircleIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Pill } from "@/components/app/badges"

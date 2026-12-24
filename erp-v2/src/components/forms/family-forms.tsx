@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ChevronDownIcon, ClipboardListIcon, SendIcon, UserPlusIcon } from "lucide-react"
+import { ChevronDownIcon, ClipboardListIcon, SendIcon, UserPlusIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { isNewcomer } from "@/domain/rules/form-hub"

@@ -6,7 +6,7 @@
 // Side panel like every other entity (Header · Body · Bottom — owner 2026-10-09), not a popup.
 import { familyDisplay } from "@/domain/rules/people"
 import { useMemo, useState } from "react"
-import { LinkIcon, UsersIcon } from "lucide-react"
+import { LinkIcon, UsersIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { NativeSelect } from "@/components/app/native-select"
 import { Pill } from "@/components/app/badges"

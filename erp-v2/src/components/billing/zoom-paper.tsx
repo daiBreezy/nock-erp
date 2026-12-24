@@ -2,7 +2,7 @@
 /* eslint-disable no-restricted-syntax -- ds-exception: printed paper sits on a paper-grey backdrop */
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
-import { ZoomInIcon, ZoomOutIcon } from "lucide-react"
+import { ZoomInIcon, ZoomOutIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CheckIcon, EllipsisIcon, ImageIcon, PencilIcon, XCircleIcon } from "lucide-react"
+import { CheckIcon, EllipsisIcon, ImageIcon, PencilIcon, XCircleIcon } from "@/components/icons"
 import { InfoTip } from "@/components/app/info-tip"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"

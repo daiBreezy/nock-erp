@@ -1,7 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { CopyIcon, MergeIcon, UserPlusIcon } from "lucide-react"
+import { CopyIcon, MergeIcon, UserPlusIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import type { DuplicateHit } from "@/domain/rules/people"

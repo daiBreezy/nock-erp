@@ -3,7 +3,7 @@
 // NEGATIVE-ACTIONS.md §1 — the "ด่านเลข (math gate)": before any permanent delete, a one-digit +/− problem that
 // must be answered. It replaces a plain confirm() so the delete is a deliberate stop, not a reflex click.
 import { useState } from "react"
-import { TriangleAlertIcon } from "lucide-react"
+import { TriangleAlertIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -40,10 +40,13 @@ export function MathGate({ open, title, target, warning, confirmLabel = "ลบ�
             <span>{warning}</span>
           </DialogDescription>
         </DialogHeader>
+        {/* the popup pads its direct children from inside, so a box with a fill of its own needs a wrapper to stand off the edges */}
         {target && (
-          <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-2.5 text-sm">
-            <p className="text-xs text-muted-foreground">กำลังลบ</p>
-            <div className="font-medium">{target}</div>
+          <div>
+            <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-2.5 text-sm">
+              <p className="text-xs text-muted-foreground">กำลังลบ</p>
+              <div className="font-medium">{target}</div>
+            </div>
           </div>
         )}
         <div className="space-y-2">

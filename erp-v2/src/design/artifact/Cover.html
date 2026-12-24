@@ -1,0 +1,52 @@
+<!-- @dsCard height=300 -->
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Learno ERP</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--background); color:var(--foreground); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:300px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:300px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:300px; }
+  .pri { fill:var(--primary); }
+  .nock { fill:var(--brand-nockacademy); }
+  .li { fill:var(--brand-liclass); }
+  .ink { fill:var(--foreground); }
+  .tint { fill:var(--sidebar-accent); }
+  .ok { fill:var(--success); }
+  .card { rx:var(--radius-3xl); }
+  .words { position:absolute; left:24px; bottom:24px; max-width:440px; }
+  .name { margin:0; font-size:112px; line-height:.95; font-weight:700; letter-spacing:-.03em; color:var(--foreground); }
+  .tag { margin:8px 0 0 4px; font-size:14px; line-height:20px; color:var(--muted-foreground); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 300" width="480" height="300">
+<!--
+  blocks      primary 176×268 bled off the top (the active brand, largest) · brand-liclass 120×176 · brand-nockacademy 120×88 · foreground 136 tall bleeding right · sidebar-accent tint 120×64 · success 36-wide pill once (status stays small)
+  arrangement one tall primary slab with satellites; bottoms on one line space-6 above the edge; gutters space-3
+  pattern     capsules, from base-luma's "ปุ่ม/ช่องกรอกแบบแคปซูล": control-height (36px) pills at radius-full, cut into the slab and the ink block
+  scales      cards radius-3xl (22); pills h 36 rx 18 = half control; gutters space-3 (12); bottom inset space-6 (24)
+-->
+<rect class="pri card" x="0" y="-24" width="176" height="300" rx="22"/>
+<rect class="li card" x="188" y="100" width="120" height="176" rx="22"/>
+<rect class="nock card" x="188" y="0" width="120" height="88" rx="22"/>
+<rect class="ink card" x="320" y="140" width="184" height="136" rx="22"/>
+<rect class="tint card" x="320" y="64" width="184" height="64" rx="22"/>
+<rect class="tint" x="24" y="160" width="128" height="36" rx="18"/>
+<rect class="tint" x="24" y="208" width="88" height="36" rx="18"/>
+<rect class="ok" x="336" y="80" width="36" height="32" rx="16"/>
+<rect class="tint" x="336" y="224" width="108" height="36" rx="18"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Learno<br>ERP</h1>
+<p class="tag">ธีมเปลี่ยนตามแบรนด์ลูกค้า โครงเดียวกันทุกหน้า</p>
+</div>
+</div>
+</body>
+</html>

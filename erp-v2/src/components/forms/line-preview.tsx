@@ -3,7 +3,7 @@
 // LINE OA preview (owner 2026-11-06): what each kind of LINE user sees — a parent who hasn't paid yet, a parent who
 // has, and a bus driver — in a phone frame, on the ฟอร์มผู้ปกครอง page.
 import { useMemo, useState } from "react"
-import { ArrowRightIcon, BusIcon, LockOpenIcon, LockIcon, UserRoundIcon } from "lucide-react"
+import { ArrowRightIcon, BusIcon, LockOpenIcon, LockIcon, UserRoundIcon } from "@/components/icons"
 import { PreviewLayout } from "./preview-layout"
 import { DriverApp } from "@/components/driver/driver-app"
 import { Segmented } from "@/components/app/page-layout"

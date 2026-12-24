@@ -17,6 +17,6 @@ export const brandLang = (brand: Brand | undefined): FormLang => BRAND_THEME[bra
 
 export function BrandScope({ brand, className, children }: { brand: Brand | undefined; className?: string; children: React.ReactNode }) {
   const b = BRAND_THEME[brand ?? "nockacademy"]
-  const style = { "--primary": b.color, "--ring": b.color, "--primary-foreground": "#ffffff" } as CSSProperties
+  const style = { "--primary": b.color, "--ring": b.color, "--primary-foreground": "#ffffff", "--primary-soft": `color-mix(in oklab, ${b.color} 10%, var(--background))`, "--primary-ink": `color-mix(in oklab, ${b.color} 55%, var(--foreground))` } as CSSProperties
   return <div style={style} className={className}>{children}</div>
 }

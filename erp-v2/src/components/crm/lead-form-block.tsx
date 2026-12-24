@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 import { TimeColumns } from "@/components/app/time-picker"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { InfoTip } from "@/components/app/info-tip"
-import { InfoIcon, PencilIcon, PlusIcon, XIcon } from "lucide-react"
+import { InfoIcon, PencilIcon, PlusIcon, XIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Pill } from "@/components/app/badges"
@@ -138,9 +138,9 @@ function SlotEditor({ slots, disabled, onChange, tonal, part }: { tonal?: boolea
       {part !== "button" && slots.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
           {slots.map((s) => (
-            <span key={`${s.weekday}-${s.start}`} className="inline-flex h-7 items-center gap-1 rounded-full bg-background pl-2.5 pr-1 text-xs ring-1 ring-foreground/10">
+            <span key={`${s.weekday}-${s.start}`} className="inline-flex h-7 items-center gap-1 rounded-full bg-background pl-2.5 pr-0.5 text-xs ring-1 ring-foreground/10">
               {weekdayLong(s.weekday)} {s.start}
-              {!disabled && <Button size="icon-s" variant="ghost" type="button" className="size-5" aria-label={tx("เอาออก")} onClick={() => onChange(slots.filter((x) => x !== s))}><XIcon className="size-3" /></Button>}
+              {!disabled && <Button variant="ghost" size="icon-xs" type="button" aria-label={tx("เอาออก")} onClick={() => onChange(slots.filter((x) => x !== s))}><XIcon /></Button>}
             </span>
           ))}
         </div>

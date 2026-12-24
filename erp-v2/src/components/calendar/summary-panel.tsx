@@ -4,7 +4,7 @@
 // problem the admin has to handle (click → open the session), and the classes grouped by teacher or by subject.
 import { Segmented } from "@/components/app/page-layout"
 import { useMemo, useState } from "react"
-import { AlertTriangleIcon, CheckCircle2Icon, ChevronDownIcon, InfoIcon, OctagonAlertIcon } from "lucide-react"
+import { AlertTriangleIcon, CheckCircle2Icon, ChevronDownIcon, InfoIcon, OctagonAlertIcon } from "@/components/icons"
 import {EntityPanel, PanelHeader } from "@/components/app/form-shell"
 import { subjectColor } from "@/components/app/subject-color"
 import { dayShort, endTime, fmtDate } from "@/domain/dates"

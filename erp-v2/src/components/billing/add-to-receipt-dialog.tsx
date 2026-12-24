@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { LayersIcon } from "lucide-react"
+import { LayersIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"

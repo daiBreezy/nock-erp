@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronDownIcon, PencilIcon, PlusIcon, StarIcon } from "lucide-react"
+import { ChevronDownIcon, PencilIcon, PlusIcon, StarIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import type { Family, ID, Student } from "@/domain/types"

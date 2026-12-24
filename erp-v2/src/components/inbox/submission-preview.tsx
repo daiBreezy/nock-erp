@@ -1,7 +1,7 @@
 "use client"
 
 import { Fragment, useEffect, useState } from "react"
-import { ArrowLeftIcon, CheckIcon, ChevronDownIcon, LanguagesIcon, PencilIcon, TriangleAlertIcon, XIcon } from "lucide-react"
+import { ArrowLeftIcon, CheckIcon, ChevronDownIcon, LanguagesIcon, PencilIcon, TriangleAlertIcon, XIcon } from "@/components/icons"
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Textarea } from "@/components/ui/textarea"

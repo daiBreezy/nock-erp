@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CheckIcon } from "lucide-react"
+import { CheckIcon } from "@/components/icons"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { SUBJECT_PALETTE } from "@/components/app/subject-color"
 import { cn } from "@/lib/utils"

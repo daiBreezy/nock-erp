@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CheckIcon, MessageCircleIcon, MoreHorizontalIcon, PhoneCallIcon, PhoneIcon } from "lucide-react"
+import { CheckIcon, MessageCircleIcon, MoreHorizontalIcon, PhoneCallIcon, PhoneIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/app/native-select"

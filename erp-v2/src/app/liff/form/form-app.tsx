@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import {
   CakeIcon, CalendarClockIcon, CheckCircle2Icon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClipboardCheckIcon, HeartIcon, LoaderCircleIcon,
-  MailIcon, MapPinIcon, MessageCircleIcon, PencilIcon, PhoneIcon, PlusIcon, ReceiptIcon, SchoolIcon, SendIcon, StickyNoteIcon, TrashIcon, UserRoundIcon, UsersIcon, XCircleIcon, BusIcon, CameraIcon , ChevronDownIcon} from "lucide-react"
+  MailIcon, MapPinIcon, MessageCircleIcon, PencilIcon, PhoneIcon, PlusIcon, ReceiptIcon, SchoolIcon, SendIcon, StickyNoteIcon, TrashIcon, UserRoundIcon, UsersIcon, XCircleIcon, BusIcon, CameraIcon , ChevronDownIcon} from "@/components/icons"
 import { ShrinkHeader } from "@/components/forms/shrink-header"
 import { BrandScope, brandLang } from "@/components/forms/brand-theme"
 import { Button } from "@/components/ui/button"
@@ -500,7 +500,7 @@ function ParentCard({ t, lang, p, primary, linked, onEdit }: { t: T; lang: FormL
   return (
     <div className="space-y-3 border-t pt-4">
       <div className="flex items-center gap-2">
-        <span className="grid size-10 place-items-center rounded-full bg-primary/10 font-semibold text-primary">{p.first.slice(0, 1)}</span>
+        <span className="grid size-10 place-items-center rounded-full bg-primary-soft font-semibold text-primary">{p.first.slice(0, 1)}</span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{fullName(p)}</p>
           <p className="text-xs text-muted-foreground">{[p.rel ? t.rel[p.rel] : "", primary ? t.primaryParent : ""].filter(Boolean).join(" · ")}</p>
@@ -549,7 +549,7 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
       ) : (
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="grid size-10 place-items-center rounded-full bg-primary/10 font-semibold text-primary">{(s.nickname || s.first).slice(0, 1)}</span>
+            <span className="grid size-10 place-items-center rounded-full bg-primary-soft font-semibold text-primary">{(s.nickname || s.first).slice(0, 1)}</span>
             <p className="min-w-0 flex-1 truncate font-semibold">{fullName(s)}{s.nickname && <span className="font-normal text-muted-foreground"> ({s.nickname})</span>}</p>
             <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-ink">{names.grade(s.grade)}</span>
             <Button size="icon-s" variant="outline" aria-label={t.edit} onClick={() => onChange({ editing: true })}><PencilIcon /></Button>
@@ -571,7 +571,7 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
       <div className="space-y-2">
         <p className="text-sm font-semibold">{t.subjectsFor(formType)}</p>
         <div className="flex flex-wrap gap-1.5">
-          {s.activeSubjects.map((subject) => <span key={subject} className="rounded-full border border-primary/60 bg-primary/5 px-3 py-1.5 text-sm font-medium">{names.subject(subject)}</span>)}
+          {s.activeSubjects.map((subject) => <span key={subject} className="rounded-full border border-primary/60 bg-primary-soft px-3 py-1.5 text-sm font-medium">{names.subject(subject)}</span>)}
         </div>
         {/* owner 2026-12-15: the course the admin picked for the subject (shown as chosen, not tickable) */}
         {s.activeSubjects.filter((subject) => offers.find((o) => o.subject === subject)?.course).map((subject) => (
@@ -591,7 +591,7 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
               const clash = !active && slotClashes(x, s.chosen, subject)
               return (
                 <Button variant="row" size="inline" key={x.id} type="button" disabled={clash} onClick={() => onChange({ chosen: { ...s.chosen, [subject]: x } })}
-                  className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition disabled:opacity-40", active ? "bg-primary/5 ring-1 ring-primary" : "hover:bg-muted")}>
+                  className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition disabled:opacity-40", active ? "bg-primary-soft ring-1 ring-primary" : "hover:bg-muted")}>
                   <span className={cn("grid size-4 shrink-0 place-items-center rounded-full border-2", active ? "border-primary" : "border-muted-foreground/50")}>{active && <span className="size-2 rounded-full bg-primary" />}</span>
                   <span>
                     <span className="block text-sm font-medium tabular-nums">{x.start}–{endTime(x.start, x.minutes)}</span>
@@ -616,7 +616,7 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
               const active = picked?.date === x.date && picked.start === x.start
               return (
                 <Button variant="row" size="inline" key={x.date + x.start} type="button" onClick={() => (together ? pickVisit(x.bySubject) : onChange({ chosen: x.bySubject }))}
-                  className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition", active ? "bg-primary/5 ring-1 ring-primary" : "hover:bg-muted")}>
+                  className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition", active ? "bg-primary-soft ring-1 ring-primary" : "hover:bg-muted")}>
                   <span className={cn("grid size-4 shrink-0 place-items-center rounded-full border-2", active ? "border-primary" : "border-muted-foreground/50")}>{active && <span className="size-2 rounded-full bg-primary" />}</span>
                   <span>
                     <span className="block text-sm font-medium tabular-nums">{x.start}–{endTime(x.start, x.minutes)}</span>
@@ -700,7 +700,7 @@ function Summary({ t, lang, names, parents, primaryIdx, fam, linked, students, o
         </>)
         return (
           <Fold key={s.key} t={t} peek={visit} head={<>
-              <span className="grid size-10 place-items-center rounded-full bg-primary/10 font-semibold text-primary">{(s.nickname || s.first).slice(0, 1)}</span>
+              <span className="grid size-10 place-items-center rounded-full bg-primary-soft font-semibold text-primary">{(s.nickname || s.first).slice(0, 1)}</span>
               <p className="min-w-0 flex-1 truncate font-semibold">{fullName(s)}{s.nickname && <span className="font-normal text-muted-foreground"> ({s.nickname})</span>}</p>
               <span className="rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-info-ink">{names.grade(s.grade)}</span>
 </>} edit={onEdit && <Button size="icon-s" variant="outline" aria-label={t.edit} onClick={() => onEdit("student")}><PencilIcon /></Button>}>
@@ -736,7 +736,7 @@ function Summary({ t, lang, names, parents, primaryIdx, fam, linked, students, o
 function SectionHead({ icon: Icon, title, sub, action }: { icon: React.ComponentType<{ className?: string }>; title: string; sub: string; action?: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="grid size-10 place-items-center rounded-2xl bg-primary/10 text-primary"><Icon className="size-5" /></span>
+      <span className="grid size-10 place-items-center rounded-2xl bg-primary-soft text-primary"><Icon className="size-5" /></span>
       <div className="min-w-0 flex-1"><p className="font-semibold">{title}</p><p className="text-xs text-muted-foreground">{sub}</p></div>
       {action}
     </div>

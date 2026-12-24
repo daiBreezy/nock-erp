@@ -9,7 +9,7 @@ import { BranchChip, scopeOptions as buildScopeOptions } from "@/components/app/
 import Link from "next/link"
 import { Fragment, Suspense, useEffect, useLayoutEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { SlidersHorizontalIcon, FunnelIcon, WorkflowIcon, FrownIcon, LaughIcon, MehIcon, InfoIcon, BanknoteIcon, ChevronDownIcon, ClockIcon, DownloadIcon, FileSpreadsheetIcon, PrinterIcon, SchoolIcon, UsersIcon, UserCheckIcon, UserSearchIcon, CalendarCheckIcon } from "lucide-react"
+import { SlidersHorizontalIcon, FunnelIcon, WorkflowIcon, FrownIcon, LaughIcon, MehIcon, InfoIcon, BanknoteIcon, ChevronDownIcon, ClockIcon, DownloadIcon, FileSpreadsheetIcon, PrinterIcon, SchoolIcon, UsersIcon, UserCheckIcon, UserSearchIcon, CalendarCheckIcon } from "@/components/icons"
 import { NativeSelect } from "@/components/app/native-select"
 import { StudentSheet } from "@/components/app/student-sheet"
 import { MenuSheet } from "@/components/app/menu-sheet"
@@ -17,7 +17,7 @@ import { useIsPhone } from "@/hooks/use-mobile"
 import { AttentionButton, AttentionDialog } from "@/components/reports/attention-dialog"
 import { TeacherPerformance } from "@/components/reports/teacher-performance"
 import { LeadFunnel } from "@/components/reports/lead-funnel"
-import { Delta, DeltaCount, DeltaPts, Donut, DonutLegend, Empty, InfoTip, TopList, fmtNum, fmtPct, fmtShort, Heatmap, MonthBars, Panel, useChartView, Rank, ShareBar, donutColor, tint } from "@/components/reports/charts"
+import { Delta, DeltaCount, DeltaPts, Donut, DonutLegend, Empty, InfoTip, TopList, fmtNum, fmtPct, fmtShort, Heatmap, MonthBars, Panel, StatTile, useChartView, Rank, ShareBar, donutColor, tint } from "@/components/reports/charts"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Sankey } from "@/components/reports/sankey"
 import { useReports, type ReportData } from "@/components/reports/use-reports"
@@ -192,7 +192,7 @@ function Reports() {
   return (
     <Page className="space-y-5 print:max-w-none print:space-y-3">
       <title>Reports · NockERP</title>
-      <PageHeader pinned={false} title={<span className="inline-flex items-center gap-2">Reports <HoverCard><HoverCardTrigger render={<Button variant="ghost" size="inline" type="button" aria-label="รายละเอียดรายงาน" className="rounded-full text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />}><InfoIcon className="size-4" /></HoverCardTrigger><HoverCardContent className="max-w-sm">{scopeLabel} · {periodLabel}{span !== "custom" && ` ${fmtDate(d.range.from)} – ${fmtDate(d.range.to)}`}  {filter.prev && <>{tx("· เทียบ")} {fmtDate(filter.prev.from, { year: filter.prev.from.slice(0, 4) !== d.range.from.slice(0, 4) })} – {fmtDate(filter.prev.to, { year: filter.prev.to.slice(0, 4) !== d.range.to.slice(0, 4) })}</>}  {tx("· ข้อมูลจริงจากใบแจ้งหนี้ที่จ่ายแล้ว แพ็กเกจ และการเช็คชื่อ")}</HoverCardContent></HoverCard></span>}
+      <PageHeader pinned={false} title={<span className="inline-flex items-center gap-2">Reports <HoverCard><HoverCardTrigger render={<Button variant="ghost" size="icon-xs" type="button" aria-label="รายละเอียดรายงาน" className="text-muted-foreground" />}><InfoIcon /></HoverCardTrigger><HoverCardContent className="max-w-sm">{scopeLabel} · {periodLabel}{span !== "custom" && ` ${fmtDate(d.range.from)} – ${fmtDate(d.range.to)}`}  {filter.prev && <>{tx("· เทียบ")} {fmtDate(filter.prev.from, { year: filter.prev.from.slice(0, 4) !== d.range.from.slice(0, 4) })} – {fmtDate(filter.prev.to, { year: filter.prev.to.slice(0, 4) !== d.range.to.slice(0, 4) })}</>}  {tx("· ข้อมูลจริงจากใบแจ้งหนี้ที่จ่ายแล้ว แพ็กเกจ และการเช็คชื่อ")}</HoverCardContent></HoverCard></span>}
         description="รายงานสรุปข้อมูลในหัวข้อต่างๆ"
         actions={<>
           {/* "needs attention" is about now — a past year has none */}
@@ -503,7 +503,7 @@ function StockSection({ stats, flow, before, ok, cmp, unit, periodLabel, chart }
     <div className="flex flex-wrap gap-2 max-sm:grid max-sm:auto-cols-fr max-sm:grid-flow-col max-sm:gap-x-3">
       {stats.map((x) => (
         <HoverCard key={x.label}>
-          <HoverCardTrigger render={<div tabIndex={0} className="min-w-24 flex-1 cursor-default rounded-2xl bg-muted/50 px-3 py-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40 max-sm:rounded-none max-sm:bg-transparent max-sm:min-w-0 max-sm:px-0 max-sm:py-0 max-sm:hover:bg-transparent" />}>
+          <HoverCardTrigger render={<StatTile />}>
             <p className="text-xs whitespace-nowrap text-muted-foreground">{x.label}</p>
             <p className={cn("text-lg font-semibold tabular-nums", x.tone)}>{x.value}</p>
             <p className="h-4 text-xs leading-4 text-muted-foreground">{x.delta}</p>
@@ -617,7 +617,7 @@ function LeadOverview({ d, cmp }: { d: ReportData; cmp?: Cmp }) {
         {head(tx("ช่องทาง"), <>{num(fmtNum(total))}<span className="text-sm text-muted-foreground">({pct(total)})</span></>, totalDelta)}
         <ul className="text-sm">{(allSources ? ranked : ranked.slice(0, 3)).map((k) => row(tx(LEAD_SOURCE_LABEL[k]), src.get(k) ?? 0, HUE.indigo.hex))}</ul>
         {/* owner 2026-11-18: the top 3 channels, the rest on a click */}
-        <Button variant="link" size="inline" type="button" onClick={() => setAllSources((o) => !o)} className="text-xs text-primary hover:underline">
+        <Button variant="link" size="inline" type="button" onClick={() => setAllSources((o) => !o)} className="text-xs text-primary">
           {allSources ? tx("แสดงน้อยลง") : tx("แสดงทั้งหมด ({0} ช่องทาง)", [ranked.length])}
         </Button>
       </div>
@@ -673,7 +673,7 @@ function MembersConversion({ d }: { d: ReportData }) {
                       <td className="py-1.5"><span className="flex flex-wrap gap-1">{(m.staff?.roles ?? []).filter((r) => r !== "developer" && r !== "driver").map((r) => <RoleChip key={r} role={r as keyof typeof ROLE_TONE} className="text-2xs" />)}</span></td>
                       <td className="text-right tabular-nums">{m.leads}</td>
                       <td className="text-right text-success tabular-nums">{m.enrolled}</td>
-                      <td className="pl-4"><span className="flex items-center gap-2"><ShareBar value={m.conversion ?? 0} color="#be123c" /><span className="w-10 shrink-0 text-right tabular-nums">{fmtPct(m.conversion)}</span></span></td>
+                      <td className="pl-4"><span className="flex items-center gap-2"><ShareBar value={m.conversion ?? 0} color="var(--color-primary)" /><span className="w-10 shrink-0 text-right tabular-nums">{fmtPct(m.conversion)}</span></span></td>
                     </tr>
                   ))}</tbody>
                 </table>
@@ -682,7 +682,7 @@ function MembersConversion({ d }: { d: ReportData }) {
           </div>
         )}
         {l.members.length > 10 && (
-          <Button variant="link" size="inline" type="button" onClick={() => setAll(!all)} className="mt-1 text-xs text-primary hover:underline">
+          <Button variant="link" size="inline" type="button" onClick={() => setAll(!all)} className="mt-1 text-xs text-primary">
             {all ? tx("แสดงน้อยลง") : tx("แสดงทั้งหมด ({0} คน)", [l.members.length])}
           </Button>
         )}
@@ -837,7 +837,7 @@ function Families({ rows, split }: { rows: ReportData["families"]; split?: boole
           </div>
         ))}
       </div>
-      {split && rows.length > 20 && <Button variant="link" size="inline" type="button" onClick={() => setOpen((o) => !o)} className="mt-3 text-xs text-primary hover:underline">{open ? tx("ย่อเหลือ 20 อันดับ") : tx("ดูทั้งหมด {0} ครอบครัว", [rows.length])}</Button>}
+      {split && rows.length > 20 && <Button variant="link" size="inline" type="button" onClick={() => setOpen((o) => !o)} className="mt-3 text-xs text-primary">{open ? tx("ย่อเหลือ 20 อันดับ") : tx("ดูทั้งหมด {0} ครอบครัว", [rows.length])}</Button>}
     </div>
   )
 }
@@ -1014,7 +1014,7 @@ function StudentsTab({ d, compare, cmp, onOpen }: { d: ReportData; compare: bool
           <MovementBars months={d.movementMonthly} current={d.isCurrentYear ? Number(d.today.slice(5, 7)) - 1 : -1} />
         </Panel>
         <Panel title={tx("สัดส่วนในช่วงนี้")} hint={periodLabelOf(d)} fill
-          action={events.length > 0 && <Button variant="link" size="inline" type="button" className="text-xs text-primary hover:underline" onClick={() => setListOpen(true)}>{tx("ดูรายชื่อ ›")}</Button>}>
+          action={events.length > 0 && <Button variant="link" size="inline" type="button" className="text-xs text-primary" onClick={() => setListOpen(true)}>{tx("ดูรายชื่อ ›")}</Button>}>
           <div className="flex flex-1 flex-col justify-center">
             <DonutLegend keepOrder stack title="" colors={MOVE_COLORS} center={`${net > 0 ? "+" : ""}${net}`} sub={tx("สุทธิ")}
               parts={[{ label: tx("ใหม่"), value: f.newCount }, { label: tx("กลับมาซื้อใหม่"), value: f.returning }, { label: "Pause", value: f.pauses }, { label: "Lost", value: f.lost }]} />
@@ -1121,7 +1121,7 @@ function SchoolsPanel({ d }: { d: ReportData }) {
         </div>
         <div className="min-w-0 lg:pl-6">
           {use === "school" && (
-            <TopList title={tx("นักเรียนต่อโรงเรียน")} icon={<SchoolIcon className="size-4 text-muted-foreground" />} color="#0ea5e9" wide
+            <TopList title={tx("นักเรียนต่อโรงเรียน")} icon={<SchoolIcon className="size-4 text-muted-foreground" />} color="var(--color-info)" wide
               rows={x.rows.map((r) => ({ label: r.label, value: r.value, sub: <SchoolWhere row={r} branches={branches} /> }))} />
           )}
           {use === "branch" && <SchoolsByBranch groups={byBranch} branches={branches} />}
@@ -1134,7 +1134,7 @@ function SchoolsPanel({ d }: { d: ReportData }) {
                     <span className="text-sm">{tx("{0} คน · {1} โรงเรียน", [fmtNum(g.students), fmtNum(g.rows.length)])}</span>
                     <Top3 share={g.top3} />
                   </div>
-                  <TopList title={tx("นักเรียนต่อโรงเรียน")} color="#0ea5e9" rows={g.rows} />
+                  <TopList title={tx("นักเรียนต่อโรงเรียน")} color="var(--color-info)" rows={g.rows} />
                 </div>
               ))}
             </div>
@@ -1178,7 +1178,7 @@ function SchoolsByBranch({ groups, branches }: { groups: SchoolGroup[]; branches
                 <td className="text-right"><Top3 share={g.top3} bare /></td>
               </tr>
               {isOpen && (
-                <tr><td colSpan={5} className="pb-4 pl-6"><TopList title={tx("ทุกโรงเรียนของสาขานี้")} color="#0ea5e9" rows={g.rows} wide /></td></tr>
+                <tr><td colSpan={5} className="pb-4 pl-6"><TopList title={tx("ทุกโรงเรียนของสาขานี้")} color="var(--color-info)" rows={g.rows} wide /></td></tr>
               )}
             </Fragment>
           )
@@ -1242,12 +1242,12 @@ function MoveList({ title, tone, rows, onOpen }: { title: string; tone: string; 
         <ul className="divide-y text-sm">{list.map((r, i) => (
           <li key={`${r.id}-${i}`} className="grid grid-cols-[4.5rem_minmax(0,1fr)_3rem] items-center gap-3 py-1.5">
             <span className="text-xs text-muted-foreground">{fmtDate(r.date)}</span>
-            <Button variant="link" size="inline" type="button" className="truncate text-left hover:underline" onClick={() => onOpen(r.id)}>{nm(r.name)}</Button>
+            <Button variant="link" size="inline" type="button" className="truncate text-left" onClick={() => onOpen(r.id)}>{nm(r.name)}</Button>
             <span className="text-right text-xs text-muted-foreground">{nm(r.grade)}</span>
           </li>
         ))}</ul>
       ) : <p className="text-xs text-muted-foreground">{tx("ไม่มี")}</p>}
-      {rows.length > 10 && <Button variant="link" size="inline" type="button" onClick={() => setOpen((o) => !o)} className="mt-2 text-xs text-primary hover:underline">{open ? tx("ย่อเหลือ 10 รายการ") : tx("ดูทั้งหมด {0} รายการ", [rows.length])}</Button>}
+      {rows.length > 10 && <Button variant="link" size="inline" type="button" onClick={() => setOpen((o) => !o)} className="mt-2 text-xs text-primary">{open ? tx("ย่อเหลือ 10 รายการ") : tx("ดูทั้งหมด {0} รายการ", [rows.length])}</Button>}
     </div>
   )
 }
@@ -1262,7 +1262,7 @@ function RateRows({ rows, plain }: { rows: { key: string; label: React.ReactNode
       {rows.map((r) => (
         <li key={r.key} className="grid grid-cols-[minmax(0,10rem)_1fr_3rem] items-center gap-3">
           <span className="truncate">{r.label}</span>
-          <span className="flex items-center gap-2"><ShareBar value={r.rate ?? 0} color={r.tone ?? (plain ? undefined : r.rate !== null && r.rate < 0.8 ? "#dc2626" : "#10b981")} />{r.sub && <span className="shrink-0 text-2xs text-muted-foreground tabular-nums">{r.sub}</span>}</span>
+          <span className="flex items-center gap-2"><ShareBar value={r.rate ?? 0} color={r.tone ?? (plain ? undefined : r.rate !== null && r.rate < 0.8 ? "var(--color-danger)" : "var(--color-success)")} />{r.sub && <span className="shrink-0 text-2xs text-muted-foreground tabular-nums">{r.sub}</span>}</span>
           <span className={cn("text-right tabular-nums", !plain && r.rate !== null && r.rate < 0.8 && "font-medium text-danger")}>{fmtPct(r.rate)}</span>
         </li>
       ))}
@@ -1314,7 +1314,7 @@ function AttendanceTab({ d, compare, cmp, onOpen }: { d: ReportData; compare: bo
               <thead className="text-xs text-muted-foreground"><tr><th className="text-left font-normal">{tx("นักเรียน")}</th><th className="text-left font-normal">{tx("ชั้น")}</th><th className="text-right font-normal">{tx("มา")}</th><th className="text-right font-normal">{tx("ลา")}</th><th className="text-right font-normal">{tx("ไม่หักโควตา")}</th><th className="text-right font-normal">{tx("อัตรา")}</th></tr></thead>
               <tbody>{a.leavers.slice(0, 10).map((x) => (
                 <tr key={x.studentId} className="border-t">
-                  <td className="py-1.5"><Button variant="link" size="inline" type="button" className="hover:underline" onClick={() => onOpen(x.studentId)}>{nm(name(x.studentId)?.nickname ?? "—")}</Button></td>
+                  <td className="py-1.5"><Button variant="link" size="inline" type="button" onClick={() => onOpen(x.studentId)}>{nm(name(x.studentId)?.nickname ?? "—")}</Button></td>
                   <td className="text-muted-foreground">{nm(name(x.studentId)?.grade)}</td>
                   <td className="text-right tabular-nums">{x.present}</td>
                   <td className="text-right text-warning tabular-nums">{x.leave}</td>
@@ -1402,7 +1402,7 @@ function OperationsTab({ d, compare }: { d: ReportData; compare: boolean }) {
               <span className="text-2xs text-muted-foreground tabular-nums">{weekdayShort(c.weekday)} · {c.start}–{endTime(c.start, c.minutes)}</span>
             </span>
           ),
-          rate: Math.min(1, c.fill), sub: `${c.students}/${c.capacity}`, tone: c.fill > 1 ? "#dc2626" : c.students <= 1 ? "#f59e0b" : undefined,
+          rate: Math.min(1, c.fill), sub: `${c.students}/${c.capacity}`, tone: c.fill > 1 ? "var(--color-danger)" : c.students <= 1 ? "var(--color-warning)" : undefined,
         }))} />
         <p className="mt-2 text-2xs text-muted-foreground"><span className="text-warning">■</span>  {tx("คนน้อย (≤ 1 คน) ·")} <span className="text-danger">■</span>  {tx("เกินขนาดแนะนำ (แสดงบนสุด)")}</p>
       </Panel>
@@ -1634,7 +1634,7 @@ function CohortPanel({ d, compare }: { d: ReportData; compare: boolean }) {
                     {r.branch ? <>
                       {first && (
                         <td rowSpan={group} className={cn(STK, "w-24 min-w-24 max-w-24 px-1 pr-3 align-top whitespace-nowrap")} style={{ left: 0 }}>
-                          <Button variant="link" size="inline" type="button" className="h-7 text-left text-sm hover:underline" onClick={() => setDrill(r.branch)}>{r.label}</Button>
+                          <Button variant="link" size="inline" type="button" className="h-7 text-left text-sm" onClick={() => setDrill(r.branch)}>{r.label}</Button>
                         </td>
                       )}
                       <td className={cn(STK, "w-10 min-w-10 px-1 text-left text-muted-foreground tabular-nums")} style={{ left: "6rem" }}>{r.sub}</td>
@@ -1686,12 +1686,12 @@ function CrmTab({ d, compare, cmp }: { d: ReportData; compare: boolean; cmp: Cmp
         {/* owner 2026-11-18: which course + teacher the lost leads were lost from */}
         <div className="mt-6 grid gap-6 border-t pt-5 lg:grid-cols-2 lg:gap-0 lg:divide-x">
           <div className="lg:pr-8"><TopList title={tx("หลุดจากคอร์สไหน")} icon={<SchoolIcon className="size-4 text-muted-foreground" />} color={HUE.indigo.hex} rows={c.lostBy.byCourse.map((x) => ({ label: sj(x.subject), value: x.count }))} /></div>
-          <div className="lg:pl-8"><TopList title={tx("หลุดจากครูไหน")} icon={<UserCheckIcon className="size-4 text-muted-foreground" />} color="#be123c" rows={c.lostBy.byTeacher.map((x) => ({ label: x.name, value: x.count }))} /></div>
+          <div className="lg:pl-8"><TopList title={tx("หลุดจากครูไหน")} icon={<UserCheckIcon className="size-4 text-muted-foreground" />} color="var(--color-danger)" rows={c.lostBy.byTeacher.map((x) => ({ label: x.name, value: x.count }))} /></div>
         </div>
         {(c.competitors.length > 0 || c.wantedTimes.length > 0) && (
           <div className="mt-6 grid gap-6 border-t pt-5 lg:grid-cols-2 lg:gap-0 lg:divide-x">
-            <div className="lg:pr-8"><TopList title={tx("ไปเรียนที่ไหนแทน")} icon={<SchoolIcon className="size-4 text-muted-foreground" />} color="#64748b" rows={c.competitors.map((x) => ({ label: nm(x.name), value: x.count }))} /></div>
-            <div className="lg:pl-8"><TopList title={tx("เวลาที่ลูกค้าต้องการแต่เราไม่มี")} icon={<ClockIcon className="size-4 text-muted-foreground" />} color="#f59e0b" rows={c.wantedTimes.map((x) => ({ label: x.time, value: x.count }))} /></div>
+            <div className="lg:pr-8"><TopList title={tx("ไปเรียนที่ไหนแทน")} icon={<SchoolIcon className="size-4 text-muted-foreground" />} color="var(--color-slate)" rows={c.competitors.map((x) => ({ label: nm(x.name), value: x.count }))} /></div>
+            <div className="lg:pl-8"><TopList title={tx("เวลาที่ลูกค้าต้องการแต่เราไม่มี")} icon={<ClockIcon className="size-4 text-muted-foreground" />} color="var(--color-warning)" rows={c.wantedTimes.map((x) => ({ label: x.time, value: x.count }))} /></div>
           </div>
         )}
       </Panel>
@@ -1846,7 +1846,7 @@ function SatisfactionFilters({ d, f, onChange }: { d: ReportData; f: SatFilter; 
           </div>
           <MenuSheet open={open} onOpenChange={setOpen} title={tx("ตัวกรอง")} align="end" className="gap-4" bodyClassName="flex flex-col gap-4"
             trigger={(T) => (
-              <T render={<Button variant="outline" size="icon-s" type="button" aria-label={tx("ตัวกรอง")} className="relative size-10 shrink-0 rounded-full" />}>
+              <T render={<Button variant="outline" size="icon-s" type="button" aria-label={tx("ตัวกรอง")} className="relative" />}>
                 <SlidersHorizontalIcon />
                 {changed && <span className="absolute top-0.5 right-0.5 size-2.5 rounded-full bg-primary ring-2 ring-background" />}
               </T>
@@ -1861,7 +1861,7 @@ function SatisfactionFilters({ d, f, onChange }: { d: ReportData; f: SatFilter; 
   }
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {yearSel("h-9 w-32")}
+      {yearSel("w-32")}
       {subjectSel("h-9 w-40")}
       {gradeSel("h-9 w-40")}
       {cur(curAll)}
@@ -1964,7 +1964,7 @@ function SatisfactionTab({ d, compare, f }: { d: ReportData; compare: boolean; f
               })}</tbody>
             </table>
           </div>
-            {unhappy.length > 10 && <Button variant="link" size="inline" type="button" onClick={() => setShowAllCalls((o) => !o)} className="mt-2 max-sm:mt-1 text-xs text-primary hover:underline">{showAllCalls ? tx("ย่อเหลือ 10 รายการ") : tx("ดูทั้งหมด {0} รายการ", [unhappy.length])}</Button>}
+            {unhappy.length > 10 && <Button variant="link" size="inline" type="button" onClick={() => setShowAllCalls((o) => !o)} className="mt-2 max-sm:mt-1 text-xs text-primary">{showAllCalls ? tx("ย่อเหลือ 10 รายการ") : tx("ดูทั้งหมด {0} รายการ", [unhappy.length])}</Button>}
           </>
         ) : <Empty>{tx("ไม่มีผู้ปกครองที่ไม่พอใจในปีนี้")}</Empty>}
       </Panel>

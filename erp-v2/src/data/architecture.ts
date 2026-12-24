@@ -626,10 +626,10 @@ export const ARCH_PAGES: ArchPage[] = [
     rules: ["documents.ts", "billing.ts"],
   },
   {
-    href: "/kit", label: "Design Kit", group: "เอกสาร & เครื่องมือ", status: "tool",
-    purpose: "หน้าทดลอง/ตัวอย่าง component ของ Design System (สำหรับทีม Dev/ดีไซน์)",
-    who: "ทีมพัฒนา (ไม่อยู่ในเมนู)",
-    features: [{ title: "เนื้อหา", items: ["ตัวอย่าง component กลาง (ปุ่ม การ์ด ตาราง ฟอร์ม แท็ก)", "/kit/preview และ /inbox/cards ดูการ์ดในแชท"] }, { title: "ตัวย่อ นับถอยหลัง / ผ่านมากี่วัน", items: [
+    href: "/kit", label: "Design System", group: "เอกสาร & เครื่องมือ", status: "tool",
+    purpose: "ที่ดูและแก้ Design System: สี ตัวอักษร ขนาด มุมโค้ง และ component กลางทุกตัว (อ่านจากโค้ดโดยตรง)",
+    who: "ทุกคนที่เห็น Checklist (เมนู ระบบ › Kit) เปิดได้บน Desktop เท่านั้น",
+    features: [{ title: "เนื้อหา", items: ["component กลางทีละตัว: ตัวอย่างจริง ใช้แบบไหน อย่าใช้แบบไหน ใช้อยู่กี่ไฟล์ · สลับ Mobile / Tablet / Desktop จากแถบบน และลากกรอบได้", "คลิก Button / Badge / Pill / Chip แล้วเลือก Variant ได้ · Save → Confirm Change เขียนลง component กลาง (ชิ้นที่แต่ละหน้าใส่เองลองดูได้อย่างเดียว)", "ไอคอนทั้งหมดที่ใช้จริง ค้นหาชื่อได้ · Customize ทั้งแอป: Lucide / Material Symbols, Style, Fill, Weight, Grade, Optical Size", "ลองเปลี่ยนสีแล้วบันทึกลง globals.css (เฉพาะเครื่องที่รันโปรเจกต์) พร้อมเตือนสีที่อ่านยาก", "คลิกชิ้นในตัวอย่าง เห็นขนาด ระยะ สี แล้วเลือกสีอื่นให้ชิ้นนั้นหรือแก้ค่าสีได้", "Artifact ใน Claude เป็นสำเนาที่สร้างจากโค้ด หน้านี้บอกว่าตรงหรือเก่า (ขั้นตอนใน DESIGN-SYSTEM.md)", "/inbox/cards ดูการ์ดในแชท"] }, { title: "ตัวย่อ นับถอยหลัง / ผ่านมากี่วัน", items: [
         "หน่วยวันเท่านั้น (ไม่มีเดือน/ปี): ไทย N ว · อังกฤษ Nd · ญี่ปุ่น N日 — คำนำหน้ายังเป็นคำ (อีก · เหลือ · เริ่มอีก · เลย · ที่แล้ว) · fmtSpan (lib/span.ts) · ผู้ปกครองเห็นคำเต็ม",
         "ผู้ใช้ระบบชี้ (hover) แล้วเห็นคำเต็ม + วันที่: SpanTip (components/app/span-tip.tsx) · เกินราว 1 เดือนในแจ้งเตือน = แสดงเป็นวันที่",
         "ปุ่มเพิ่มหลักของการ์ดตั้งค่า = size sm สีหลัก (เช่น เพิ่มช่วง, New Bank Account) · คำอธิบายยาวของการ์ดตั้งค่า = ⓘ (SettingsCard hintAsInfo)",

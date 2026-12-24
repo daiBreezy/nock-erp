@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
-import { LinkIcon } from "lucide-react"
+import { LinkIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -82,7 +82,7 @@ function Activate({ invite }: { invite: typeof DEMO_INVITE }) {
           <PasswordInput value={confirm} placeholder={t("กรอกรหัสผ่านอีกครั้ง")} onChange={(v) => { setConfirm(v); clear("confirm") }} autoComplete="new-password" invalid={!!errors.confirm} />
         </AuthField>
         <div>
-          <label className="flex min-h-11 items-start gap-3 text-base"><Checkbox checked={terms} onCheckedChange={(v) => { setTerms(!!v); clear("terms") }} className="mt-0.5 size-5" aria-invalid={!!errors.terms} />{t("ฉันยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว")}</label>
+          <label className="flex min-h-11 items-start gap-3 text-base"><Checkbox checked={terms} onCheckedChange={(v) => { setTerms(!!v); clear("terms") }} size="s" className="mt-0.5" aria-invalid={!!errors.terms} />{t("ฉันยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว")}</label>
           <p role={errors.terms ? "alert" : undefined} className="min-h-5 text-sm text-danger">{errors.terms ? t(errors.terms) : ""}</p>
         </div>
       </form>

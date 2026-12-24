@@ -4,7 +4,7 @@
 // the branches they look after — without switching the branch in the sidebar. Default = the sidebar's branch, so
 // branch staff see nothing new. Same scope options as Reports (all · region · business · region × business · branch).
 import { useMemo } from "react"
-import { MapPinIcon } from "lucide-react"
+import { MapPinIcon } from "@/components/icons"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { NativeSelect, type Option } from "@/components/app/native-select"
 import { crossBranch, inBranch } from "@/domain/rules/permissions"
@@ -66,9 +66,9 @@ export function useBranchScope(): BranchScope {
 /** The branch chip — the one look for every page that picks branches (lists, Reports) */
 export function BranchChip({ value, onChange, options, active, className }: { value: string; onChange: (v: string) => void; options: Option[]; active?: boolean; className?: string }) {
   return (
-    <div className={cn("relative", active && "[&_[data-slot=select-trigger]]:bg-primary/10 [&_[data-slot=select-trigger]]:font-medium [&_[data-slot=select-trigger]]:text-primary", className)}>
+    <div className={cn("relative", active && "[&_[data-slot=select-trigger]]:bg-primary-soft [&_[data-slot=select-trigger]]:font-medium [&_[data-slot=select-trigger]]:text-primary", className)}>
       <MapPinIcon className="pointer-events-none absolute top-1/2 left-3 z-10 size-3.5 -translate-y-1/2 text-muted-foreground" />
-      <NativeSelect sheet className="w-40 [&_[data-slot=select-trigger]]:pl-8" value={value} onChange={(e) => onChange(e.target.value)} options={options} aria-label={tx("สาขา")} />
+      <NativeSelect sheet className="w-44 [&_[data-slot=select-trigger]]:pl-8" value={value} onChange={(e) => onChange(e.target.value)} options={options} aria-label={tx("สาขา")} />
     </div>
   )
 }

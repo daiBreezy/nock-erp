@@ -2,11 +2,11 @@
 
 import "leaflet/dist/leaflet.css"
 import { useEffect, useRef } from "react"
-import { HUE_DOT } from "@/components/app/tags"
+import { HUE, HUE_DOT, type Hue } from "@/components/app/tags"
 
 type LatLng = { lat: number; lng: number }
 
-export const ZONE_HEX: Record<string, string> = { sky: "#0284c7", amber: "#d97706", emerald: "#059669", violet: "#7c3aed", rose: "#e11d48", teal: "#0d9488" }
+const zoneHex = (color: string) => HUE[color as Hue]?.hex ?? HUE.slate.hex
 /** zone colour name → dot class (the names are hues from tags.ts) */
 export const ZONE_DOT: Record<string, string> = HUE_DOT
 
@@ -44,13 +44,13 @@ export function ZoneMap({ branch, homes, zones, hotspots = [], className }: {
         // the slice as a light wedge, its first border as a line
         const span = ((z.to - z.from) + 360) % 360 || 360
         const arc = Array.from({ length: 24 }, (_, i) => toward(branch, z.from + (span * i) / 23, far))
-        L.polygon([branch, ...arc], { color: ZONE_HEX[z.color] ?? "#64748b", weight: 1, fillOpacity: 0.08, dashArray: "4 4" }).addTo(m)
+        L.polygon([branch, ...arc], { color: zoneHex(z.color), weight: 1, fillOpacity: 0.08, dashArray: "4 4" }).addTo(m)
         const mid = toward(branch, z.from + span / 2, far * 0.85)
-        L.marker(mid, { icon: L.divIcon({ className: "", html: `<div style="transform:translate(-50%,-50%);white-space:nowrap;font:600 12px system-ui;color:${ZONE_HEX[z.color] ?? "#334155"};text-shadow:0 0 3px white,0 0 3px white">${z.name}</div>`, iconSize: [0, 0] }) }).addTo(m)
+        L.marker(mid, { icon: L.divIcon({ className: "", html: `<div style="transform:translate(-50%,-50%);white-space:nowrap;font:600 12px system-ui;color:${zoneHex(z.color)};text-shadow:0 0 3px white,0 0 3px white">${z.name}</div>`, iconSize: [0, 0] }) }).addTo(m)
       }
-      for (const s of hotspots) L.circle(s.center, { radius: 450 + s.homes * 120, color: "#e11d48", weight: 1, fillColor: "#e11d48", fillOpacity: 0.12 }).bindTooltip(s.label).addTo(m)
-      for (const h of homes) L.circleMarker(h.loc, { radius: h.big ? 10 : 7, color: h.big ? "#0f172a" : "white", weight: h.big ? 3 : 2, fillColor: ZONE_HEX[h.color] ?? "#64748b", fillOpacity: 1 }).bindTooltip(h.label, { permanent: !!h.big, direction: "top" }).addTo(m)
-      L.marker(branch, { icon: L.divIcon({ className: "", html: '<div style="display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0f172a;border:2px solid white;color:white;font:600 11px system-ui">B</div>', iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(m)
+      for (const s of hotspots) L.circle(s.center, { radius: 450 + s.homes * 120, color: "var(--color-rose)", weight: 1, fillColor: "var(--color-rose)", fillOpacity: 0.12 }).bindTooltip(s.label).addTo(m)
+      for (const h of homes) L.circleMarker(h.loc, { radius: h.big ? 10 : 7, color: h.big ? "var(--color-slate-strong)" : "white", weight: h.big ? 3 : 2, fillColor: zoneHex(h.color), fillOpacity: 1 }).bindTooltip(h.label, { permanent: !!h.big, direction: "top" }).addTo(m)
+      L.marker(branch, { icon: L.divIcon({ className: "", html: '<div style="display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--color-slate-strong);border:2px solid white;color:white;font:600 11px system-ui">B</div>', iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(m)
       m.fitBounds(L.latLngBounds([branch, ...homes.map((h) => h.loc)]).pad(0.15), { maxZoom: 14 })
       map = m
     })()

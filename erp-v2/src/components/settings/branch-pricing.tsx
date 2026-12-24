@@ -2,7 +2,7 @@
 
 import { Empty } from "@/components/app/empty"
 import { useState } from "react"
-import { BusIcon, ClipboardCheckIcon, PencilIcon, PlusIcon, TagIcon, TicketIcon, TrashIcon } from "lucide-react"
+import { BusIcon, ClipboardCheckIcon, PencilIcon, PlusIcon, TagIcon, TicketIcon, TrashIcon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
 import { NativeSelect } from "@/components/app/native-select"
 import { Field } from "@/components/app/student-form"

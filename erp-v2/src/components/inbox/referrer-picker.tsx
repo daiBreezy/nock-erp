@@ -5,7 +5,7 @@
 // teachers once the new family has paid — see domain/rules/referral.ts.
 import { familyDisplay } from "@/domain/rules/people"
 import { useState } from "react"
-import { CheckIcon } from "lucide-react"
+import { CheckIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { suggestReferrers } from "@/domain/rules/referral"
@@ -32,7 +32,7 @@ export function ReferrerPicker({ text, exceptFamilyId, value, onChange }: { text
         <>
           <div className="flex flex-wrap gap-1.5">
             {suggestions.map((x) => (
-              <Button key={x.family.id} variant="chip" size="inline" type="button" className="px-2.5 py-1 text-xs" onClick={() => onChange(x.family.id)}>{familyDisplay(x.family.name)}<span className="ml-1 text-muted-foreground">· {x.why}</span></Button>
+              <Button key={x.family.id} variant="toggle" size="inline" type="button" className="px-2.5 py-1 text-xs" onClick={() => onChange(x.family.id)}>{familyDisplay(x.family.name)}<span className="ml-1 text-muted-foreground">· {x.why}</span></Button>
             ))}
             {!suggestions.length && <span className="text-muted-foreground">ยังเดาไม่ได้ — ค้นหาเอง</span>}
           </div>

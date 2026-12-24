@@ -1,4 +1,4 @@
-import { BanIcon, CalendarIcon, CheckIcon, PlayIcon, type RadioIcon } from "lucide-react"
+import { BanIcon, CalendarIcon, CheckIcon, PlayIcon, type RadioIcon } from "@/components/icons"
 import { WORK_LABEL, type WorkInfo, type WorkState } from "@/domain/rules/scheduling"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"

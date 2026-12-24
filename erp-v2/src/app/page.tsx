@@ -4,7 +4,7 @@ import { canApproveWriteOff, creditsNoInvoice, creditsToDecide, creditsWriteOffP
 import { RolloverDialog, useRolloverNotice } from "@/components/students/rollover-banner"
 import Link from "next/link"
 import { useState } from "react"
-import { BanknoteIcon, CalendarDaysIcon, ChevronRightIcon, GraduationCapIcon, RefreshCwIcon, UserSearchIcon } from "lucide-react"
+import { BanknoteIcon, CalendarDaysIcon, ChevronRightIcon, GraduationCapIcon, RefreshCwIcon, UserSearchIcon } from "@/components/icons"
 import { KpiRow, Page, PageHeader, RangeStepper, Segmented, Tabs } from "@/components/app/page-layout"
 import { useBranchScope } from "@/components/app/branch-scope"
 import { SessionSheet } from "@/components/app/session-sheet"

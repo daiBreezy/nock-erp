@@ -3,7 +3,7 @@
 
 import { useSyncExternalStore } from "react"
 import type { Invoice } from "@/domain/types"
-import { PrinterIcon } from "lucide-react"
+import { PrinterIcon } from "@/components/icons"
 import { invoiceTotals, invoicesOnReceipt } from "@/domain/rules/billing"
 import * as Doc from "@/domain/rules/documents"
 import { creditNoteTotal } from "@/domain/rules/refunds"

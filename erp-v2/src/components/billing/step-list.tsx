@@ -1,6 +1,6 @@
 "use client"
 
-import { AlertTriangleIcon, CheckIcon, CircleIcon } from "lucide-react"
+import { AlertTriangleIcon, CheckIcon, CircleIcon } from "@/components/icons"
 import { cn } from "@/lib/utils"
 import { DocThumbs, type DocItem } from "./doc-thumbs"
 

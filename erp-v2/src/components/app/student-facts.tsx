@@ -1,6 +1,6 @@
 "use client"
 
-import { BusIcon, CakeIcon, CalendarCheckIcon, CalendarDaysIcon, CalendarXIcon, GraduationCapIcon, StickyNoteIcon, StoreIcon, TargetIcon } from "lucide-react"
+import { BusIcon, CakeIcon, CalendarCheckIcon, CalendarDaysIcon, CalendarXIcon, GraduationCapIcon, StickyNoteIcon, StoreIcon, TargetIcon } from "@/components/icons"
 import { InfoGrid, NotSet, type InfoRow } from "@/components/app/family-tabs"
 import { daysBetween, fmtDate, toDateStr } from "@/domain/dates"
 import { BUS_USE_LABEL, busUseOf } from "@/domain/rules/people"

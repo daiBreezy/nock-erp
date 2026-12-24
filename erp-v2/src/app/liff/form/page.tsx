@@ -3,7 +3,7 @@
 import { Suspense } from "react"
 import dynamic from "next/dynamic"
 import { useSearchParams } from "next/navigation"
-import { LoaderCircleIcon } from "lucide-react"
+import { LoaderCircleIcon } from "@/components/icons"
 
 // owner 2026-10-19 ("เปิด Link จาก Line rich menu ช้าโคตรๆ"): the parent app and the forms are separate downloads —
 // opening the Rich Menu loads only the parent app, a form link only the form.

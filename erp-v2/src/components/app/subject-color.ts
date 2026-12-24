@@ -5,6 +5,7 @@ let spellName: (name: string) => string = (n) => n
 export function configureSubjectColors(o: { picked: typeof pickedColor; spell: typeof spellName }) { pickedColor = o.picked; spellName = o.spell }
 // One colour per subject so a day can be scanned at a glance.
 // Class strings are written out in full so Tailwind can see them.
+// The colours are the Theme's (globals.css, edited on /kit › สี). A key keeps its old name because Settings saves it: amber = warning, emerald = success, sky = info, violet = special.
 
 export interface SubjectColor {
   soft: string // card background + border
@@ -16,17 +17,17 @@ export interface SubjectColor {
 
 /** owner 2026-10-12: every subject gets a colour picked in Settings → System (`system.subjectColors`) */
 export const SUBJECT_PALETTE: Record<string, SubjectColor & { label: string; swatch: string }> = {
-  rose: { label: "แดง", swatch: "bg-rose-500", soft: "bg-rose-50 border-rose-200 hover:bg-rose-100 dark:bg-rose-950/45 dark:border-rose-900/70 dark:hover:bg-rose-950/65", bar: "bg-rose-500", text: "text-rose-900 dark:text-rose-200", strong: "bg-rose-700 border-rose-800 text-white hover:bg-rose-800 hover:text-white", chip: "bg-rose-100 text-rose-800" },
-  orange: { label: "ส้ม", swatch: "bg-orange-500", soft: "bg-orange-50 border-orange-200 hover:bg-orange-100 dark:bg-orange-950/45 dark:border-orange-900/70 dark:hover:bg-orange-950/65", bar: "bg-orange-500", text: "text-orange-900 dark:text-orange-200", strong: "bg-orange-700 border-orange-800 text-white hover:bg-orange-800 hover:text-white", chip: "bg-orange-100 text-orange-800" },
-  amber: { label: "เหลือง", swatch: "bg-amber-500", soft: "bg-amber-50 border-amber-200 hover:bg-amber-100 dark:bg-amber-950/45 dark:border-amber-900/70 dark:hover:bg-amber-950/65", bar: "bg-amber-500", text: "text-amber-900 dark:text-amber-200", strong: "bg-amber-700 border-amber-800 text-white hover:bg-amber-800 hover:text-white", chip: "bg-amber-100 text-amber-900" },
-  lime: { label: "เขียวอ่อน", swatch: "bg-lime-500", soft: "bg-lime-50 border-lime-200 hover:bg-lime-100 dark:bg-lime-950/45 dark:border-lime-900/70 dark:hover:bg-lime-950/65", bar: "bg-lime-500", text: "text-lime-900 dark:text-lime-200", strong: "bg-lime-700 border-lime-800 text-white hover:bg-lime-800 hover:text-white", chip: "bg-lime-100 text-lime-900" },
-  emerald: { label: "เขียว", swatch: "bg-emerald-500", soft: "bg-emerald-50 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/45 dark:border-emerald-900/70 dark:hover:bg-emerald-950/65", bar: "bg-emerald-500", text: "text-emerald-900 dark:text-emerald-200", strong: "bg-emerald-700 border-emerald-800 text-white hover:bg-emerald-800 hover:text-white", chip: "bg-emerald-100 text-emerald-800" },
-  teal: { label: "เขียวน้ำทะเล", swatch: "bg-teal-500", soft: "bg-teal-50 border-teal-200 hover:bg-teal-100 dark:bg-teal-950/45 dark:border-teal-900/70 dark:hover:bg-teal-950/65", bar: "bg-teal-500", text: "text-teal-900 dark:text-teal-200", strong: "bg-teal-700 border-teal-800 text-white hover:bg-teal-800 hover:text-white", chip: "bg-teal-100 text-teal-800" },
-  sky: { label: "ฟ้า", swatch: "bg-sky-500", soft: "bg-sky-50 border-sky-200 hover:bg-sky-100 dark:bg-sky-950/45 dark:border-sky-900/70 dark:hover:bg-sky-950/65", bar: "bg-sky-500", text: "text-sky-900 dark:text-sky-200", strong: "bg-sky-700 border-sky-800 text-white hover:bg-sky-800 hover:text-white", chip: "bg-sky-100 text-sky-800" },
-  indigo: { label: "คราม", swatch: "bg-indigo-500", soft: "bg-indigo-50 border-indigo-200 hover:bg-indigo-100 dark:bg-indigo-950/45 dark:border-indigo-900/70 dark:hover:bg-indigo-950/65", bar: "bg-indigo-500", text: "text-indigo-900 dark:text-indigo-200", strong: "bg-indigo-700 border-indigo-800 text-white hover:bg-indigo-800 hover:text-white", chip: "bg-indigo-100 text-indigo-800" },
-  violet: { label: "ม่วง", swatch: "bg-violet-500", soft: "bg-violet-50 border-violet-200 hover:bg-violet-100 dark:bg-violet-950/45 dark:border-violet-900/70 dark:hover:bg-violet-950/65", bar: "bg-violet-500", text: "text-violet-900 dark:text-violet-200", strong: "bg-violet-700 border-violet-800 text-white hover:bg-violet-800 hover:text-white", chip: "bg-violet-100 text-violet-800" },
-  pink: { label: "ชมพู", swatch: "bg-pink-500", soft: "bg-pink-50 border-pink-200 hover:bg-pink-100 dark:bg-pink-950/45 dark:border-pink-900/70 dark:hover:bg-pink-950/65", bar: "bg-pink-500", text: "text-pink-900 dark:text-pink-200", strong: "bg-pink-700 border-pink-800 text-white hover:bg-pink-800 hover:text-white", chip: "bg-pink-100 text-pink-800" },
-  slate: { label: "เทา", swatch: "bg-slate-500", soft: "bg-slate-50 border-slate-200 hover:bg-slate-100 dark:bg-slate-950/45 dark:border-slate-900/70 dark:hover:bg-slate-950/65", bar: "bg-slate-500", text: "text-slate-900 dark:text-slate-200", strong: "bg-slate-700 border-slate-800 text-white hover:bg-slate-800 hover:text-white", chip: "bg-slate-100 text-slate-800" },
+  rose: { label: "แดง", swatch: "bg-rose", soft: "bg-rose-soft border-rose-line hover:bg-rose-line", bar: "bg-rose", text: "text-rose-ink", strong: "bg-rose-strong border-rose-strong text-white hover:bg-rose-strong/90 hover:text-white", chip: "bg-rose-soft text-rose-ink" },
+  orange: { label: "ส้ม", swatch: "bg-orange", soft: "bg-orange-soft border-orange-line hover:bg-orange-line", bar: "bg-orange", text: "text-orange-ink", strong: "bg-orange-strong border-orange-strong text-white hover:bg-orange-strong/90 hover:text-white", chip: "bg-orange-soft text-orange-ink" },
+  amber: { label: "เหลือง", swatch: "bg-warning", soft: "bg-warning-soft border-warning-line hover:bg-warning-line", bar: "bg-warning", text: "text-warning-ink", strong: "bg-warning-strong border-warning-strong text-white hover:bg-warning-strong/90 hover:text-white", chip: "bg-warning-soft text-warning-ink" },
+  lime: { label: "เขียวอ่อน", swatch: "bg-lime", soft: "bg-lime-soft border-lime-line hover:bg-lime-line", bar: "bg-lime", text: "text-lime-ink", strong: "bg-lime-strong border-lime-strong text-white hover:bg-lime-strong/90 hover:text-white", chip: "bg-lime-soft text-lime-ink" },
+  emerald: { label: "เขียว", swatch: "bg-success", soft: "bg-success-soft border-success-line hover:bg-success-line", bar: "bg-success", text: "text-success-ink", strong: "bg-success-strong border-success-strong text-white hover:bg-success-strong/90 hover:text-white", chip: "bg-success-soft text-success-ink" },
+  teal: { label: "เขียวน้ำทะเล", swatch: "bg-teal", soft: "bg-teal-soft border-teal-line hover:bg-teal-line", bar: "bg-teal", text: "text-teal-ink", strong: "bg-teal-strong border-teal-strong text-white hover:bg-teal-strong/90 hover:text-white", chip: "bg-teal-soft text-teal-ink" },
+  sky: { label: "ฟ้า", swatch: "bg-info", soft: "bg-info-soft border-info-line hover:bg-info-line", bar: "bg-info", text: "text-info-ink", strong: "bg-info-strong border-info-strong text-white hover:bg-info-strong/90 hover:text-white", chip: "bg-info-soft text-info-ink" },
+  indigo: { label: "คราม", swatch: "bg-indigo", soft: "bg-indigo-soft border-indigo-line hover:bg-indigo-line", bar: "bg-indigo", text: "text-indigo-ink", strong: "bg-indigo-strong border-indigo-strong text-white hover:bg-indigo-strong/90 hover:text-white", chip: "bg-indigo-soft text-indigo-ink" },
+  violet: { label: "ม่วง", swatch: "bg-special", soft: "bg-special-soft border-special-line hover:bg-special-line", bar: "bg-special", text: "text-special-ink", strong: "bg-special-strong border-special-strong text-white hover:bg-special-strong/90 hover:text-white", chip: "bg-special-soft text-special-ink" },
+  pink: { label: "ชมพู", swatch: "bg-pink", soft: "bg-pink-soft border-pink-line hover:bg-pink-line", bar: "bg-pink", text: "text-pink-ink", strong: "bg-pink-strong border-pink-strong text-white hover:bg-pink-strong/90 hover:text-white", chip: "bg-pink-soft text-pink-ink" },
+  slate: { label: "เทา", swatch: "bg-slate", soft: "bg-slate-soft border-slate-line hover:bg-slate-line", bar: "bg-slate", text: "text-slate-ink", strong: "bg-slate-strong border-slate-strong text-white hover:bg-slate-strong/90 hover:text-white", chip: "bg-slate-soft text-slate-ink" },
 }
 const KEYS = Object.keys(SUBJECT_PALETTE)
 const FIXED: Record<string, string> = { คณิต: "rose", อังกฤษ: "sky", วิทย์: "emerald", ไทย: "amber", สังคม: "violet" }
@@ -46,8 +47,8 @@ export function subjectColor(subject: string): SubjectColor {
 }
 
 /** the subject's solid colour for chart marks (owner 2026-10-21: a subject is the same colour in Reports as on the calendar) */
-const SUBJECT_HEX: Record<string, string> = { rose: "#f43f5e", orange: "#f97316", amber: "#f59e0b", lime: "#84cc16", emerald: "#10b981", teal: "#14b8a6", sky: "#0ea5e9", indigo: "#6366f1", violet: "#8b5cf6", pink: "#ec4899", slate: "#64748b" }
-export const subjectHex = (subject: string) => SUBJECT_HEX[subjectColorKey(subject)] ?? "#64748b"
+const SUBJECT_SOLID: Record<string, string> = { rose: "var(--color-rose)", orange: "var(--color-orange)", amber: "var(--color-warning)", lime: "var(--color-lime)", emerald: "var(--color-success)", teal: "var(--color-teal)", sky: "var(--color-info)", indigo: "var(--color-indigo)", violet: "var(--color-special)", pink: "var(--color-pink)", slate: "var(--color-slate)" }
+export const subjectHex = (subject: string) => SUBJECT_SOLID[subjectColorKey(subject)] ?? "var(--color-slate)"
 
 /** Grade chip colour by school level */
 export function gradeTone(grade: string) {

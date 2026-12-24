@@ -1,4 +1,4 @@
-import { HourglassIcon } from "lucide-react"
+import { HourglassIcon } from "@/components/icons"
 import { MenuButton } from "@/components/app/page-layout"
 
 /** Placeholder for a menu whose spec is not agreed yet — the route exists so the sidebar matches the design. */

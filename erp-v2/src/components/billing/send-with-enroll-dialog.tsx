@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { SendIcon, UserPlusIcon } from "lucide-react"
+import { SendIcon, UserPlusIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
@@ -35,7 +35,7 @@ export function SendWithEnrollDialog({ bound, setLabel, onClose, onInvoiceOnly, 
         <div className="space-y-1.5">
           {opts.map((o) => (
             <Button key={o.key} variant="row" size="inline" type="button" aria-pressed={mode === o.key} onClick={() => setMode(o.key)}
-              className={cn("flex w-full items-start gap-2 rounded-2xl border px-3 py-2 text-left text-sm", mode === o.key ? "border-primary bg-primary/10" : "hover:bg-muted")}>
+              className={cn("flex w-full items-start gap-2 rounded-2xl border px-3 py-2 text-left text-sm", mode === o.key ? "border-primary bg-primary-soft" : "hover:bg-muted")}>
               <span className={cn("mt-1 size-3.5 shrink-0 rounded-full border", mode === o.key && "border-4 border-primary")} />
               <span className="min-w-0 flex-1"><span className="block font-medium">{o.title}</span><span className="block text-xs text-muted-foreground">{o.sub}</span></span>
             </Button>

@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { ArrowRightIcon, CalendarClockIcon, ChevronDownIcon, ChevronUpIcon, CircleCheckIcon, RefreshCwIcon, FileTextIcon, GraduationCapIcon, NotebookPenIcon, ReceiptIcon, StickyNoteIcon, TrendingUpIcon, UserCheckIcon } from "lucide-react"
+import { ArrowRightIcon, CalendarClockIcon, ChevronDownIcon, ChevronUpIcon, CircleCheckIcon, RefreshCwIcon, FileTextIcon, GraduationCapIcon, NotebookPenIcon, ReceiptIcon, StickyNoteIcon, TrendingUpIcon, UserCheckIcon } from "@/components/icons"
+import { Button } from "@/components/ui/button"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
@@ -125,11 +126,11 @@ export function CapList({ items, start = 0, limit = 3 }: { items: React.ReactNod
     <>
       <ul className="divide-y text-sm">{open || !over ? items : items.slice(from, from + limit)}</ul>
       {over && (
-        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
-          className="-mt-1 flex items-center gap-1 self-start rounded-md px-1 py-0.5 text-xs text-muted-foreground outline-none hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40">
+        <Button variant="ghost" size="inline" type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
+          className="-mt-1 flex justify-start border-0 font-normal items-center gap-1 self-start rounded-md px-1 py-0.5 text-xs text-muted-foreground outline-none hover:bg-muted/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40">
           {open ? <ChevronUpIcon className="size-3.5" /> : <ChevronDownIcon className="size-3.5" />}
           {open ? tx("ย่อ") : `${tx("ดูเพิ่มเติม")} (${items.length - limit})`}
-        </button>
+        </Button>
       )}
     </>
   )
@@ -164,7 +165,7 @@ export function NextClassBox({ kids, today, onOpen, onAll, className }: { kids: 
             return (
               <li key={s.id} className={cn("flex min-h-10 flex-col justify-center py-1", isPast(s) && "opacity-55")}>
                 {/* owner 2026-12-03 rule: a list lines up in COLUMNS — fixed widths, so every row starts each column at the same x */}
-                <button type="button" onClick={() => onOpen(s.id)} className="grid w-full grid-cols-[0.5rem_6rem_minmax(0,1fr)_1.25rem] items-center gap-2 rounded-md px-1 py-0 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40">
+                <Button variant="ghost" size="inline" type="button" onClick={() => onOpen(s.id)} className="grid w-full justify-stretch border-0 font-normal whitespace-normal grid-cols-[0.5rem_6rem_minmax(0,1fr)_1.25rem] items-center gap-2 rounded-md px-1 py-0 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40">
                   <span className={cn("size-2 rounded-full", subjectColor(s.subject).bar)} />
                   {/* owner 2026-12-03: two lines like the course list — left: day over time · right: subject over who (the kids in the family panel, the teacher in a child's room) */}
                   <span className="min-w-0"><span className="block truncate font-medium">{tx(TH_DAYS_FULL[weekdayOf(s.date)])}</span><span className="block text-xs tabular-nums text-muted-foreground">{s.start}–{endTime(s.start, s.minutes)}</span></span>
@@ -178,7 +179,7 @@ export function NextClassBox({ kids, today, onOpen, onAll, className }: { kids: 
                       </HoverCard>
                     )}
                   </span>
-                </button>
+                </Button>
               </li>
             )
           })} />
@@ -186,6 +187,14 @@ export function NextClassBox({ kids, today, onOpen, onAll, className }: { kids: 
     </Box>
   )
 }
+
+const MoneyRow = ({ icon, label, note, value, bad, warn }: { icon: React.ReactNode; label: string; note?: string; value: string; bad?: boolean; warn?: boolean }) => (
+  <li className="flex min-h-10 items-center gap-2.5 py-1">
+    {icon}
+    <span className="min-w-0 flex-1 truncate">{label}{note && <span className={cn("ml-1.5 text-xs", bad ? "text-danger-ink" : "text-muted-foreground")}>{note}</span>}</span>
+    <span className={cn("shrink-0 font-semibold tabular-nums", bad && "text-danger-ink", warn && "text-warning-ink")}>{value}</span>
+  </li>
+)
 
 // ---------------------------------------------------------------- Money (Billing tab) — three short lines, never a wall of statuses
 function FinanceBox({ stu, owed, paused, csOpenCount, csSum, onAll }: { stu: Student; owed: Entitlement[]; paused: boolean; csOpenCount: number; csSum: { sessions: number; money: number }; onAll: () => void }) {
@@ -199,21 +208,14 @@ function FinanceBox({ stu, owed, paused, csOpenCount, csSum, onAll }: { stu: Stu
   const late = worst?.days != null && worst.days < 0
   // owner 2026-12-03: nothing owed = nothing to show — the box is hidden instead of saying "all clear"
   if (owed.length === 0 && csOpenCount === 0 && pending === 0 && !paused) return null
-  const Row = ({ icon, label, note, value, bad, warn }: { icon: React.ReactNode; label: string; note?: string; value: string; bad?: boolean; warn?: boolean }) => (
-    <li className="flex min-h-10 items-center gap-2.5 py-1">
-      {icon}
-      <span className="min-w-0 flex-1 truncate">{label}{note && <span className={cn("ml-1.5 text-xs", bad ? "text-danger-ink" : "text-muted-foreground")}>{note}</span>}</span>
-      <span className={cn("shrink-0 font-semibold tabular-nums", bad && "text-danger-ink", warn && "text-warning-ink")}>{value}</span>
-    </li>
-  )
   return (
     <Box icon={ReceiptIcon} title="การเงิน" onAll={onAll} big={owed.length + csOpenCount + pending} tone={late ? "danger" : "warning"}
       unit={<><span>{tx("รายการ")}</span><span className={cn("truncate font-medium", late ? "text-danger-ink" : "text-warning-ink")}>· {tx("ต้องจัดการ")}</span></>}>
       <ul className="divide-y text-sm">
-        {owed.length > 0 && <Row icon={<CreditTag className="shrink-0" />} label={tx("เรียนก่อนจ่าย")} bad={late} warn={!late} value={fmtMoney(owed.reduce((m, e) => m + (e.credit?.amount ?? 0), 0))}
+        {owed.length > 0 && <MoneyRow icon={<CreditTag className="shrink-0" />} label={tx("เรียนก่อนจ่าย")} bad={late} warn={!late} value={fmtMoney(owed.reduce((m, e) => m + (e.credit?.amount ?? 0), 0))}
           note={worst?.days == null ? tx("ยังไม่มีกำหนด") : late ? tx("เลย {0} วัน", [-worst.days]) : tx("อีก {0} วัน", [worst.days])} />}
-        {csOpenCount > 0 && <Row icon={<CreditTag kind="cs" className="shrink-0" />} label="Credit Session" note={`${csSum.sessions} ${tx("คาบ")}`} value={fmtMoney(csSum.money)} warn />}
-        {pending > 0 && <Row icon={<span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><ReceiptIcon className="size-3" /></span>} label={tx("ใบแจ้งหนี้รอดำเนินการ")} value={tx("{0} ใบ", [pending])} warn />}
+        {csOpenCount > 0 && <MoneyRow icon={<CreditTag kind="cs" className="shrink-0" />} label="Credit Session" note={`${csSum.sessions} ${tx("คาบ")}`} value={fmtMoney(csSum.money)} warn />}
+        {pending > 0 && <MoneyRow icon={<span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"><ReceiptIcon className="size-3" /></span>} label={tx("ใบแจ้งหนี้รอดำเนินการ")} value={tx("{0} ใบ", [pending])} warn />}
         {paused && <li className="text-xs text-warning-ink">{tx("จ่ายแล้วแต่ยังพักเรียนอยู่ — ไปคืนสิทธิ์เข้าเรียน")}</li>}
       </ul>
     </Box>
@@ -252,7 +254,7 @@ export function CoursesBox({ kids, ents, today, onAll, className }: { kids: Stud
                   {/* fixed slots (list-alignment rule): CC icon · status icon sit at the same x on every row */}
                   <span className="grid size-5 shrink-0 place-items-center">{e.credit && !e.invoiceId && <CreditTag />}</span>
                   {renewal
-                    ? <button type="button" disabled={!canRenew} onClick={() => setRenewing(e.id)} title={canRenew ? `Renewal — ${tx("ต่ออายุ")}` : "Renewal"} aria-label="Renewal" className="grid size-5 shrink-0 place-items-center rounded-full bg-warning-soft text-warning-ink outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-default disabled:hover:brightness-100"><RefreshCwIcon className="size-3" /></button>
+                    ? <Button size="icon-xs" variant="ghost" type="button" disabled={!canRenew} onClick={() => setRenewing(e.id)} title={canRenew ? `Renewal — ${tx("ต่ออายุ")}` : "Renewal"} aria-label="Renewal" className="-m-0.5 bg-warning-soft text-warning-ink hover:bg-warning-soft hover:text-warning-ink hover:brightness-95 disabled:opacity-100"><RefreshCwIcon /></Button>
                     : <span title={tx("กำลังเรียน")} aria-label={tx("กำลังเรียน")} role="img" className="grid size-5 shrink-0 place-items-center rounded-full bg-success-soft text-success-ink"><CircleCheckIcon className="size-3" /></span>}
                 </div>
                 <p className="text-xs tabular-nums text-muted-foreground">{multi && <>{nm(stu.nickname)} · </>}{used}/{covered.length} {tx("คาบ")} · <span className={daysLeftTone(daysLeft)}>{tx("อีก {0} วัน", [daysLeft])}</span></p>

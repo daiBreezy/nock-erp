@@ -3,7 +3,7 @@
 // Yearly grade change (owner 2026-11-19) — the alert on the Students page and the Dashboard, and the dialog where the Admin approves it.
 // Reminder from 7 days before; on the day it waits for the Admin's tap (Manual) — or the branch's Auto mode does it by itself.
 import { useEffect, useState } from "react"
-import { ArrowRightIcon, CheckIcon, GraduationCapIcon } from "lucide-react"
+import { ArrowRightIcon, CheckIcon, GraduationCapIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"

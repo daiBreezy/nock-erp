@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { useShallow } from "zustand/react/shallow"
-import { ChevronLeftIcon, ChevronRightIcon, PencilIcon, PlusIcon, RepeatIcon, TrashIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, PencilIcon, PlusIcon, RepeatIcon, TrashIcon } from "@/components/icons"
 import { Segmented } from "@/components/app/page-layout"
 import { HOLIDAY_TONE, HUE, TAG_HUE } from "@/components/app/tags"
 import { NativeSelect } from "@/components/app/native-select"

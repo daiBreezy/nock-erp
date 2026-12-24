@@ -1,6 +1,6 @@
 "use client"
 
-import { LockIcon } from "lucide-react"
+import { LockIcon } from "@/components/icons"
 import { DocThumbs, type DocItem } from "@/components/billing/doc-thumbs"
 import { useStore } from "@/store/store"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"

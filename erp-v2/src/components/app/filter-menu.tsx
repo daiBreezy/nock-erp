@@ -2,8 +2,9 @@
 
 // Design System › FilterMenu (teaching menu tidy-up, 2026-11-13): every list page used to show 3–5 loose dropdowns.
 // Now they live behind ONE button — "ตัวกรอง" with the number picked — so the bar reads: search · period · view · filters · columns · branch.
+import { RowSlot } from "./list-row"
 import { useState } from "react"
-import { ChevronDownIcon, SlidersHorizontalIcon } from "lucide-react"
+import { ChevronDownIcon, SlidersHorizontalIcon } from "@/components/icons"
 import { SearchBox } from "@/components/app/page-layout"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Button } from "@/components/ui/button"
@@ -11,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { NativeSelect, type Option } from "@/components/app/native-select"
 import { MenuSheet } from "@/components/app/menu-sheet"
 import { useMergedIntoSheet } from "@/components/app/phone-more"
+import { POPUP_BOX, PopupRow } from "@/components/app/list-row"
 import { cn } from "@/lib/utils"
 
 export interface FilterField {
@@ -39,14 +41,14 @@ function SearchSelect({ f }: { f: FilterField }) {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={<Button variant="outline" type="button" aria-label={f.label} className="h-9 w-full justify-between gap-1.5 rounded-3xl max-sm:h-12 border-transparent bg-input/50 px-3 text-sm font-normal max-sm:h-11" />}>
         <span className={cn("min-w-0 truncate", !current && "text-muted-foreground")}>{current?.label ?? f.placeholder}</span>
-        <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
+        <RowSlot><ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" /></RowSlot>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-72 gap-2 p-2">
+      <PopoverContent align="start" className={cn(POPUP_BOX, "w-72 gap-2 p-2")}>
         <SearchBox block autoFocus value={q} onChange={setQ} placeholder="ค้นหา" />
         <ul className="max-h-60 overflow-y-auto" role="listbox">
-          <li><Button variant="ghost" size="inline" type="button" className={cn("w-full justify-start rounded-lg px-2 py-1.5 text-left text-sm text-muted-foreground hover:bg-muted", !f.value && "font-medium text-foreground")} onClick={() => pick("")}>{f.placeholder}</Button></li>
+          <li><PopupRow label={<span className="text-muted-foreground">{f.placeholder}</span>} on={!f.value} onClick={() => pick("")} /></li>
           {shown.map((o) => (
-            <li key={o.value}><Button variant="ghost" size="inline" type="button" role="option" aria-selected={o.value === f.value} className={cn("w-full justify-start rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted", o.value === f.value && "bg-primary/10 font-medium text-primary")} onClick={() => pick(o.value)}><span className="truncate">{o.label}</span></Button></li>
+            <li key={o.value}><PopupRow role="option" aria-selected={o.value === f.value} label={o.label} on={o.value === f.value} onClick={() => pick(o.value)} /></li>
           ))}
           {shown.length === 0 && <li className="px-2 py-3 text-center text-xs text-muted-foreground">ไม่พบ</li>}
         </ul>
@@ -122,9 +124,9 @@ export function FilterMenu({ fields, checks, extra, lead }: {
       trigger={(T) => (
         <T render={
           <Button variant="outline" type="button" aria-label="ตัวกรอง"
-            className={cn("relative h-9 shrink-0 gap-1.5 rounded-3xl px-3 text-sm max-sm:size-10 max-sm:px-0 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']", activeCount > 0 && "border-primary bg-primary/10 font-medium text-primary hover:bg-primary/15")} />
+            className={cn("relative shrink-0 gap-1.5 rounded-3xl px-3 text-sm max-sm:size-10 max-sm:px-0 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']", activeCount > 0 && "border-primary bg-primary-soft font-medium text-primary hover:bg-primary/15")} />
         }>
-          <SlidersHorizontalIcon className="size-4" />
+          <RowSlot><SlidersHorizontalIcon className="size-4" /></RowSlot>
           <span className="max-sm:hidden">ตัวกรอง</span>
           {activeCount > 0 && <span className="max-sm:absolute max-sm:-top-1 max-sm:-right-1 rounded-full bg-primary px-1.5 text-xs leading-5 font-semibold text-primary-foreground tabular-nums">{activeCount}</span>}
         </T>

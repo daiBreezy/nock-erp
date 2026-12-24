@@ -45,7 +45,7 @@ export function Pulse({ data, bare }: { data: PulseData; /** no section frame of
             {attTotal === 0
               ? <p className="py-6 text-center text-sm text-muted-foreground">{tx("ยังไม่มีการเช็คชื่อ")}</p>
               : <DonutLegend title="" stack center={attendanceRate === null ? "—" : `${Math.round(attendanceRate * 100)}%`} sub={tx("มาเรียน")}
-                  colors={["#1D9E75", "#EF9F27", "#E24B4A"]}
+                  colors={["var(--color-success)", "var(--color-warning)", "var(--color-danger)"]}
                   parts={[{ label: tx("มา"), value: attendance.present }, { label: tx("ลา"), value: attendance.leave }, { label: tx("ขาด"), value: attendance.absent }]} />}
           </CardContent>
         </DashCard>
@@ -90,7 +90,7 @@ function RevBars({ rows, today }: { rows: { d: string; label: string; total: num
 /** two stacked bars — in (green) vs out (red) */
 function InOutBars({ inCount, outCount }: { inCount: number; outCount: number }) {
   const max = Math.max(1, inCount, outCount)
-  const rows = [{ label: tx("เข้า"), value: inCount, color: "#1D9E75" }, { label: tx("ออก"), value: outCount, color: "#E24B4A" }]
+  const rows = [{ label: tx("เข้า"), value: inCount, color: "var(--color-success)" }, { label: tx("ออก"), value: outCount, color: "var(--color-danger)" }]
   return (
     <div className="space-y-3 py-2">
       {rows.map((r) => (

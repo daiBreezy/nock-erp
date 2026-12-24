@@ -1,22 +1,23 @@
 // owner 2026-10-21: a tag is one component with one colour wherever it shows up — a Trial is amber on the CRM board,
 // in a lead's panel and in Reports' charts alike. Every tag family names its colour here (a Tailwind hue); chips take
 // the hue's classes, charts take the hue's solid colour. Change a tag's colour here and it changes everywhere.
+// The hues themselves are the Theme's colours (globals.css, edited on /kit › สี); amber / emerald / sky / violet / red are warning / success / info / special / danger.
 
 /** the hues tags use — chip classes (light + dark) and the solid colour for chart marks */
 export const HUE = {
-  gray: { chip: "bg-muted text-muted-foreground", hex: "#9ca3af" },
-  slate: { chip: "bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-slate-200", hex: "#64748b" },
-  sky: { chip: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200", hex: "#0ea5e9" },
-  indigo: { chip: "bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200", hex: "#6366f1" },
-  violet: { chip: "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200", hex: "#8b5cf6" },
-  pink: { chip: "bg-pink-100 text-pink-800 dark:bg-pink-950 dark:text-pink-200", hex: "#ec4899" },
-  rose: { chip: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200", hex: "#f43f5e" },
-  red: { chip: "bg-danger-soft text-danger-ink", hex: "#ef4444" },
-  orange: { chip: "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200", hex: "#f97316" },
-  amber: { chip: "bg-warning-soft text-warning-ink", hex: "#f59e0b" },
-  lime: { chip: "bg-lime-100 text-lime-800 dark:bg-lime-950 dark:text-lime-200", hex: "#84cc16" },
-  emerald: { chip: "bg-success-soft text-success-ink", hex: "#10b981" },
-  teal: { chip: "bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-200", hex: "#14b8a6" },
+  gray: { chip: "bg-muted text-muted-foreground", hex: "color-mix(in oklab, var(--color-muted-foreground) 60%, transparent)" },
+  slate: { chip: "bg-slate-soft text-slate-ink", hex: "var(--color-slate)" },
+  sky: { chip: "bg-info-soft text-info-ink", hex: "var(--color-info)" },
+  indigo: { chip: "bg-indigo-soft text-indigo-ink", hex: "var(--color-indigo)" },
+  violet: { chip: "bg-special-soft text-special-ink", hex: "var(--color-special)" },
+  pink: { chip: "bg-pink-soft text-pink-ink", hex: "var(--color-pink)" },
+  rose: { chip: "bg-rose-soft text-rose-ink", hex: "var(--color-rose)" },
+  red: { chip: "bg-danger-soft text-danger-ink", hex: "var(--color-danger)" },
+  orange: { chip: "bg-orange-soft text-orange-ink", hex: "var(--color-orange)" },
+  amber: { chip: "bg-warning-soft text-warning-ink", hex: "var(--color-warning)" },
+  lime: { chip: "bg-lime-soft text-lime-ink", hex: "var(--color-lime)" },
+  emerald: { chip: "bg-success-soft text-success-ink", hex: "var(--color-success)" },
+  teal: { chip: "bg-teal-soft text-teal-ink", hex: "var(--color-teal)" },
 } as const
 export type Hue = keyof typeof HUE
 
@@ -62,7 +63,7 @@ export type TagFamily = keyof typeof TAG_HUE
 
 const hueOf = <F extends TagFamily>(family: F, key: keyof (typeof TAG_HUE)[F] & string): Hue => (TAG_HUE[family] as Record<string, Hue>)[key] ?? "gray"
 /** the Follow-up flag (owner 2026-11-20): the SOFT orange chip — a pale orange fill with a filled flag in the deeper orange; it keeps its colour on hover (the plain button would turn its text dark) */
-export const FOLLOW_UP_SOFT = `${HUE.orange.chip} hover:bg-orange-100 hover:text-orange-800 dark:hover:bg-orange-950 dark:hover:text-orange-200 aria-pressed:bg-orange-100 dark:aria-pressed:bg-orange-950`
+export const FOLLOW_UP_SOFT = `${HUE.orange.chip} hover:bg-orange-soft hover:text-orange-ink dark:hover:bg-orange-soft dark:hover:text-orange-ink aria-pressed:bg-orange-soft dark:aria-pressed:bg-orange-soft`
 /** a tag's chip classes */
 /** families whose chips are CLASSIFICATION, not status — grey (owner 2026-11-12, "80% grey" rule). Their hue still colours chart marks (`tagHex`). */
 const GREY_CHIP_FAMILIES: readonly TagFamily[] = ["role", "leadStage"]
@@ -80,8 +81,7 @@ export const tagHex = <F extends TagFamily>(family: F, key: keyof (typeof TAG_HU
 
 /** a solid dot / bar per hue — zone dots, legend swatches */
 export const HUE_DOT: Record<Hue, string> = {
-  gray: "bg-muted-foreground/60", slate: "bg-slate-500", sky: "bg-sky-500", indigo: "bg-indigo-500", violet: "bg-violet-500", pink: "bg-pink-500",
-  rose: "bg-rose-500", red: "bg-danger", orange: "bg-orange-500", amber: "bg-warning", lime: "bg-lime-500", emerald: "bg-success", teal: "bg-teal-500",
+  gray: "bg-muted-foreground/60", rose: "bg-rose", orange: "bg-orange", amber: "bg-warning", lime: "bg-lime", emerald: "bg-success", teal: "bg-teal", sky: "bg-info", indigo: "bg-indigo", violet: "bg-special", pink: "bg-pink", slate: "bg-slate", red: "bg-danger",
 }
 
 /** "one colour each" cycle for things that have no meaning of their own (vans, sibling invoice bundles) */
@@ -93,20 +93,20 @@ export const idChip = (id: string) => cycleChip([...id].reduce((a, c) => a + c.c
 
 /** how a holiday shows on the calendar, by whom it closes (tags.ts `holidayBrand` hues; slate = one branch only) */
 export const HOLIDAY_TONE = {
-  na: { text: "text-sky-700", bg: "bg-sky-50", bar: "bg-sky-400", swatch: "bg-sky-200" },
-  li: { text: "text-violet-700", bg: "bg-violet-50", bar: "bg-violet-400", swatch: "bg-violet-200" },
-  both: { text: "text-indigo-700", bg: "bg-indigo-50", bar: "bg-indigo-400", swatch: "bg-indigo-200" },
-  branch: { text: "text-slate-700", bg: "bg-slate-100", bar: "bg-slate-400", swatch: "bg-indigo-200" },
+  na: { text: "text-info-ink", bg: "bg-info-soft", bar: "bg-info", swatch: "bg-info-line" },
+  li: { text: "text-special-ink", bg: "bg-special-soft", bar: "bg-special", swatch: "bg-special-line" },
+  both: { text: "text-indigo-ink", bg: "bg-indigo-soft", bar: "bg-indigo", swatch: "bg-indigo-line" },
+  branch: { text: "text-slate-ink", bg: "bg-slate-soft", bar: "bg-slate", swatch: "bg-indigo-line" },
 } as const
 
 /** Thai weekday colours, Sunday first (อา. แดง · จ. เหลือง · อ. ชมพู · พ. เขียว · พฤ. ส้ม · ศ. ฟ้า · ส. ม่วง) — light normally,
  *  strong for today, lighter still once the day has passed (owner 2026-09-30) */
 export const WEEKDAY_TONE: { soft: string; strong: string; faded: string }[] = [
-  { soft: "bg-red-100 text-red-900 dark:bg-[color-mix(in_oklab,var(--color-red-950)_60%,var(--background))] dark:text-red-200", strong: "bg-red-600 text-white", faded: "bg-red-50 text-red-900/50 dark:bg-[color-mix(in_oklab,var(--color-red-950)_25%,var(--background))] dark:text-red-200/60" },
-  { soft: "bg-yellow-100 text-yellow-900 dark:bg-[color-mix(in_oklab,var(--color-yellow-950)_60%,var(--background))] dark:text-yellow-200", strong: "bg-yellow-500 text-yellow-950", faded: "bg-yellow-50 text-yellow-900/50 dark:bg-[color-mix(in_oklab,var(--color-yellow-950)_25%,var(--background))] dark:text-yellow-200/60" },
-  { soft: "bg-pink-100 text-pink-900 dark:bg-[color-mix(in_oklab,var(--color-pink-950)_60%,var(--background))] dark:text-pink-200", strong: "bg-pink-600 text-white", faded: "bg-pink-50 text-pink-900/50 dark:bg-[color-mix(in_oklab,var(--color-pink-950)_25%,var(--background))] dark:text-pink-200/60" },
-  { soft: "bg-green-100 text-green-900 dark:bg-[color-mix(in_oklab,var(--color-green-950)_60%,var(--background))] dark:text-green-200", strong: "bg-green-600 text-white", faded: "bg-green-50 text-green-900/50 dark:bg-[color-mix(in_oklab,var(--color-green-950)_25%,var(--background))] dark:text-green-200/60" },
-  { soft: "bg-orange-100 text-orange-900 dark:bg-[color-mix(in_oklab,var(--color-orange-950)_60%,var(--background))] dark:text-orange-200", strong: "bg-orange-500 text-white", faded: "bg-orange-50 text-orange-900/50 dark:bg-[color-mix(in_oklab,var(--color-orange-950)_25%,var(--background))] dark:text-orange-200/60" },
-  { soft: "bg-sky-100 text-sky-900 dark:bg-[color-mix(in_oklab,var(--color-sky-950)_60%,var(--background))] dark:text-sky-200", strong: "bg-sky-600 text-white", faded: "bg-sky-50 text-sky-900/50 dark:bg-[color-mix(in_oklab,var(--color-sky-950)_25%,var(--background))] dark:text-sky-200/60" },
-  { soft: "bg-purple-100 text-purple-900 dark:bg-[color-mix(in_oklab,var(--color-purple-950)_60%,var(--background))] dark:text-purple-200", strong: "bg-purple-600 text-white", faded: "bg-purple-50 text-purple-900/50 dark:bg-[color-mix(in_oklab,var(--color-purple-950)_25%,var(--background))] dark:text-purple-200/60" },
+  { soft: "bg-danger-soft text-danger-ink", strong: "bg-destructive text-white dark:bg-danger", faded: "bg-[color-mix(in_oklab,var(--danger-soft)_45%,var(--background))] text-danger-ink/60" },
+  { soft: "bg-warning-soft text-warning-ink", strong: "bg-warning text-black", faded: "bg-[color-mix(in_oklab,var(--warning-soft)_45%,var(--background))] text-warning-ink/60" },
+  { soft: "bg-pink-soft text-pink-ink", strong: "bg-pink-strong text-white", faded: "bg-[color-mix(in_oklab,var(--pink-soft)_45%,var(--background))] text-pink-ink/60" },
+  { soft: "bg-success-soft text-success-ink", strong: "bg-success-strong text-white", faded: "bg-[color-mix(in_oklab,var(--success-soft)_45%,var(--background))] text-success-ink/60" },
+  { soft: "bg-orange-soft text-orange-ink", strong: "bg-orange text-black", faded: "bg-[color-mix(in_oklab,var(--orange-soft)_45%,var(--background))] text-orange-ink/60" },
+  { soft: "bg-info-soft text-info-ink", strong: "bg-info-strong text-white", faded: "bg-[color-mix(in_oklab,var(--info-soft)_45%,var(--background))] text-info-ink/60" },
+  { soft: "bg-special-soft text-special-ink", strong: "bg-special-strong text-white", faded: "bg-[color-mix(in_oklab,var(--special-soft)_45%,var(--background))] text-special-ink/60" },
 ]

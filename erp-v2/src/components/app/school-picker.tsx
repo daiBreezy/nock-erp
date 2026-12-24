@@ -1,11 +1,13 @@
 "use client"
 
+import { RowSlot, POPUP_BOX } from "./list-row"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { CheckIcon, ChevronDownIcon, PencilLineIcon, SchoolIcon, XIcon } from "lucide-react"
+import { ChevronDownIcon, PencilLineIcon, SchoolIcon, XIcon } from "@/components/icons"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { searchSchools, type SchoolRef } from "@/domain/rules/schools"
+import { PopupRow } from "@/components/app/list-row"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { nm } from "@/lib/i18n"
 
@@ -46,14 +48,14 @@ export function SchoolPicker({ value, schoolId, province, onChange, className }:
         render={<Button variant="row" size="inline" type="button" />}
         className={cn("flex h-9 w-full min-w-0 items-center gap-2 rounded-3xl border border-transparent bg-input/50 px-3 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30", className)}
       >
-        <SchoolIcon className="size-4 shrink-0 text-muted-foreground" />
+        <RowSlot><SchoolIcon className="size-4 shrink-0 text-muted-foreground" /></RowSlot>
         <span className={cn("min-w-0 flex-1 truncate", !value && "text-muted-foreground")} title={value}>{value || "ค้นหาโรงเรียน"}</span>
         {value && !schoolId && <span className="shrink-0 rounded bg-warning-soft px-1 text-2xs text-warning-ink" title="พิมพ์เอง — ไม่อยู่ในรายชื่อกระทรวงศึกษาธิการ">พิมพ์เอง</span>}
         {value
-          ? <span role="button" tabIndex={-1} aria-label="ล้าง" onClick={(e) => { e.stopPropagation(); onChange({ school: undefined, schoolId: undefined }) }} className="shrink-0 text-muted-foreground hover:text-foreground"><XIcon className="size-3.5" /></span>
-          : <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />}
+          ? <span role="button" tabIndex={-1} aria-label="ล้าง" onClick={(e) => { e.stopPropagation(); onChange({ school: undefined, schoolId: undefined }) }} className={cn(buttonVariants({ variant: "ghost", size: "icon-xs" }), "-mr-1 text-muted-foreground")}><XIcon /></span>
+          : <RowSlot><ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" /></RowSlot>}
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[min(28rem,calc(100vw-2rem))] gap-0 p-0">
+      <PopoverContent align="start" className={cn(POPUP_BOX, "w-[min(28rem,calc(100vw-2rem))] gap-0 overflow-hidden p-0")}>
         <div className="border-b p-2">
           <Input
             ref={input} value={q} placeholder="พิมพ์ชื่อโรงเรียน หรือ เขต / อำเภอ"
@@ -71,14 +73,8 @@ export function SchoolPicker({ value, schoolId, province, onChange, className }:
           {list && hits.length === 0 && <li className="p-3 text-center text-xs text-muted-foreground">ไม่พบในรายชื่อ</li>}
           {hits.map((x, i) => (
             <li key={x.id}>
-              <Button variant="row" size="inline" type="button" onMouseEnter={() => setActive(i)} onClick={() => pick(x)}
-                className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left", i === active && "bg-muted")}>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm">{nm(x.name)}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{x.d} · {x.p === "BKK" ? "กรุงเทพฯ" : x.p === "CBR" ? "ชลบุรี" : x.p} · {x.a}</span>
-                </span>
-                {(current?.id ?? schoolId) === x.id && <CheckIcon className="size-4 shrink-0 text-primary" />}
-              </Button>
+              <PopupRow active={i === active} on={(current?.id ?? schoolId) === x.id} onMouseEnter={() => setActive(i)} onClick={() => pick(x)}
+                label={nm(x.name)} sub={<>{x.d} · {x.p === "BKK" ? "กรุงเทพฯ" : x.p === "CBR" ? "ชลบุรี" : x.p} · {x.a}</>} />
             </li>
           ))}
         </ul>

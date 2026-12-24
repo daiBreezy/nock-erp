@@ -4,7 +4,7 @@
 // knowledge. A question can have answers from several people (each person edits only their own); thumbs up / down
 // on each answer decide which one Nock uses. Who asked (role, branch), when, which part of the system (Location).
 import { useState } from "react"
-import { BookOpenCheckIcon, CircleHelpIcon, CodeXmlIcon, MessagesSquareIcon, PencilIcon, PlusIcon, SaveIcon, SparklesIcon, StarIcon, ThumbsDownIcon, ThumbsUpIcon, TrashIcon } from "lucide-react"
+import { BookOpenCheckIcon, CircleHelpIcon, CodeXmlIcon, MessagesSquareIcon, PencilIcon, PlusIcon, SaveIcon, SparklesIcon, StarIcon, ThumbsDownIcon, ThumbsUpIcon, TrashIcon } from "@/components/icons"
 import { Pill, RoleChip, STATUS, type Tone } from "@/components/app/badges"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
@@ -146,10 +146,10 @@ export default function NockPage() {
 function Chips<T extends string>({ all, value, onChange, emptyLabel }: { all: { id: T; label: string }[]; value: T[]; onChange: (v: T[]) => void; emptyLabel?: string }) {
   return (
     <div className="flex flex-wrap gap-1.5">
-      {emptyLabel && <Button variant="chip" size="inline" type="button" aria-pressed={!value.length} onClick={() => onChange([])} className="px-3 py-1 text-sm">{emptyLabel}</Button>}
+      {emptyLabel && <Button variant="toggle" size="inline" type="button" aria-pressed={!value.length} onClick={() => onChange([])} className="px-3 py-1 text-sm">{emptyLabel}</Button>}
       {all.map((o) => {
         const on = value.includes(o.id)
-        return <Button variant="chip" size="inline" key={o.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== o.id) : [...value, o.id])} className="px-3 py-1 text-sm">{o.label}</Button>
+        return <Button variant="toggle" size="inline" key={o.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== o.id) : [...value, o.id])} className="px-3 py-1 text-sm">{o.label}</Button>
       })}
     </div>
   )

@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import { createPortal } from "react-dom"
-import { CalendarRangeIcon, ChevronRightIcon } from "lucide-react"
-import { listItemClass, ListItemContent } from "./list-row"
+import { CalendarRangeIcon, ChevronRightIcon } from "@/components/icons"
+import { listItemClass, ListItemContent, RowSlot } from "./list-row"
 import type { DateRange } from "react-day-picker"
 import { enUS, ja, th } from "react-day-picker/locale"
 import { Calendar } from "@/components/ui/calendar"
@@ -55,8 +55,8 @@ export function DateRangePicker({ from, to, min, max, active, onChange, classNam
     ? cn("h-full min-w-36 justify-center rounded-none px-1 max-sm:min-w-0 max-sm:flex-1 text-sm font-medium whitespace-nowrap tabular-nums hover:bg-muted", className)
     : segment
     ? cn("flex h-7 items-center gap-1.5 rounded-full px-3 text-sm", active ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground", className)
-    : cn("flex h-9 items-center gap-1.5 rounded-3xl border px-3 text-sm tabular-nums", plain ? "bg-background font-medium hover:bg-muted" : active ? "border-primary bg-primary/10 font-medium text-primary" : "bg-card hover:bg-muted", className)
-  const triggerInner = labelOnly ? <>{labelOnly}</> : <><CalendarRangeIcon className="size-3.5" />{segment ? tx("กำหนดเอง") : active || plain ? `${fmtDate(from, { year: from.slice(0, 4) !== to.slice(0, 4) })} – ${fmtDate(to, { year: true })}` : tx("กำหนดเอง")}</>
+    : cn("flex h-9 items-center gap-1.5 rounded-3xl border px-3 text-sm tabular-nums", plain ? "bg-background font-medium hover:bg-muted" : active ? "border-primary bg-primary-soft font-medium text-primary" : "bg-card hover:bg-muted", className)
+  const triggerInner = labelOnly ? <>{labelOnly}</> : <><RowSlot><CalendarRangeIcon className="size-3.5" /></RowSlot>{segment ? tx("กำหนดเอง") : active || plain ? `${fmtDate(from, { year: from.slice(0, 4) !== to.slice(0, 4) })} – ${fmtDate(to, { year: true })}` : tx("กำหนดเอง")}</>
 
   // phones: a single month centred on the screen, 24px gutter each side, cells filling the full width, no footer
   if (isMobile) {
@@ -64,7 +64,7 @@ export function DateRangePicker({ from, to, min, max, active, onChange, classNam
       <>
         {row
           ? <Button variant="ghost" size="inline" type="button" aria-pressed={!!active} className={cn(listItemClass(), active && "font-medium text-primary")} onClick={() => setOpen(true)}>
-              <ListItemContent icon={CalendarRangeIcon} iconClass={active ? "text-primary" : undefined} label={active ? `${fmtDate(from, { year: from.slice(0, 4) !== to.slice(0, 4) })} – ${fmtDate(to, { year: true })}` : tx("กำหนดเอง")} trailing={<ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />} />
+              <ListItemContent icon={CalendarRangeIcon} iconClass={active ? "text-primary" : undefined} label={active ? `${fmtDate(from, { year: from.slice(0, 4) !== to.slice(0, 4) })} – ${fmtDate(to, { year: true })}` : tx("กำหนดเอง")} trailing={<RowSlot><ChevronRightIcon className="size-(--row-icon) text-muted-foreground" /></RowSlot>} />
             </Button>
           : <Button variant="ghost" size="inline" type="button" aria-pressed={!!active} className={triggerClass} onClick={() => setOpen(true)}>{triggerInner}</Button>}
         {open && createPortal(

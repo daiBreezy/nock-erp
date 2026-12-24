@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowUpRightIcon } from "lucide-react"
+import { ArrowUpRightIcon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
 import { Page, PageHeader, SearchBox } from "@/components/app/page-layout"
 import { ARCH_GROUPS, ARCH_LAYERS, ARCH_PAGES, archStats, type ArchPage } from "@/data/architecture"

@@ -1,4 +1,4 @@
-import { BugIcon, CircleHelpIcon, LifeBuoyIcon, LightbulbIcon, type LucideIcon } from "lucide-react"
+import { BugIcon, CircleHelpIcon, LifeBuoyIcon, LightbulbIcon, type LucideIcon } from "@/components/icons"
 import type { DevTicketKind } from "@/domain/types"
 
 /** one icon per kind of เรื่องถึง Dev */

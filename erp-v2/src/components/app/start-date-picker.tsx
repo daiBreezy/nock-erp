@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { createPortal } from "react-dom"
-import { CalendarIcon } from "lucide-react"
+import { CalendarIcon } from "@/components/icons"
 import { enUS, ja, th } from "react-day-picker/locale"
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
@@ -53,11 +53,9 @@ export function StartDatePicker({ value, onChange, today, closed, periods, class
       modifiersClassNames={{
         isToday: "[&_button]:font-bold [&_button]:ring-2 [&_button]:ring-primary [&_button]:ring-inset",
         // days already gone: orange TEXT only, no background (owner 2026-11-09)
-        // eslint-disable-next-line no-restricted-syntax -- ds-exception: owner 2026-11-09: days already gone are orange text only
-        gone: "[&_button]:text-orange-600 dark:[&_button]:text-orange-400",
+        gone: "[&_button]:text-orange-strong dark:[&_button]:text-orange",
         shut: "[&_button]:bg-warning-soft [&_button]:text-warning-ink",
-        // eslint-disable-next-line no-restricted-syntax -- ds-exception: owner 2026-11-25: Special Period days are teal everywhere (same hue as the calendar)
-        special: "[&_button]:bg-teal-100 [&_button]:text-teal-800 dark:[&_button]:bg-teal-950 dark:[&_button]:text-teal-200",
+        special: "[&_button]:bg-teal-soft [&_button]:text-teal-ink",
       }}
       components={{
         DayButton: (props) => {
@@ -84,8 +82,7 @@ export function StartDatePicker({ value, onChange, today, closed, periods, class
     <div className="space-y-1 border-t px-3 py-2 text-2xs text-muted-foreground">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="flex items-center gap-1"><i className="size-3 rounded-full ring-2 ring-primary ring-inset" />{tx("วันนี้")}</span>
-        {/* eslint-disable-next-line no-restricted-syntax -- ds-exception: same orange as the gone days (legend) */}
-        <span className="flex items-center gap-1"><b className="w-3 text-center text-orange-600">1</b>{tx("ผ่านไปแล้ว — เลือกได้ แต่ต้องใส่เหตุผล")}</span>
+        <span className="flex items-center gap-1"><b className="w-3 text-center text-orange-strong dark:text-orange">1</b>{tx("ผ่านไปแล้ว — เลือกได้ แต่ต้องใส่เหตุผล")}</span>
         <span className="flex items-center gap-1"><i className="size-3 rounded-full bg-warning/40" />{tx("วันหยุดบริษัท")}</span>
         {(periods?.length ?? 0) > 0 && <span className="flex items-center gap-1"><i className={cn("size-3 rounded-full", HUE_DOT.teal)} />{tx("ช่วงเวลาพิเศษ")}</span>}
       </div>

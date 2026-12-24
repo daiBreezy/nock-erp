@@ -1,27 +1,16 @@
 import { describe, expect, it } from "vitest"
-import { BUTTON_H, radiusFor, BUTTON_SQ, FIELD_H, ROW_H, ROW_H_PHONE, SIZE_PX } from "./sizes"
-
-// Tailwind v4: `h-N` = N × 4px — every class written in sizes.ts must say the same px as SIZE_PX
-const px = (cls: string, re: RegExp) => Number(cls.match(re)![1]) * 4
+import { listItemClass } from "./list-row"
+import { BUTTON_H, radiusFor, ICON_SQ, FIELD_H, ROW_H, ROW_H_PHONE } from "./sizes"
 
 describe("size ladder", () => {
-  it("button heights / squares", () => {
-    for (const k of Object.keys(SIZE_PX.button) as (keyof typeof SIZE_PX.button)[]) {
-      expect(px(BUTTON_H[k], /^h-(\d+)$/)).toBe(SIZE_PX.button[k])
-      expect(px(BUTTON_SQ[k], /^size-(\d+)$/)).toBe(SIZE_PX.button[k])
-    }
+  it("buttons and fields take their height from globals.css, a field = button s", () => {
+    for (const k of ["xs", "s", "m"] as const) expect([BUTTON_H[k], ICON_SQ[k]]).toEqual([`h-(--button-h-${k})`, `size-(--button-icon-h-${k})`])
+    expect(FIELD_H).toEqual(BUTTON_H)
   })
-  it("row heights", () => {
-    for (const k of Object.keys(SIZE_PX.row) as (keyof typeof SIZE_PX.row)[]) {
-      expect(px(ROW_H[k], /^h-(\d+)$/)).toBe(SIZE_PX.row[k])
-      expect(px(ROW_H_PHONE[k], /^max-sm:h-(\d+)$/)).toBe(SIZE_PX.row[k])
-    }
-  })
-  it("field height (40 + tap area 48, one size)", () => {
-    for (const k of Object.keys(SIZE_PX.field) as (keyof typeof SIZE_PX.field)[]) {
-      expect(px(FIELD_H[k], /^h-(\d+)$/)).toBe(SIZE_PX.field[k])
-    }
-    expect(SIZE_PX.field.s).toBe(SIZE_PX.button.s)
+  it("list rows take their height from globals.css, in a popup and in a phone sheet", () => {
+    for (const k of ["xs", "s", "m"] as const) expect([ROW_H[k], ROW_H_PHONE[k]]).toEqual([`h-(--row-h-${k})`, `max-sm:h-(--row-h-${k})`])
+    expect(listItemClass("xs")).toContain("min-h-(--row-h-xs)")
+    expect(listItemClass("s")).toContain("h-(--row-h-s)")
   })
   it("corner radius follows Apple's rule (22.37% of the short side, 12–28)", () => {
     expect(radiusFor(16)).toBe(12)

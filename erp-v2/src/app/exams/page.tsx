@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CheckCircle2Icon, CheckIcon, ClockIcon, ListChecksIcon, PencilIcon, SettingsIcon, TrendingUpIcon } from "lucide-react"
+import { CheckCircle2Icon, CheckIcon, ClockIcon, ListChecksIcon, PencilIcon, SettingsIcon, TrendingUpIcon } from "@/components/icons"
 import { ListPage, RangeStepper, SearchBox, Segmented } from "@/components/app/page-layout"
 import { Kpi } from "@/components/app/kpi"
 import { FilterMenu } from "@/components/app/filter-menu"
@@ -150,7 +150,7 @@ export default function ExamsPage() {
           { id: "grade", label: "ชั้น", value: grade, onChange: setGrade, placeholder: "ทุกชั้น", options: gradeOptions.map((g) => ({ value: g, label: g })) },
           { id: "school", label: "โรงเรียน", value: school, onChange: setSchool, placeholder: "ทุกโรงเรียน", searchable: true, options: schools.map((g) => ({ value: g, label: g })) },
         ]} />
-        {canEdit && !phone && <Button variant="outline" type="button" aria-pressed={edit} onClick={() => setEdit(!edit)} className={cn("h-9 rounded-3xl px-3 text-sm", edit && "border-primary bg-primary/10 font-medium text-primary hover:bg-primary/15")}>{edit ? <CheckIcon /> : <PencilIcon />} Edit</Button>}
+        {canEdit && !phone && <Button variant="outline" type="button" aria-pressed={edit} onClick={() => setEdit(!edit)} className={cn("h-9 rounded-3xl px-3 text-sm", edit && "border-primary bg-primary-soft font-medium text-primary hover:bg-primary/15")}>{edit ? <CheckIcon /> : <PencilIcon />} Edit</Button>}
         <ColumnsMenu id="exams2" columns={columns} />
       </>}>
       <DataTable id="exams2" columns={columns} rows={pg.rows} rowKey={(r) => r.s.id} onRowClick={edit ? undefined : (r) => setOpenId(r.s.id)} sort={sort} onSort={toggle} fit empty="ไม่พบนักเรียน" />

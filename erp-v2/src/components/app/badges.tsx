@@ -1,4 +1,4 @@
-import { MarsIcon, VenusIcon } from "lucide-react"
+import { MarsIcon, VenusIcon } from "@/components/icons"
 import { cn } from "@/lib/utils"
 import type { SessionState } from "@/domain/rules/scheduling"
 import { STATE_LABEL } from "@/domain/rules/scheduling"
@@ -29,9 +29,10 @@ export type Tone = keyof typeof TONE
  */
 export const STATUS = { idle: "gray", waiting: "blue", todo: "amber", done: "green", bad: "red", money: "special" } as const satisfies Record<string, Tone>
 
+export const pillClass = (tone: Tone) => cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", TONE[tone], tone === "green" && "bg-transparent px-0 text-success-ink")
 export function Pill({ tone = "gray", children, className, title }: { tone?: Tone; children: React.ReactNode; className?: string; title?: string }) {
   // owner 2026-11-12 (80% grey rule): "all good" = green TEXT, no fill — only states that need attention keep a filled pill
-  return <span title={title} className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", TONE[tone], tone === "green" && "bg-transparent px-0 text-success-ink", className)}>{children}</span>
+  return <span data-slot="pill" data-tone={tone} title={title} className={cn(pillClass(tone), className)}>{children}</span>
 }
 
 const TONE_OF_HUE: Partial<Record<keyof typeof HUE, Tone>> = { gray: "gray", sky: "blue", emerald: "green", amber: "amber", red: "red", violet: "special" }
@@ -40,7 +41,7 @@ const STATE_TONE = Object.fromEntries(Object.entries(TAG_HUE.sessionState).map((
 export function SessionStateBadge({ state }: { state: SessionState }) {
   return (
     <Pill tone={STATE_TONE[state]}>
-      {state === "live" && <span className="size-1.5 animate-pulse rounded-full bg-emerald-600" />}
+      {state === "live" && <span className="size-1.5 animate-pulse rounded-full bg-success" />}
       {tx(STATE_LABEL[state])}
     </Pill>
   )
@@ -51,14 +52,14 @@ export function GenderIcon({ gender, className }: { gender?: "male" | "female"; 
   // owner 2026-12-08: "not said" shows no icon — its purple face already says it
   if (!gender) return null
   const Icon = gender === "male" ? MarsIcon : VenusIcon
-  return <Icon role="img" aria-label={gender === "male" ? "ชาย" : "หญิง"} className={cn("size-3.5 shrink-0", gender === "male" ? "text-sky-600" : "text-pink-500", className)}><title>{gender === "male" ? "ชาย" : "หญิง"}</title></Icon>
+  return <Icon role="img" aria-label={gender === "male" ? "ชาย" : "หญิง"} className={cn("size-3.5 shrink-0", gender === "male" ? "text-info" : "text-pink", className)}><title>{gender === "male" ? "ชาย" : "หญิง"}</title></Icon>
 }
 
 /** owner 2026-10-12: one colour per role, so a person with several roles reads at a glance (hues in ./tags; the
  *  Super Admin chip is the one filled one) */
 export const ROLE_TONE = {
   ...Object.fromEntries(Object.entries(TAG_HUE.role).map(([k, h]) => [k, HUE[h].chip])),
-  super_admin: "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900",
+  super_admin: "bg-foreground text-background",
 } as Record<keyof typeof TAG_HUE.role, string>
 
 /** a role as its coloured chip — the same colours as the staff page (owner 2026-10-13: "Roles เรามี Chip") */

@@ -2,7 +2,7 @@
 
 import { tx, nm } from "@/lib/i18n"
 import { useState } from "react"
-import { AlertTriangleIcon, CheckIcon, ChevronDownIcon, LayersIcon, MapPinIcon, StarIcon, TagIcon, UserIcon, UsersIcon } from "lucide-react"
+import { AlertTriangleIcon, CheckIcon, ChevronDownIcon, LayersIcon, MapPinIcon, StarIcon, TagIcon, UserIcon, UsersIcon } from "@/components/icons"
 import { NativeSelect } from "@/components/app/native-select"
 import { Field } from "@/components/app/student-form"
 import { gradeTone } from "@/components/app/subject-color"
@@ -137,7 +137,7 @@ export function CourseDialog({ branch, initial, onClose, onSaved }: { branch: Br
                 const on = c.subjects.includes(s)
                 return (
                   <Button variant="ghost" size="inline" key={s} type="button" onClick={() => toggleSubject(s)}
-                    className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm", on ? "border-primary bg-primary/10 text-primary" : "hover:bg-muted")}>
+                    className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm", on ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>
                     {on && <CheckIcon className="size-3.5" />}{s}
                   </Button>
                 )
@@ -204,7 +204,7 @@ export function CourseDialog({ branch, initial, onClose, onSaved }: { branch: Br
                   {chart.price !== null && (
                     c.price === chart.price
                       ? null
-                      : <Button variant="link" size="inline" type="button" className="text-xs text-primary underline" onClick={() => { setPriceTouched(false); setC({ ...c, price: chart.price! }) }}>ใช้ราคาตาราง {fmtMoney(chart.price)}</Button>
+                      : <Button variant="link" size="inline" type="button" className="text-xs text-primary" onClick={() => { setPriceTouched(false); setC({ ...c, price: chart.price! }) }}>ใช้ราคาตาราง {fmtMoney(chart.price)}</Button>
                   )}
                 </div>
                 {reasonNeeded && (

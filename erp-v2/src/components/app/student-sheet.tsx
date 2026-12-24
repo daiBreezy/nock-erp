@@ -18,7 +18,7 @@ import { branchHasBus } from "@/domain/rules/settings"
 import { mergeSameCourse } from "@/domain/rules/family-overview"
 import { ContactJump } from "@/components/app/contact-jump"
 import { useMemo, useState } from "react"
-import { ArchiveRestoreIcon, CalendarDaysIcon, DoorOpenIcon, GraduationCapIcon, MessageSquareIcon, PencilIcon, PlaneIcon, PlusIcon, ReceiptIcon, CreditCardIcon, ClipboardListIcon, UsersIcon, ChevronRightIcon, ChevronLeftIcon, ChevronDownIcon, UsersRoundIcon, HistoryIcon, ArrowUpIcon } from "lucide-react"
+import { ArchiveRestoreIcon, CalendarDaysIcon, DoorOpenIcon, GraduationCapIcon, MessageSquareIcon, PencilIcon, PlaneIcon, PlusIcon, ReceiptIcon, CreditCardIcon, ClipboardListIcon, UsersIcon, ChevronRightIcon, ChevronLeftIcon, ChevronDownIcon, UsersRoundIcon, HistoryIcon, ArrowUpIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { startFamilySet } from "@/lib/family-set"
@@ -35,6 +35,7 @@ import type { Entitlement, ID, Invoice, Session, Student, StudentLeave, Assessme
 import { report } from "@/lib/feedback"
 import { tx, nm, sj } from "@/lib/i18n"
 import { useEntitlements, useNow } from "@/lib/hooks"
+import { PopupRow } from "@/components/app/list-row"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { Pill } from "./badges"
@@ -47,7 +48,7 @@ import { busDaysOf } from "@/domain/rules/parent-view"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import * as Seats from "@/domain/rules/seats"
 import { RescheduleDialog, SessionSheet, StudentSessionMenu } from "./session-sheet"
-import { CalendarClockIcon, EllipsisIcon, RefreshCwIcon, XIcon } from "lucide-react"
+import { CalendarClockIcon, EllipsisIcon, RefreshCwIcon, XIcon } from "@/components/icons"
 import { AssessmentNote } from "./assessment-note"
 import { LeaveDialog } from "./leave-dialog"
 import { RenewalFollowUpSection } from "./renewal-followup"
@@ -598,7 +599,7 @@ function SessionList({ kids, ents }: { kids: Student[]; ents: Entitlement[] }) {
       </div>
       <DataTable id={many ? "family-sessions" : "student-sessions"} columns={columns} rows={mine} rowKey={(r) => `${r.s.id}:${r.k.id}`} minWidth={520} maxHeight="calc(100dvh - 16rem)"
         rowActions={({ s, k }) => <StudentSessionMenu s={s} studentId={k.id} />}
-        rowClassName={({ s }) => cn(s.cancelled && "opacity-45", s.date === today && "bg-primary/5")} empty="ไม่มีคาบ" />
+        rowClassName={({ s }) => cn(s.cancelled && "opacity-45", s.date === today && "bg-primary-soft")} empty="ไม่มีคาบ" />
       {adding && <AddToClassDialog stu={stu} onClose={() => setAdding(false)} />}
     </div>
   )
@@ -820,7 +821,7 @@ export function StudentNotes({ kids, filter, initialSeg = "internal" }: { kids: 
           return (
             <div key={n.id} className={cn("flex items-end gap-2", mineN && "flex-row-reverse")}>
               <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold", avatarTone(n.by))}>{initial(by?.nickname ?? "?")}</span>
-              <div className={cn("max-w-[80%] rounded-2xl p-3 text-sm", mineN ? "bg-primary/10" : "bg-muted")}>
+              <div className={cn("max-w-[80%] rounded-2xl p-3 text-sm", mineN ? "bg-primary-soft" : "bg-muted")}>
                 <p className="mb-1 flex gap-3 text-2xs text-muted-foreground"><span>{nm(by?.nickname ?? "?")}{many && <b className="ml-1.5 font-medium text-foreground">→ {nameOf(n.studentId)}</b>}</span><span className="ml-auto">{fmtDateTime(n.at)}</span></p>
                 <p className="whitespace-pre-wrap">{n.text}</p>
                 {/* written on a class in the calendar board (owner 2026-10-12) */}
@@ -837,11 +838,8 @@ export function StudentNotes({ kids, filter, initialSeg = "internal" }: { kids: 
           <ul role="listbox" aria-label="เลือกลูก" className="absolute bottom-full left-2 z-10 mb-1 w-56 space-y-0.5 rounded-2xl border bg-popover p-1 shadow-lg">
             {choices.map((k, i) => (
               <li key={k.id} role="option" aria-selected={i === pick % choices.length}>
-                <Button variant="row" size="inline" type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => choose(k)}
-                  className={cn("flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-sm", i === pick % choices.length && "bg-accent")}>
-                  <PersonAvatar person={k} className="size-6 text-xs" />
-                  <span className="font-medium">{nm(k.nickname)}</span><span className="text-xs text-muted-foreground">{k.grade}</span>
-                </Button>
+                <PopupRow active={i === pick % choices.length} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(k)}
+                  thumb={<PersonAvatar person={k} className="size-6 text-xs" />} label={nm(k.nickname)} hint={k.grade} />
               </li>
             ))}
           </ul>

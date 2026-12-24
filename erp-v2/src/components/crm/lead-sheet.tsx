@@ -8,7 +8,7 @@ import { LeadDialog } from "./lead-dialog"
 import { ContactJump } from "@/components/app/contact-jump"
 import { Fragment, useEffect, useState } from "react"
 import { SchoolPicker } from "@/components/app/school-picker"
-import { BookOpenIcon, CheckCircle2Icon, CircleDotIcon, CircleIcon, CalendarPlusIcon, ChevronDownIcon, ClipboardListIcon, PlusIcon, TargetIcon, XIcon, ArchiveIcon, GraduationCapIcon, MessageCircleIcon, PhoneIcon, ReceiptIcon, RotateCcwIcon, SendIcon, StickyNoteIcon, UserCheckIcon, UsersRoundIcon, PencilIcon, UserPlusIcon, UsersIcon } from "lucide-react"
+import { BookOpenIcon, CheckCircle2Icon, CircleDotIcon, CircleIcon, CalendarPlusIcon, ChevronDownIcon, ClipboardListIcon, PlusIcon, TargetIcon, XIcon, ArchiveIcon, GraduationCapIcon, MessageCircleIcon, PhoneIcon, ReceiptIcon, RotateCcwIcon, SendIcon, StickyNoteIcon, UserCheckIcon, UsersRoundIcon, PencilIcon, UserPlusIcon, UsersIcon } from "@/components/icons"
 import { AssessmentNote } from "@/components/app/assessment-note"
 import { Pill } from "@/components/app/badges"
 import { LeadChildDialog } from "@/components/crm/lead-child-dialog"
@@ -879,9 +879,9 @@ function TargetSchools({ targets, canManage, province, onChange }: { targets: Ta
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {targets.map((t, i) => (
-        <span key={`${t.school}-${i}`} className="inline-flex h-6 items-center gap-1 rounded-full bg-muted pl-2 pr-1 text-xs">
+        <span key={`${t.school}-${i}`} className="inline-flex h-7 items-center gap-1 rounded-full bg-muted pl-2 pr-0.5 text-xs">
           <span className="tabular-nums text-muted-foreground">{i + 1}</span><span className="max-w-40 truncate" title={t.school}>{t.school}</span>
-          {canManage && <Button size="icon-s" variant="ghost" type="button" className="size-4" aria-label={tx("เอาโรงเรียนนี้ออก")} onClick={() => onChange(targets.filter((_, j) => j !== i))}><XIcon className="size-3" /></Button>}
+          {canManage && <Button variant="ghost" size="icon-xs" type="button" aria-label={tx("เอาโรงเรียนนี้ออก")} onClick={() => onChange(targets.filter((_, j) => j !== i))}><XIcon /></Button>}
         </span>
       ))}
       {canManage && targets.length < 3 && (
@@ -1046,7 +1046,7 @@ function LeadKids({ lead, canManage, kids, interests, onOpenFamily }: { lead: Le
                           {!r.manual && <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-2xs font-medium", tagChip("interest", "catalog"))} title="ผู้ปกครองกด สนใจ ใน Catalog"><BookOpenIcon className="size-2.5" /> Catalog</span>}
                           {r.trial && <Pill tone="amber">ขอนัดทดลองเรียน</Pill>}
                           {r.at && <span className="shrink-0 text-2xs text-muted-foreground">{fmtDate(r.at.slice(0, 10), { year: true })}</span>}
-                          {r.manual && canManage && <Button variant="ghost" size="icon-s" type="button" className="max-sm:size-9" aria-label="เอาคอร์สนี้ออก" onClick={() => patch(k.id, { courseIds: k.courseIds.filter((x) => x !== r.courseId) })}><XIcon /></Button>}
+                          {r.manual && canManage && <Button variant="ghost" size="icon-s" type="button" aria-label="เอาคอร์สนี้ออก" onClick={() => patch(k.id, { courseIds: k.courseIds.filter((x) => x !== r.courseId) })}><XIcon /></Button>}
                           </div>
                         </li>
                       ))}

@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
-import { ArrowDownIcon, ArrowUpIcon, ChartColumnIcon, ChartLineIcon } from "lucide-react"
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react"
+import { ArrowDownIcon, ArrowUpIcon, ChartColumnIcon, ChartLineIcon } from "@/components/icons"
 import { Segmented } from "@/components/app/page-layout"
 import { cn } from "@/lib/utils"
 import { tx } from "@/lib/i18n"
@@ -68,12 +68,17 @@ import { InfoTip } from "@/components/app/info-tip"
 import { Empty as SharedEmpty } from "@/components/app/empty"
 import { Button } from "@/components/ui/button"
 
+/** the small grey figure tile at the foot of a Reports card (label · number · change). Takes a div's props, so a HoverCard can use it as its trigger */
+export function StatTile({ className, ...props }: ComponentProps<"div">) {
+  return <div tabIndex={0} data-card-shape="" className={cn("min-w-24 flex-1 cursor-default rounded-3xl bg-muted/50 px-3 py-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40 max-sm:rounded-none max-sm:bg-transparent max-sm:min-w-0 max-sm:px-0 max-sm:py-0 max-sm:hover:bg-transparent", className)} {...props} />
+}
+
 export function Panel({ title, sub, hint, action, children, className, center, fill }: { title: string
   /** owner 2026-10-22: a short note on the title's line (e.g. "รวม 23") instead of a line of its own */
   sub?: ReactNode; hint?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; center?: boolean; fill?: boolean }) {
   // owner 2026-12-23: on a phone a panel is not a card (it ate the width) — a plain section with a full-bleed divider above it
   return (
-    <section data-panel className={cn("flex min-w-0 flex-col rounded-3xl bg-card p-4 shadow-sm ring-1 ring-foreground/10 sm:p-5 max-sm:-mx-4 max-sm:-my-2 max-sm:rounded-none max-sm:bg-transparent max-sm:px-4 max-sm:py-7 max-sm:shadow-none max-sm:ring-0 max-sm:data-[stripe=b]:bg-muted/50!", className)}>
+    <section data-panel className={cn("flex min-w-0 flex-col rounded-7xl bg-card p-4 shadow-sm ring-1 ring-foreground/10 sm:p-5 max-sm:-mx-4 max-sm:-my-2 max-sm:rounded-none max-sm:bg-transparent max-sm:px-4 max-sm:py-7 max-sm:shadow-none max-sm:ring-0 max-sm:data-[stripe=b]:bg-muted/50!", className)}>
       {/* owner 2026-11-18: every card header is at least one control tall (h-9) — a card with a switch in its header and a
           neighbour without one used to start their content at different heights */}
       <div className="mb-3 flex min-h-9 flex-wrap content-center items-baseline gap-x-2 gap-y-1">
@@ -258,7 +263,7 @@ export function ShareBar({ value, className, color }: { value: number; className
   )
 }
 
-const DONUT = ["var(--color-primary)", "#8b5cf6", "#06b6d4", "#f59e0b", "#10b981", "#ec4899", "#3b82f6", "#84cc16", "#f97316", "#14b8a6", "#a855f7", "#64748b"]
+const DONUT = ["var(--color-primary)", "var(--color-info)", "var(--color-warning)", "var(--color-success)", "var(--color-pink)", "var(--color-indigo)", "var(--color-lime)", "var(--color-orange)", "var(--color-teal)", "var(--color-special)", "var(--color-rose)", "var(--color-slate)"]
 export const donutColor = (i: number) => DONUT[i % DONUT.length]
 
 export function Donut({ parts, center, sub, colors }: { parts: { label: string; value: number }[]; center: string; sub: string; colors?: string[] }) {
@@ -295,7 +300,7 @@ export function DonutLegend({ title, parts, center, sub, top = 5, keepOrder, col
   const head = fold ? sorted.slice(0, top) : sorted
   const rest = sorted.slice(head.length)
   const slices = rest.length ? [...head, { label: tx("อื่นๆ ({0})", [rest.length]), value: rest.reduce((a, p) => a + p.value, 0) }] : head
-  const colors = slices.map((p, i) => (rest.length && i === slices.length - 1 ? "#cbd5e1" : fixed?.[parts.findIndex((x) => x.label === p.label)] ?? donutColor(i)))
+  const colors = slices.map((p, i) => (rest.length && i === slices.length - 1 ? "var(--color-slate-line)" : fixed?.[parts.findIndex((x) => x.label === p.label)] ?? donutColor(i)))
   const total = slices.reduce((a, p) => a + p.value, 0)
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -314,7 +319,7 @@ export function DonutLegend({ title, parts, center, sub, top = 5, keepOrder, col
               ))}
             </ul>
             {sorted.length > top + 1 && (
-              <Button variant="link" size="inline" type="button" onClick={() => setOpen((o) => !o)} className="mt-2 pl-4.5 text-xs text-primary hover:underline">{open ? tx("ย่อเหลือ ") + top + tx(" อันดับ") : tx("ดูทั้งหมด {0} รายการ", [sorted.length])}</Button>
+              <Button variant="link" size="inline" type="button" onClick={() => setOpen((o) => !o)} className="mt-2 pl-4.5 text-xs text-primary">{open ? tx("ย่อเหลือ ") + top + tx(" อันดับ") : tx("ดูทั้งหมด {0} รายการ", [sorted.length])}</Button>
             )}
           </div>
         </div>
@@ -356,7 +361,7 @@ export function TopList({ title, hint, icon, rows, top = 5, color, wide, fill }:
           </li>
         ))}</ul>
       ) : <p className="text-xs text-muted-foreground">{tx("ไม่มี")}</p>}
-      {rows.length > top && <Button variant="link" size="inline" type="button" onClick={() => setOpen((o) => !o)} className="mt-2 pl-8 text-xs text-primary hover:underline">{open ? tx("ย่อเหลือ {0} อันดับ", [top]) : tx("ดูทั้งหมด {0} รายการ", [rows.length])}</Button>}
+      {rows.length > top && <Button variant="link" size="inline" type="button" onClick={() => setOpen((o) => !o)} className="mt-2 pl-8 text-xs text-primary">{open ? tx("ย่อเหลือ {0} อันดับ", [top]) : tx("ดูทั้งหมด {0} รายการ", [rows.length])}</Button>}
     </div>
   )
 }

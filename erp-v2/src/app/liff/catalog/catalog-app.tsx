@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { flushSync } from "react-dom"
-import { ArrowLeftIcon, BookmarkIcon, CheckIcon, LoaderCircleIcon, SendIcon, XCircleIcon, XIcon } from "lucide-react"
+import { ArrowLeftIcon, BookmarkIcon, CheckIcon, LoaderCircleIcon, SendIcon, XCircleIcon, XIcon } from "@/components/icons"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -141,9 +141,9 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
     )
   }
   const fav = (id: ID, className?: string) => (
-    <Button variant="ghost" size="inline" type="button" aria-pressed={favs.includes(id)} aria-label={tx("บันทึกไว้")} onClick={(e) => { e.stopPropagation(); toggleFav(id) }}
-      className={cn("grid size-8 place-items-center rounded-full bg-background/90 shadow-sm", className)}>
-      <BookmarkIcon className={cn("size-4", favs.includes(id) ? "fill-primary text-primary" : "text-muted-foreground")} />
+    <Button variant="ghost" size="icon-s" type="button" aria-pressed={favs.includes(id)} aria-label={tx("บันทึกไว้")} onClick={(e) => { e.stopPropagation(); toggleFav(id) }}
+      className={cn("bg-background/90 shadow-sm", className)}>
+      <BookmarkIcon className={cn(favs.includes(id) ? "fill-primary text-primary" : "text-muted-foreground")} />
     </Button>
   )
 
@@ -221,7 +221,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
                       const on = pkgId === c.id
                       return (
                         <Button key={c.id} type="button" variant="outline" size="s" aria-pressed={on} onClick={() => { setPkgId(on ? null : c.id); setNote("") }}
-                          className={cn("h-9 rounded-full px-4", on && "border-primary bg-primary/10 text-primary")}>
+                          className={cn("h-9 rounded-full px-4", on && "border-primary bg-primary-soft text-primary")}>
                           {sentCourses.has(c.id) && <CheckIcon className="text-success" />}{pkgLabel(c)}
                         </Button>
                       )
@@ -242,7 +242,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
                     const on = picked.includes(k.id), full = k.seatsLeft <= 0, done = sentSlots.has(k.id)
                     return (
                       <Button key={k.id} type="button" variant="row" size="inline" aria-pressed={on} onClick={() => { setPicked((cur) => cur.includes(k.id) ? cur.filter((x) => x !== k.id) : [...cur, k.id]); setNote("") }}
-                        className={cn("flex w-full items-center gap-3 px-3 py-3 text-left text-sm", on && "bg-primary/5")}>
+                        className={cn("flex w-full items-center gap-3 px-3 py-3 text-left text-sm", on && "bg-primary-soft")}>
                         <span className={cn("grid size-5 shrink-0 place-items-center rounded-md border", on ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40")}>{on && <CheckIcon className="size-3.5" />}</span>
                         <span className="min-w-0 flex-1"><span className="block font-medium">{tx("ทุก {0}", [tx(DAY_FULL[k.weekday])])}</span><span className="block text-xs text-muted-foreground">{k.start}–{endTime(k.start, k.minutes)}</span></span>
                         <span className="flex shrink-0 flex-col items-end gap-1 text-xs text-muted-foreground">
@@ -266,7 +266,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
               </div>
               <div className="flex items-center gap-2">
                 <Input type="date" min={toDateStr(new Date())} value={startDate} onChange={(e) => setStartDate(e.target.value)} className="min-w-0 flex-1" aria-label={tx("วันเริ่มเรียน")} />
-                {startDate && <Button type="button" variant="ghost" size="icon-s" aria-label={tx("ล้างวันที่")} onClick={() => setStartDate("")} className="shrink-0 rounded-full text-muted-foreground"><XIcon className="size-4" /></Button>}
+                {startDate && <Button type="button" variant="ghost" size="icon-s" aria-label={tx("ล้างวันที่")} onClick={() => setStartDate("")} className="text-muted-foreground"><XIcon /></Button>}
               </div>
             </section>
 
@@ -294,8 +294,8 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
             <div className="flex gap-2">
               <NativeSelect className="min-w-0 flex-1" value={grade} onChange={(e) => setGrade(e.target.value)} placeholder={tx("ทุกระดับชั้น")} options={t.grades.map((g) => ({ value: g, label: g }))} />
               <NativeSelect className="min-w-0 flex-1" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={tx("ทุกวิชา")} options={t.subjects.map((s) => ({ value: s, label: subjectName(s) }))} />
-              <Button variant="ghost" size="icon-s" type="button" aria-pressed={onlyFav} aria-label={tx("บันทึกไว้")} onClick={() => setOnlyFav(!onlyFav)} className={cn("shrink-0 rounded-full border", onlyFav ? "border-primary bg-primary/10" : "")}>
-                <BookmarkIcon className={cn("size-4", onlyFav ? "fill-primary text-primary" : "text-muted-foreground")} />
+              <Button variant="ghost" size="icon-s" type="button" aria-pressed={onlyFav} aria-label={tx("บันทึกไว้")} onClick={() => setOnlyFav(!onlyFav)} className={cn("shrink-0 rounded-full border", onlyFav ? "border-primary bg-primary-soft" : "")}>
+                <BookmarkIcon className={cn(onlyFav ? "fill-primary text-primary" : "text-muted-foreground")} />
               </Button>
             </div>
           </header>

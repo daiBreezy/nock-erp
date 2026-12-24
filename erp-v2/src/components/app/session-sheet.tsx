@@ -16,7 +16,7 @@ import {
   AlertTriangleIcon, BanIcon, CalendarClockIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockFadingIcon, EllipsisVerticalIcon, FlameIcon,
   GraduationCapIcon, LogOutIcon, PencilIcon, SendIcon, StarIcon, Trash2Icon, UserMinusIcon, UserPlusIcon, UsersRoundIcon, XIcon,
   RotateCcwIcon, CheckCircle2Icon,
-  CalendarDaysIcon, Clock3Icon, DoorOpenIcon, UserIcon, UsersIcon, HistoryIcon, BusIcon, ChevronDownIcon, LinkIcon, UnlinkIcon, NotebookPenIcon, BookOpenIcon } from "lucide-react"
+  CalendarDaysIcon, Clock3Icon, DoorOpenIcon, UserIcon, UsersIcon, HistoryIcon, BusIcon, ChevronDownIcon, LinkIcon, UnlinkIcon, NotebookPenIcon, BookOpenIcon } from "@/components/icons"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -260,7 +260,7 @@ function Body({ id, onClose, onOpenStudent }: { id: ID; onClose: () => void; onO
             {s.studentIds.length > cap && !capHidden && (
               <div className="flex items-center gap-2 rounded-2xl bg-warning-soft/60 px-3 py-2.5 text-sm text-warning-ink">
                 <AlertTriangleIcon className="size-4 shrink-0" /> ไม่ควรเกิน {cap} คน/คลาส (ตอนนี้ {s.studentIds.length} คน)
-                <Button variant="ghost" size="inline" type="button" className="ml-auto" aria-label="ปิด" onClick={() => setCapHidden(true)}><XIcon className="size-4" /></Button>
+                <Button variant="ghost" size="icon-xs" type="button" className="ml-auto" aria-label="ปิด" onClick={() => setCapHidden(true)}><XIcon /></Button>
               </div>
             )}
             {viewOnly && <p className="text-xs text-muted-foreground">ดูอย่างเดียว — ไม่ใช่คาบที่คุณสอน</p>}
@@ -473,7 +473,7 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
         </span>
         <div className="min-w-0 flex-1">
           <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-            <Button variant="link" size="inline" type="button" onClick={() => onOpenStudent(sid)} className="truncate text-left text-base font-semibold text-foreground hover:text-foreground hover:underline">{nm(stu?.nickname)}</Button>
+            <Button variant="link" size="inline" type="button" onClick={() => onOpenStudent(sid)} className="truncate text-left text-base font-semibold text-foreground hover:text-foreground">{nm(stu?.nickname)}</Button>
             {/* grade sits next to the name so the right side carries only the ⋮ (owner 2026-11-02) */}
             {stu?.grade && <span className={cn("shrink-0 rounded-full bg-muted px-1.5 py-px text-2xs font-semibold text-muted-foreground")}>{stu.grade}</span>}
             {csCount > 0 && <span className="inline-flex shrink-0 items-center gap-1"><CreditTag kind="cs" /><span className="text-xs tabular-nums text-muted-foreground">×{csCount}</span></span>}
@@ -493,7 +493,7 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
           <p className="truncate text-xs text-muted-foreground">
             {asm ? `${FORM_TYPE_LABEL[asm.type]} (ไม่ใช้แพ็กเกจ)`
               : s.trial ? "ทดลองเรียน (ไม่ใช้แพ็กเกจ)"
-              : !ent ? <span className="text-warning">ยังไม่ได้จ่ายค่าเรียน{can(me, "billing.manage") && <Button variant="link" size="inline" type="button" onClick={() => setInvoice("new")} className="ml-1 underline">ออกใบแจ้งหนี้</Button>}{invoice && <InvoiceSheet id={invoice} defaultStudentId={sid} onClose={() => setInvoice(null)} />}</span>
+              : !ent ? <span className="text-warning">ยังไม่ได้จ่ายค่าเรียน{can(me, "billing.manage") && <Button variant="link" size="inline" type="button" onClick={() => setInvoice("new")} className="ml-1">ออกใบแจ้งหนี้</Button>}{invoice && <InvoiceSheet id={invoice} defaultStudentId={sid} onClose={() => setInvoice(null)} />}</span>
               : (() => {
                 const course = courses.find((c) => c.id === ent.courseId)
                 return <span title={`${nm(course?.name ?? "")} · ถึง ${fmtDate(ent.to, { year: true })}${progress?.of ? ` · คาบที่ ${progress.n} จาก ${progress.of}` : ""}`}>
@@ -513,7 +513,7 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
             44px trigger on phones so it's easy to tap (owner 2026-11-02) */}
         {!movedTo && (canManage || mine) && !locked && !s.cancelled ? (
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" className="size-9 shrink-0 self-start sm:size-8" aria-label={`จัดการ ${nm(stu?.nickname)}`} />}><EllipsisVerticalIcon /></DropdownMenuTrigger>
+            <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" className="self-start" aria-label={`จัดการ ${nm(stu?.nickname)}`} />}><EllipsisVerticalIcon /></DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64">
               {/* owner 2026-11-26: grouped — what happens to this class (ลา · ย้ายคาบ · เวลาเรียน) / who (โปรไฟล์ · ประวัติสรุป) / remove */}
               {/* owner 2026-11-20: ย้ายวัน and ย้ายคาบ were the same action — it lives only here, in ⋮ (also for a Test / Trial) */}
@@ -570,7 +570,7 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
           {/* owner 2026-11-26: a header — "Summary" on the left, a close icon on the right (closing drops what was not saved) */}
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold">Summary</span>
-            <Button variant="ghost" size="icon-s" type="button" aria-label="ปิด Summary" title="ปิด (ไม่บันทึกที่ยังไม่ได้ Save)" className="-mr-1 size-8 text-muted-foreground"
+            <Button variant="ghost" size="icon-s" type="button" aria-label="ปิด Summary" title="ปิด (ไม่บันทึกที่ยังไม่ได้ Save)" className="-mr-1 text-muted-foreground"
               onClick={() => { setText(summaries.find((x) => x.sessionId === s.id && x.studentId === sid)?.text ?? ""); setSummaryOpen(false) }}><XIcon /></Button>
           </div>
           <LessonPart key={`${s.id}|${sid}|${summaries.find((x) => x.sessionId === s.id && x.studentId === sid)?.lessonLink ?? ""}`} session={s} studentId={sid} canEdit={canManage || mine} />
@@ -583,12 +583,12 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
       {classMove && (
         <p className={cn(indent, "flex flex-wrap items-center gap-x-2 text-xs text-info")}>
           ย้ายคลาสถาวรมาจาก {nm(classes.find((k) => k.id === classMove.fromClassId)?.name ?? "คลาสเดิม")} · {fmtDateTime(classMove.at)}
-          {canMove && canUndoClassMove(classMove, attendance).ok && <Button variant="link" size="inline" type="button" className="underline" onClick={() => report(undoClassMove(classMove.id), "ย้อนกลับแล้ว — กลับไปคลาสเดิม")}>ย้อนกลับ</Button>}
+          {canMove && canUndoClassMove(classMove, attendance).ok && <Button variant="link" size="inline" type="button" onClick={() => report(undoClassMove(classMove.id), "ย้อนกลับแล้ว — กลับไปคลาสเดิม")}>ย้อนกลับ</Button>}
         </p>
       )}
       {movedFrom && (
         <p className={cn(indent, "text-xs text-info")}>
-          ย้ายมาจาก <Button variant="link" size="inline" type="button" className="underline" onClick={() => setOtherSession(movedFrom.id)}>{fmtDate(movedFrom.date, { weekday: true })} {movedFrom.start}–{endTime(movedFrom.start, movedFrom.minutes)}{classes.find((k) => k.id === movedFrom.classId) ? ` · ${nm(classes.find((k) => k.id === movedFrom.classId)!.name)}` : ""}</Button>
+          ย้ายมาจาก <Button variant="link" size="inline" type="button" onClick={() => setOtherSession(movedFrom.id)}>{fmtDate(movedFrom.date, { weekday: true })} {movedFrom.start}–{endTime(movedFrom.start, movedFrom.minutes)}{classes.find((k) => k.id === movedFrom.classId) ? ` · ${nm(classes.find((k) => k.id === movedFrom.classId)!.name)}` : ""}</Button>
         </p>
       )}
       {a?.status === "leave" && raw && (
@@ -941,7 +941,7 @@ function SeatDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onCl
         </DialogHeader>
         <div className="grid gap-1.5">
           <Button variant="ghost" size="inline" type="button" aria-pressed={!Seats.isPartial(pick, s.minutes)} onClick={() => setPick(Seats.fullSeat(s.minutes))}
-            className={cn("flex items-center justify-between rounded-xl border px-3 py-2 text-sm", !Seats.isPartial(pick, s.minutes) ? "border-primary bg-primary/5 font-medium" : "hover:bg-muted/50")}>
+            className={cn("flex items-center justify-between rounded-xl border px-3 py-2 text-sm", !Seats.isPartial(pick, s.minutes) ? "border-primary bg-primary-soft font-medium" : "hover:bg-muted/50")}>
             <span>{Seats.seatLabel(Seats.fullSeat(s.minutes), s.minutes)}</span><span className="text-xs text-muted-foreground tabular-nums">{Seats.seatTime(s.start, Seats.fullSeat(s.minutes))}</span>
           </Button>
           <div className="space-y-1.5 rounded-xl border px-3 py-2 text-sm">
@@ -952,7 +952,7 @@ function SeatDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onCl
         {klass && (
           <div className="flex gap-1.5">
             {([["session", "เฉพาะคาบนี้"], ["class", "ทุกคาบของคลาสนี้"]] as const).map(([k, label]) => (
-              <Button variant="chip" size="inline" key={k} type="button" aria-pressed={scope === k} onClick={() => setScope(k)}
+              <Button variant="toggle" size="inline" key={k} type="button" aria-pressed={scope === k} onClick={() => setScope(k)}
                 className="flex-1 px-3 py-1.5 text-sm">{label}</Button>
             ))}
           </div>
@@ -987,7 +987,7 @@ function MovedToBox({ s, studentId, toSessionId, canManage, className }: { s: Se
       <div className="flex items-center gap-2 rounded-2xl border px-3 py-1.5 text-warning">
         <CalendarClockIcon className="size-4 shrink-0" />
         {to ? (
-          <Button variant="link" size="inline" type="button" onClick={() => setOpen(true)} className="min-w-0 flex-1 justify-start text-left text-xs font-medium text-warning hover:underline" title="เปิดคาบที่ย้ายไป">
+          <Button variant="link" size="inline" type="button" onClick={() => setOpen(true)} className="min-w-0 flex-1 justify-start text-left text-xs font-medium text-warning" title="เปิดคาบที่ย้ายไป">
             <span className="truncate">ย้ายไป {fmtDate(to.date, { weekday: true })} · {to.start}–{endTime(to.start, to.minutes)}{toClass ? ` · ${nm(toClass.name)}` : ""}</span>
           </Button>
         ) : <span className="flex-1 text-xs font-medium">ย้ายไปคาบอื่น</span>}
@@ -1061,7 +1061,7 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
         <div className="flex flex-wrap items-center gap-2">
           {(["once", "always"] as const).map((m) => (
             <Button variant="ghost" size="inline" key={m} type="button" disabled={m === "always" && !from.classId} onClick={() => { setMode(m); setPick(null); setToClass(null); setCreating(false) }}
-              className={cn("h-9 rounded-full px-3.5 text-sm ring-1 ring-foreground/10 disabled:opacity-40", mode === m ? "bg-primary/10 font-medium text-primary ring-primary/40" : "hover:bg-muted")}>
+              className={cn("h-9 rounded-full px-3.5 text-sm ring-1 ring-foreground/10 disabled:opacity-40", mode === m ? "bg-primary-soft font-medium text-primary ring-primary/40" : "hover:bg-muted")}>
               {m === "once" ? "ครั้งนี้ครั้งเดียว" : "ตั้งแต่ครั้งนี้เป็นต้นไป"}
             </Button>
           ))}
@@ -1082,8 +1082,8 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
           <div className="shrink-0 space-y-2 rounded-2xl bg-muted/50 p-3">
             <p className="text-sm font-medium">ย้ายกี่คาบ?</p>
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="chip" size="inline" type="button" aria-pressed={moveAll} onClick={() => setMoveAll(true)} className="h-9 px-3.5 text-sm">{`ทุกคาบที่เหลือ (${oldRemaining})`}</Button>
-              <Button variant="chip" size="inline" type="button" aria-pressed={!moveAll} onClick={() => setMoveAll(false)} className="h-9 px-3.5 text-sm">เลือกจำนวน</Button>
+              <Button variant="toggle" size="inline" type="button" aria-pressed={moveAll} onClick={() => setMoveAll(true)} className="h-9 px-3.5 text-sm">{`ทุกคาบที่เหลือ (${oldRemaining})`}</Button>
+              <Button variant="toggle" size="inline" type="button" aria-pressed={!moveAll} onClick={() => setMoveAll(false)} className="h-9 px-3.5 text-sm">เลือกจำนวน</Button>
               {!moveAll && <Input type="number" min={1} max={oldRemaining - 1} value={moveN} onChange={(e) => setMoveN(Math.max(1, Math.min(oldRemaining - 1, Number(e.target.value) || 1)))} className="h-9 w-20 text-center" aria-label="จำนวนคาบที่จะย้าย" />}
               {!moveAll && <span className="text-sm text-muted-foreground">/ {oldRemaining} คาบ</span>}
             </div>
@@ -1113,7 +1113,7 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
                 const check = canRescheduleStudent(from, x, studentId, now, cap)
                 return (
                   <Button variant="row" size="inline" key={x.id} type="button" disabled={!check.ok} onClick={() => setPick(x.id)} title={check.ok ? undefined : check.error}
-                    className={cn("flex w-full items-center gap-3 rounded-2xl p-3 text-left transition", pick === x.id ? "bg-primary/10 ring-2 ring-primary" : "bg-primary/5 hover:bg-primary/10", !check.ok && "cursor-not-allowed opacity-50")}>
+                    className={cn("flex w-full items-center gap-3 rounded-2xl p-3 text-left transition", pick === x.id ? "bg-primary-soft ring-2 ring-primary" : "bg-primary-soft hover:bg-primary/10", !check.ok && "cursor-not-allowed opacity-50")}>
                     <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border-2", pick === x.id ? "border-primary" : "border-muted-foreground/50")}>{pick === x.id && <span className="size-2.5 rounded-full bg-primary" />}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium">{nm(k?.name ?? subjectsOf(x).join(" + "))}</span>
@@ -1126,7 +1126,7 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
               })}
             </section>
           ))}
-          <section className={cn("rounded-2xl border border-dashed p-3", creating && "border-primary bg-primary/5")}>
+          <section className={cn("rounded-2xl border border-dashed p-3", creating && "border-primary bg-primary-soft")}>
             <Button variant="row" size="inline" type="button" onClick={() => { setCreating(!creating); setPick(null) }} className="flex w-full items-center gap-2 text-left text-sm font-medium">
               <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border-2", creating ? "border-primary" : "border-muted-foreground/50")}>{creating && <span className="size-2.5 rounded-full bg-primary" />}</span>
               สร้างคาบใหม่ {fmtDate(day, { weekday: true })} (วัน/เวลาที่ยังไม่มีคาบ)
@@ -1205,7 +1205,7 @@ function ClassMovePicker({ from, studentId, value, onChange, entitlementTo }: { 
         const cap = classCapacity(k)
         return (
           <Button variant="row" size="inline" key={k.id} type="button" disabled={!check.ok} onClick={() => onChange(k.id)} title={check.ok ? undefined : check.error}
-            className={cn("flex w-full items-center gap-3 rounded-2xl p-3 text-left transition", value === k.id ? "bg-primary/10 ring-2 ring-primary" : "bg-primary/5 hover:bg-primary/10", !check.ok && "cursor-not-allowed opacity-50")}>
+            className={cn("flex w-full items-center gap-3 rounded-2xl p-3 text-left transition", value === k.id ? "bg-primary-soft ring-2 ring-primary" : "bg-primary-soft hover:bg-primary/10", !check.ok && "cursor-not-allowed opacity-50")}>
             <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border-2", value === k.id ? "border-primary" : "border-muted-foreground/50")}>{value === k.id && <span className="size-2.5 rounded-full bg-primary" />}</span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium">{nm(k.name)}</span>
@@ -1299,7 +1299,7 @@ function DeleteDialog({ s, canCancel, onClose, onDone }: { s: Session; canCancel
           <DialogDescription>ระบบแจ้งทีมงานให้ติดต่อผู้ปกครอง · ประวัติที่เรียนไปแล้วยังอยู่</DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
-          <Button variant="ghost" size="inline" type="button" disabled={!canCancel} onClick={() => setWhat("session")} className={cn("rounded-2xl border p-3 text-left text-sm disabled:opacity-40", what === "session" && "border-primary bg-primary/5 ring-1 ring-primary")}>
+          <Button variant="ghost" size="inline" type="button" disabled={!canCancel} onClick={() => setWhat("session")} className={cn("rounded-2xl border p-3 text-left text-sm disabled:opacity-40", what === "session" && "border-primary bg-primary-soft ring-1 ring-primary")}>
             <b>ยกเลิกคาบนี้</b> · {fmtDate(s.date, { weekday: true })} {s.start} · นักเรียน {s.studentIds.length} คน{!canCancel && " (คาบเริ่มไปแล้ว)"}
           </Button>
           {klass?.active && (
@@ -1358,7 +1358,7 @@ function SummaryPreview({ summary }: { summary: LessonSummary }) {
           <p className="font-medium text-muted-foreground">Student</p>
           <p ref={ref} className={cn("min-w-0 whitespace-pre-wrap text-foreground/90", !expanded && "line-clamp-3")}>{text}</p>
           {(overflow || expanded) && (
-            <Button variant="link" size="inline" type="button" className="text-xs text-muted-foreground underline" onClick={() => setExpanded((v) => !v)}>{expanded ? "ย่อ" : "อ่านเพิ่มเติม"}</Button>
+            <Button variant="link" size="inline" type="button" className="text-xs text-muted-foreground" onClick={() => setExpanded((v) => !v)}>{expanded ? "ย่อ" : "อ่านเพิ่มเติม"}</Button>
           )}
         </div>
       )}
@@ -1564,7 +1564,7 @@ function SummaryInline({ session, sessionId, studentId, summary, viewOnly, text,
             {historyCount > 0 && onHistory && (
               <Button variant="ghost" size="icon-s" aria-label={`ประวัติสรุป ${historyCount} ครั้ง`} title={`ประวัติสรุป ${historyCount} ครั้ง`}
                 className="mr-auto text-muted-foreground" onClick={onHistory}>
-                <HistoryIcon className="size-4" />
+                <HistoryIcon />
               </Button>
             )}
             <Button variant="outline" className="ml-auto shrink-0" onClick={() => { if (saveText(false)) setForceOpen(false) }}>Save Draft</Button>
@@ -1577,7 +1577,7 @@ function SummaryInline({ session, sessionId, studentId, summary, viewOnly, text,
             {historyCount > 0 && onHistory && (
               <Button variant="ghost" size="icon-s" aria-label={`ประวัติสรุป ${historyCount} ครั้ง`} title={`ประวัติสรุป ${historyCount} ครั้ง`}
                 className="mr-auto text-muted-foreground" onClick={onHistory}>
-                <HistoryIcon className="size-4" />
+                <HistoryIcon />
               </Button>
             )}
             {/* owner 2026-11-26: แก้ไข on the same line as the history icon */}
@@ -1643,7 +1643,7 @@ function TeacherLeaveDialog({ s, onClose }: { s: Session; onClose: () => void })
         <div className="grid gap-2">
           {([["sub", "มีครูสอนแทน", "นักเรียนเรียนตามปกติ"], ["cancel", "ไม่มีครูสอนแทน — ยกเลิกคาบ", "วันเรียนจบของนักเรียนทุกคนเลื่อนออกไป 1 คาบ"]] as const).map(([k, label, hint]) => (
             <Button variant="ghost" size="inline" key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)}
-              className={cn("rounded-xl border p-3 text-left", mode === k ? (k === "cancel" ? "border-danger bg-danger-soft/40" : "border-primary bg-primary/5") : "hover:bg-muted/50")}>
+              className={cn("rounded-xl border p-3 text-left", mode === k ? (k === "cancel" ? "border-danger bg-danger-soft/40" : "border-primary bg-primary-soft") : "hover:bg-muted/50")}>
               <p className="flex items-center gap-1 text-sm font-medium">{label}<InfoTip text={hint} /></p>
             </Button>
           ))}
@@ -1738,7 +1738,7 @@ function ScopePick({ value, onChange, hasClass, one, following }: { value: MoveS
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       {([["one", one], ["following", following]] as const).map(([k, label]) => (
-        <Button variant="ghost" size="inline" key={k} onClick={() => onChange(k)} className={cn("rounded-lg border p-2.5 text-left text-sm", value === k ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-muted/50")}>
+        <Button variant="ghost" size="inline" key={k} onClick={() => onChange(k)} className={cn("rounded-lg border p-2.5 text-left text-sm", value === k ? "border-primary bg-primary-soft ring-1 ring-primary" : "hover:bg-muted/50")}>
           {label}
         </Button>
       ))}

@@ -8,7 +8,7 @@ import { ManualSendDialog } from "./manual-send-dialog"
 import { ForceApprove } from "@/components/app/force-approve"
 import Link from "next/link"
 import { Fragment, useEffect, useState } from "react"
-import { AlertTriangleIcon, CheckIcon, ChevronDownIcon, CopyIcon, CreditCardIcon, FileTextIcon, LayersIcon, PencilIcon, MessagesSquareIcon, PlusIcon, SendIcon, UploadIcon, XCircleIcon, Trash2Icon, UnlinkIcon, Undo2Icon } from "lucide-react"
+import { AlertTriangleIcon, CheckIcon, ChevronDownIcon, CopyIcon, CreditCardIcon, FileTextIcon, LayersIcon, PencilIcon, MessagesSquareIcon, PlusIcon, SendIcon, UploadIcon, XCircleIcon, Trash2Icon, UnlinkIcon, Undo2Icon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
 import { Button } from "@/components/ui/button"
 import { MenuSheet, SheetAction } from "@/components/app/menu-sheet"
@@ -190,6 +190,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
       .catch(() => report({ ok: false, error: "ดึงรูปสลิปจากแชทไม่สำเร็จ — แนบรูปเองได้" }, ""))
     return () => { cancelled = true }
   }, [slipMediaId])
+  const convs = useStore((st) => st.conversations)
   if (!inv) return null
 
   const totals = Bill.invoiceTotals(inv, { branch, courses, classes, holidays })
@@ -214,7 +215,6 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
   })
   const fam = families.find((f) => f.id === stu?.familyId)
   // owner 2026-11-24: who the invoice went to + a chat button to that LINE conversation in Inbox (main LINE account first)
-  const convs = useStore((st) => st.conversations)
   const mainAccount = fam ? mainLineAccount(fam) : undefined
   const conv = fam ? convs.find((c) => c.familyId === fam.id && !!mainAccount && c.id === `line_${mainAccount}`) ?? convs.find((c) => c.familyId === fam.id) : undefined
   const who = (uid?: ID) => staff.find((s) => s.id === uid)?.nickname ?? "—"
@@ -309,7 +309,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
         {([["combined", "รวมทุกใบ", group.map((x) => x.id)], ["separate", "แยกรายนักเรียน", [] as ID[]]] as const).map(([k, label, ids]) => {
           const on = k === "combined" ? combined.length === group.length : combined.length === 0
           return (
-            <Button variant="chip" size="inline" key={k} type="button" disabled={!manage} aria-pressed={on} onClick={() => !on && report(act.regroup(inv.id, [...ids]), k === "combined" ? "รวมเป็นใบเสร็จเดียวแล้ว" : "แยกใบเสร็จรายนักเรียนแล้ว")}
+            <Button variant="toggle" size="inline" key={k} type="button" disabled={!manage} aria-pressed={on} onClick={() => !on && report(act.regroup(inv.id, [...ids]), k === "combined" ? "รวมเป็นใบเสร็จเดียวแล้ว" : "แยกใบเสร็จรายนักเรียนแล้ว")}
               className="flex-1 px-3 py-1 text-xs disabled:opacity-60">{label}</Button>
           )
         })}

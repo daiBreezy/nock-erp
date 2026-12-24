@@ -3,7 +3,7 @@
 // Note Calendar UI (owner 2026-10-15) — the editor is shared by the calendar board and the session panel, where the
 // notes can be added, edited and deleted too ("จัดการ Note จากตรงนี้ได้ด้วย").
 import { useRef, useState } from "react"
-import { CheckIcon, EllipsisIcon, PencilLineIcon, PinIcon, PlusIcon, StickyNoteIcon, Trash2Icon, XIcon } from "lucide-react"
+import { CheckIcon, EllipsisIcon, PencilLineIcon, PinIcon, PlusIcon, StickyNoteIcon, Trash2Icon, XIcon } from "@/components/icons"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { calendarNotesFor, CALENDAR_NOTE_MAX, NOTE_KIND_LABEL } from "@/domain/rules/calendar-notes"
 import type { CalendarNoteKind, ID, Session } from "@/domain/types"
@@ -41,17 +41,17 @@ export function NoteEditor({ text: initialText = "", kind: initialKind, canPerma
         placeholder="Note เช่น MBook 1 (2-4)"
         className="field-sizing-content min-h-0 w-full resize-none rounded-2xl border-0 bg-transparent px-3 pt-2 pb-9 text-xs leading-relaxed text-foreground shadow-none outline-none focus-visible:ring-0" />
       <div className="absolute right-1.5 bottom-1.5 flex items-center gap-1">
-        <Button variant="ghost" size="inline" type="button" aria-pressed={pinned} disabled={!canPermanent && !pinned} onClick={() => setKind(pinned ? "temporary" : "permanent")}
+        <Button variant="ghost" size="icon-xs" type="button" aria-pressed={pinned} disabled={!canPermanent && !pinned} onClick={() => setKind(pinned ? "temporary" : "permanent")}
           aria-label="Note ถาวร" title={pinned ? "ถาวร — แสดงทุกคาบของคลาสนี้ (กดเพื่อเป็นเฉพาะคาบนี้)" : canPermanent ? "กดเพื่อปักหมุด — แสดงทุกคาบของคลาสนี้" : "คาบนี้ไม่ได้อยู่ในคลาสประจำ"}
-          className={cn("grid size-7 shrink-0 place-items-center rounded-full disabled:opacity-40", pinned ? "bg-primary/10 text-primary ring-1 ring-primary/30" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
-          <PinIcon className="size-3.5" />
+          className={pinned ? "bg-primary-soft text-primary ring-1 ring-primary/30" : "text-muted-foreground"}>
+          <PinIcon />
         </Button>
         {/* owner 2026-11-26: an explicit ยกเลิก — closes the field and keeps / throws away nothing new */}
-        <Button variant="ghost" size="inline" type="button" onClick={() => { done.current = true; onDone(initialText, initialKind) }} aria-label="ยกเลิก" title="ยกเลิก"
-          className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"><XIcon className="size-3.5" /></Button>
-        {onDelete && <Button variant="ghost" size="inline" type="button" onClick={() => { done.current = true; onDelete() }} aria-label="ลบ Note" title="ลบ Note"
-          className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-danger-soft/60 hover:text-danger"><Trash2Icon className="size-3.5" /></Button>}
-        <Button variant="ghost" size="icon-s" type="button" onClick={() => finish(text)} aria-label="บันทึก Note" className="shrink-0 rounded-full bg-primary text-primary-foreground hover:bg-primary/90"><CheckIcon className="size-3.5" /></Button>
+        <Button variant="ghost" size="icon-xs" type="button" onClick={() => { done.current = true; onDone(initialText, initialKind) }} aria-label="ยกเลิก" title="ยกเลิก"
+          className="text-muted-foreground"><XIcon /></Button>
+        {onDelete && <Button variant="ghost" size="icon-xs" type="button" onClick={() => { done.current = true; onDelete() }} aria-label="ลบ Note" title="ลบ Note"
+          className="text-muted-foreground hover:bg-danger-soft/60 hover:text-danger"><Trash2Icon /></Button>}
+        <Button size="icon-xs" type="button" onClick={() => finish(text)} aria-label="บันทึก Note"><CheckIcon /></Button>
       </div>
     </div>
   )
@@ -108,8 +108,8 @@ export function CalendarNotes({ s, studentId, canEdit, extra, hideAdd, before, i
           <Button variant="row" size="inline" type="button" disabled={!canEdit} onClick={() => (phone ? setSheet(n.id) : setEditing(n.id))} title={`Note ${NOTE_KIND_LABEL[n.kind]} · ${n.text}`} className={cn("min-w-0 truncate text-left", inline && "max-sm:h-12 max-sm:flex-1", canEdit && "hover:underline")}>{n.text}</Button>
           {canEdit && (
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="ghost" size="icon-s" type="button" aria-label="จัดการ Note" className="shrink-0 rounded-full text-muted-foreground max-sm:hidden opacity-0 group-hover/note:opacity-100 hover:bg-muted focus-visible:opacity-100 data-[popup-open]:opacity-100" />}>
-                <EllipsisIcon className="size-3.5" />
+              <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" type="button" aria-label="จัดการ Note" className="text-muted-foreground max-sm:hidden opacity-0 group-hover/note:opacity-100 focus-visible:opacity-100 data-[popup-open]:opacity-100" />}>
+                <EllipsisIcon />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-44">
                 <DropdownMenuItem onClick={() => setEditing(n.id)}><PencilLineIcon /> แก้ไข Note</DropdownMenuItem>

@@ -5,7 +5,7 @@
 // and any box can be un-ticked / ticked — also on other days. A summary always says how much is picked vs. what the package needs, and what that does to the price.
 // Modal = Header · Body · CTA (Design System).
 import { useLayoutEffect, useMemo, useRef, useState } from "react"
-import { CheckIcon, CalendarCheckIcon, RotateCcwIcon } from "lucide-react"
+import { CheckIcon, CalendarCheckIcon, RotateCcwIcon } from "@/components/icons"
 import { enUS, ja, th } from "react-day-picker/locale"
 import { Calendar } from "@/components/ui/calendar"
 import { NativeSelect } from "@/components/app/native-select"
@@ -147,7 +147,7 @@ export function SessionPickDialog({ open, onClose, course, klasses, candidates, 
                     <span className="flex items-center justify-between gap-1 px-0.5 text-2xs tabular-nums text-muted-foreground">
                       <span>{Number(d.slice(8))}</span>
                       {/* owner 2026-12-17: today's cell says so, on the date's own line, at the other end */}
-                      {modifiers.today && <span className="rounded-full bg-primary/10 px-1.5 py-px font-medium text-primary">{tx("วันนี้")}</span>}
+                      {modifiers.today && <span className="rounded-full bg-primary-soft px-1.5 py-px font-medium text-primary">{tx("วันนี้")}</span>}
                     </span>
                     {ks.map((k) => {
                       const key = keyOf(d, k.id)
@@ -178,7 +178,7 @@ export function SessionPickDialog({ open, onClose, course, klasses, candidates, 
               },
             }} />
           <div className="max-sm:hidden flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label="คำอธิบายสัญลักษณ์">
-            <span className="flex items-center gap-1.5"><i className="size-3.5 rounded border border-primary/30 bg-primary/15" />เลือกแล้ว (สีตามวิชา)</span>
+            <span className="flex items-center gap-1.5"><i className="size-3.5 rounded border border-primary/30 bg-primary-soft" />เลือกแล้ว (สีตามวิชา)</span>
             <span className="flex items-center gap-1.5"><i className="size-3.5 rounded border border-dashed border-muted-foreground/60" />คลาสของนักเรียน — ยังไม่เลือก</span>
             <span className="flex items-center gap-1.5"><i className="size-3.5 rounded bg-muted" />คลาสอื่น (ไม่ได้ลงทะเบียน)</span>
             <span className="flex items-center gap-1.5"><i className="h-px w-3.5 bg-muted-foreground/60" />วันหยุด / นอกแพ็กเกจ</span>
@@ -201,7 +201,7 @@ export function SessionPickDialog({ open, onClose, course, klasses, candidates, 
                 <p>{course.unit === "month" && liveQuote ? `รายเดือนคิดตามสัปดาห์ที่มีเรียนจริง: ${liveQuote.periods.map((p) => `${p.weeks?.length ?? 0} สัปดาห์ → ${Math.round(p.factor * 100)}%`).join(" · ")}` : course.unit === "week" ? "รายสัปดาห์: ราคาแพ็กเกจเท่าเดิม" : "ราคาแพ็กเกจเท่าเดิมไม่ว่าจะเลือกกี่คาบ — ถ้าไม่ครบจะขึ้นว่ายังขาด"}</p>
                 {/* owner 2026-12-17: on a phone the legend lives in this ⓘ (below the price note) instead of two lines under the calendar */}
                 <div className="mt-2 space-y-1.5 border-t pt-2 sm:hidden">
-                  <p className="flex items-center gap-1.5"><i className="size-3.5 rounded border border-primary/30 bg-primary/15" />เลือกแล้ว (สีตามวิชา)</p>
+                  <p className="flex items-center gap-1.5"><i className="size-3.5 rounded border border-primary/30 bg-primary-soft" />เลือกแล้ว (สีตามวิชา)</p>
                   <p className="flex items-center gap-1.5"><i className="size-3.5 rounded border border-dashed border-muted-foreground/60" />คลาสของนักเรียน — ยังไม่เลือก</p>
                   <p className="flex items-center gap-1.5"><i className="size-3.5 rounded bg-muted" />คลาสอื่น (ไม่ได้ลงทะเบียน)</p>
                   <p className="flex items-center gap-1.5"><i className="h-px w-3.5 bg-muted-foreground/60" />วันหยุด / นอกแพ็กเกจ</p>

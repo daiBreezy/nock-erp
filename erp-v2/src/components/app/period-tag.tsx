@@ -1,6 +1,7 @@
 "use client"
 
-import { CalendarRangeIcon, CloudRainIcon, CloudSnowIcon, DropletsIcon, LeafIcon, SnowflakeIcon, SunIcon, TargetIcon, TentIcon, type LucideIcon } from "lucide-react"
+import { createElement } from "react"
+import { CalendarRangeIcon, CloudRainIcon, CloudSnowIcon, DropletsIcon, LeafIcon, SnowflakeIcon, SunIcon, TargetIcon, TentIcon, type LucideIcon } from "@/components/icons"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { tx, nm } from "@/lib/i18n"
 import { useStore } from "@/store/store"
@@ -29,10 +30,9 @@ export function PeriodTag({ periodId }: { periodId?: ID }) {
   const periods = usePeriods()
   if (!periodId) return null
   const per = periods.find((p) => p.id === periodId), name = per?.name
-  const Icon = periodIcon(per)
   return (
     <HoverCard>
-      <HoverCardTrigger render={<span role="img" aria-label={name ?? tx("ช่วงพิเศษ")} className="inline-grid size-5 shrink-0 place-items-center text-special-ink" />}><Icon className="size-4" /></HoverCardTrigger>
+      <HoverCardTrigger render={<span role="img" aria-label={name ?? tx("ช่วงพิเศษ")} className="inline-grid size-5 shrink-0 place-items-center text-special-ink" />}>{createElement(periodIcon(per), { className: "size-4" })}</HoverCardTrigger>
       <HoverCardContent className="w-auto text-xs">{tx("ช่วงพิเศษ")} · {name ?? "—"}</HoverCardContent>
     </HoverCard>
   )
@@ -43,14 +43,13 @@ export function PeriodTag({ periodId }: { periodId?: ID }) {
 export function PeriodCell({ periodId }: { periodId?: ID }) {
   const periods = usePeriods()
   const per = periodId ? periods.find((p) => p.id === periodId) : undefined, name = per?.name
-  const Icon = periodIcon(per)
   return (
     <span className="@container/c block w-full">
       <span className="mx-auto flex w-fit max-w-full items-center justify-center gap-1.5 @min-[6.5rem]/c:w-full @min-[6.5rem]/c:justify-start">
         {!periodId ? <span className="text-muted-foreground">—</span> : (
           <HoverCard>
             <HoverCardTrigger render={<span className="inline-flex max-w-full items-center gap-1.5 text-special-ink" />}>
-              <Icon className="size-4 shrink-0" /><span className="hidden truncate text-xs @min-[6.5rem]/c:inline">{name ?? "—"}</span>
+              {createElement(periodIcon(per), { className: "size-4 shrink-0" })}<span className="hidden truncate text-xs @min-[6.5rem]/c:inline">{name ?? "—"}</span>
             </HoverCardTrigger>
             <HoverCardContent className="w-auto text-xs">{tx("ช่วงพิเศษ")} · {name ?? "—"}</HoverCardContent>
           </HoverCard>

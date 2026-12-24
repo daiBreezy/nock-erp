@@ -1,6 +1,6 @@
 "use client"
 
-import { CalendarDaysIcon, ClockIcon, DoorOpenIcon, SparklesIcon, UserRoundIcon } from "lucide-react"
+import { CalendarDaysIcon, ClockIcon, DoorOpenIcon, SparklesIcon, UserRoundIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { suggestFixes, type FixKind } from "@/domain/rules/suggest"
 import type { ID } from "@/domain/types"

@@ -1,4 +1,4 @@
-import { SunIcon } from "lucide-react"
+import { SunIcon } from "@/components/icons"
 import { fmtDate } from "@/domain/dates"
 import type { OpenHours, SpecialPeriod, Weekday } from "@/domain/types"
 import { cn } from "@/lib/utils"

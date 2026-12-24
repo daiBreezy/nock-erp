@@ -2,9 +2,9 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowUpRightIcon, ChevronRightIcon, CirclePauseIcon, ClockIcon, MinusIcon } from "lucide-react"
+import { ArrowUpRightIcon, ChevronRightIcon, CirclePauseIcon, ClockIcon, MinusIcon } from "@/components/icons"
 import { ShowChip } from "@/components/app/page-layout"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { FEATURE_GROUPS, FEATURE_LISTS, featureCount, flagsBelow, hasFlag, holdOf, pendingOf, type FeatureNode } from "@/data/features"
 import { trFeature } from "@/data/features-en"
 import { tx, useUiLang } from "@/lib/i18n"
@@ -48,7 +48,7 @@ function NodeView({ n, depth, mode, only, via }: { n: FeatureNode; depth: number
     <>
       <span className={cn("min-w-0 text-sm", depth === 0 && "font-medium")}>{trFeature(n.t, lang)}</span>
       <span className="flex flex-wrap items-center gap-1.5 lg:justify-end"><Flags own={n} below={flagsBelow(n)} /></span>
-      <span className="ml-auto flex justify-end lg:ml-0">{href && <Link href={href} onClick={(e) => e.stopPropagation()} aria-label={tx("ไปหน้านี้")} className="text-muted-foreground hover:text-primary"><ArrowUpRightIcon className="size-3.5" /></Link>}</span>
+      <span className="ml-auto flex justify-end lg:ml-0">{href && <Link href={href} onClick={(e) => e.stopPropagation()} aria-label={tx("ไปหน้านี้")} className={cn(buttonVariants({ variant: "ghost", size: "icon-xs" }), "-m-1 text-muted-foreground hover:text-primary")}><ArrowUpRightIcon /></Link>}</span>
     </>
   )
   if (!body) {
@@ -143,7 +143,7 @@ export function FeatureTree() {
                       {holdOf(l) > 0 && <Status kind="hold" n={holdOf(l)} />}
                       </span>
                       <span className="ml-auto flex justify-end lg:ml-0">
-                      {l.href && <Link href={l.href} onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-0.5 text-primary hover:text-primary/70" title={l.href} aria-label={l.href}><ArrowUpRightIcon className="size-3.5" /></Link>}</span>
+                      {l.href && <Link href={l.href} onClick={(e) => e.stopPropagation()} className={cn(buttonVariants({ variant: "ghost", size: "icon-xs" }), "-m-1 text-primary hover:text-primary")} title={l.href} aria-label={l.href}><ArrowUpRightIcon /></Link>}</span>
                     </summary>
                     {l.purpose && <p className="mt-1 pl-6 text-xs text-muted-foreground">{trFeature(l.purpose, lang)}</p>}
                     <ul className="mt-2">{l.tree.map((n) => <NodeView key={n.t} n={n} depth={0} mode={mode} only={only} via={l.href} />)}</ul>

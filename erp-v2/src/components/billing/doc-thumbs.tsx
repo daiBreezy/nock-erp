@@ -2,7 +2,7 @@
 /* eslint-disable no-restricted-syntax -- ds-exception: document thumbnails sit on a paper-grey backdrop */
 
 import { useRef, useState } from "react"
-import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, FileTextIcon, PlusIcon, Share2Icon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, FileTextIcon, PlusIcon, Share2Icon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { GraduationCapIcon, MessagesSquareIcon, UserSearchIcon, UsersIcon } from "lucide-react"
+import { GraduationCapIcon, MessagesSquareIcon, UserSearchIcon, UsersIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { can } from "@/domain/rules/permissions"
 import { tx } from "@/lib/i18n"

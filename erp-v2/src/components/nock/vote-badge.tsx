@@ -1,4 +1,4 @@
-import { ThumbsDownIcon, ThumbsUpIcon } from "lucide-react"
+import { ThumbsDownIcon, ThumbsUpIcon } from "@/components/icons"
 import { cn } from "@/lib/utils"
 
 /** One icon for the votes (owner 2026-10-13): more likes → green thumb up with the likes, more dislikes → red thumb down

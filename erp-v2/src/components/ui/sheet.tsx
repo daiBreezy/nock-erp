@@ -5,7 +5,7 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
-import { XIcon } from "lucide-react"
+import { XIcon } from "@/components/icons"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -44,7 +44,7 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
  * per panel size (this browser) — double-click the edge to go back to the default.
  */
 const WIDTH_PREFIX = "nockerp-panel-width:"
-function usePanelWidth(key: string) {
+export function usePanelWidth(key: string) {
   const [width, setWidth] = React.useState<number | null>(() => {
     try { const v = Number(localStorage.getItem(WIDTH_PREFIX + key)); return v > 0 ? v : null } catch { return null }
   })
@@ -73,8 +73,8 @@ export function useEdgeDrag(onDragX: (clientX: number) => void) {
   }
 }
 
-function ResizeHandle({ onResize, onReset }: { onResize: (w: number) => void; onReset: () => void }) {
-  const start = useEdgeDrag((x) => onResize(Math.min(Math.max(window.innerWidth - x, 360), window.innerWidth - 48)))
+export function ResizeHandle({ onResize, onReset, min = 360, spare = 48 }: { /** the narrowest it goes */ min?: number; /** how much of the window stays free beside it */ spare?: number; onResize: (w: number) => void; onReset: () => void }) {
+  const start = useEdgeDrag((x) => onResize(Math.min(Math.max(window.innerWidth - x, min), Math.max(window.innerWidth - spare, min))))
   return (
     <div role="separator" aria-orientation="vertical" aria-label="ลากเพื่อขยาย / ย่อ" title="ลากเพื่อขยาย / ย่อ · ดับเบิลคลิก = ขนาดเดิม"
       onPointerDown={start} onDoubleClick={onReset}

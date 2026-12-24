@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { BellIcon, BookOpenIcon, CalendarDaysIcon, ClipboardListIcon, SparklesIcon, CheckIcon, PencilIcon, PlusIcon, ReceiptTextIcon, SlidersHorizontalIcon, UsersIcon, XIcon } from "lucide-react"
+import { BellIcon, BookOpenIcon, CalendarDaysIcon, ClipboardListIcon, SparklesIcon, CheckIcon, PencilIcon, PlusIcon, ReceiptTextIcon, SlidersHorizontalIcon, UsersIcon, XIcon } from "@/components/icons"
 import { NativeSelect } from "@/components/app/native-select"
 import { Field } from "@/components/app/student-form"
 import { Button } from "@/components/ui/button"
@@ -200,7 +200,7 @@ function LossReasons() {
               <td className="py-1 pr-1"><Input className="h-8" value={r.en ?? ""} onChange={(e) => put(r.id, { en: e.target.value })} /></td>
               <td className="py-1 pr-1"><Input className="h-8" value={r.ja ?? ""} onChange={(e) => put(r.id, { ja: e.target.value })} /></td>
               <td className="py-1 pr-1"><NativeSelect className="w-40" value={r.for} onChange={(e) => put(r.id, { for: e.target.value as LossReason["for"] })} options={FOR} /></td>
-              <td className="text-center"><Switch size="sm" checked={r.active} onCheckedChange={(v) => put(r.id, { active: v })} aria-label={tx("ใช้งาน")} /></td>
+              <td className="text-center"><Switch size="xs" checked={r.active} onCheckedChange={(v) => put(r.id, { active: v })} aria-label={tx("ใช้งาน")} /></td>
             </tr>
           ))}</tbody>
         </table>
@@ -259,7 +259,7 @@ function YearlySurvey() {
             {showLinks && (
               <ul className="max-h-48 space-y-1 overflow-y-auto text-xs">{waiting.filter((x) => !x.viaLine).map((x) => (
                 <li key={x.token} className="flex items-center gap-2"><span className="w-40 truncate">{nm(families.find((f) => f.id === x.familyId)?.name)}</span>
-                  <Button variant="link" size="inline" type="button" className="text-primary underline" onClick={() => { navigator.clipboard?.writeText(surveyLink(x.token)); report({ ok: true, value: undefined }, tx("คัดลอกลิงก์แล้ว")) }}>{tx("คัดลอกลิงก์")}</Button></li>
+                  <Button variant="link" size="inline" type="button" className="text-primary" onClick={() => { navigator.clipboard?.writeText(surveyLink(x.token)); report({ ok: true, value: undefined }, tx("คัดลอกลิงก์แล้ว")) }}>{tx("คัดลอกลิงก์")}</Button></li>
               ))}</ul>
             )}
           </div>
@@ -325,8 +325,8 @@ function NotificationPrefs() {
             {(Object.keys(NOTIFY_LABEL) as NotifyKey[]).map((k) => (
               <tr key={k} className="border-t">
                 <td className="p-2">{tx(NOTIFY_LABEL[k])}</td>
-                <td className="p-2 text-center"><Switch size="sm" checked={st.notify[k].inApp} onCheckedChange={(v) => setNotify(k, "inApp", v)} /></td>
-                <td className="p-2 text-center"><Switch size="sm" checked={st.notify[k].line} onCheckedChange={(v) => setNotify(k, "line", v)} /></td>
+                <td className="p-2 text-center"><Switch size="xs" checked={st.notify[k].inApp} onCheckedChange={(v) => setNotify(k, "inApp", v)} /></td>
+                <td className="p-2 text-center"><Switch size="xs" checked={st.notify[k].line} onCheckedChange={(v) => setNotify(k, "line", v)} /></td>
               </tr>
             ))}
           </tbody>

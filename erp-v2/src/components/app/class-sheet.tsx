@@ -3,7 +3,7 @@
 import { staffAt } from "@/domain/rules/permissions"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { ArchiveIcon, ArchiveRestoreIcon, CalendarDaysIcon, CheckCircle2Icon, PencilIcon, UserMinusIcon } from "lucide-react"
+import { ArchiveIcon, ArchiveRestoreIcon, CalendarDaysIcon, CheckCircle2Icon, PencilIcon, UserMinusIcon } from "@/components/icons"
 import { NativeSelect } from "@/components/app/native-select"
 import { StudentSheet } from "@/components/app/student-sheet"
 import { Field } from "@/components/app/student-form"

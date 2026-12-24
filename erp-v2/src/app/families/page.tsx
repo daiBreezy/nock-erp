@@ -9,7 +9,7 @@ import { useEntitlements, useLeadSets, useNow, useOpenFromQuery } from "@/lib/ho
 import { familyStatus, type FamilyStatus } from "@/domain/rules/attendance"
 import { STATUS_PILL } from "@/components/app/student-status"
 import { useMemo, useState } from "react"
-import { BusIcon, CakeIcon, MapPinOffIcon, PlusIcon, TriangleAlertIcon, UnlinkIcon, UsersIcon, UsersRoundIcon } from "lucide-react"
+import { BusIcon, CakeIcon, MapPinOffIcon, PlusIcon, TriangleAlertIcon, UnlinkIcon, UsersIcon, UsersRoundIcon } from "@/components/icons"
 import { ListPage, SearchBox } from "@/components/app/page-layout"
 import { Kpi } from "@/components/app/kpi"
 import { BranchCodes, useBranchScope } from "@/components/app/branch-scope"

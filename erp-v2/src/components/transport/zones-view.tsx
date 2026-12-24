@@ -9,7 +9,7 @@
 import { familyDisplay } from "@/domain/rules/people"
 import { useMemo } from "react"
 import { useRouter } from "next/navigation"
-import { MapPinCheckIcon, MapPinOffIcon, MessagesSquareIcon, PinIcon, PlusIcon, TrashIcon, WandSparklesIcon } from "lucide-react"
+import { MapPinCheckIcon, MapPinOffIcon, MessagesSquareIcon, PinIcon, PlusIcon, TrashIcon, WandSparklesIcon } from "@/components/icons"
 import { DataTable, type Column } from "@/components/app/data-grid"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"

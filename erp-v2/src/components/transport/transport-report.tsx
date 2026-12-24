@@ -2,7 +2,7 @@
 
 // Bus Route report (owner 2026-10-19 ref): the week's trips in numbers — passengers, how full the vans run, how long a
 // trip takes and how often it is late (from the drivers' app) — overall, by van and by driver.
-import { BusIcon, ClockIcon, GaugeIcon, UsersIcon } from "lucide-react"
+import { BusIcon, ClockIcon, GaugeIcon, UsersIcon } from "@/components/icons"
 import { Kpi } from "@/components/app/kpi"
 import { KpiRow } from "@/components/app/page-layout"
 import { nm } from "@/lib/i18n"

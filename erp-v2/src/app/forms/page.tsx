@@ -5,7 +5,7 @@ import { CardsPreview } from "@/components/inbox/cards-preview"
 import { LinePreview } from "@/components/forms/line-preview"
 import { PreviewLayout } from "@/components/forms/preview-layout"
 import { useState } from "react"
-import { ArrowRightIcon, FileTextIcon, MessageCircleIcon, ExternalLinkIcon, LayoutTemplateIcon, SendIcon, UserRoundIcon } from "lucide-react"
+import { ArrowRightIcon, FileTextIcon, MessageCircleIcon, ExternalLinkIcon, LayoutTemplateIcon, SendIcon, UserRoundIcon } from "@/components/icons"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
 import { StringList } from "@/components/settings/branch-basic"
@@ -127,9 +127,9 @@ export default function FormsPage() {
           }}
           picker={<Segmented value={key} onChange={setKey} label="ฟอร์ม" options={FORMS.map((x) => ({ value: x.key, label: nm(x.name) }))} />}
           controls={<>
-            <NativeSelect className="w-[4.5rem]" aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value as FormLang)} options={[{ value: "th", label: "TH" }, { value: "en", label: "EN" }, { value: "ja", label: "JP" }]} />
-            {f.brandMatters && <NativeSelect className="w-[4.75rem]" aria-label="Brand" value={brand} onChange={(e) => setBrand(e.target.value as "nockacademy" | "liclass")} options={[{ value: "nockacademy", label: "NAS" }, { value: "liclass", label: "LIS" }]} />}
-            {f.brandMatters && brandBranches.length > 0 && <NativeSelect className="w-[4.5rem]" aria-label="Branch" value={branch?.id ?? ""} onChange={(e) => setBranchId(e.target.value)} options={brandBranches.map((b) => ({ value: b.id, label: b.code }))} />}
+            <NativeSelect className="w-20" aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value as FormLang)} options={[{ value: "th", label: "TH" }, { value: "en", label: "EN" }, { value: "ja", label: "JP" }]} />
+            {f.brandMatters && <NativeSelect className="w-[5.25rem]" aria-label="Brand" value={brand} onChange={(e) => setBrand(e.target.value as "nockacademy" | "liclass")} options={[{ value: "nockacademy", label: "NAS" }, { value: "liclass", label: "LIS" }]} />}
+            {f.brandMatters && brandBranches.length > 0 && <NativeSelect className="w-20" aria-label="Branch" value={branch?.id ?? ""} onChange={(e) => setBranchId(e.target.value)} options={brandBranches.map((b) => ({ value: b.id, label: b.code }))} />}
             <Button size="icon-s" variant="ghost" aria-label="เปิดในแท็บใหม่" nativeButton={false} render={<a href={url} target="_blank" rel="noreferrer" />}><ExternalLinkIcon /></Button>
           </>}
           phone={<iframe key={`${url}-${reload}`} src={url} title={nm(f.name)} className="h-full w-full rounded-[1.9rem] bg-white" />}
@@ -151,7 +151,7 @@ export default function FormsPage() {
             <div>
               <p className="mb-1.5 text-sm font-semibold">ส่งแล้วไปไหนในระบบ</p>
               <ol className="space-y-1.5">{f.lands.map((x, i) => (
-                <li key={x} className="flex items-start gap-2 text-sm"><span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary/10 text-2xs font-medium text-primary">{i + 1}</span>{x}</li>
+                <li key={x} className="flex items-start gap-2 text-sm"><span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary-soft text-2xs font-medium text-primary">{i + 1}</span>{x}</li>
               ))}</ol>
             </div>
             <p className="flex items-center gap-1 text-xs text-muted-foreground"><ArrowRightIcon className="size-3" /> ทุกฟอร์มผู้ปกครองสลับภาษาไทย / English / 日本語 ได้เองที่หัวฟอร์ม</p>

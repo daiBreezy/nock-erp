@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
-import { FileTextIcon } from "lucide-react"
+import { FileTextIcon } from "@/components/icons"
 import { CreditTag } from "@/components/app/credit-tag"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { fmtDate, fmtMoney } from "@/domain/dates"

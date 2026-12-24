@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { SunIcon } from "lucide-react"
+import { SunIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"

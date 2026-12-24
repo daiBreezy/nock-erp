@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
-import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, Columns3Icon, GripVerticalIcon, InfoIcon, PinIcon, PinOffIcon, RotateCcwIcon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, Columns3Icon, GripVerticalIcon, InfoIcon, PinIcon, PinOffIcon, RotateCcwIcon } from "@/components/icons"
 import { MenuSheet } from "./menu-sheet"
 import { useIsPhone } from "@/hooks/use-mobile"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 import { listRowClass } from "./list-row"
 import { useStore } from "@/store/store"
 import { HEAD, ROW, type SortState } from "./data-table"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Empty } from "./empty"
 import { Checkbox } from "@/components/ui/checkbox"
 
@@ -298,12 +298,12 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
     const measure = () => {
       const natural = th.querySelector<HTMLElement>("[data-natural]")?.offsetWidth ?? 0
       const avail = th.clientWidth - 24
-      const icons = hoverLocked ? 20 : 40
+      const icons = hoverLocked ? 24 : 48
       const withSort = c.sort && onSort ? 20 : 0
       // the narrowest label worth showing next to the icons: about three letters (plus its own sort / ⓘ icons)
-      const minLabel = Math.min(natural, 32 + withSort + (c.info ? 22 : 0))
+      const minLabel = Math.min(natural, 32 + withSort + (c.info ? 24 : 0))
       // an icons-only row may use the WHOLE cell (it ignores the cell's side padding), icons 2px apart
-      const row = withSort + (c.info ? 22 : 0) + 40 + 2 * ((c.sort && onSort ? 1 : 0) + (c.info ? 1 : 0) + 1)
+      const row = (withSort ? 24 : 0) + (c.info ? 24 : 0) + 48 + 2 * ((c.sort && onSort ? 1 : 0) + (c.info ? 1 : 0) + 1)
       const lv: 0 | 1 | 2 = avail - (icons - 4) >= minLabel ? 0 : th.clientWidth - 4 >= row ? 1 : 2
       setRoom((r) => (r[c.id] === lv ? r : { ...r, [c.id]: lv }))
     }
@@ -393,21 +393,21 @@ const autoPin = phone && autoLocked.includes(c.id) && !L.locked.includes(c.id)
                 const toLeft = al === "right"
                 // how much room this header has while it is hovered (0 = everything fits)
                 const lv = hoverCol === c.id ? (room[c.id] ?? 0) : 0
-                // owner 2026-11-26: the three header icons (sort · pin · drag) are the same size and the same colour — a 20px box each, no extra spacers
-                const ICON = "grid size-5 shrink-0 place-items-center max-sm:relative max-sm:after:absolute max-sm:after:-inset-x-2.5 max-sm:after:-inset-y-3.5 max-sm:after:content-[''] text-muted-foreground hover:bg-transparent hover:text-foreground aria-expanded:bg-transparent"
+                // owner 2026-11-26: the three header icons (sort · pin · drag) are the same size and the same colour — a 24px box each (icon-xs, 2026-12-24), no extra spacers
+                const ICON = "text-muted-foreground"
                 const pinBtn = (
-                      <Button variant="ghost" size="inline" type="button" onClick={() => L.toggleLock(c.id)} disabled={autoPin} aria-pressed={isLocked}
+                      <Button variant="ghost" size="icon-xs" type="button" onClick={() => L.toggleLock(c.id)} disabled={autoPin} aria-pressed={isLocked}
                         title={isLocked ? "เลิกปักหมุด — กลับไปที่เดิม" : "ปักหมุดคอลัมน์ — ไว้ด้านหน้า ไม่เลื่อนตาม"} aria-label={isLocked ? `เลิกปักหมุด ${c.label}` : `ปักหมุด ${c.label}`}
                         className={cn(ICON, isLocked && "text-primary hover:text-primary")}>
-                        {isLocked ? <PinIcon className="size-3.5" /> : <PinOffIcon className="size-3.5" />}
+                        {isLocked ? <PinIcon /> : <PinOffIcon />}
                       </Button>
                 )
                 const gripBtn = (
                       <span draggable title="ลากเพื่อย้ายคอลัมน์" aria-label={`ย้ายคอลัมน์ ${c.label}`}
                         onDragStart={(e) => { e.dataTransfer.setData(DRAG_TYPE, c.id); e.dataTransfer.effectAllowed = "move" }}
                         onDragEnd={() => setOver(null)}
-                        className={cn(ICON, "cursor-grab active:cursor-grabbing")}>
-                        <GripVerticalIcon className="size-3.5" />
+                        className={cn(buttonVariants({ variant: "ghost", size: "icon-xs" }), ICON, "cursor-grab active:cursor-grabbing")}>
+                        <GripVerticalIcon />
                       </span>
                 )
                 const sortNode = c.sort && onSort ? (
@@ -418,8 +418,8 @@ const autoPin = phone && autoLocked.includes(c.id) && !L.locked.includes(c.id)
                 const infoNode = c.info && (
                         <span className="inline-flex" onMouseEnter={() => setOverInfo(true)} onMouseLeave={() => setOverInfo(false)}>
                         <HoverCard>
-                          <HoverCardTrigger render={<Button variant="ghost" size="inline" type="button" aria-label={`เกี่ยวกับคอลัมน์ ${c.label}`} className={cn(toLeft ? "mr-1" : "ml-1", "grid size-4 shrink-0 place-items-center rounded-full hover:bg-transparent hover:text-foreground aria-expanded:bg-transparent focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none")} />}>
-                            <InfoIcon className="size-3.5" />
+                          <HoverCardTrigger render={<Button variant="ghost" size="icon-xs" type="button" aria-label={`เกี่ยวกับคอลัมน์ ${c.label}`} className={ICON} />}>
+                            <InfoIcon />
                           </HoverCardTrigger>
                           <HoverCardContent side="top" align="start" className="leading-relaxed">{c.info}</HoverCardContent>
                         </HoverCard>
@@ -432,22 +432,22 @@ const autoPin = phone && autoLocked.includes(c.id) && !L.locked.includes(c.id)
                     onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG_TYPE)) { e.preventDefault(); setOver(c.id) } }}
                     onDragLeave={() => setOver((o) => (o === c.id ? null : o))}
                     onDrop={(e) => { const src = e.dataTransfer.getData(DRAG_TYPE); setOver(null); if (src) L.move(src, c.id) }}
-                    className={cn("group/th relative h-10 px-3 py-2 font-medium whitespace-nowrap max-sm:h-12 max-sm:first:pl-4 max-sm:last:pr-4", maxHeight && "sticky top-0 z-[5] bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))]", textAlign(al), stickyCls(c, true), maxHeight && sticky(c) && "z-20", hoverCol === c.id && "bg-primary/10 text-foreground", over === c.id && "bg-primary/10 shadow-[inset_2px_0_0_var(--primary)]")}>
+                    className={cn("group/th relative h-10 px-3 py-2 font-medium whitespace-nowrap max-sm:h-12 max-sm:first:pl-4 max-sm:last:pr-4", maxHeight && "sticky top-0 z-[5] bg-[color-mix(in_oklab,var(--muted)_40%,var(--card))]", textAlign(al), stickyCls(c, true), maxHeight && sticky(c) && "z-20", hoverCol === c.id && "bg-primary-soft text-foreground", over === c.id && "bg-primary-soft shadow-[inset_2px_0_0_var(--primary)]")}>
                     {/* owner 2026-10-12: the pin / drag icons take no room until the header is hovered — then they slide in
                         and the label gets shorter (…) inside the SAME column width: hovering never widens a column.
                         owner 2026-10-29: drag handle goes LAST, lock → pin. The invisible sizer gives the column its width. */}
                     {!c.fitCells && (
                       <span aria-hidden className="invisible flex h-0 items-center gap-1 overflow-hidden">
-                        {c.label}{c.sort && onSort && <span className="size-3.5" />}{c.info && <span className="ml-1 size-4" />}{isLocked && <span className="w-5" />}
+                        {c.label}{c.sort && onSort && <span className="size-3.5" />}{c.info && <span className="size-6" />}{isLocked && <span className="w-6" />}
                       </span>
                     )}
                     {/* the header's natural width (label + its own icons), measured when the pointer enters */}
                     <span aria-hidden data-natural className="pointer-events-none invisible absolute top-0 left-0 inline-flex items-center gap-1 whitespace-nowrap">
-                      {c.label}{c.sort && onSort && <span className="size-3.5" />}{c.info && <span className="ml-1 size-4" />}{isLocked && <span className="w-5" />}
+                      {c.label}{c.sort && onSort && <span className="size-3.5" />}{c.info && <span className="size-6" />}{isLocked && <span className="w-6" />}
                     </span>
                     {lv === 0 ? (
                       <>
-                        <span className={cn("flex min-w-0 items-center [contain:inline-size]", justify(al), c.leftWhenWide && "@container/h block", hoverCol === c.id && (toLeft ? (isLocked ? "pl-4" : "pl-9") : (isLocked ? "pr-4" : "pr-9")))}>
+                        <span className={cn("flex min-w-0 items-center [contain:inline-size]", justify(al), c.leftWhenWide && "@container/h block", hoverCol === c.id && (toLeft ? (isLocked ? "pl-5" : "pl-11") : (isLocked ? "pr-5" : "pr-11")))}>
                           {c.leftWhenWide ? (
                             <span className={cn("flex items-center", justify(al), "@min-[6.5rem]/h:justify-start")}>
                               {toLeft ? <>{isLocked && pinBtn}{infoNode}{sortNode}</> : <>{sortNode}{infoNode}{isLocked && pinBtn}</>}
@@ -465,8 +465,8 @@ const autoPin = phone && autoLocked.includes(c.id) && !L.locked.includes(c.id)
                             tight, the ⓘ too) shows in a popup instead */}
                         <span className="absolute inset-0 flex items-center justify-center gap-0.5">
                           {c.sort && onSort && (
-                            <Button variant="ghost" size="inline" type="button" aria-label={c.label} onClick={() => (onSort as (k: string) => void)(c.sort!)} className={cn(ICON, active && "text-foreground")}>
-                              <SortIcon className="size-3.5" />
+                            <Button variant="ghost" size="icon-xs" type="button" aria-label={c.label} onClick={() => (onSort as (k: string) => void)(c.sort!)} className={cn(ICON, active && "text-foreground")}>
+                              <SortIcon />
                             </Button>
                           )}
                           {lv === 1 && infoNode}
@@ -497,7 +497,7 @@ const autoPin = phone && autoLocked.includes(c.id) && !L.locked.includes(c.id)
               const more = expanded?.(r)
               return (
                 <Fragment key={rowKey(r)}>
-                  <tr data-row-id={rowKey(r)} onClick={onRowClick && (() => onRowClick(r))} {...rowProps?.(r)} className={cn("group/row", ROW, hasMedia && "[&>td]:h-15", "[&>td]:whitespace-nowrap", !onRowClick && "cursor-default", more != null && "bg-primary/5 hover:bg-primary/5", rowClassName?.(r))}>
+                  <tr data-row-id={rowKey(r)} onClick={onRowClick && (() => onRowClick(r))} {...rowProps?.(r)} className={cn("group/row", ROW, hasMedia && "[&>td]:h-15", "[&>td]:whitespace-nowrap", !onRowClick && "cursor-default", more != null && "bg-primary-soft hover:bg-primary-soft", rowClassName?.(r))}>
                     {cols.map((c, ci) => (
                       <td key={c.id} style={sticky(c) ? { left: left[c.id] ?? 0 } : undefined}
                         className={cn(textAlign(ci === cols.length - 1 && cols.length > 1 && c.alignWhenLast ? c.alignWhenLast : c.align), stickyCls(c, false), (fixed || live) && "overflow-hidden text-ellipsis", hoverCol === c.id && "bg-primary/5", rowActions && ci === cols.length - 1 && !sticky(c) && "relative", typeof c.className === "function" ? c.className(r) : c.className)}>
@@ -541,8 +541,8 @@ export function ColumnsMenu<R>({ id, columns }: { id: string; columns: Column<R>
       // owner 2026-10-12: icon only — "การจัดการคอลัมน์" on hover
       trigger={(T) => (
       <HoverCard>
-        <HoverCardTrigger render={<T render={<Button variant="ghost" size="icon-s" type="button" aria-label="การจัดการคอลัมน์" className={cn("relative shrink-0 rounded-full max-sm:size-10 max-sm:after:absolute max-sm:after:-inset-1.25 max-sm:after:content-['']", L.custom ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground hover:text-foreground")} />} />}>
-          <Columns3Icon className="size-4" />
+        <HoverCardTrigger render={<T render={<Button variant="ghost" size="icon-s" type="button" aria-label="การจัดการคอลัมน์" className={cn("relative shrink-0 rounded-full", L.custom ? "bg-primary-soft text-primary" : "bg-muted text-muted-foreground hover:text-foreground")} />} />}>
+          <Columns3Icon />
           {L.hidden.length > 0 && <span className="absolute -top-1 -right-1 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums">{L.hidden.length}</span>}
         </HoverCardTrigger>
         <HoverCardContent>การจัดการคอลัมน์{L.hidden.length > 0 ? ` · ซ่อน ${L.hidden.length}` : ""}</HoverCardContent>
@@ -570,16 +570,16 @@ const autoPin = phone && autoLocked.includes(c.id) && !L.locked.includes(c.id)
                 onDragLeave={() => setOver((o) => (o === c.id ? null : o))}
                 onDrop={(e) => { const src = e.dataTransfer.getData(DRAG_TYPE); setOver(null); if (src) L.move(src, c.id) }}
                 onDragEnd={() => setOver(null)}
-                className={cn("flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-sm hover:bg-muted", listRowClass("s", { phoneOnly: true }), over === c.id && "bg-primary/10 shadow-[inset_0_2px_0_var(--primary)]")}>
+                className={cn("flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-sm hover:bg-muted", listRowClass("s", { phoneOnly: true }), over === c.id && "bg-primary-soft shadow-[inset_0_2px_0_var(--primary)]")}>
                 <span className="grid shrink-0 cursor-grab place-items-center max-sm:order-last max-sm:size-10"><GripVerticalIcon className="size-4 text-muted-foreground/60" aria-hidden /></span>
                 <label className={cn("flex min-w-0 flex-1 items-center gap-2 max-sm:gap-3.5 max-sm:pl-3.5", c.required ? "cursor-default" : "cursor-pointer")}>
                   <Checkbox className="max-sm:size-5 max-sm:after:-inset-3.75" checked={isShown} disabled={c.required || (isShown && shown <= 1)} onCheckedChange={() => L.toggleHidden(c.id)} />
                   <span className={cn("truncate", !isShown && "text-muted-foreground")}>{c.label}</span>
                 </label>
-                <Button variant="ghost" size="inline" type="button" onClick={() => L.toggleLock(c.id)} disabled={autoPin} aria-pressed={isLocked} aria-label={isLocked ? `เลิกปักหมุด ${c.label}` : `ปักหมุด ${c.label}`}
+                <Button variant="ghost" size="icon-xs" type="button" onClick={() => L.toggleLock(c.id)} disabled={autoPin} aria-pressed={isLocked} aria-label={isLocked ? `เลิกปักหมุด ${c.label}` : `ปักหมุด ${c.label}`}
                   title={isLocked ? "เลิกปักหมุด — กลับไปที่เดิม" : "ปักไว้ด้านหน้า"}
-                  className={cn("grid size-6 shrink-0 place-items-center rounded-md hover:bg-background max-sm:-mr-2 max-sm:size-10", isLocked ? "text-primary" : "text-muted-foreground/60")}>
-                  {isLocked ? <PinIcon className="size-3.5" /> : <PinOffIcon className="size-3.5" />}
+                  className={cn("max-sm:ml-2", isLocked ? "text-primary" : "text-muted-foreground/60")}>
+                  {isLocked ? <PinIcon /> : <PinOffIcon />}
                 </Button>
               </li>
             )

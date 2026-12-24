@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { CheckCircle2Icon, FrownIcon, LaughIcon, LoaderCircleIcon, MehIcon, SendIcon, StarIcon, XCircleIcon } from "lucide-react"
+import { CheckCircle2Icon, FrownIcon, LaughIcon, LoaderCircleIcon, MehIcon, SendIcon, StarIcon, XCircleIcon } from "@/components/icons"
 import { IconChoices } from "../icon-choices"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -125,7 +125,7 @@ function ExitForm() {
         <Card>
           <p className="text-xl font-semibold">{t.hello(tk.familyName)}</p>
           <p className="text-sm text-muted-foreground">{t.intro}</p>
-          <div className="flex flex-wrap gap-1.5">{tk.students.map((s) => <span key={s.id} className="rounded-full bg-primary/10 px-2.5 py-1 text-sm text-primary">{s.nickname} · {s.grade}</span>)}</div>
+          <div className="flex flex-wrap gap-1.5">{tk.students.map((s) => <span key={s.id} className="rounded-full bg-primary-soft px-2.5 py-1 text-sm text-primary">{s.nickname} · {s.grade}</span>)}</div>
           <p className="text-sm"><span className="text-muted-foreground">{t.lastDay}:</span> {fmt(tk.lastDate)}</p>
         </Card>
         <Card title={t.reason} sub={t.reasonSub} error={tried && !reasonId ? t.needReason : undefined}>
@@ -192,7 +192,7 @@ function Card({ title, sub, error, children }: { title?: string; sub?: string; e
 
 function Pick({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <Button variant="chip" size="inline" type="button" aria-pressed={on} onClick={onClick}
+    <Button variant="toggle" size="inline" type="button" aria-pressed={on} onClick={onClick}
       className="min-h-11 px-4 py-2.5 text-sm">{children}</Button>
   )
 }

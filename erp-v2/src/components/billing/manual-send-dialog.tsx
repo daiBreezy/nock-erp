@@ -1,6 +1,6 @@
 "use client"
 
-import { DownloadIcon, LinkIcon } from "lucide-react"
+import { DownloadIcon, LinkIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { tx } from "@/lib/i18n"

@@ -1,7 +1,7 @@
 "use client"
 import { KindChip } from "@/components/calendar/session-meta"
 
-import { AlertTriangleIcon, CheckIcon, DoorOpenIcon, GripVerticalIcon, NotebookPenIcon, StarIcon, UsersIcon, XIcon } from "lucide-react"
+import { AlertTriangleIcon, CheckIcon, DoorOpenIcon, GripVerticalIcon, NotebookPenIcon, StarIcon, UsersIcon, XIcon } from "@/components/icons"
 import { avatarTone, gradeTone, initial, subjectColor } from "@/components/app/subject-color"
 import { GradeChips } from "@/components/app/grade-chips"
 import { WorkChip } from "@/components/app/work-state"
@@ -51,7 +51,7 @@ export function ClassCard({ s, d }: { s: Session; d: CardData }) {
         live ? c.strong : c.soft,
         w.state === "done" && "opacity-60 saturate-50",
         w.state === "cancelled" && "opacity-50 grayscale",
-        conflicts && "outline outline-offset-1 outline-red-600 outline-dashed",
+        conflicts && "outline outline-offset-1 outline-danger outline-dashed",
         d.dim(s) && "opacity-25",
         canDrag && "active:cursor-grabbing",
       )}

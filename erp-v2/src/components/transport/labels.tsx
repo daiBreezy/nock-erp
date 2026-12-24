@@ -3,7 +3,7 @@
 // Bus Route chips (owner 2026-10-19 ref): trip type P / D / Both, trip status (Pending → Approved → OTW → Done),
 // stop status (Done / OTW / Next / Cancel), the van badge and the driver — one look everywhere on the page.
 import { cycleChip, tagChip } from "@/components/app/tags"
-import { ArrowLeftRightIcon, BanIcon, BusIcon, CheckCheckIcon, ClockIcon, FlagIcon, MapPinCheckIcon, MapPinIcon, PencilIcon, UserXIcon } from "lucide-react"
+import { ArrowLeftRightIcon, BanIcon, BusIcon, CheckCheckIcon, ClockIcon, FlagIcon, MapPinCheckIcon, MapPinIcon, PencilIcon, UserXIcon } from "@/components/icons"
 import type { StopStatus, TripPlan, DriverInfo } from "@/domain/rules/transport"
 import type { BusRound, BusZone } from "@/domain/types"
 import { cn } from "@/lib/utils"

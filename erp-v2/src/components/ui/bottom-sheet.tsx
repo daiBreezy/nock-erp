@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react"
-import { XIcon } from "lucide-react"
+import { XIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { cn } from "cn"

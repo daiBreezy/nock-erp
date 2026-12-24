@@ -3,7 +3,7 @@
 
 import { useSyncExternalStore } from "react"
 import { useParams } from "next/navigation"
-import { PrinterIcon } from "lucide-react"
+import { PrinterIcon } from "@/components/icons"
 import { PrintDocument } from "@/components/billing/print-document"
 import { useStore } from "@/store/store"
 import { Button } from "@/components/ui/button"

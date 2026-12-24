@@ -4,7 +4,7 @@
 // who already left. From the effective date on, A's sessions + classes + open leads go to B; the past stays with A (pay + history).
 // A clash with B's own classes only WARNS. B may be at any branch.
 import { useState } from "react"
-import { AlertTriangleIcon } from "lucide-react"
+import { AlertTriangleIcon } from "@/components/icons"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"

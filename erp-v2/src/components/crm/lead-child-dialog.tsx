@@ -80,7 +80,7 @@ export function LeadChildDialog({ lead, onClose }: { lead: Lead; onClose: () => 
       const st = useStore.getState()
       const stu = st.students.find((x) => x.id === studentId)!
       const sub: FormSubmission = {
-        id: `sub_${Date.now().toString(36)}`, token: "", type: mode as FormType, groupId: `grp_${Date.now().toString(36)}`,
+        id: `sub_${st.now().getTime().toString(36)}`, token: "", type: mode as FormType, groupId: `grp_${st.now().getTime().toString(36)}`,
         primaryLeadId: lead.id, leadId: lead.id, branchId: lead.branchId, conversationId: null, lineUserId: lead.lineUserId ?? "",
         parents: [{ name: parentName, phone: parentPhone, primary: true }],
         studentName: stu.name, studentNickname: stu.nickname, studentGrade: stu.grade, studentBirthDate: stu.birthDate, studentSchool: stu.school,

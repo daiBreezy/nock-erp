@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { CheckIcon, MessageCircleOffIcon, UserRoundIcon, UsersIcon } from "lucide-react"
+import { CheckIcon, MessageCircleOffIcon, UserRoundIcon, UsersIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"

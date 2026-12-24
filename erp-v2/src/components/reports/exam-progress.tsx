@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
-import { ArrowDownIcon, ArrowUpIcon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpIcon } from "@/components/icons"
 import { Panel, Empty } from "@/components/reports/charts"
 import { tx } from "@/lib/i18n"
 import * as Exam from "@/domain/rules/exams"

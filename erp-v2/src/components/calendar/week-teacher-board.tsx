@@ -3,7 +3,7 @@
 import { WEEKDAY_TONE } from "@/components/app/tags"
 import { staffAt } from "@/domain/rules/permissions"
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { AlertTriangleIcon, ClockFadingIcon, CalendarOffIcon, CircleDashedIcon, XIcon, ArrowLeftRightIcon, ChevronLeftIcon, ChevronRightIcon, BanIcon, EllipsisIcon, CheckIcon, RotateCcwIcon, PencilLineIcon, PinIcon, PlusIcon, Trash2Icon, UserIcon, UsersIcon } from "lucide-react"
+import { AlertTriangleIcon, ClockFadingIcon, CalendarOffIcon, CircleDashedIcon, XIcon, ArrowLeftRightIcon, ChevronLeftIcon, ChevronRightIcon, BanIcon, EllipsisIcon, CheckIcon, RotateCcwIcon, PencilLineIcon, PinIcon, PlusIcon, Trash2Icon, UserIcon, UsersIcon } from "@/components/icons"
 import type { ClassPrefill } from "@/components/app/class-dialog"
 import { ConflictResolver, liveConflicts } from "@/components/app/conflict-resolver"
 import { useConflictFix } from "@/store/conflict-fix"
@@ -220,8 +220,8 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                         {canMenu && (
                           <DropdownMenu>
                             {/* owner 2026-10-12: takes no room until the header is hovered — then it slides in and pushes the count aside */}
-                            <DropdownMenuTrigger render={<Button variant="ghost" size="inline" type="button" data-day-menu="" aria-label={`จัดการวันของ ${L.teacher(tid).label}`} className="-ml-3 grid h-7 w-0 shrink-0 place-items-center overflow-hidden rounded-full text-muted-foreground opacity-0 transition-[width,margin,opacity] duration-150 group-hover/head:ml-0 group-hover/head:w-7 group-hover/head:opacity-100 hover:bg-muted focus-visible:ml-0 focus-visible:w-7 focus-visible:opacity-100 data-[popup-open]:ml-0 data-[popup-open]:w-7 data-[popup-open]:opacity-100" />}>
-                              <EllipsisIcon className="size-4" />
+                            <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" type="button" data-day-menu="" aria-label={`จัดการวันของ ${L.teacher(tid).label}`} className="-ml-3 w-0 overflow-hidden text-muted-foreground opacity-0 transition-[width,margin,opacity] duration-150 group-hover/head:ml-0 group-hover/head:w-6 group-hover/head:opacity-100 focus-visible:ml-0 focus-visible:w-6 focus-visible:opacity-100 data-[popup-open]:ml-0 data-[popup-open]:w-6 data-[popup-open]:opacity-100" />}>
+                              <EllipsisIcon />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-64">
                               {/* owner 2026-10-12: take the day's leave back — the teacher teaches their classes again */}
@@ -399,7 +399,7 @@ function MoveStudentDialog({ from, studentId, to, onClose }: { from: string; stu
         <div className="grid gap-2">
           {([["one", "เฉพาะคาบนี้", "ย้ายครั้งเดียว"], ["count", "หลายคาบ", "ย้ายคาบถัดไปของคลาสเดิม ไปเรียนคาบถัดไปของคลาสใหม่"], ["following", "ทุกคาบที่ตามมา (ย้ายคลาสถาวร)", "ออกจากคลาสเดิม เข้าคลาสใหม่ · แพ็กเกจย้ายตาม"]] as const).map(([v, t, h]) => (
             <Button variant="ghost" size="inline" key={v} type="button" disabled={v !== "one" && !both} aria-pressed={kind === v} onClick={() => setKind(v)}
-              className={cn("rounded-xl border p-2.5 text-left disabled:opacity-40", kind === v ? "border-primary bg-primary/5" : "hover:bg-muted/50")}>
+              className={cn("rounded-xl border p-2.5 text-left disabled:opacity-40", kind === v ? "border-primary bg-primary-soft" : "hover:bg-muted/50")}>
               <p className="text-sm font-medium">{t}</p><p className="text-xs text-muted-foreground">{h}</p>
             </Button>
           ))}
@@ -487,7 +487,7 @@ export function SessionBlock({ s, room, state, ended, dayDate, canEdit, onOpen, 
   const deleteNote = useStore((st) => st.deleteCalendarNote)
   const now = useNow(60_000)
   return (
-    <div className={cn("relative space-y-1.5 px-3 py-2", over && "bg-primary/5 ring-2 ring-primary/40 ring-inset")}
+    <div className={cn("relative space-y-1.5 px-3 py-2", over && "bg-primary-soft ring-2 ring-primary/40 ring-inset")}
       onDragOver={(e) => { if (canDrag && !ended && e.dataTransfer.types.includes("application/x-student")) { e.preventDefault(); setOver(true) } }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { setOver(false); const raw = e.dataTransfer.getData("application/x-student"); if (raw) { const d = JSON.parse(raw) as { from: string; studentId: string }; onDropStudent(d.from, d.studentId) } }}>
@@ -552,7 +552,7 @@ export function SessionBlock({ s, room, state, ended, dayDate, canEdit, onOpen, 
           </Button>
         )
       })}
-      {!compact && s.studentIds.length === 0 && <Button variant="link" size="inline" type="button" onClick={() => onOpen(s.id)} className="text-xs text-muted-foreground hover:underline">ยังไม่มีนักเรียน · เปิดคาบ</Button>}
+      {!compact && s.studentIds.length === 0 && <Button variant="link" size="inline" type="button" onClick={() => onOpen(s.id)} className="text-xs text-muted-foreground">ยังไม่มีนักเรียน · เปิดคาบ</Button>}
     </div>
   )
 }
@@ -629,8 +629,8 @@ function StudentLine({ divider, drag, nickname, grade, avatarKey, notes, time, r
           </Button>
           {canEdit && (
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="ghost" size="icon-s" type="button" aria-label="จัดการ Note" className={cn("ml-auto shrink-0 rounded-full max-sm:hidden opacity-0 group-hover/note:opacity-100 hover:bg-muted focus-visible:opacity-100 data-[popup-open]:opacity-100", muted)} />}>
-                <EllipsisIcon className="size-3.5" />
+              <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" type="button" aria-label="จัดการ Note" className={cn("ml-auto max-sm:hidden opacity-0 group-hover/note:opacity-100 focus-visible:opacity-100 data-[popup-open]:opacity-100", muted)} />}>
+                <EllipsisIcon />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-44">
                 <DropdownMenuItem onClick={() => setEditing(n.id)}><PencilLineIcon /> แก้ไข Note</DropdownMenuItem>

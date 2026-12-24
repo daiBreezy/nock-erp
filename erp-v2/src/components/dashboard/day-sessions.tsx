@@ -5,7 +5,7 @@
 // upcoming sessions in a capped, scrollable list, with the finished ones folded under a toggle. The box stays the
 // same height whether the day has 3 sessions or 30.
 import { useEffect, useRef, useState } from "react"
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons"
 import { RoomLine, SessionBlock } from "@/components/calendar/week-teacher-board"
 import { CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { DashCard } from "./box"

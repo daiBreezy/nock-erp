@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { ContactJump } from "@/components/app/contact-jump"
-import { ArchiveIcon, ArchiveRestoreIcon, CakeIcon, ChevronDownIcon, ReceiptIcon, SmartphoneIcon, Trash2Icon, UsersIcon, UsersRoundIcon, PencilIcon, UserPlusIcon, CreditCardIcon } from "lucide-react"
+import { ArchiveIcon, ArchiveRestoreIcon, CakeIcon, ChevronDownIcon, ReceiptIcon, SmartphoneIcon, Trash2Icon, UsersIcon, UsersRoundIcon, PencilIcon, UserPlusIcon, CreditCardIcon } from "@/components/icons"
 import { ParentPreview } from "@/components/parent/parent-preview"
 import { tx, nm } from "@/lib/i18n"
 import { LogPanel } from "@/components/logs/log-view"

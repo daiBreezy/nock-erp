@@ -11,9 +11,21 @@
   --font-sans: var(--font-latin), var(--font-thai), var(--font-jp, system-ui), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-latin), var(--font-thai), var(--font-jp, system-ui), system-ui, sans-serif;
-  /* the smallest text the system allows (11px) — replaces text-[11px] / [10px] / [9px] */
-  --text-2xs: 0.6875rem;
-  --text-2xs--line-height: 1rem;
+  /* text sizes — the values live in :root (--type-*), changed on /kit › ตัวอักษร */
+  --text-2xs: var(--type-2xs);
+  --text-2xs--line-height: var(--type-2xs-line);
+  --text-xs: var(--type-xs);
+  --text-xs--line-height: var(--type-xs-line);
+  --text-sm: var(--type-sm);
+  --text-sm--line-height: var(--type-sm-line);
+  --text-base: var(--type-base);
+  --text-base--line-height: var(--type-base-line);
+  --text-lg: var(--type-lg);
+  --text-lg--line-height: var(--type-lg-line);
+  --text-xl: var(--type-xl);
+  --text-xl--line-height: var(--type-xl-line);
+  --text-2xl: var(--type-2xl);
+  --text-2xl--line-height: var(--type-2xl-line);
   /* status colours — Core, never change with brand or the user's colour (Design System › Pill) */
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
@@ -31,11 +43,52 @@
   --color-special: var(--special);
   --color-special-soft: var(--special-soft);
   --color-special-ink: var(--special-ink);
+  /* subject and tag colours (owner 2026-12-24): each one a Core colour; -strong = a filled card with white text, -line = its border */
+  --color-success-strong: var(--success-strong);
+  --color-success-line: var(--success-line);
+  --color-warning-strong: var(--warning-strong);
+  --color-warning-line: var(--warning-line);
+  --color-info-strong: var(--info-strong);
+  --color-info-line: var(--info-line);
+  --color-special-strong: var(--special-strong);
+  --color-special-line: var(--special-line);
+  --color-rose: var(--rose);
+  --color-rose-soft: var(--rose-soft);
+  --color-rose-ink: var(--rose-ink);
+  --color-rose-strong: var(--rose-strong);
+  --color-rose-line: var(--rose-line);
+  --color-orange: var(--orange);
+  --color-orange-soft: var(--orange-soft);
+  --color-orange-ink: var(--orange-ink);
+  --color-orange-strong: var(--orange-strong);
+  --color-orange-line: var(--orange-line);
+  --color-lime: var(--lime);
+  --color-lime-soft: var(--lime-soft);
+  --color-lime-ink: var(--lime-ink);
+  --color-lime-strong: var(--lime-strong);
+  --color-lime-line: var(--lime-line);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-teal-ink: var(--teal-ink);
+  --color-teal-strong: var(--teal-strong);
+  --color-teal-line: var(--teal-line);
+  --color-indigo: var(--indigo);
+  --color-indigo-soft: var(--indigo-soft);
+  --color-indigo-ink: var(--indigo-ink);
+  --color-indigo-strong: var(--indigo-strong);
+  --color-indigo-line: var(--indigo-line);
+  --color-pink: var(--pink);
+  --color-pink-soft: var(--pink-soft);
+  --color-pink-ink: var(--pink-ink);
+  --color-pink-strong: var(--pink-strong);
+  --color-pink-line: var(--pink-line);
+  --color-slate: var(--slate);
+  --color-slate-soft: var(--slate-soft);
+  --color-slate-ink: var(--slate-ink);
+  --color-slate-strong: var(--slate-strong);
+  --color-slate-line: var(--slate-line);
   --color-today-soft: var(--today-soft);
   --color-brand: var(--brand);
-  --color-package-hour: var(--package-hour);
-  --color-package-week: var(--package-week);
-  --color-package-month: var(--package-month);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -59,8 +112,16 @@
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
+  --color-secondary-solid: var(--secondary-solid);
+  --color-secondary-solid-foreground: var(--secondary-solid-foreground);
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-foreground: var(--tertiary-foreground);
+  --color-tertiary-soft: var(--tertiary-soft);
+  --color-tertiary-ink: var(--tertiary-ink);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-ink: var(--primary-ink);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -72,6 +133,8 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* between a card (28) and a popup (48), so a big card does not have to borrow the popup's corner (owner 2026-12-24) */
+  --radius-5xl: 2rem; --radius-6xl: 2.25rem; --radius-7xl: 2.5rem;
   /* Card corners from Apple's rule (owner 2026-12-23): radius = short side × 22.37%, kept in 12–28px (radiusFor() in components/app/sizes.ts).
      tall card (Card, ≥ ~125px)  → 28px  ·  short card (Kpi, ~74px) → 17px */
   --radius-card: 1.75rem;
@@ -99,96 +162,183 @@
 
 :root {
   --background: oklch(1 0 0);
-  --foreground: oklch(0.24 0 0);  /* owner 2026-11-27: softened from 0.145 (pure-black felt harsh) — the app-wide text colour */
+  --foreground: oklch(0.225 0.013 302.9);  /* owner 2026-11-27: softened from 0.145 (pure-black felt harsh) — the app-wide text colour */
   /* soft-shadow tint (see --shadow-* in @theme) — cool near-black reads softer than pure black */
   --shadow-color: oklch(0.21 0.03 265);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0 0);
+  --card-foreground: oklch(0.225 0.013 302.9);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0 0);
+  --popover-foreground: oklch(0.225 0.013 302.9);
   --primary: oklch(0.55 0.2 302.5);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);  /* grey focus (Design System 2026-11-12) — brand colour is kept for what is clickable */
+  --primary-foreground: oklch(1 0 302.6);
+  --primary-soft: oklch(0.959 0.022 302.6);
+  --primary-ink: oklch(0.422 0.199 302.6);
+  --secondary: oklch(0.918 0.045 302.6);
+  --secondary-foreground: oklch(0.401 0.045 302.6);
+  --secondary-solid: oklch(0.487 0.045 302.6);
+  --secondary-solid-foreground: oklch(1 0 302.6);
+  --tertiary: oklch(0.493 0.08 2.6);
+  --tertiary-foreground: oklch(1 0 2.6);
+  --tertiary-soft: oklch(0.919 0.043 2.6);
+  --tertiary-ink: oklch(0.407 0.08 2.6);
+  --muted: oklch(0.967 0.013 302.9);
+  --muted-foreground: oklch(0.536 0.013 302.9);
+  --accent: oklch(0.967 0.013 302.9);
+  --accent-foreground: oklch(0.225 0.013 302.9);
+  --destructive: oklch(0.577 0.208 25.3);
+  --border: oklch(0.915 0.013 302.9);
+  --input: oklch(0.915 0.013 302.9);
+  --ring: oklch(0.742 0.013 302.9);  /* grey focus (Design System 2026-11-12) — brand colour is kept for what is clickable */
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
+  /* text: size and line height of each step (text-2xs … text-2xl) — /kit › ตัวอักษร */
+  --type-2xs: 0.6875rem; --type-2xs-line: 1rem;
+  --type-xs: 0.75rem; --type-xs-line: 1rem;
+  --type-sm: 0.875rem; --type-sm-line: 1.25rem;
+  --type-base: 1rem; --type-base-line: 1.5rem;
+  --type-lg: 1.125rem; --type-lg-line: 1.75rem;
+  --type-xl: 1.25rem; --type-xl-line: 1.75rem;
+  --type-2xl: 1.5rem; --type-2xl-line: 2rem;
+  /* Button, and every field that stands beside it at size s — /kit › Button */
+  --button-h-xs: 2rem; --button-h-s: 2.5rem; --button-h-m: 3.5rem;
+  /* each field has its own height, icon and icon box, so changing one never moves another (owner 2026-12-24) */
+  --select-h-xs: 2rem; --select-h-s: 2.5rem; --select-h-m: 3.5rem;
+  --select-icon-xs: 1rem; --select-icon-area-xs: 0rem; --select-icon-s: 1rem; --select-icon-area-s: 0rem; --select-icon-m: 1.125rem; --select-icon-area-m: 0rem;
+  --input-h: 2.5rem;
+  --search-h: 2.5rem; --search-icon-area: 0rem;
+  /* a button's front and back are chosen apart (owner 2026-12-24) */
+  --button-pl-xs: 0.75rem; --button-pr-xs: 0.75rem; --button-pl-s: 1rem; --button-pr-s: 1rem; --button-pl-m: 1.5rem; --button-pr-m: 1.5rem;
+  /* the side of a Button that has an icon, chosen apart from the other one (owner 2026-12-24) */
+  --button-icon-tap-xs: 2.5rem; --button-icon-tap-s: 3rem; /* tap area of icon buttons only */
+  --check-tap-xs: 2.5rem; --check-tap-s: 3rem; /* tap area of a checkbox / radio */
+  --switch-tap-xs: 2.5rem; --switch-tap-s: 3rem; /* tap area of a switch: its height, and its least width */
+  /* icon buttons have their own side, icon and corner, apart from the buttons with words */
+  --button-icon-h-xs: 2rem; --button-icon-h-s: 2.5rem; --button-icon-h-m: 3.5rem;
+  --button-icon-glyph-xs: 1rem; --button-icon-glyph-s: 1.25rem; --button-icon-glyph-m: 1.25rem; --button-icon-radius: 62.5rem;
+  /* the box round the icon inside a button, one per size */
+  --button-icon-area-icon-xs: 1.5rem; --button-icon-area-icon-s: 1.5rem; --button-icon-area-icon-m: 1.5rem;
+  --button-pl-icon-xs: 0.75rem; --button-pr-icon-xs: 0.75rem; --button-pl-icon-s: 1rem; --button-pr-icon-s: 1rem; --button-pl-icon-m: 1.5rem; --button-pr-icon-m: 1.5rem;
+  /* Select: front and back are chosen apart (owner 2026-12-24) */
+  --select-pl-xs: 0.75rem; --select-pr-xs: 0.75rem; --select-pl-s: 0.75rem; --select-pr-s: 0.75rem; --select-pl-m: 1.5rem; --select-pr-m: 1.5rem;
+  --button-icon: 1rem; --button-icon-xs: 1rem; --button-icon-s: 1rem; --button-icon-m: 1.125rem; --button-radius: 62.5rem; --button-weight: 500;
+  /* List row: every row of a menu or a pick list (xs = in a popup, s / m = in a phone sheet) — /kit › ListRow */
+  --row-h-xs: 2rem; --row-h-s: 3rem; --row-h-m: 3.5rem;
+  /* left edge · right edge · front icon to words · words to whatever is at the end */
+  --row-pl-xs: 0.25rem; --row-pr-xs: 0.5rem; --row-lead-xs: 0.5rem; --row-trail-xs: 0.5rem;
+  --row-pl-s: 0.25rem; --row-pr-s: 0.5rem; --row-lead-s: 0.75rem; --row-trail-s: 0.5rem;
+  --row-pl-m: 0.5rem; --row-pr-m: 0.5rem; --row-lead-m: 0rem; --row-trail-m: 0.5rem;
+  --row-icon: 1rem;
+  --field-icon: 1rem; /* both icons of the search field, front and back (owner 2026-12-24) */
+  --row-switch-pr: 0rem; /* room after a switch at the end of a row */
+  /* a row with a picture or a person in it */
+  --row-h-media: 3.5rem; --row-pl-media: 0rem; --row-pr-media: 0rem; --row-lead-media: 0.25rem; --row-trail-media: 0.75rem; --row-picture: 2.5rem;
+  --row-h-media-xs: 2.5rem; --row-pl-media-xs: 0rem; --row-pr-media-xs: 0rem; --row-lead-media-xs: 0.5rem; --row-trail-media-xs: 0.5rem; --row-picture-xs: 2rem; /* a picture row, small */
+  --row-h-media-m: 4.5rem; --row-pl-media-m: 0rem; --row-pr-media-m: 0rem; --row-lead-media-m: 0.5rem; --row-trail-media-m: 0.75rem; --row-picture-m: 3rem; /* and large */
+  /* the side menu's row (List row "nav"); a phone uses the s height */
+  --row-h-nav-m: 3rem;
+  --row-h-nav: 2.5rem; --row-px-nav: 1rem; --row-lead-nav: 0.5rem; --row-area-nav: 1.25rem;
+  --icon-area: 0rem; /* the box an icon stands in; 0 = as high as its text line (owner 2026-12-24) */
+  /* icons — /kit › ไอคอน: whose drawing is shown (one is inline, the other none), and Material Symbols' own settings (Lucide only follows the weight) */
+  --icon-lucide: inline; --icon-material: none; --icon-font: "Material Symbols Outlined";
+  --icon-fill: 0; --icon-weight: 400; --icon-grade: 0; --icon-optical: 24;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0.003 302.5);
-  --sidebar-foreground: oklch(0.24 0 0);
+  --sidebar: oklch(0.983 0.009 302.9);
+  --sidebar-foreground: oklch(0.225 0.013 302.9);
   --sidebar-primary: oklch(0.55 0.2 302.5);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.95 0.02 302.5);
-  --sidebar-accent-foreground: oklch(0.3 0.08 302.5);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-primary-foreground: oklch(1 0 302.6);
+  --sidebar-accent: oklch(0.959 0.023 302.6);
+  --sidebar-accent-foreground: oklch(0.422 0.199 302.6);
+  --sidebar-border: oklch(0.915 0.013 302.9);
+  --sidebar-ring: oklch(0.742 0.013 302.9);
   /* ---- Design System additions (2026-11-10) ---- */
   /* the business's logo colour — logo dot / business chip only, never under text (Nock Academy by default) */
   --brand: #aa5aff;
   /* status (Core) */
-  --success: #10b981; --success-soft: #d1fae5; --success-ink: #065f46;
-  --warning: #f59e0b; --warning-soft: #fef3c7; --warning-ink: #78350f;
-  --danger: #ef4444;  --danger-soft: #fee2e2;  --danger-ink: #991b1b;
-  --info: #0ea5e9;    --info-soft: #e0f2fe;    --info-ink: #075985;
-  --special: #8b5cf6; --special-soft: #ede9fe; --special-ink: #5b21b6;
+  --success: oklch(0.596 0.129 162.5); --success-soft: oklch(0.947 0.079 162.8); --success-ink: oklch(0.386 0.084 162.8);
+  --warning: #f59e0b; --warning-soft: oklch(0.958 0.03 70.1); --warning-ink: oklch(0.401 0.087 70.1);
+  --danger: #ef4444;  --danger-soft: oklch(0.959 0.02 25.3);  --danger-ink: oklch(0.417 0.17 25.3);
+  --info: oklch(0.607 0.132 237.3);    --info-soft: oklch(0.956 0.024 237.3);    --info-ink: oklch(0.393 0.087 237.3);
+  --special: oklch(0.634 0.216 292.7); --special-soft: oklch(0.958 0.021 292.7); --special-ink: oklch(0.424 0.216 292.7);
+  /* subjects and tags — made from the Core colours, /kit › สี */
+  --success-strong: oklch(0.47 0.102 162.8); --success-line: oklch(0.898 0.128 162.8);
+  --warning-strong: oklch(0.488 0.106 70.1); --warning-line: oklch(0.916 0.062 70.1);
+  --info-strong: oklch(0.479 0.105 237.3); --info-line: oklch(0.911 0.049 237.3);
+  --special-strong: oklch(0.508 0.217 292.7); --special-line: oklch(0.917 0.043 292.7);
+  --rose: oklch(0.639 0.215 16.4); --rose-soft: oklch(0.959 0.02 16.4); --rose-ink: oklch(0.418 0.167 16.4); --rose-strong: oklch(0.509 0.203 16.4); --rose-line: oklch(0.919 0.041 16.4);
+  --orange: oklch(0.673 0.184 47.6); --orange-soft: oklch(0.959 0.022 47.6); --orange-ink: oklch(0.407 0.112 47.6); --orange-strong: oklch(0.496 0.136 47.6); --orange-line: oklch(0.917 0.046 47.6);
+  --lime: oklch(0.726 0.198 130.8); --lime-soft: oklch(0.946 0.126 130.8); --lime-ink: oklch(0.388 0.106 130.8); --lime-strong: oklch(0.473 0.129 130.8); --lime-line: oklch(0.898 0.198 130.8);
+  --teal: oklch(0.599 0.107 182.5); --teal-soft: oklch(0.947 0.075 182.5); --teal-ink: oklch(0.388 0.069 182.5); --teal-strong: oklch(0.472 0.084 182.5); --teal-line: oklch(0.9 0.107 182.5);
+  --indigo: #6366f1; --indigo-soft: oklch(0.958 0.02 277.1); --indigo-ink: oklch(0.417 0.204 277.1); --indigo-strong: oklch(0.5 0.204 277.1); --indigo-line: oklch(0.915 0.041 277.1);
+  --pink: oklch(0.64 0.212 354.3); --pink-soft: oklch(0.96 0.022 354.3); --pink-ink: oklch(0.419 0.173 354.3); --pink-strong: oklch(0.511 0.21 354.3); --pink-line: oklch(0.92 0.046 354.3);
+  --slate: oklch(0.569 0.041 257.4); --slate-soft: oklch(0.957 0.02 257.4); --slate-ink: oklch(0.396 0.041 257.4); --slate-strong: oklch(0.483 0.041 257.4); --slate-line: oklch(0.913 0.041 257.4);
   --today-soft: #fef2f2;
-  /* package type circles (PackageBadge) */
-  --package-hour: #d9a13a; --package-week: #ec6ba0; --package-month: #58b6b4;
 }
 
 .dark {
-  --background: oklch(0.19 0 0);
-  --foreground: oklch(0.985 0 0);
+  --background: oklch(0.178 0.013 302.9);
+  --foreground: oklch(0.983 0.009 302.9);
   /* on dark surfaces depth comes mostly from the ring; keep shadow pure black and faint */
   --shadow-color: oklch(0 0 0);
   /* owner 2026-12-15 (phone test): cards / lines were lost in the page on a dark screen — surfaces a step lighter, lines clearly visible */
-  --card: oklch(0.255 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.28 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  --card: oklch(0.242 0.013 302.9);
+  --card-foreground: oklch(0.983 0.009 302.9);
+  --popover: oklch(0.268 0.013 302.9);
+  --popover-foreground: oklch(0.983 0.009 302.9);
   /* Design System: dark keeps the brand hue (was neutral grey) — lighter fill, dark text on it */
-  --primary: oklch(0.72 0.16 302.5);
-  --primary-foreground: oklch(0.2 0.02 302.5);
-  --secondary: oklch(0.3 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.3 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.3 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 17%);
-  --input: oklch(1 0 0 / 20%);
-  --ring: oklch(0.556 0 0);
+  --primary: oklch(0.756 0.152 302.6);
+  --primary-foreground: oklch(0.24 0.129 302.6);
+  --primary-soft: oklch(0.334 0.177 302.6);
+  --primary-ink: oklch(0.918 0.047 302.6);
+  --secondary: oklch(0.401 0.045 302.6);
+  --secondary-foreground: oklch(0.918 0.045 302.6);
+  --secondary-solid: oklch(0.831 0.045 302.6);
+  --secondary-solid-foreground: oklch(0.314 0.045 302.6);
+  --tertiary: oklch(0.838 0.08 2.6);
+  --tertiary-foreground: oklch(0.321 0.08 2.6);
+  --tertiary-soft: oklch(0.407 0.08 2.6);
+  --tertiary-ink: oklch(0.919 0.043 2.6);
+  --muted: oklch(0.311 0.013 302.9);
+  --muted-foreground: oklch(0.742 0.013 302.9);
+  --accent: oklch(0.311 0.013 302.9);
+  --accent-foreground: oklch(0.983 0.009 302.9);
+  --destructive: oklch(0.68 0.208 25.3);
+  --border: oklch(0.398 0.013 302.9);
+  --input: oklch(0.398 0.013 302.9);
+  --ring: oklch(0.57 0.013 302.9);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.225 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar: oklch(0.225 0.013 302.9);
+  --sidebar-foreground: oklch(0.983 0.009 302.9);
   /* was shadcn's default blue — follows the brand now */
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: oklch(0.3 0 0);
+  --sidebar-accent: oklch(0.311 0.013 302.9);
   --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 14%);
-  --sidebar-ring: oklch(0.556 0 0);
-  --success-soft: #022c22; --success-ink: #a7f3d0;
-  --warning-soft: #451a03; --warning-ink: #fde68a;
+  --sidebar-border: oklch(0.398 0.013 302.9);
+  --sidebar-ring: oklch(0.57 0.013 302.9);
+  --success-soft: oklch(0.26 0.057 162.8); --success-ink: oklch(0.898 0.128 162.8);
+  --warning-soft: oklch(0.27 0.06 70.1); --warning-ink: oklch(0.916 0.062 70.1);
   /* red on black is alarming (owner 2026-12-15): a muted, low-chroma wine for fills — the ink keeps the signal */
-  --danger-soft: #2e1a1c;  --danger-ink: #f4b8b8;
-  --info-soft: #082f49;    --info-ink: #bae6fd;
-  --special-soft: #2e1065; --special-ink: #ddd6fe;
+  --danger-soft: oklch(0.28 0.115 25.3);  --danger-ink: oklch(0.918 0.041 25.3);
+  --info-soft: oklch(0.265 0.059 237.3);    --info-ink: oklch(0.911 0.049 237.3);
+  --special-soft: oklch(0.288 0.162 292.7); --special-ink: oklch(0.917 0.043 292.7);
+  --success-line: oklch(0.386 0.084 162.8);
+  --warning-line: oklch(0.401 0.087 70.1);
+  --info-line: oklch(0.393 0.087 237.3);
+  --special-line: oklch(0.424 0.217 292.7);
+  --rose-soft: oklch(0.28 0.114 16.4); --rose-ink: oklch(0.919 0.041 16.4); --rose-line: oklch(0.418 0.167 16.4);
+  --orange-soft: oklch(0.274 0.077 47.6); --orange-ink: oklch(0.917 0.046 47.6); --orange-line: oklch(0.407 0.112 47.6);
+  --lime-soft: oklch(0.262 0.073 130.8); --lime-ink: oklch(0.898 0.198 130.8); --lime-line: oklch(0.388 0.106 130.8);
+  --teal-soft: oklch(0.261 0.047 182.5); --teal-ink: oklch(0.9 0.107 182.5); --teal-line: oklch(0.388 0.069 182.5);
+  --indigo-soft: oklch(0.289 0.18 277.1); --indigo-ink: oklch(0.915 0.041 277.1); --indigo-line: oklch(0.417 0.204 277.1);
+  --pink-soft: oklch(0.281 0.118 354.3); --pink-ink: oklch(0.92 0.046 354.3); --pink-line: oklch(0.419 0.173 354.3);
+  --slate-soft: oklch(0.267 0.041 257.4); --slate-ink: oklch(0.913 0.041 257.4); --slate-line: oklch(0.396 0.041 257.4);
   --today-soft: #2e1a1c;
 }
 
@@ -204,6 +354,21 @@
 :root[data-density="compact"] [data-slot="table-head"] { height: 2.25rem; }
 /* tinted page background: hue from the current primary, lightness / chroma locked (theme-settings.tsx sets --page-tint) */
 :root[data-tint] body, :root[data-tint] [data-slot="sidebar-inset"] { background-color: var(--page-tint); }
+
+/* every icon carries both drawings (components/icons); a font is only fetched once it is shown */
+@font-face { font-family: "Material Symbols Outlined"; src: url("../components/icons/material-outlined.woff2") format("woff2"); font-weight: 100 700; font-display: block; }
+@font-face { font-family: "Material Symbols Rounded"; src: url("../components/icons/material-rounded.woff2") format("woff2"); font-weight: 100 700; font-display: block; }
+@font-face { font-family: "Material Symbols Sharp"; src: url("../components/icons/material-sharp.woff2") format("woff2"); font-weight: 100 700; font-display: block; }
+@layer base {
+  svg.lucide > [data-symbol] {
+    display: var(--icon-material); font-family: var(--icon-font); font-weight: 400; font-style: normal; letter-spacing: 0; text-anchor: start; user-select: none;
+    font-variation-settings: "FILL" var(--icon-fill), "wght" var(--icon-weight), "GRAD" var(--icon-grade), "opsz" var(--icon-optical);
+  }
+  svg.lucide:has(> [data-symbol]) > :not([data-symbol], title) { display: var(--icon-lucide); }
+  svg.lucide[stroke-width="2"] { stroke-width: calc(var(--icon-weight) / 200 * 1px); }
+  /* a star or a bookmark that is "on" is filled whatever the setting */
+  svg.lucide[class*="fill-"]:not([class*="fill-none"]) { --icon-fill: 1; }
+}
 
 @layer base {
   * {
@@ -224,6 +389,14 @@
   [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"],
   [data-slot="popover-content"], [data-slot="hover-card-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"],
   :is([class*="bg-card"], [class*="bg-popover"]):not(button, input, select, textarea, [data-slot="button"], [class*="rounded-full"]) {
+    corner-shape: squircle;
+  }
+  /* a card that opens something is a <button> in the code, but still a card (owner 2026-12-24) */
+  button:is([class*="rounded-card"]) {
+    corner-shape: squircle;
+  }
+  /* grey number tiles (Kpi tonal, StatTile) are cards too, so their corner reads the same beside a white one (owner 2026-12-24) */
+  [data-card-shape] {
     corner-shape: squircle;
   }
 }
@@ -262,14 +435,14 @@ tr.focus-hit > td { animation: focus-pulse-cell 1.1s ease-in-out 5; }
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #4d9dff;
+  background: oklch(from var(--info) 0.7 0.17 calc(h + 19)); /* every blue here is the Theme's Info, brighter */
 }
 .ai-aurora::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(135deg, #00c6ff 0%, #4d9dff 50%, #00eeff 100%);
+  background: linear-gradient(135deg, oklch(from var(--info) 0.77 0.15 calc(h - 11)) 0%, oklch(from var(--info) 0.7 0.17 calc(h + 19)) 50%, oklch(from var(--info) 0.87 0.15 calc(h - 34)) 100%);
   background-size: 200% 200%;
   animation: gradient-aurora 10s ease alternate infinite;
 }
@@ -319,3 +492,54 @@ html.drag-scrolling, html.drag-scrolling * { cursor: grabbing !important; user-s
 ::view-transition-old(cat-cover),
 ::view-transition-new(cat-cover) { height: 100%; object-fit: cover; overflow: clip; }
 ::view-transition-group(cat-cover) { animation-duration: 0.35s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+/* over:row-h-xs@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-h-xs: 2.5rem; }
+/* ctl:ctl-switch-xs@switch=xs */
+.list-row:has(> [data-slot=switch]).list-row-xs [data-slot=switch] { width:2.25rem;height:1.25rem; }
+.list-row:has(> [data-slot=switch]).list-row-xs [data-slot=switch]::after { width:max(var(--switch-tap-xs), calc(100% + 4px));height:var(--switch-tap-xs); }
+.list-row:has(> [data-slot=switch]).list-row-xs [data-slot=switch-thumb] { width:1rem;height:1rem;min-width:1rem;min-height:1rem;max-width:1rem;max-height:1rem;translate:0 0; }
+.list-row:has(> [data-slot=switch]).list-row-xs [data-slot=switch][data-checked] [data-slot=switch-thumb] { translate:1rem 0; }
+/* /ctl */
+/* over:row-pl-media@text */ .list-row:not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]), :has(> [data-row-slot]:first-child > svg, > svg:first-child)) { --row-pl-media: 0.5rem; }
+/* over:row-pr-media@text */ .list-row:not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]), :has(> [data-row-slot]:first-child > svg, > svg:first-child)) { --row-pr-media: 0.5rem; }
+/* over:row-h-xs@switch */ .list-row:has(> [data-slot=switch]) { --row-h-xs: 2.5rem; }
+/* over:row-pl-media-xs@text */ .list-row:not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]), :has(> [data-row-slot]:first-child > svg, > svg:first-child)) { --row-pl-media-xs: 0.5rem; }
+/* over:row-pr-media-xs@text */ .list-row:not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]), :has(> [data-row-slot]:first-child > svg, > svg:first-child)) { --row-pr-media-xs: 0.5rem; }
+/* over:row-pl-media-m@text */ .list-row:not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]), :has(> [data-row-slot]:first-child > svg, > svg:first-child)) { --row-pl-media-m: 0.5rem; }
+/* over:row-pr-media-m@text */ .list-row:not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]), :has(> [data-row-slot]:first-child > svg, > svg:first-child)) { --row-pr-media-m: 0.5rem; }
+/* over:row-pr-media-xs@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-pr-media-xs: 0.5rem; }
+/* over:row-pr-media-m@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-pr-media-m: 0.5rem; }
+/* over:row-lead-media-xs@text */ .list-row:not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]), :has(> [data-row-slot]:first-child > svg, > svg:first-child)) { --row-lead-media-xs: 0.75rem; }
+
+/* /kit: an outlined example box stands on the board's dots, so it gets a surface of its own (owner 2026-12-24) */
+[data-kit-box].border {
+  background-color: var(--card);
+}
+/* over:row-h-media-xs@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-h-media-xs: 3rem; }
+/* over:row-pl-s@text */ .list-row:not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]), :has(> [data-row-slot]:first-child > svg, > svg:first-child)) { --row-pl-s: 1rem; }
+/* over:row-pl-xs@text */ .list-row:not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]), :has(> [data-row-slot]:first-child > svg, > svg:first-child)) { --row-pl-xs: 0.75rem; }
+/* over:row-pl-m@text */ .list-row:not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]), :has(> [data-row-slot]:first-child > svg, > svg:first-child)) { --row-pl-m: 1rem; }
+/* over:row-pl-s@switch */ .list-row:has(> [data-slot=switch]) { --row-pl-s: 1rem; }
+/* over:row-pl-xs@switch */ .list-row:has(> [data-slot=switch]) { --row-pl-xs: 0.75rem; }
+/* over:row-pl-m@switch */ .list-row:has(> [data-slot=switch]) { --row-pl-m: 1rem; }
+/* over:row-lead-media@text */ .list-row:not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]), :has(> [data-row-slot]:first-child > svg, > svg:first-child)) { --row-lead-media: 0.75rem; }
+/* over:row-lead-media-m@text */ .list-row:not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]), :has(> [data-row-slot]:first-child > svg, > svg:first-child)) { --row-lead-media-m: 1rem; }
+/* over:row-trail-media-m@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-trail-media-m: 1rem; }
+/* over:row-trail-media-xs@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-trail-media-xs: 0.875rem; }
+/* over:row-pl-s@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-pl-s: 0.75rem; }
+/* over:row-lead-s@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-lead-s: 0.75rem; }
+/* over:row-pl-xs@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-pl-xs: 0.75rem; }
+/* over:row-lead-xs@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-lead-xs: 0.75rem; }
+/* over:row-lead-m@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-lead-m: 0.75rem; }
+/* over:row-pl-m@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-pl-m: 0.75rem; }
+/* over:row-pl-m@icon */ .list-row:has(> [data-row-slot]:first-child > svg, > svg:first-child):not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item])) { --row-pl-m: 0.75rem; }
+/* over:row-lead-m@icon */ .list-row:has(> [data-row-slot]:first-child > svg, > svg:first-child):not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item])) { --row-lead-m: 0.75rem; }
+/* over:row-pl-xs@icon */ .list-row:has(> [data-row-slot]:first-child > svg, > svg:first-child):not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item])) { --row-pl-xs: 0.75rem; }
+/* over:row-lead-xs@icon */ .list-row:has(> [data-row-slot]:first-child > svg, > svg:first-child):not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item])) { --row-lead-xs: 0.75rem; }
+/* over:row-pl-s@icon */ .list-row:has(> [data-row-slot]:first-child > svg, > svg:first-child):not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item])) { --row-pl-s: 0.75rem; }
+/* over:row-lead-s@icon */ .list-row:has(> [data-row-slot]:first-child > svg, > svg:first-child):not(:has(> [data-slot=switch]), :has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item])) { --row-lead-s: 0.75rem; }
+/* over:row-pl-media@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-pl-media: 0.75rem; }
+/* over:row-lead-media@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-lead-media: 0.75rem; }
+/* over:row-pl-media-xs@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-pl-media-xs: 0.75rem; }
+/* over:row-lead-media-xs@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-lead-media-xs: 0.75rem; }
+/* over:row-pl-media-m@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-pl-media-m: 0.75rem; }
+/* over:row-lead-media-m@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-lead-media-m: 0.75rem; }

@@ -2,7 +2,7 @@
 
 import { Segmented } from "@/components/app/page-layout"
 import { useMemo, useState } from "react"
-import { ChevronLeftIcon, ChevronRightIcon, CornerDownLeftIcon, XIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, CornerDownLeftIcon, XIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { DateRangePicker } from "@/components/app/date-range-picker"
 import { subjectHex } from "@/components/app/subject-color"

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import { useEffect, useState } from "react"
-import { LoaderCircleIcon } from "lucide-react"
+import { LoaderCircleIcon } from "@/components/icons"
 import { useStore } from "@/store/store"
 
 /**

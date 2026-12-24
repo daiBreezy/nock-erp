@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { ChevronRightIcon, SendIcon, SunIcon, TriangleAlertIcon } from "lucide-react"
+import { ChevronRightIcon, SendIcon, SunIcon, TriangleAlertIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import {EntityPanel, PanelBody, PanelFooter, PanelHeader } from "@/components/app/form-shell"
 import { Kpi } from "@/components/app/kpi"

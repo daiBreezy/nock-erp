@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { CalendarIcon, EyeIcon, ClipboardListIcon, GraduationCapIcon, PencilIcon } from "lucide-react"
+import { CalendarIcon, EyeIcon, ClipboardListIcon, GraduationCapIcon, PencilIcon } from "@/components/icons"
 import { Confirmation, ConfirmationActions, ConfirmationBody, ConfirmationHeader, ConfirmationResult } from "@/components/ai-elements/confirmation"
 import { Button } from "@/components/ui/button"
 import { fmtDate, fmtDateTime } from "@/domain/dates"
@@ -11,7 +11,7 @@ import { FORM_TYPE_LABEL, canEditTogether, repeatTrials } from "@/domain/rules/f
 import { matchExistingFamily, submissionChanges } from "@/domain/rules/people"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Textarea } from "@/components/ui/textarea"
-import { TriangleAlertIcon } from "lucide-react"
+import { TriangleAlertIcon } from "@/components/icons"
 import type { Assessment, FormOfferSlot, FormSubmission } from "@/domain/types"
 import { AssessmentResult } from "@/components/app/assessment-note"
 import { approveSubmission, editSubmissionSlot, rejectSubmission, type DecisionNotice } from "@/lib/forms"
@@ -164,7 +164,7 @@ export function SubmissionReviewCard({ submission: sub, onChanged, groupMates, r
           <div key={i} className="flex items-center gap-1.5 text-xs">
             <span>{pick.chosenSubject} · {fmtDate(pick.chosenSlot.date, { weekday: true })} {pick.chosenSlot.start} น. {pick.chosenSlot.source === "class" ? "(คลาสเดิม)" : ""}</span>
             {sub.status === "pending" && idle && (
-              <Button variant="link" size="inline" type="button" className="text-muted-foreground hover:text-foreground" aria-label="แก้ไขวิชานี้" onClick={() => onPencil(i)}><PencilIcon className="size-3" /></Button>
+              <Button variant="ghost" size="icon-xs" type="button" className="text-muted-foreground" aria-label="แก้ไขวิชานี้" onClick={() => onPencil(i)}><PencilIcon /></Button>
             )}
           </div>
         ))}

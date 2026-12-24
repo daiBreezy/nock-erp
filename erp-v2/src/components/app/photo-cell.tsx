@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { ImagePlusIcon, RefreshCwIcon, Trash2Icon } from "lucide-react"
+import { ImagePlusIcon, RefreshCwIcon, Trash2Icon } from "@/components/icons"
 import { toast } from "@/lib/toast"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { staffAvatar, studentAvatar } from "@/lib/avatar"

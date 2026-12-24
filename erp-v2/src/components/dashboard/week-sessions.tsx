@@ -4,7 +4,7 @@
 // each day a thin column with its session count and subject-coloured bars; today is highlighted, empty days keep their
 // slot (never collapse). Click a day → the calendar on that date.
 import Link from "next/link"
-import { CalendarIcon } from "lucide-react"
+import { CalendarIcon } from "@/components/icons"
 import { sessionState } from "@/domain/rules/scheduling"
 import { CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { DashCard } from "./box"

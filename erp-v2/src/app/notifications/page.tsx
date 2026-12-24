@@ -6,7 +6,7 @@ import { Page, PageHeader, Tabs } from "@/components/app/page-layout"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { UsersIcon, ChevronDownIcon, AlertTriangleIcon, BellIcon, ChevronRightIcon, ClipboardPenIcon, CalendarDaysIcon, CheckCheckIcon, ClipboardListIcon, FileTextIcon, MessageSquareIcon, MessageSquarePlusIcon, NotebookPenIcon, ReceiptIcon, RefreshCwIcon, SendIcon, ShieldAlertIcon, WalletIcon, XIcon } from "lucide-react"
+import { UsersIcon, ChevronDownIcon, AlertTriangleIcon, BellIcon, ChevronRightIcon, ClipboardPenIcon, CalendarDaysIcon, CheckCheckIcon, ClipboardListIcon, FileTextIcon, MessageSquareIcon, MessageSquarePlusIcon, NotebookPenIcon, ReceiptIcon, RefreshCwIcon, SendIcon, ShieldAlertIcon, WalletIcon, XIcon } from "@/components/icons"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -216,8 +216,8 @@ export default function NotificationsPage() {
                     {head}
                   </Button>
                   {/* the arrow is a real icon button: its own 40px area, so the tap target is clear */}
-                  <Button variant="ghost" size="icon-s" aria-label={isOpen ? tx("ย่อ") : tx("ดูทั้งหมด")} aria-expanded={isOpen} onClick={toggle} className="mr-1 h-10 w-8 shrink-0 rounded-full text-muted-foreground">
-                    <ChevronDownIcon className={cn("size-4.5 transition-transform", isOpen && "rotate-180")} />
+                  <Button variant="ghost" size="icon-s" aria-label={isOpen ? tx("ย่อ") : tx("ดูทั้งหมด")} aria-expanded={isOpen} onClick={toggle} className="mr-1 text-muted-foreground">
+                    <ChevronDownIcon className={cn("transition-transform", isOpen && "rotate-180")} />
                   </Button>
                 </div>
                 {isOpen && (
@@ -258,7 +258,7 @@ export default function NotificationsPage() {
             const unreadForMe = isUnread(n, me)
             const go = notificationHref(n)
             return (
-            <Button variant="row" size="inline" key={n.id} onClick={() => { s.markNotificationsRead([n.id]); if (go) router.push(go) }} className={cn("flex w-full items-start gap-3 p-3 text-left hover:bg-muted/40 max-sm:px-0", go && "cursor-pointer", unreadForMe && "bg-primary/5", n.kind === "force_approved" && "border-l-4 border-warning")}>
+            <Button variant="row" size="inline" key={n.id} onClick={() => { s.markNotificationsRead([n.id]); if (go) router.push(go) }} className={cn("flex w-full items-start gap-3 p-3 text-left hover:bg-muted/40 max-sm:px-0", go && "cursor-pointer", unreadForMe && "bg-primary-soft", n.kind === "force_approved" && "border-l-4 border-warning")}>
               <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", unreadForMe ? "bg-primary" : "bg-transparent")} />
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-1.5 text-sm font-medium">

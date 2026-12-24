@@ -6,7 +6,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react"
 import { toJpeg } from "html-to-image"
-import { DownloadIcon, LoaderCircleIcon, Share2Icon, XIcon } from "lucide-react"
+import { DownloadIcon, LoaderCircleIcon, Share2Icon, XIcon } from "@/components/icons"
 import { DocumentPaper } from "@/components/billing/document-paper"
 import { PAGE_W, ZoomButtons, ZoomPaper } from "@/components/billing/zoom-paper"
 import { Button } from "@/components/ui/button"

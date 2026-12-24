@@ -25,11 +25,11 @@ export function TripMap({ branch, stops, kind, className }: { branch: LatLng; st
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(m)
       const pts = stops.filter((s) => s.loc).map((s) => s.loc!)
       const path = kind === "pickup" ? [...pts, branch] : [branch, ...pts]
-      L.polyline(path, { color: kind === "pickup" ? "#0284c7" : "#d97706", weight: 3, dashArray: "6 6" }).addTo(m)
-      L.marker(branch, { icon: L.divIcon({ className: "", html: pin("#0f172a", "B", 28), iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(m)
+      L.polyline(path, { color: kind === "pickup" ? "var(--color-info)" : "var(--color-special)", weight: 3, dashArray: "6 6" }).addTo(m)
+      L.marker(branch, { icon: L.divIcon({ className: "", html: pin("var(--color-slate-strong)", "B", 28), iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(m)
       stops.forEach((s, i) => {
         if (!s.loc) return
-        L.marker(s.loc, { icon: L.divIcon({ className: "", html: pin("#e11d48", String(i + 1)), iconSize: [24, 24], iconAnchor: [12, 12] }), title: s.label }).addTo(m)
+        L.marker(s.loc, { icon: L.divIcon({ className: "", html: pin("var(--color-rose)", String(i + 1)), iconSize: [24, 24], iconAnchor: [12, 12] }), title: s.label }).addTo(m)
       })
       m.fitBounds(L.latLngBounds([branch, ...pts]), { padding: [24, 24], maxZoom: 15 })
       map = m

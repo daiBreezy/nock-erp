@@ -1,4 +1,4 @@
-import { subjectHex } from "@/components/app/subject-color"
+import { subjectColorKey } from "@/components/app/subject-color"
 import thumbs from "@/data/thumbs.json"
 import type { Course, Staff, Student } from "@/domain/types"
 
@@ -23,6 +23,9 @@ export const withStaffPhotos = <T extends Pick<Staff, "id" | "photo">>(list: T[]
 /** the first demo cartoons (adventurer files) are gone — a student without an uploaded photo now gets the dylan cartoon (lib/avatar.ts); a saved path to a removed file is cleared */
 export const withKidPhotos = <T extends Pick<Student, "photo">>(list: T[]): T[] => list.map((x) => (x.photo?.startsWith("/avatars/kids/") ? { ...x, photo: undefined } : x))
 
+/** a generated picture is an image of its own, so it cannot follow the Theme: fixed colours, one per subject colour */
+const PICTURE_HEX: Record<string, string> = { rose: "#f43f5e", orange: "#f97316", amber: "#f59e0b", lime: "#84cc16", emerald: "#10b981", teal: "#14b8a6", sky: "#0ea5e9", indigo: "#6366f1", violet: "#8b5cf6", pink: "#ec4899", slate: "#64748b" }
+const pictureHex = (subject: string) => PICTURE_HEX[subjectColorKey(subject)]
 const shade = (hex: string, t: number) => { // mix with white (t > 0) or black (t < 0)
   const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(t >= 0 ? v + (255 - v) * t : v * (1 + t)))
   return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`
@@ -61,7 +64,7 @@ export function withCourseThumbs<T extends Pick<Course, "id" | "branchId" | "thu
 
 export function courseThumb(c: Pick<Course, "id" | "subjects" | "thumb">): string {
   if (c.thumb) return c.thumb
-  const h = hash(c.id), a = subjectHex(c.subjects[0] ?? ""), b = c.subjects[1] ? subjectHex(c.subjects[1]) : shade(a, -0.25)
+  const h = hash(c.id), a = pictureHex(c.subjects[0] ?? ""), b = c.subjects[1] ? pictureHex(c.subjects[1]) : shade(a, -0.25)
   const r = (n: number, m: number) => ((h >> n) % m)
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(a, 0.55)}"/><stop offset="1" stop-color="${shade(b, 0.25)}"/></linearGradient></defs>`
     + `<rect width="160" height="160" fill="url(#g)"/>`

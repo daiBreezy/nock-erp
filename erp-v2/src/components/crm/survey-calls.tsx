@@ -2,7 +2,7 @@
 
 import { familyDisplay } from "@/domain/rules/people"
 import { useEffect, useState } from "react"
-import { PhoneIcon } from "lucide-react"
+import { PhoneIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { fmtDate } from "@/domain/dates"

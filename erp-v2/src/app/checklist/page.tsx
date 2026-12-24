@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowUpRightIcon, ChevronRightIcon, MapIcon } from "lucide-react"
+import { ArrowUpRightIcon, ChevronRightIcon, MapIcon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
 import { InfoTip } from "@/components/app/info-tip"
 import { Page, PageHeader, Segmented } from "@/components/app/page-layout"

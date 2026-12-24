@@ -1,6 +1,6 @@
 "use client"
 
-import { BadgeCheckIcon, BanknoteIcon, LinkIcon, ReceiptTextIcon, SendIcon, type LucideIcon } from "lucide-react"
+import { BadgeCheckIcon, BanknoteIcon, LinkIcon, ReceiptTextIcon, SendIcon, type LucideIcon } from "@/components/icons"
 import { Fragment } from "react"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import type { InvoiceStep, StepKey, StepState } from "@/domain/rules/invoice-steps"

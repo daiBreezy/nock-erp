@@ -1,7 +1,7 @@
 "use client"
 
 import { Fragment } from "react"
-import { InfoIcon, TriangleAlertIcon } from "lucide-react"
+import { InfoIcon, TriangleAlertIcon } from "@/components/icons"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { cn } from "@/lib/utils"
 
@@ -23,8 +23,8 @@ export function InfoTip({ text, title, splitTitle, className }: {
   return (
     <HoverCard>
       {/* a span, not a <button>: an ⓘ often sits inside a clickable row / option (a button can't hold a button) */}
-      <HoverCardTrigger onClick={(e) => e.stopPropagation()} render={<span role="button" tabIndex={0} aria-label={typeof title === "string" ? title : typeof text === "string" ? text : "ข้อมูลเพิ่มเติม"} className={cn("relative inline-grid size-5 shrink-0 place-items-center max-sm:before:absolute max-sm:before:-inset-x-2.5 max-sm:before:-inset-y-3.5 max-sm:before:content-[''] self-center rounded-full align-middle text-muted-foreground/60 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none", className)} />}>
-        <InfoIcon className="size-3.5" />
+      <HoverCardTrigger onClick={(e) => e.stopPropagation()} render={<span role="button" tabIndex={0} aria-label={typeof title === "string" ? title : typeof text === "string" ? text : "ข้อมูลเพิ่มเติม"} className={cn("relative -m-0.5 inline-grid size-6 shrink-0 place-items-center max-sm:before:absolute max-sm:before:-inset-x-2 max-sm:before:-inset-y-3 max-sm:before:content-[''] self-center rounded-full align-middle text-muted-foreground/60 hover:bg-foreground/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none", className)} />}>
+        <InfoIcon className="size-4" />
       </HoverCardTrigger>
       <HoverCardContent side="bottom" align="start" center={typeof text !== "string"} className={cn("max-w-72 leading-relaxed has-[[data-tip-wide]]:max-w-[min(22rem,calc(100vw-2rem))]", title && "p-0")}>
         {title ? (
@@ -46,8 +46,8 @@ export function IssueTip({ lines, className }: { lines: string[]; className?: st
   if (!lines.length) return null
   return (
     <HoverCard>
-      <HoverCardTrigger render={<span role="button" tabIndex={0} aria-label={lines[0]} className={cn("mr-auto inline-grid size-9 shrink-0 cursor-default place-items-center rounded-full text-danger hover:bg-danger-soft focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none", className)} />}>
-        <TriangleAlertIcon className="size-4" />
+      <HoverCardTrigger render={<span role="button" tabIndex={0} aria-label={lines[0]} className={cn("mr-auto inline-grid size-10 shrink-0 cursor-default place-items-center rounded-full text-danger hover:bg-danger-soft focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none", className)} />}>
+        <TriangleAlertIcon className="size-5" />
       </HoverCardTrigger>
       <HoverCardContent side="top" align="start" className="max-w-72 space-y-1 leading-relaxed">
         {lines.map((l) => <p key={l}>{l}</p>)}

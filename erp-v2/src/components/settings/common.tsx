@@ -2,7 +2,7 @@
 
 import { InfoTip } from "@/components/app/info-tip"
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
-import { CheckIcon } from "lucide-react"
+import { CheckIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import type { Branch } from "@/domain/types"
 import { report } from "@/lib/feedback"

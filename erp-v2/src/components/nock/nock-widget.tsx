@@ -5,7 +5,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
-import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, LibraryBigIcon, EyeOffIcon, SearchIcon, Loader2Icon, ArrowUpIcon, CheckIcon, CodeXmlIcon, MapPinIcon, SendIcon, ThumbsDownIcon, ThumbsUpIcon, UserRoundCheckIcon, XIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon, EllipsisIcon, LibraryBigIcon, EyeOffIcon, SearchIcon, Loader2Icon, ArrowUpIcon, CheckIcon, CodeXmlIcon, MapPinIcon, SendIcon, ThumbsDownIcon, ThumbsUpIcon, UserRoundCheckIcon, XIcon } from "@/components/icons"
 import { AiAvatar } from "@/components/ui/ai-avatar"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -304,7 +304,7 @@ function DevTicketForm({ from, onDone, onLink }: { from?: NockQuestion | null; o
       <div className="grid grid-cols-2 gap-1.5">
         {(Object.keys(DEV_KIND_LABEL) as DevTicketKind[]).map((k) => {
           const Icon = DEV_KIND_ICON[k]
-          return <Button variant="ghost" size="inline" key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={cn("flex items-center gap-1.5 rounded-2xl border px-2.5 py-2 text-left text-xs", kind === k ? "border-primary bg-primary/5 font-medium text-primary" : "hover:bg-muted")}><Icon className="size-4 shrink-0" />{DEV_KIND_LABEL[k]}</Button>
+          return <Button variant="ghost" size="inline" key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={cn("flex items-center gap-1.5 rounded-2xl border px-2.5 py-2 text-left text-xs", kind === k ? "border-primary bg-primary-soft font-medium text-primary" : "hover:bg-muted")}><Icon className="size-4 shrink-0" />{DEV_KIND_LABEL[k]}</Button>
         })}
       </div>
       <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="หัวเรื่องสั้นๆ" className="h-9 w-full rounded-2xl bg-muted/60 px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/20" />
@@ -334,7 +334,7 @@ function LocationPicker({ value, onChange, placeholder = "Part (ไม่บั�
       <div className="flex flex-wrap gap-1 max-sm:gap-2">
         {Nock.NOCK_LOCATIONS.map((l) => {
           const on = value.includes(l.id)
-          return <Button variant="chip" size="inline" key={l.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== l.id) : [...value, l.id])}
+          return <Button variant="toggle" size="inline" key={l.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== l.id) : [...value, l.id])}
             className="px-2.5 py-1 text-xs max-sm:h-9 max-sm:px-3.5 max-sm:text-sm">{l.label}</Button>
         })}
       </div>
@@ -381,12 +381,12 @@ function Exchange({ q, onRate, onLink, onDev }: { q: NockQuestion; onRate: (help
       )}
       <div className="flex items-center gap-0.5 pl-8 text-xs text-muted-foreground">
         {q.aiAnswer && !inBank && (q.helpful === undefined ? <>
-          <Button variant="ghost" size="icon-s" type="button" aria-label="ตอบตรง" title="ตอบตรง" onClick={() => onRate(true)} className="rounded-full hover:bg-muted"><ThumbsUpIcon className="size-3.5 text-success" /></Button>
-          <Button variant="ghost" size="icon-s" type="button" aria-label="ไม่ตรง" title="ไม่ตรง" onClick={() => onRate(false)} className="rounded-full hover:bg-muted"><ThumbsDownIcon className="size-3.5 text-danger" /></Button>
+          <Button variant="ghost" size="icon-s" type="button" aria-label="ตอบตรง" title="ตอบตรง" onClick={() => onRate(true)}><ThumbsUpIcon className="text-success" /></Button>
+          <Button variant="ghost" size="icon-s" type="button" aria-label="ไม่ตรง" title="ไม่ตรง" onClick={() => onRate(false)}><ThumbsDownIcon className="text-danger" /></Button>
         </> : <span className="px-1">ขอบคุณที่บอก</span>)}
         <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="ghost" size="icon-s" type="button" aria-label="เพิ่มเติม" title="เพิ่มเติม" className="rounded-full hover:bg-muted data-[popup-open]:bg-muted" />}>
-            <EllipsisIcon className="size-4" />
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon-s" type="button" aria-label="เพิ่มเติม" title="เพิ่มเติม" />}>
+            <EllipsisIcon />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="z-[60] w-72">
             <DropdownMenuItem disabled={inBank} onClick={() => setOpen("bank")}>
@@ -406,7 +406,7 @@ function Exchange({ q, onRate, onLink, onDev }: { q: NockQuestion; onRate: (help
         <div className="ml-8 space-y-1.5 rounded-2xl bg-muted/50 p-3 text-sm">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-medium text-muted-foreground">คำตอบใกล้เคียงจากคลังความรู้</p>
-            <Button variant="link" size="inline" type="button" aria-label="ปิด" onClick={() => setOpen(null)} className="text-muted-foreground hover:text-foreground"><XIcon className="size-3.5" /></Button>
+            <Button variant="ghost" size="icon-xs" type="button" aria-label="ปิด" onClick={() => setOpen(null)} className="text-muted-foreground"><XIcon /></Button>
           </div>
           {similar.length ? similar.map(({ item, answer }) => (
             <details key={item.id} className="rounded-xl bg-background px-2.5 py-1.5">

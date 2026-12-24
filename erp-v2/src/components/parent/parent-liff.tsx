@@ -4,7 +4,7 @@
 // under its registered endpoint), opened from the Rich Menu → LINE Login → LINE proves who the parent is →
 // the family's published view. Never touches the ERP store (that is staff data in the staff's own browser).
 import { useEffect, useState } from "react"
-import { LoaderCircleIcon, Link2OffIcon, XCircleIcon } from "lucide-react"
+import { LoaderCircleIcon, Link2OffIcon, XCircleIcon } from "@/components/icons"
 import { ParentApp, type ParentRequestInput } from "@/components/parent/parent-app"
 import type { ParentRequest } from "@/domain/types"
 import type { ParentView } from "@/domain/rules/parent-view"

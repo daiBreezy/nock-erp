@@ -2,7 +2,7 @@
 /* eslint-disable react/forbid-elements -- ds-exception: a room is one big clickable picture (a plain <button> wrapping an svg), not a styled control */
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react"
-import { AlertTriangleIcon, PalmtreeIcon, RadioIcon } from "lucide-react"
+import { AlertTriangleIcon, PalmtreeIcon, RadioIcon } from "@/components/icons"
 import { useBranchScope } from "@/components/app/branch-scope"
 import { Pill } from "@/components/app/badges"
 import { FilterMenu } from "@/components/app/filter-menu"

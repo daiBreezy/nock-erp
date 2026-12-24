@@ -22,10 +22,10 @@ export function BusMap({ branch, home, radiusKm, className }: { branch: LatLng; 
       if (dead || !box.current) return
       const m = L.map(box.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: false })
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(m)
-      if (radiusKm) L.circle(branch, { radius: radiusKm * 1000, color: "#0ea5e9", weight: 1, fillOpacity: 0.06, dashArray: "4 4" }).addTo(m)
-      L.polyline([branch, home], { color: "#e11d48", weight: 3, dashArray: "6 6" }).addTo(m)
-      L.marker(branch, { icon: L.divIcon({ className: "", html: pin("#0f172a", "B"), iconSize: [26, 26], iconAnchor: [13, 26] }) }).addTo(m)
-      L.marker(home, { icon: L.divIcon({ className: "", html: pin("#e11d48", "H"), iconSize: [26, 26], iconAnchor: [13, 26] }) }).addTo(m)
+      if (radiusKm) L.circle(branch, { radius: radiusKm * 1000, color: "var(--color-info)", weight: 1, fillOpacity: 0.06, dashArray: "4 4" }).addTo(m)
+      L.polyline([branch, home], { color: "var(--color-rose)", weight: 3, dashArray: "6 6" }).addTo(m)
+      L.marker(branch, { icon: L.divIcon({ className: "", html: pin("var(--color-slate-strong)", "B"), iconSize: [26, 26], iconAnchor: [13, 26] }) }).addTo(m)
+      L.marker(home, { icon: L.divIcon({ className: "", html: pin("var(--color-rose)", "H"), iconSize: [26, 26], iconAnchor: [13, 26] }) }).addTo(m)
       m.fitBounds(L.latLngBounds([branch, home]), { padding: [28, 28], maxZoom: 16 })
       map = m
     })()

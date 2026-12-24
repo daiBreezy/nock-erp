@@ -1,6 +1,6 @@
 "use client"
 
-import { ArchiveIcon, CircleCheckIcon, PauseIcon, RefreshCwIcon, UserRoundPlusIcon } from "lucide-react"
+import { ArchiveIcon, CircleCheckIcon, PauseIcon, RefreshCwIcon, UserRoundPlusIcon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
 import { STATUS_PILL } from "@/components/app/student-status"
 import type { StudentStatus } from "@/domain/rules/attendance"

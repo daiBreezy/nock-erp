@@ -1,6 +1,6 @@
 "use client"
 
-import { SunIcon } from "lucide-react"
+import { SunIcon } from "@/components/icons"
 import { fmtDate } from "@/domain/dates"
 import { periodsCovering } from "@/domain/rules/period-impact"
 import type { DateStr, ID } from "@/domain/types"

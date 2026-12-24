@@ -4,7 +4,7 @@
 // ImageAttach picks / pastes images (shrunk to small JPEGs — the prototype keeps them in the browser);
 // ImageGallery shows thumbnails and opens a full-size preview with previous / next.
 import { useState } from "react"
-import { ChevronLeftIcon, ChevronRightIcon, ImagePlusIcon, XIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon, ImagePlusIcon, XIcon } from "@/components/icons"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { slipDataUrl } from "@/lib/image"
 import { cn } from "@/lib/utils"
@@ -28,7 +28,7 @@ export function ImageAttach({ value, onChange, className }: { value: string[]; o
           <span key={i} className="group relative">
             {/* eslint-disable-next-line @next/next/no-img-element -- data URL */}
             <img src={src} alt={`รูป ${i + 1}`} className="size-20 rounded-xl object-cover ring-1 ring-foreground/10" />
-            <Button variant="ghost" size="icon-s" type="button" aria-label="เอารูปออก" onClick={() => onChange(value.filter((_, j) => j !== i))} className="absolute -top-1.5 -right-1.5 rounded-full bg-foreground text-background shadow"><XIcon className="size-3" /></Button>
+            <Button variant="ghost" size="icon-xs" type="button" aria-label="เอารูปออก" onClick={() => onChange(value.filter((_, j) => j !== i))} className="absolute -top-1.5 -right-1.5 bg-foreground text-background shadow hover:bg-foreground/80 hover:text-background"><XIcon /></Button>
           </span>
         ))}
         {value.length < MAX && (
@@ -65,8 +65,8 @@ export function ImageGallery({ images, size = "md" }: { images?: string[]; size?
               {/* eslint-disable-next-line @next/next/no-img-element -- data URL */}
               <img src={images[open]} alt={`รูป ${open + 1}`} className="max-h-[78vh] w-auto rounded-xl object-contain" />
               {n > 1 && <>
-                <Button variant="ghost" size="icon-s" type="button" aria-label="รูปก่อนหน้า" onClick={() => setOpen((open - 1 + n) % n)} className="absolute top-1/2 left-2 -translate-y-1/2 rounded-full bg-background/90 shadow"><ChevronLeftIcon className="size-5" /></Button>
-                <Button variant="ghost" size="icon-s" type="button" aria-label="รูปถัดไป" onClick={() => setOpen((open + 1) % n)} className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full bg-background/90 shadow"><ChevronRightIcon className="size-5" /></Button>
+                <Button variant="ghost" size="icon-s" type="button" aria-label="รูปก่อนหน้า" onClick={() => setOpen((open - 1 + n) % n)} className="absolute top-1/2 left-2 -translate-y-1/2 rounded-full bg-background/90 shadow"><ChevronLeftIcon /></Button>
+                <Button variant="ghost" size="icon-s" type="button" aria-label="รูปถัดไป" onClick={() => setOpen((open + 1) % n)} className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full bg-background/90 shadow"><ChevronRightIcon /></Button>
               </>}
             </div>
           )}

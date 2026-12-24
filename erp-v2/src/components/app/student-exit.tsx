@@ -3,7 +3,7 @@
 import { familyDisplay, familyThai } from "@/domain/rules/people"
 import { formEnabled } from "@/domain/rules/forms"
 import { useEffect, useState } from "react"
-import { ChevronDownIcon, CopyIcon, DoorOpenIcon, ExternalLinkIcon, RefreshCwIcon, SendIcon, StarIcon, UndoIcon } from "lucide-react"
+import { ChevronDownIcon, CopyIcon, DoorOpenIcon, ExternalLinkIcon, RefreshCwIcon, SendIcon, StarIcon, UndoIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -94,8 +94,8 @@ export function ExitRequestDialog({ stu, onClose, onCloseNow }: { stu: Student; 
             <p className="text-sm">ลิงก์ของ{fam ? familyDisplay(fam.name) : stu.nickname} (ใช้ได้ 14 วัน ครั้งเดียว)</p>
             <div className="flex gap-1.5">
               <Input readOnly value={link.url} className="h-8 text-xs" onFocus={(e) => e.target.select()} />
-              <Button size="s" variant="outline" onClick={() => { navigator.clipboard?.writeText(link.url); report({ ok: true, value: undefined }, "คัดลอกลิงก์แล้ว") }}><CopyIcon /></Button>
-              <Button size="s" variant="outline" nativeButton={false} render={<a href={link.url} target="_blank" rel="noreferrer" />}><ExternalLinkIcon /></Button>
+              <Button size="icon-s" variant="outline" aria-label="คัดลอกลิงก์" onClick={() => { navigator.clipboard?.writeText(link.url); report({ ok: true, value: undefined }, "คัดลอกลิงก์แล้ว") }}><CopyIcon /></Button>
+              <Button size="icon-s" variant="outline" aria-label="เปิดลิงก์" nativeButton={false} render={<a href={link.url} target="_blank" rel="noreferrer" />}><ExternalLinkIcon /></Button>
             </div>
           </div>
         )}

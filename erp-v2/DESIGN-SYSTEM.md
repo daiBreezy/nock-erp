@@ -1,4 +1,41 @@
-# DESIGN-SYSTEM — แผนไล่เก็บ guard rails (รอบ 6+)
+# DESIGN-SYSTEM
+
+> **ของจริงมีที่เดียวคือโค้ด** (ตั้งแต่ 2026-12-24) อีกสองที่อ่านจากโค้ด:
+
+| ที่ | คืออะไร | แก้ได้ไหม |
+|---|---|---|
+| โค้ด | ตัวจริง: สี `src/app/globals.css` · ขนาดตัวอักษร ปุ่ม และแถวรายการ (List row) `globals.css` · สีแท็ก `src/components/app/tags.ts` · component `src/components/{app,ui}` | ได้ |
+| `/kit` | หน้าดูและแก้ (Desktop เท่านั้น): อ่านโค้ดสดๆ ลองสีแล้วกดบันทึก = เขียนลง `globals.css` · คลิกชิ้นในตัวอย่างแล้วเลือกสีอื่น = เขียนลงไฟล์ component (เฉพาะเครื่องที่รันโปรเจกต์) | แก้สีได้ |
+| Artifact "Learno ERP" ใน Claude | สำเนาที่สร้างจากโค้ด ใช้ component จริง: https://claude.ai/artifact/9khkNAcrfizXmDx9EcCktD | ไม่ ถูกเขียนทับทุกรอบ |
+
+**เพิ่ม component กลาง** = 1 รายการใน `src/data/design-system.ts` + 1 ตัวอย่างใน `src/components/kit/demos.tsx` (ข้อมูลสมมติเท่านั้น) · `src/design/design.test.ts` จะไม่ผ่านจนกว่าจะครบทั้งคู่
+**ชื่อสี** Kit แสดงชื่อ MD3 โค้ดใช้ชื่อเดิม: Primary = `primary` · On Primary = `primary-foreground` · X Container = `x-soft` · On X Container = `x-ink` · Error = `danger` · Surface = `background` · Surface Container Low / (กลาง) / High / Highest = `sidebar` / `card` / `popover` / `muted` · On Surface = `foreground` · On Surface Variant = `muted-foreground` · Outline = `ring` · Outline Variant = `border` (ที่เหลือดู `colourName()`)
+**พื้นสีหลักอ่อน** (เลือกอยู่ เด่นรอง) = `bg-primary-soft` เท่านั้น ห้าม `bg-primary/10` · ตอนชี้ (hover) ยังใช้แบบโปร่งได้ · ของที่ซ้อนอยู่ข้างในใช้ `bg-card`
+**แก้จริงจาก `/kit`** (สี · ตัวอักษร · Button): แก้ → **Save** → ดูรายการใน **Confirm Change** → ยืนยันแล้วจึงเขียนลงโค้ด หน้าที่เปิดอยู่เปลี่ยนทันที · ขนาดตัวอักษร = `--type-*` · ปุ่ม = `--button-*` (ช่องกรอก ชิป และตัวกรองสูงเท่าปุ่ม s) ทั้งหมดอยู่ใน `globals.css` · ห้ามเขียนความสูงปุ่มเองในหน้า
+**ดูแต่ละจอ / ลอง Variant** = หัวของแต่ละหน้าใน `/kit` (ตรึงไว้ ไม่เลื่อนตาม): Mobile 375 · Tablet 768 · Desktop · คลิกชิ้นในตัวอย่างแล้วเลือก Size / Variant / Tone ในแผงขวา (Button · Badge · Pill · Chip) · Save ได้เฉพาะชิ้นที่เขียนอยู่ใน component กลาง ชิ้นที่แต่ละหน้าใส่เองลองดูได้อย่างเดียว
+**ไอคอน** = `/kit?s=icon` เลือกแหล่ง (Lucide / Material Symbols) · Style · Fill · Weight · Grade · Optical Size แล้ว Save = ทั้งแอป (ค่า `--icon-*` ใน globals.css)
+- เมนูซ้ายของ `/kit` ใช้ `Sidebar` ตัวเดียวกับแอป (`components/kit/kit-menu.tsx`) · กดพื้นที่ว่าง = ปิด Panel ขวา (`isEmptyAt` ใน `design/inspect.ts`)
+- เมนูเลือกสีใน Panel ค้นหาได้ (ชื่อ MD3 / ชื่อในโค้ด / รหัสสี) · รายการมาจาก `PICK_GROUPS` ซึ่งมี Secondary Container เพิ่มจากกระดานสี (ค่าตาม Surface Container Highest)
+- สีใน Theme = ช่องของแถบ Core Color ตรงๆ (เลือกได้แค่ Tone ห้ามลดหรือเพิ่มความอมสี) · Tone ของแต่ละบทบาทอยู่ที่ `ROLES` ใน `src/design/colour-engine.ts` · ช่องที่ขึ้นรหัสสี = ยังไม่ได้มาจากแถบ · แถบในหน้าสีเป็นตัวอย่าง 13 ช่องเท่ากันทุกสี (`STRIP`) บทบาทอยู่ระหว่างช่องได้
+- **Core → Theme → ทุกส่วนในระบบ** (เจ้าของ 2026-12-24): สีวิชา (`subject-color.ts`) แท็ก (`tags.ts`) AI กราฟ แผนที่ ป้ายแพ็กเกจ ใช้ token ใน Theme ทั้งหมด · Core เพิ่ม Rose Orange Lime Teal Indigo Pink Slate (`HUES`) แต่ละสีมี `-soft` `-ink` `-strong` (พื้นทึบตัวหนังสือขาว) `-line` (ขอบ) · ชื่อ amber/emerald/sky/violet/red ในโค้ด = warning/success/info/special/danger
+- ที่ยังใช้สีคงที่ตั้งใจ: เอกสารพิมพ์ · ภาพห้องใน Visualize · รูปปกคอร์สที่ระบบวาด · avatar · กรอบมือถือ · สีแบรนด์ของแต่ละธุรกิจ
+- เกณฑ์ขนาด (ร่างแรก): 12 ป้าย · 16 เมนู/ช่องกรอก/ที่แคบ · 20 ปุ่ม · 24 จุดเด่น · 40 หน้าว่าง/สำเร็จ (`ICON_SIZES`) หน้าจริงยังไม่ได้ปรับตาม
+- ทุกไฟล์ import จาก `@/components/icons` เท่านั้น ห้าม `lucide-react` ตรง (eslint เตือน)
+- เพิ่มไอคอนใหม่: ใส่ชื่อ Lucide = ชื่อ Material ใน `src/components/icons/material.json` แล้วรัน `npm i --no-save material-symbols subset-font && node scripts/material-icons.mjs`
+**ปรับสีทั้งชุด** = `/kit` › สี: เลือกสีตั้งต้นหรือกด "ใช้สีจาก Core Color" แล้วบันทึก (`src/design/colour-engine.ts` หลัก Tone ของ Material Design 3 บน OKLCH · test กันทุกคู่สีให้อ่านออก)
+
+**เพิ่มสี** = `globals.css` + ใส่ใน `COLOUR_GROUPS` (หรือ `HIDDEN_TOKENS` พร้อมเหตุผล)
+
+**อัปเดต Artifact** (เจ้าของสั่ง "อัปเดต Artifact Design System"):
+1. `npm run design:export` → ได้ `design-system/project/` (ไม่เข้า git)
+2. ส่งไฟล์ใน `design-system/project/` ขึ้น Artifact ด้วย `publish_files` (path ขึ้นต้น `project/` ส่งเฉพาะไฟล์ที่เปลี่ยน เทียบ sha256 กับ `list_files`) แล้วส่ง `project/design-system.json` เป็นไฟล์สุดท้าย: อ่านตัวล่าสุดก่อน แก้เฉพาะ `lastChange`
+3. `npm run design:published` → `/kit` จะขึ้นว่า "ตรงกับโค้ด" (ถ้าโค้ดเปลี่ยนหลังจากนั้นจะขึ้น "เก่ากว่าโค้ด" เอง)
+
+ข้อความใน Artifact (README / กฎ / ธีม / หน้าปก) อยู่ที่ `src/design/artifact/` · ตัวเลขใน `{{…}}` เติมจากโค้ด · ตัวสร้าง (`scripts/design-export.mjs`) หยุดเองถ้ามีไฟล์จาก `src/data` หรือ `src/store` จะติดไปด้วย
+
+---
+
+# บันทึกเก่า: แผนไล่เก็บ guard rails (รอบ 6+)
 
 > Design System วางรากครบแล้ว 5 รอบ (tokens · brand theme · shared components · ListPage · eslint guard rails · ThemeSettings)
 > **รอบนี้ = ไล่โค้ดเก่าให้เข้า DS จริง** จนกฎ eslint ทุกข้อเหลือ 0 แล้วเลื่อนจาก `warn` → `error` (ล็อกถาวร)
@@ -124,7 +161,7 @@ md→sm · xl→lg · max-md→max-sm · ⚠ reports/page ที่ xl→lg อ�
   - **ลาย sticky bar ที่ถูกต้อง:** ถ้าจะทำแถบ sticky ภายในกล่อง scroll ที่มี padding ห้ามหักล้าง padding ด้วย negative margin/`top` ลบ (พัง ชั่วคราวได้ผลแค่บางกรณี) — ให้ย้าย padding ของกล่องไปไว้ "กล่องชั้นใน" แทน แล้วกล่อง scroll เองไม่มี padding `sticky top-0` จะชิดขอบจริงเสมอ (ใช้ในแผงคาบ `session-sheet.tsx` แถบ "เลือกสรุปหลายคนพร้อมกัน")
 - **`KpiRow`** (`page-layout.tsx`) — แก้บั๊กนับใบ KPI ผิดเมื่อหน้าส่ง `kpis={<>...</>}` มาเป็น Fragment (นับเป็น 1 ใบ ตกไปใช้เลย์เอาต์ผิด) → ใช้ `Children` ไล่เข้าไปใน Fragment ก่อนนับจริง · เลย์เอาต์ 4 ใบ = `grid-cols-2 lg:grid-cols-4` แบ่งเท่ากันเป๊ะ (เดิมกว้างไม่เท่ากันข้ามหน้า)
 - **`Kpi`** — ตัด `max-w-72` ออก (ใบแบ่งความกว้างเท่ากันตามคอลัมน์ ไม่ใช่ความกว้างตายตัว) · เพิ่ม prop `info` (ไอคอน ⓘ มุมขวาบนใบ) แทนแถบเตือนเหนือลิสต์ที่เขียนเองแต่ละหน้า (ตัวอย่าง: "นักเรียน N คนยังไม่ผูกครอบครัว" ย้ายจากแถบสีเหลืองเข้าไปในใบ KPI แรก)
-- **`Button`** — เพิ่ม `variant="tonal"` (พื้นสีหลักอ่อน `bg-primary/10` ไม่มีกรอบ) สำหรับ action ที่ "เป็นขั้นตอนระหว่างทาง ไม่ใช่ขั้นสุดท้าย" (เช่น "อนุมัติ" ก่อนจะ "ส่งผู้ปกครอง" ที่เป็น `default` เต็ม) — ใช้สูตรเดียวกับ `destructive` เดิม (พื้นอ่อนไม่มีกรอบ) แค่เปลี่ยนสีหลัก
+- **`Button`** — เพิ่ม `variant="tonal"` (พื้น Primary Container `bg-primary-soft` ไม่มีกรอบ) สำหรับ action ที่ "เป็นขั้นตอนระหว่างทาง ไม่ใช่ขั้นสุดท้าย" (เช่น "อนุมัติ" ก่อนจะ "ส่งผู้ปกครอง" ที่เป็น `default` เต็ม) — ใช้สูตรเดียวกับ `destructive` เดิม (พื้นอ่อนไม่มีกรอบ) แค่เปลี่ยนสีหลัก
 - **`Checkbox`** — สถานะ `disabled` เปลี่ยนจากจางแบบเดิม (`opacity-50` โปร่งแสง มองไม่ออกว่ากดไม่ได้) เป็นพื้นเทาทึบชัดเจน + รองรับ `indeterminate` (ขีด "–") สำหรับ "แถวที่เลือกไม่ได้" (ไม่ใช่แค่จาง — ต้องรู้ว่าทำไมกดไม่ได้)
 - **สถานะที่เป็นปุ่มได้ (Pill vs Button ในสล็อตเดียว)** — บทเรียนจากหน้าสรุปการเรียน: เดิมมี Pill สถานะ ("รอส่งไป Approve") คู่กับปุ่ม Action ("อนุมัติ") พูดเรื่องเดียวกันซ้ำ 2 ชิ้น + Action ลอยกลางแถวเพราะ `SessionLine` เป็น `items-center` → **อย่าทำให้ Pill "แปลงร่าง" เป็นปุ่มเอง (มองไม่ออกว่ากดได้)** ให้ใช้สล็อตเดียว เลือกเรนเดอร์ **`Pill` จริง (อ่านอย่างเดียว) หรือ `Button` จริง (กดได้ หน้าตาปุ่มชัดเจน)** อย่างใดอย่างหนึ่งตามสิทธิ์ของผู้ดู ไม่มีจุดกึ่งกลางที่ทำให้งงว่าเป็น tag หรือปุ่ม
 - **แท็กตัวนับ (มา/ขาด/ลา/ยังไม่เช็ค ฯลฯ)** — หลักที่ใช้แล้วได้ผลดี: **โชว์ครบทุกแท็กเสมอ ไม่ซ่อนแท็กที่เป็น 0** (ซ่อนแบบมีเงื่อนไขทำให้จำนวนแท็ก/ความกว้างขยับไปมาระหว่างแถว, พังการจัดวางของ `SessionLine`) · ค่าเริ่มต้นเป็นสีเทา ตัวเลข 0 โชว์เป็น "–" · มีค่า > 0 ค่อยติดสีความหมาย (เขียว/แดง/เหลือง) · แท็กที่เป็นข้อมูลอย่างเดียวไม่ใช่สถานะเตือน (เช่น "ยังไม่เช็ค") ใช้เทาเข้มตลอด ไม่ติดสีเตือน

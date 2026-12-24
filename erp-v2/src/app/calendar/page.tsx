@@ -8,7 +8,7 @@ import { RangeStepper, Page, PageHeader, Segmented } from "@/components/app/page
 import { flushSync } from "react-dom"
 import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { MoreHorizontalIcon, AlertTriangleIcon, CalendarDaysIcon, ChevronDownIcon, ClipboardListIcon, PalmtreeIcon, FoldVerticalIcon, CircleHelpIcon, MousePointer2Icon, PlusIcon, Settings2Icon, UnfoldVerticalIcon, UserIcon, UsersIcon, SunIcon } from "lucide-react"
+import { MoreHorizontalIcon, AlertTriangleIcon, CalendarDaysIcon, ChevronDownIcon, ClipboardListIcon, PalmtreeIcon, FoldVerticalIcon, CircleHelpIcon, MousePointer2Icon, PlusIcon, Settings2Icon, UnfoldVerticalIcon, UserIcon, UsersIcon, SunIcon } from "@/components/icons"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { BlocksDialog } from "@/components/calendar/blocks-dialog"
@@ -487,7 +487,7 @@ function CalendarView() {
     const a = fmtMonth(f), b = fmtMonth(t), pa = a.split(" "), pb = b.split(" ")
     return pa.length === 2 && pb.length === 2 && pa[1] === pb[1] ? `${pa[0]} – ${b}` : `${a} – ${b}`
   })()
-  const seg4 = "h-11 w-full max-sm:my-1 max-sm:h-10 max-sm:overflow-visible max-sm:[&>button]:h-[38px] max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center max-sm:[&>button]:px-2"
+  const seg4 = "h-11 w-full max-sm:my-1 max-sm:h-10 max-sm:overflow-visible max-sm:[&>button]:h-9.5 max-sm:[&>button]:flex-1 max-sm:[&>button]:justify-center max-sm:[&>button]:px-2"
   const phoneNav = phone ? (
     <div className="flex min-w-0 flex-1 items-center gap-2">
       <MenuSheet title="มุมมองและวันที่" align="start"
@@ -509,7 +509,7 @@ function CalendarView() {
           )}
           {showFold && (
             <Button variant="outline" type="button" aria-pressed={foldOn} onClick={toggleFold}
-              className={cn("h-11 w-full justify-start gap-2 rounded-full border-transparent bg-muted/60 px-4 text-base hover:bg-muted dark:border-transparent dark:bg-muted/60 dark:hover:bg-muted", foldOn && "border-primary bg-primary/10 font-medium text-primary hover:bg-primary/15")}>
+              className={cn("h-11 w-full justify-start gap-2 rounded-full border-transparent bg-muted/60 px-4 text-base hover:bg-muted dark:border-transparent dark:bg-muted/60 dark:hover:bg-muted", foldOn && "border-primary bg-primary-soft font-medium text-primary hover:bg-primary/15")}>
               {foldOn ? <UnfoldVerticalIcon /> : <FoldVerticalIcon />}
               {foldName}
             </Button>
@@ -604,7 +604,7 @@ function CalendarView() {
             {showFold && !phone && (
               <HoverCard>
                 <HoverCardTrigger render={<Button variant="outline" size="icon-s" type="button" aria-pressed={foldOn} aria-label={foldName}
-                  className={cn("rounded-full", foldOn && "border-primary bg-primary/10 text-primary hover:bg-primary/15")}
+                  className={cn("rounded-full", foldOn && "border-primary bg-primary-soft text-primary hover:bg-primary/15")}
                   onClick={toggleFold} />}>
                   {foldOn ? <UnfoldVerticalIcon /> : <FoldVerticalIcon />}
                 </HoverCardTrigger>
@@ -659,7 +659,7 @@ function CalendarView() {
               const s = branchSessions.find((x) => x.id === c.sessionIds[0])!
               return (
                 <li key={i} className="rounded-2xl border px-3 py-2">
-                  <Button variant="link" size="inline" className="font-medium underline" onClick={() => { setConflictsOpen(false); openDay(s.date) }}>{fmtDate(s.date, { weekday: true })} · {s.start}</Button>
+                  <Button variant="link" size="inline" className="font-medium" onClick={() => { setConflictsOpen(false); openDay(s.date) }}>{fmtDate(s.date, { weekday: true })} · {s.start}</Button>
                   <p className="text-muted-foreground">{c.message}</p>
                 </li>
               )
@@ -746,7 +746,7 @@ function SessionCard({ s, conflictIds, now, onOpen, classes, compact, boxH, canM
         live && "ring-2 ring-foreground/60 ring-offset-1",
         w.state === "done" && "opacity-75 saturate-75", // owner 2026-12-22: a class that is over fades back — in dark mode too
         s.cancelled && "line-through opacity-50 grayscale",
-        conflict && "outline outline-red-600 outline-dashed dark:outline-red-400",
+        conflict && "outline outline-danger outline-dashed",
         previewing && "outline-2 outline-primary outline-offset-1",
         dim?.(s) && "opacity-25",
       )}
@@ -865,7 +865,7 @@ function Column({ date, sessions, ctx, onSlot, maxCols = 3, onMore }: { date: Da
   return (
     <div
       data-swipe-move
-      className={cn("relative flex-1 border-l border-border/45", hov !== null && "cursor-pointer", (!hours || holiday) && "bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,var(--muted)_6px,var(--muted)_12px)]", over && "bg-primary/10")}
+      className={cn("relative flex-1 border-l border-border/45", hov !== null && "cursor-pointer", (!hours || holiday) && "bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,var(--muted)_6px,var(--muted)_12px)]", over && "bg-primary-soft")}
       style={{ height }}
       onDragOver={(e) => {
         if (!hours || holiday || !e.dataTransfer.types.includes("text/session")) return
@@ -1100,14 +1100,14 @@ function MonthView({ from, month, sessions, onDay, today, conflictIds, hideEmpty
           return (
             // owner 2026-11-25: a real GRID — straight cells with grid lines, day number AND classes aligned left; a holiday / special-period day carries its icon (holiday red, special period teal)
             <Button variant="ghost" size="inline" key={d} onClick={() => onDay(d)}
-              style={!hol && special ? { backgroundColor: `${HUE.teal.hex}14` } : undefined}
+              style={!hol && special ? { backgroundColor: `color-mix(in oklab, ${HUE.teal.hex} 8%, transparent)` } : undefined}
               className={cn("flex min-h-24 flex-col items-start justify-start gap-0 rounded-none border-0 border-t border-l border-border/50 p-1.5 text-left hover:bg-muted/60 max-sm:px-0.5", edge, // owner 2026-12-21: days of the neighbouring month are only context — the whole cell fades back
               d.slice(0, 7) !== month && "bg-muted/30 text-muted-foreground hover:bg-muted/40 [&>div]:opacity-50", hol && "bg-danger-soft/50 dark:bg-danger/10")}>
               <div className="flex w-full min-w-0 items-center gap-1 text-xs max-sm:px-1">
                 <span className={cn("grid size-5 shrink-0 place-items-center rounded-full", d === today && "bg-primary text-primary-foreground")}>{parseDate(d).getDate()}</span>
                 {conflict && <span className="size-2 shrink-0 rounded-full bg-danger" title="มีคาบชนกัน" />}
                 {hol && <span className="flex min-w-0 items-center gap-1 text-2xs text-danger-ink" title={nm(hol.name)}><PalmtreeIcon className="size-3 shrink-0" /><span className="truncate">{nm(hol.name)}</span></span>}
-                {special && <span className="flex min-w-0 items-center gap-1 text-2xs" style={{ color: HUE.teal.hex }} title={`${tx("ช่วงพิเศษ")} ${nm(special.name)}`}><SunIcon className="size-3 shrink-0" />{!hol && <span className="truncate">{nm(special.name)}</span>}</span>}
+                {special && <span className="flex min-w-0 items-center gap-1 text-2xs text-teal-ink" title={`${tx("ช่วงพิเศษ")} ${nm(special.name)}`}><SunIcon className="size-3 shrink-0" />{!hol && <span className="truncate">{nm(special.name)}</span>}</span>}
               </div>
               <div className="mt-1 w-full space-y-0.5">
                 {list.slice(0, 3).map((s) => (

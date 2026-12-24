@@ -9,7 +9,7 @@ import { DICT as FORM_DICT } from "@/app/liff/form/i18n"
 import { addressPartsOf } from "@/domain/rules/address"
 import type { AddressDraft } from "@/components/people/person-fields"
 import type { HomePin } from "@/domain/types"
-import { ArrowLeftIcon, BookOpenIcon, SunIcon, EllipsisIcon, LayoutDashboardIcon, ChevronDownIcon, CalendarOffIcon, LoaderCircleIcon, BusIcon, MapPinHouseIcon, CalendarDaysIcon, CalendarCheckIcon, TargetIcon, ThumbsUpIcon, ChevronRightIcon, ChevronUpIcon, UserIcon, XIcon, CalendarClockIcon, ClockIcon, PencilIcon, PlusIcon, CheckIcon } from "lucide-react"
+import { ArrowLeftIcon, BookOpenIcon, SunIcon, EllipsisIcon, LayoutDashboardIcon, ChevronDownIcon, CalendarOffIcon, LoaderCircleIcon, BusIcon, MapPinHouseIcon, CalendarDaysIcon, CalendarCheckIcon, TargetIcon, ThumbsUpIcon, ChevronRightIcon, ChevronUpIcon, UserIcon, XIcon, CalendarClockIcon, ClockIcon, PencilIcon, PlusIcon, CheckIcon } from "@/components/icons"
 import { WORK_ICON, WORK_ICON_TONE } from "@/components/app/work-state"
 import type { ParentChild, ParentClassInfo, ParentCourseSummary, ParentPeriod, ParentView } from "@/domain/rules/parent-view"
 import { HUE } from "@/components/app/tags"
@@ -257,7 +257,7 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
           {courseView ? (
             <div className="flex items-center gap-1.5" style={{ height: "calc(2.75rem - var(--p) * 0.25rem)" }}>
               {/* scrolls → the sub line goes and the title gets smaller; the arrow keeps its size (the header keeps only what it needs) */}
-              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={goBack} className="-ml-2.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon className="size-5" /></Button>
+              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={goBack} className="-ml-2.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon /></Button>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold" style={{ fontSize: "calc(1.125rem - var(--p) * 0.25rem)", lineHeight: "calc(1.75rem - var(--p) * 0.5rem)" }}>{t.schedule}</p>
                 <p className="truncate overflow-hidden text-xs leading-4 text-muted-foreground" style={{ maxHeight: "calc((1 - var(--p)) * 1rem)", opacity: "calc(1 - var(--p) * 1.5)" }}>{nick(child)} · {family}</p>
@@ -265,14 +265,14 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
             </div>
           ) : summaryKid ? (
             <div className="flex items-center gap-1.5">
-              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={goBack} className="-ml-1.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon className="size-5" /></Button>
+              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={goBack} className="-ml-1.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon /></Button>
               {/* the child's name; the family sits on the line under it (owner 2026-12-09) */}
               <p className="min-w-0 flex-1 truncate"><span className="text-lg font-semibold">{nick(summaryKid)}</span></p>
               <Pill tone="blue">{summaryKid.grade}</Pill>
             </div>
           ) : catalogOpen ? (
             <div className="flex items-center gap-1.5" style={{ height: "calc(2.75rem - var(--p) * 0.25rem)" }}>
-              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={catalogOpen.back} className="-ml-2.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon className="size-5" /></Button>
+              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={catalogOpen.back} className="-ml-2.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon /></Button>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold" style={{ fontSize: "calc(1.125rem - var(--p) * 0.25rem)", lineHeight: "calc(1.75rem - var(--p) * 0.5rem)" }}>{catalogOpen.info?.title ?? family}</p>
                 {catalogOpen.info?.sub !== "" && <p className="truncate overflow-hidden text-xs leading-4 text-muted-foreground" style={{ maxHeight: "calc((1 - var(--p)) * 1rem)", opacity: "calc(1 - var(--p) * 1.5)" }}>{catalogOpen.info?.sub ?? `${brand === "liclass" ? "Liclass" : "NockAcademy"} · ${child?.branchName ?? ""}`}</p>}
@@ -833,7 +833,7 @@ function ClassCard({ hit, dayText, isToday, c, first, child, t, hasBus, tag, onR
             ))}
           </div>
           {act === "leave" && (
-            <label className={cn("flex w-full items-center gap-2.5 rounded-lg border p-3 text-sm", leaveWaiting ? "opacity-50" : "cursor-pointer", leave && "border-primary bg-primary/5")}>
+            <label className={cn("flex w-full items-center gap-2.5 rounded-lg border p-3 text-sm", leaveWaiting ? "opacity-50" : "cursor-pointer", leave && "border-primary bg-primary-soft")}>
               <Checkbox checked={leave} disabled={leaveWaiting} onCheckedChange={(v) => setLeave(!!v)} />{t.leaveThis}
             </label>
           )}
@@ -1130,7 +1130,7 @@ function RequestTab({ paid, setLang, updatedAt, view, child, t, lang, today, onR
                   {homes.map((h) => {
                     const on = h.id === activeId
                     return (
-                      <div key={h.id} className={cn("flex items-stretch rounded-2xl ring-1", on ? "bg-primary/5 ring-primary" : "bg-card ring-foreground/10")}>
+                      <div key={h.id} className={cn("flex items-stretch rounded-2xl ring-1", on ? "bg-primary-soft ring-primary" : "bg-card ring-foreground/10")}>
                         <Button variant="row" size="inline" type="button" onClick={() => pickHome(h.id)} className="flex min-w-0 flex-1 items-start gap-3 p-3 text-left">
                           <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border", on ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40")}>{on && <CheckIcon className="size-3.5" />}</span>
                           <span className="min-w-0 flex-1 space-y-0.5 text-sm">

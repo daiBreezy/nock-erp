@@ -2,7 +2,7 @@
 
 import { PersonAvatar } from "@/components/app/photo-cell"
 import { useState } from "react"
-import { CalendarClockIcon, GraduationCapIcon, PhoneCallIcon, PlaneIcon, StickyNoteIcon, UserCheckIcon, UserRoundPlusIcon, TimerIcon, ChevronRightIcon, CopyIcon, NavigationIcon, MapPinIcon, MegaphoneIcon, ReceiptIcon, ShieldCheckIcon, StarIcon, StoreIcon, UsersIcon, WalletIcon } from "lucide-react"
+import { CalendarClockIcon, GraduationCapIcon, PhoneCallIcon, PlaneIcon, StickyNoteIcon, UserCheckIcon, UserRoundPlusIcon, TimerIcon, ChevronRightIcon, CopyIcon, NavigationIcon, MapPinIcon, MegaphoneIcon, ReceiptIcon, ShieldCheckIcon, StarIcon, StoreIcon, UsersIcon, WalletIcon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
 import { StudentFacts } from "@/components/app/student-facts"
 import { StudentStatusPill } from "@/components/app/student-status-pill"

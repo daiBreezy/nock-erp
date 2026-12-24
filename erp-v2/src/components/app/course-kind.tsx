@@ -1,6 +1,6 @@
 "use client"
 
-import { BoxIcon, LayersIcon } from "lucide-react"
+import { BoxIcon, LayersIcon } from "@/components/icons"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import type { Course } from "@/domain/types"
 import { cn } from "@/lib/utils"

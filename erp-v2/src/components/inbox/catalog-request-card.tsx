@@ -1,7 +1,7 @@
 "use client"
 
 import { fmtDate } from "@/domain/dates"
-import { BookOpenIcon } from "lucide-react"
+import { BookOpenIcon } from "@/components/icons"
 import type { CatalogRequestMeta, ChatMessage } from "@/domain/types"
 import { useStore } from "@/store/store"
 

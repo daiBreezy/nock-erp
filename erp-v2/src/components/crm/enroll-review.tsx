@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ClipboardListIcon, CornerUpLeftIcon, ReceiptIcon, UserPlusIcon, XIcon } from "lucide-react"
+import { ClipboardListIcon, CornerUpLeftIcon, ReceiptIcon, UserPlusIcon, XIcon } from "@/components/icons"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"

@@ -42,7 +42,7 @@ export function ReasonChipsDialog({ open, title, description, options, remarkReq
           <div className="flex flex-wrap gap-1.5">
             {options.map((o) => (
               <Button key={o.id} variant="ghost" size="inline" type="button" aria-pressed={id === o.id} onClick={() => setId(o.id)}
-                className={cn("rounded-full border px-2.5 py-1 text-xs", id === o.id ? "border-primary bg-primary/10 font-medium text-primary" : "hover:bg-muted")}>{o.label}</Button>
+                className={cn("rounded-full border px-2.5 py-1 text-xs", id === o.id ? "border-primary bg-primary-soft font-medium text-primary" : "hover:bg-muted")}>{o.label}</Button>
             ))}
           </div>
         </div>

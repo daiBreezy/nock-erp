@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
-import { CheckCircle2Icon } from "lucide-react"
+import { CheckCircle2Icon } from "@/components/icons"
 import { TipFacts } from "@/components/app/info-tip"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"

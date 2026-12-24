@@ -5,7 +5,7 @@
 import { tagChip } from "@/components/app/tags"
 import { useState } from "react"
 import dynamic from "next/dynamic"
-import { BusIcon, MapPinHouseIcon, UserIcon, CalendarOffIcon, CheckIcon, DoorOpenIcon, EllipsisIcon, RotateCcwIcon, XIcon } from "lucide-react"
+import { BusIcon, MapPinHouseIcon, UserIcon, CalendarOffIcon, CheckIcon, DoorOpenIcon, EllipsisIcon, RotateCcwIcon, XIcon } from "@/components/icons"
 import { InfoTip } from "./info-tip"
 import { Pill } from "./badges"
 import { Confirmation, ConfirmationActions, ConfirmationBody, ConfirmationHeader, ConfirmationResult } from "@/components/ai-elements/confirmation"

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic"
 import { useState } from "react"
-import { CheckIcon, ChevronLeftIcon, ImageIcon, LoaderCircleIcon, PaperclipIcon, PencilIcon, PlusIcon, SendIcon, Trash2Icon } from "lucide-react"
+import { CheckIcon, ChevronLeftIcon, ImageIcon, LoaderCircleIcon, PaperclipIcon, PencilIcon, PlusIcon, SendIcon, Trash2Icon } from "@/components/icons"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -243,7 +243,7 @@ function FieldInput({ f, v, set, invalid }: { f: FormField; v: FormAnswer; set: 
       return (
         <div>
           <div className="grid grid-cols-11 gap-1">{Array.from({ length: 11 }, (_, i) => (
-            <Button variant="chip" size="inline" key={i} type="button" onClick={() => set(v === i ? null : i)} aria-pressed={v === i} className="text-sm tabular-nums">{i}</Button>
+            <Button variant="toggle" size="inline" key={i} type="button" onClick={() => set(v === i ? null : i)} aria-pressed={v === i} className="text-sm tabular-nums">{i}</Button>
           ))}</div>
           <div className="mt-1 flex justify-between text-2xs text-muted-foreground"><span>{tx("ไม่แนะนำเลย")}</span><span>{tx("แนะนำแน่นอน")}</span></div>
         </div>
@@ -251,7 +251,7 @@ function FieldInput({ f, v, set, invalid }: { f: FormField; v: FormAnswer; set: 
     case "scale5":
       return (
         <div className="grid grid-cols-5 gap-1.5">{SCALE5_LABEL.map((label, i) => (
-          <Button variant="chip" size="inline" key={i} type="button" onClick={() => set(v === i + 1 ? null : i + 1)} aria-pressed={v === i + 1} className="px-1 py-2">
+          <Button variant="toggle" size="inline" key={i} type="button" onClick={() => set(v === i + 1 ? null : i + 1)} aria-pressed={v === i + 1} className="px-1 py-2">
             <span className="text-base font-semibold tabular-nums">{i + 1}</span><span className="text-2xs leading-tight">{tx(label)}</span>
           </Button>
         ))}</div>

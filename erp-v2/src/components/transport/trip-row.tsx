@@ -5,7 +5,7 @@
 // time · stop status. "แก้ไข" turns on drag-to-reorder and ✕ remove; "+ เพิ่มผู้โดยสาร" adds a child for the day.
 import { familyDisplay } from "@/domain/rules/people"
 import { useState } from "react"
-import { ArrowRightLeftIcon, BanIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, CopyIcon, EllipsisIcon, GripVerticalIcon, MapIcon, MapPinIcon, MapPinOffIcon, PencilIcon, PlusIcon, RotateCcwIcon, RouteIcon, SendIcon, TrashIcon, UserCogIcon, UserIcon, UserMinusIcon, UserXIcon, XIcon } from "lucide-react"
+import { ArrowRightLeftIcon, BanIcon, ChevronDownIcon, ChevronUpIcon, ClockIcon, CopyIcon, EllipsisIcon, GripVerticalIcon, MapIcon, MapPinIcon, MapPinOffIcon, PencilIcon, PlusIcon, RotateCcwIcon, RouteIcon, SendIcon, TrashIcon, UserCogIcon, UserIcon, UserMinusIcon, UserXIcon, XIcon } from "@/components/icons"
 import { type Column } from "@/components/app/data-grid"
 import { HEAD } from "@/components/app/data-table"
 import { EditCell } from "@/components/app/inline-edit"
@@ -130,8 +130,8 @@ export function TripDetail({ r }: { r: TripRowData }) {
               {t.stops.length === 0 && <tr><td colSpan={10} className="px-4 py-5 text-center text-muted-foreground">ไม่มีใครนั่งเที่ยวนี้</td></tr>}
               {t.stops.map((x, i) => (
                 <tr key={x.key} draggable={edit} onDragStart={() => setDrag(x.key)} onDragOver={(e) => edit && e.preventDefault()} onDrop={() => { if (drag) reorder(drag, x.key); setDrag(null) }}
-                  className={cn("border-b last:border-0", x.status === "otw" && "bg-primary/5", drag === x.key && "opacity-50")}>
-                  <td className={STOP_TD}>{edit ? <GripVerticalIcon className="size-4 cursor-grab text-muted-foreground" /> : <span className={cn("grid size-6 place-items-center rounded-full text-xs font-semibold", x.status === "done" ? "bg-success-soft text-success-ink" : "bg-primary/10 text-primary")}>{i + 1}</span>}</td>
+                  className={cn("border-b last:border-0", x.status === "otw" && "bg-primary-soft", drag === x.key && "opacity-50")}>
+                  <td className={STOP_TD}>{edit ? <GripVerticalIcon className="size-4 cursor-grab text-muted-foreground" /> : <span className={cn("grid size-6 place-items-center rounded-full text-xs font-semibold", x.status === "done" ? "bg-success-soft text-success-ink" : x.status === "otw" ? "bg-card text-primary" : "bg-primary-soft text-primary")}>{i + 1}</span>}</td>
                   <td className={STOP_TD}>
                     <span className="flex items-center gap-2">
                       <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">{x.rider.nickname.slice(0, 1)}</span>
@@ -146,7 +146,7 @@ export function TripDetail({ r }: { r: TripRowData }) {
                   <td className={STOP_TD}><TripTypeChip kind={x.rider.leg} short /></td>
                   <td className={cn(STOP_TD, "tabular-nums")}>
                     <EditCell kind="time" value={x.etaFixed ? x.eta ?? "" : ""} placeholder="—"
-                      display={<span className="flex items-center gap-1"><ClockIcon className="size-3 text-muted-foreground" />{x.eta ?? "—"}{x.etaFixed && <span title="Admin ตั้งเวลาเอง — ลบเวลาออกเพื่อให้ระบบคำนวณใหม่" className="rounded-full bg-primary/10 px-1.5 text-2xs font-medium text-primary">ตั้งเอง</span>}</span>}
+                      display={<span className="flex items-center gap-1"><ClockIcon className="size-3 text-muted-foreground" />{x.eta ?? "—"}{x.etaFixed && <span title="Admin ตั้งเวลาเอง — ลบเวลาออกเพื่อให้ระบบคำนวณใหม่" className="rounded-full bg-primary-soft px-1.5 text-2xs font-medium text-primary">ตั้งเอง</span>}</span>}
                       onSave={(v) => report(s.setStopTime(t.round.id, t.date, x.key, v || null), v ? `ตั้งเวลา${x.rider.nickname} ${v} — จุดถัดไปคำนวณต่อจากนี้` : "ให้ระบบคำนวณเวลาให้แล้ว")} />
                   </td>
                   <td className={cn(STOP_TD, "tabular-nums")}>
@@ -234,7 +234,7 @@ function TripTimes({ t }: { t: TripPlan }) {
         <span className="text-xs text-muted-foreground">ออกรถ</span>
         <span className="flex items-center gap-1 text-xs text-muted-foreground">ประมาณ
           <EditCell kind="time" className="w-24 font-medium text-foreground tabular-nums" value={t.departFixed ? t.depart : ""} placeholder={t.depart}
-            display={<span className="flex items-center gap-1">{t.depart}{t.departFixed && <span title="Admin ตั้งเวลาเอง — ลบเวลาออกเพื่อให้ระบบคำนวณใหม่" className="rounded-full bg-primary/10 px-1.5 text-2xs font-medium text-primary">ตั้งเอง</span>}</span>}
+            display={<span className="flex items-center gap-1">{t.depart}{t.departFixed && <span title="Admin ตั้งเวลาเอง — ลบเวลาออกเพื่อให้ระบบคำนวณใหม่" className="rounded-full bg-primary-soft px-1.5 text-2xs font-medium text-primary">ตั้งเอง</span>}</span>}
             onSave={(v) => report(s.setTripDepart(t.round.id, t.date, v || null), v ? `ออกรถ ${v} — เวลาแต่ละจุดคำนวณใหม่` : "ให้ระบบคำนวณเวลาออกรถแล้ว")} />
         </span>
         <span className="flex items-center gap-1 text-xs text-muted-foreground">จริง

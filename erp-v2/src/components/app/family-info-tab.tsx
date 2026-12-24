@@ -1,6 +1,6 @@
 "use client"
 
-import { CakeIcon, MailIcon, MessageCircleIcon, PhoneIcon, StarIcon, UserPlusIcon, UsersIcon } from "lucide-react"
+import { CakeIcon, MailIcon, MessageCircleIcon, PhoneIcon, StarIcon, UserPlusIcon, UsersIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { FamilyKidsList, FamilyProfile, InfoGrid, NotSet, PhoneValue } from "@/components/app/family-tabs"

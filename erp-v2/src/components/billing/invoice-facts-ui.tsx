@@ -2,8 +2,8 @@
 
 // owner 2026-11-30: the small icons + the two-line cells of the Billing list. Text (or the amount) on top, icons below; hover = the detail; clicking an icon
 // filters the list by it. Everything comes from `invoiceFacts` (domain/rules/invoice-facts.ts).
-import type { LucideIcon } from "lucide-react"
-import { BusIcon, ClipboardCheckIcon, CreditCardIcon, HandCoinsIcon, PercentIcon, StarIcon, Undo2Icon } from "lucide-react"
+import type { LucideIcon } from "@/components/icons"
+import { BusIcon, ClipboardCheckIcon, CreditCardIcon, HandCoinsIcon, PercentIcon, StarIcon, Undo2Icon } from "@/components/icons"
 import { CreditTag } from "@/components/app/credit-tag"
 import { Button } from "@/components/ui/button"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
@@ -28,7 +28,7 @@ function FacetDot({ facet, picked, onPick }: { facet: Facet; picked: boolean; on
   return (
     <Button type="button" variant="row" size="inline" aria-label={FACET_LABEL[facet]} aria-pressed={picked}
       onClick={(e) => { e.stopPropagation(); onPick(facet) }}
-      className={cn("grid shrink-0 place-items-center rounded-full p-0 transition-colors", facet === "cc" || facet === "cs" ? "size-4" : "size-3.5", picked && "bg-primary/15")}>
+      className={cn("grid shrink-0 place-items-center rounded-full p-0 transition-colors", facet === "cc" || facet === "cs" ? "size-4" : "size-3.5", picked && "bg-primary-soft")}>
       <FacetGlyph facet={facet} />
     </Button>
   )

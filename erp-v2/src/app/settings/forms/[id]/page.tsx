@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import { ChevronLeftIcon, LockIcon, MessageSquareTextIcon, PencilRulerIcon } from "lucide-react"
+import { ChevronLeftIcon, LockIcon, MessageSquareTextIcon, PencilRulerIcon } from "@/components/icons"
 import { Page, PageHeader, Tabs } from "@/components/app/page-layout"
 import { Pill } from "@/components/app/badges"
 import { Empty } from "@/components/reports/charts"

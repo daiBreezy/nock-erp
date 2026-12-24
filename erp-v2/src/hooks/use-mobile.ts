@@ -36,3 +36,14 @@ function subscribePhone(onChange: () => void) {
 export function useIsPhone() {
   return React.useSyncExternalStore(subscribePhone, () => window.matchMedia(phoneQuery).matches, () => false)
 }
+
+// owner 2026-12-24: a real computer — wide AND with a mouse, so a tablet lying on its side is not one. For pages that exist on a computer only (/kit).
+const desktopQuery = "(min-width: 1024px) and (hover: hover) and (pointer: fine)"
+function subscribeDesktop(onChange: () => void) {
+  const mql = window.matchMedia(desktopQuery)
+  mql.addEventListener("change", onChange)
+  return () => mql.removeEventListener("change", onChange)
+}
+export function useIsDesktop() {
+  return React.useSyncExternalStore(subscribeDesktop, () => window.matchMedia(desktopQuery).matches, () => false)
+}

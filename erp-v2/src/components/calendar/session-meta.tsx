@@ -1,7 +1,7 @@
 "use client"
 
 // owner 2026-10-15: the same small icons for a session's room and head-count in every calendar view
-import { DoorOpenIcon, FlaskConicalIcon, ListChecksIcon, MessagesSquareIcon, ShapesIcon, UsersRoundIcon } from "lucide-react"
+import { DoorOpenIcon, FlaskConicalIcon, ListChecksIcon, MessagesSquareIcon, ShapesIcon, UsersRoundIcon } from "@/components/icons"
 import type { Klass, Session } from "@/domain/types"
 import { useLookup } from "@/lib/hooks"
 import { cn } from "@/lib/utils"

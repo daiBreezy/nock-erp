@@ -2,7 +2,7 @@
 
 import { useBranch } from "@/lib/hooks"
 import { useState } from "react"
-import { PlusIcon, TrashIcon } from "lucide-react"
+import { PlusIcon, TrashIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { FormShell, useInPanel } from "./form-shell"

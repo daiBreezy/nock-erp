@@ -15,11 +15,11 @@ import { combineFacts, FACET_LABEL, invoiceFacts, ITEM_FACETS, itemTitle, matche
 import { PrintDocument } from "@/components/billing/print-document"
 import { FamilyInvoiceDialog } from "@/components/billing/family-invoice-dialog"
 import { RenewalDraftsDialog } from "@/components/billing/renewal-drafts-dialog"
-import { CreditCardIcon } from "lucide-react"
+import { CreditCardIcon } from "@/components/icons"
 import { CreditOwedDialog, useCreditOwed } from "@/components/billing/credit-owed"
 import { Suspense, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { AlertTriangleIcon, BadgeCheckIcon, ChevronDownIcon, CopyPlusIcon, FileSpreadsheetIcon, Link2Icon, UsersRoundIcon, FileClockIcon, HourglassIcon, PlusIcon, WalletIcon } from "lucide-react"
+import { AlertTriangleIcon, BadgeCheckIcon, ChevronDownIcon, CopyPlusIcon, FileSpreadsheetIcon, Link2Icon, UsersRoundIcon, FileClockIcon, HourglassIcon, PlusIcon, WalletIcon } from "@/components/icons"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Pill } from "@/components/app/badges"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
@@ -181,7 +181,7 @@ function BillingPage() {
     { id: "thumb", label: "", width: "64px", required: true, defaultLocked: true, cell: ({ inv, group }) => (group ? (
       <Button type="button" variant="outline" size="icon-s" aria-label="ดูใบของแต่ละคน" aria-expanded={openGroups.includes(inv.bundleId!)} className="rounded-full" style={{ width: THUMB, height: THUMB }}
         onClick={(e) => { e.stopPropagation(); setOpenGroups((g) => (g.includes(inv.bundleId!) ? g.filter((x) => x !== inv.bundleId) : [...g, inv.bundleId!])) }}>
-        <ChevronDownIcon className={cn("size-5 transition-transform", openGroups.includes(inv.bundleId!) && "rotate-180")} />
+        <ChevronDownIcon className={cn("transition-transform", openGroups.includes(inv.bundleId!) && "rotate-180")} />
       </Button>
     ) : inv.status === "draft" && inv.pdf !== "ready" ? <AddPdfTile inv={inv} /> : <InvThumb id={inv.id} />) },
     { id: "number", label: "เลขที่", width: "1%", fitCells: true, sort: "number", required: true, defaultLocked: true, className: "text-sm tabular-nums text-foreground/70", cell: ({ inv, group, member }) => {
@@ -195,7 +195,7 @@ function BillingPage() {
             <HoverCardContent className="w-auto px-3 py-2 text-xs tabular-nums">{all.map((n) => <span key={n} className="block">{n}</span>)}</HoverCardContent>
           </HoverCard>
         )}</span>
-        {group ? (all.length === 0 && <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-semibold text-primary">{group.length}</span>)
+        {group ? (all.length === 0 && <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-2xs font-semibold text-primary">{group.length}</span>)
           : !member && inv.bundleId && bundles.get(inv.bundleId) && <BundleChip inv={inv} members={bundles.get(inv.bundleId)!} students={students} />}
       </span>
       )

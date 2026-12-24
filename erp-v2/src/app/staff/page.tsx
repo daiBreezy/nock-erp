@@ -4,7 +4,7 @@ import { tx } from "@/lib/i18n"
 import { FitChips } from "@/components/app/chip-overflow"
 import { SubjectChip } from "@/components/app/subject-chip"
 import { useState } from "react"
-import { CalendarDaysIcon, ClockIcon, GraduationCapIcon, PlusIcon, UsersIcon } from "lucide-react"
+import { CalendarDaysIcon, ClockIcon, GraduationCapIcon, PlusIcon, UsersIcon } from "@/components/icons"
 import { ListPage, SearchBox } from "@/components/app/page-layout"
 import { Kpi } from "@/components/app/kpi"
 import { ROLE_TONE } from "@/components/app/badges"
@@ -91,7 +91,7 @@ export default function StaffPage() {
     // owner 2026-10-15: every list shows which branch each row comes from
     // owner 2026-10-15: Super Admin / Director / Developer work across the whole company — just "All"
     { id: "branch", label: "สาขา", width: "100px", grow: 0, cell: (x) => x.s.roles.some((r) => r === "super_admin" || r === "director" || r === "developer")
-      ? <span title="ทุกสาขา" className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-2xs font-semibold text-primary">All</span> : <BranchCodes ids={x.s.branchIds} /> },
+      ? <span title="ทุกสาขา" className="inline-flex items-center rounded-full bg-primary-soft px-2 py-0.5 text-2xs font-semibold text-primary">All</span> : <BranchCodes ids={x.s.branchIds} /> },
     { id: "name", label: "ชื่อ-นามสกุล", width: "160px", min: "120px", grow: 1, sort: "name", className: "text-muted-foreground", cell: (x) => <EditCell value={x.s.name} disabled={ro(x)} onSave={(v) => edit(x.s, { name: v })} /> },
     // owner 2026-10-12: Part-time / Full-time both chips, each its own colour
     { id: "type", label: "ประเภท", width: "110px", grow: 0, sort: "type", cell: (x) => (

@@ -1,7 +1,10 @@
-import { beforeAll, describe, expect, it } from "vitest"
+import { beforeAll, describe, expect, it, vi } from "vitest"
 import { addDays, toDateStr } from "../domain/dates"
 import { canApproveWriteOff, creditDue, creditState, creditSummary, creditsNoInvoice, creditsToDecide } from "../domain/rules/credit"
 import { useStore } from "./store"
+
+// the demo seed is dated from "today": pin it, or a run near the New Year holidays finds no class to study and fails
+vi.hoisted(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-10T10:00:00+07:00")) })
 
 // owner 2026-12-02: Credit Course (CC) end to end against the real store + demo seed
 const st = () => useStore.getState()

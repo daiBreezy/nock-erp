@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { ImagePlusIcon, PencilIcon, PlusIcon, QrCodeIcon, Trash2Icon } from "lucide-react"
+import { ImagePlusIcon, PencilIcon, PlusIcon, QrCodeIcon, Trash2Icon } from "@/components/icons"
 import { Field } from "@/components/app/student-form"
 import { FormShell } from "@/components/app/form-shell"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -153,10 +153,10 @@ function BankForm({ entry, others, onClose, onSave }: { entry: BankAccountEntry;
           <div className="flex flex-wrap gap-1.5">
             {BRANDS.map((b) => (
               <Button key={b} variant="ghost" size="inline" type="button" aria-pressed={brands.includes(b)} onClick={() => toggleBrand(b)}
-                className={cn("rounded-full border px-3 py-1.5 text-sm", brands.includes(b) ? "border-primary bg-primary/10 text-primary" : "hover:bg-muted")}>{BRAND_LABEL[b]}</Button>
+                className={cn("rounded-full border px-3 py-1.5 text-sm", brands.includes(b) ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>{BRAND_LABEL[b]}</Button>
             ))}
             <Button variant="ghost" size="inline" type="button" aria-pressed={brands.length === BRANDS.length} onClick={() => setD({ ...d, scope: { kind: "brand", brands: brands.length === BRANDS.length ? [] : [...BRANDS] } })}
-              className={cn("rounded-full border px-3 py-1.5 text-sm", brands.length === BRANDS.length ? "border-primary bg-primary/10 text-primary" : "hover:bg-muted")}>{tx("ทั้ง 2 ธุรกิจ")}</Button>
+              className={cn("rounded-full border px-3 py-1.5 text-sm", brands.length === BRANDS.length ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>{tx("ทั้ง 2 ธุรกิจ")}</Button>
           </div>
         ) : (
           <div className="space-y-1.5">

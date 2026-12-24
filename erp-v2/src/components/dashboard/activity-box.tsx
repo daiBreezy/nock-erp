@@ -3,7 +3,7 @@
 import { useInlineMenus } from "@/components/ui/inline-menu-context"
 import Link from "next/link"
 import { useState } from "react"
-import { ActivityIcon } from "lucide-react"
+import { ActivityIcon } from "@/components/icons"
 import { toDateStr } from "@/domain/dates"
 import type { ActivityEvent } from "@/domain/rules/activity"
 import { useStore } from "@/store/store"

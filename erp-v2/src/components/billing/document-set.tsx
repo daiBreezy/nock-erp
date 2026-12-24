@@ -2,7 +2,7 @@
 /* eslint-disable no-restricted-syntax -- ds-exception: printed paper — fixed black/white, never themed */
 
 import { useEffect, useSyncExternalStore } from "react"
-import { PrinterIcon } from "lucide-react"
+import { PrinterIcon } from "@/components/icons"
 import { PrintDocument } from "@/components/billing/print-document"
 import { Button } from "@/components/ui/button"
 import type { Invoice } from "@/domain/types"

@@ -74,7 +74,7 @@ export function SlotPicker({
                     onClick={() => onToggle(slot)}
                     className={cn(
                       "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors",
-                      active ? "border-primary bg-primary/10 text-primary" : "hover:bg-muted",
+                      active ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted",
                     )}
                   >
                     {slot.start}
@@ -134,7 +134,7 @@ export function VisitPicker({ branch, staff, sessions, classes, holidays, now, s
                 const active = selectedKey === key
                 return (
                   <Button variant="ghost" size="inline" key={key} type="button" onClick={() => onPick(key, x.bySubject)}
-                    className={cn("rounded-full border px-2.5 py-1 text-xs tabular-nums transition-colors", active ? "border-primary bg-primary/10 text-primary" : "hover:bg-muted")}>
+                    className={cn("rounded-full border px-2.5 py-1 text-xs tabular-nums transition-colors", active ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>
                     {x.start}–{endTime(x.start, x.minutes)}
                   </Button>
                 )

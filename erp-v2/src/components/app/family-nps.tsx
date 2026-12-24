@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ClockIcon, FrownIcon, MehIcon, PhoneCallIcon, SmileIcon } from "lucide-react"
+import { ClockIcon, FrownIcon, MehIcon, PhoneCallIcon, SmileIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Pill } from "@/components/app/badges"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"

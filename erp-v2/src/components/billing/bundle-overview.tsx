@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useState } from "react"
 import { ManualSendDialog } from "./manual-send-dialog"
-import { CheckIcon, FileTextIcon, PencilIcon, PlusIcon, ReceiptIcon, MessagesSquareIcon, SendIcon, Trash2Icon, UnlinkIcon, WalletIcon, XCircleIcon } from "lucide-react"
+import { CheckIcon, FileTextIcon, PencilIcon, PlusIcon, ReceiptIcon, MessagesSquareIcon, SendIcon, Trash2Icon, UnlinkIcon, WalletIcon, XCircleIcon } from "@/components/icons"
 import { ForceApprove } from "@/components/app/force-approve"
 import { PaymentRefInput } from "./payment-ref"
 import { MathGate } from "@/components/app/math-gate"
@@ -189,7 +189,7 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
       <div className="flex gap-1.5">
         {([["combined", "รวมทุกใบ", group.map((x) => x.id)], ["separate", "แยกรายนักเรียน", [] as ID[]]] as const).map(([k, label, ids]) => {
           const on = k === "combined" ? combined.length === group.length : combined.length === 0
-          return <Button variant="chip" size="inline" key={k} type="button" disabled={!manage} aria-pressed={on} onClick={() => !on && report(act.regroup(first.id, [...ids]), k === "combined" ? "รวมเป็นใบเสร็จเดียวแล้ว" : "แยกใบเสร็จรายนักเรียนแล้ว")}
+          return <Button variant="toggle" size="inline" key={k} type="button" disabled={!manage} aria-pressed={on} onClick={() => !on && report(act.regroup(first.id, [...ids]), k === "combined" ? "รวมเป็นใบเสร็จเดียวแล้ว" : "แยกใบเสร็จรายนักเรียนแล้ว")}
             className="flex-1 px-3 py-1 text-xs disabled:opacity-60">{label}</Button>
         })}
       </div>

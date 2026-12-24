@@ -4,7 +4,7 @@ import { SubjectChip } from "@/components/app/subject-chip"
 import { ListPage, Segmented, SearchBox } from "@/components/app/page-layout"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { useEffect, useState } from "react"
-import { BellRingIcon, CalendarClockIcon, ChevronRightIcon, LayoutGridIcon, PlusIcon, RotateCcwIcon, TableIcon, TrendingUpIcon, UserCheckIcon, UsersIcon } from "lucide-react"
+import { BellRingIcon, CalendarClockIcon, ChevronRightIcon, LayoutGridIcon, PlusIcon, RotateCcwIcon, TableIcon, TrendingUpIcon, UserCheckIcon, UsersIcon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
 import { GradeCell, gradeCompare, Pager, usePage, useSort } from "@/components/app/data-table"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
@@ -208,7 +208,7 @@ export default function CrmPage() {
                   const id = e.dataTransfer.getData("text/lead")
                   if (id && draggableTarget && canManage) report(moveStage(id, draggableTarget), `ย้ายไป "${group.label}" แล้ว`)
                 }}
-                className={cn("group/col flex h-[calc(100dvh-20rem)] min-h-120 w-72 shrink-0 flex-col rounded-xl border bg-muted/30 p-2", overCol === group.key && "border-primary bg-primary/5")}
+                className={cn("group/col flex h-[calc(100dvh-20rem)] min-h-120 w-72 shrink-0 flex-col rounded-xl border bg-muted/30 p-2", overCol === group.key && "border-primary bg-primary-soft")}
               >
                 <div className="flex shrink-0 items-center justify-between px-1 pb-2">
                   <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{group.label}
@@ -294,7 +294,7 @@ function LeadCard({ lead, now, staff, draggable, onOpen, onRestore, branchCode }
           <span className="truncate">{nm(assignee?.nickname ?? "ยังไม่มอบหมาย")}</span>
         </span>
         {lead.stage === "archived" && onRestore ? (
-          <Button variant="link" size="inline" type="button" onClick={(e) => { e.stopPropagation(); onRestore() }} className="flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline">
+          <Button variant="link" size="inline" type="button" onClick={(e) => { e.stopPropagation(); onRestore() }} className="flex shrink-0 items-center gap-1 text-xs font-medium text-primary">
             <RotateCcwIcon className="size-3" /> กู้คืน
           </Button>
         ) : lead.stage !== "archived" ? (

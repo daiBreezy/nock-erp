@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CalendarIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, RotateCcwIcon, SlidersHorizontalIcon } from "lucide-react"
+import { CalendarIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, RotateCcwIcon, SlidersHorizontalIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { RangeStepper } from "@/components/app/page-layout"
 import { MenuSheet } from "@/components/app/menu-sheet"
@@ -108,7 +108,7 @@ export function ReportFilterBar({ today, years, state, onChange, filter }: {
       </div>
       <MenuSheet open={open} onOpenChange={setOpen} title={tx("ช่วงเวลา")} align="end" className="gap-4" bodyClassName="flex flex-col gap-4"
         trigger={(T) => (
-          <T render={<Button variant="outline" size="icon-s" type="button" aria-label={tx("ตัวกรอง")} className="relative size-10 shrink-0 rounded-full" />}>
+          <T render={<Button variant="outline" size="icon-s" type="button" aria-label={tx("ตัวกรอง")} className="relative" />}>
             <SlidersHorizontalIcon />
             {changed && <span className="absolute top-0.5 right-0.5 size-2.5 rounded-full bg-primary ring-2 ring-background" />}
           </T>
@@ -151,7 +151,7 @@ export function ReportFilterBar({ today, years, state, onChange, filter }: {
         <T render={<Button variant="ghost" size="inline" type="button" aria-label={tx("ช่วงเวลา")}
           // tonal (the same grey as every select) + outline = "a value is chosen" — the period always has one (the default counts).
           // No brand colour: a filter that is not the default is told by the reset button, not by a loud pill.
-          className="flex h-9 items-center gap-2 rounded-3xl border border-border max-sm:border-transparent bg-input/50 px-3 text-sm font-medium tabular-nums hover:bg-input/70 aria-expanded:bg-input/70 max-sm:my-1 max-sm:h-10" />}>
+          className="flex h-(--button-h-s) items-center gap-2 rounded-3xl border border-border max-sm:border-transparent bg-input/50 px-3 text-sm font-medium tabular-nums hover:bg-input/70 aria-expanded:bg-input/70 max-sm:my-1 max-sm:h-10" />}>
           <CalendarIcon className="size-4" />{periodText}<ChevronDownIcon className="size-4 text-muted-foreground" />
         </T>
         )}>

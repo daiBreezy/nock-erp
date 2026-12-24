@@ -3,7 +3,7 @@
 // Course side panel (owner 2026-10-09): click a course → its information; แก้ไข switches the same panel to the form;
 // สร้างคอร์ส opens it empty and turns into the information view once saved. Header · Body · Bottom like every panel.
 import { useState } from "react"
-import { ArchiveIcon, ArchiveRestoreIcon, CalendarIcon, ClockIcon, CopyIcon, DoorOpenIcon, LayersIcon, PencilIcon, Trash2Icon } from "lucide-react"
+import { ArchiveIcon, ArchiveRestoreIcon, CalendarIcon, ClockIcon, CopyIcon, DoorOpenIcon, LayersIcon, PencilIcon, Trash2Icon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
 import { InfoTip } from "@/components/app/info-tip"
 import { MathGate } from "@/components/app/math-gate"

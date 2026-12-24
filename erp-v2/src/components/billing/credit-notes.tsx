@@ -2,7 +2,7 @@
 
 import { PeriodNote } from "@/components/app/period-note"
 import { useState } from "react"
-import { CheckIcon, ImageIcon, ReceiptIcon, UploadIcon, WalletIcon } from "lucide-react"
+import { CheckIcon, ImageIcon, ReceiptIcon, UploadIcon, WalletIcon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
 import { ForceApprove } from "@/components/app/force-approve"
 import { Button } from "@/components/ui/button"
@@ -214,7 +214,7 @@ function CreateCreditNote({ inv, onClose }: { inv: Invoice; onClose: () => void 
             {Refund.REFUND_REASONS.map((r) => {
               const on = reasons.includes(r)
               return <Button variant="ghost" size="inline" key={r} type="button" aria-pressed={on} onClick={() => setReasons(on ? reasons.filter((x) => x !== r) : [...reasons, r])}
-                className={cn("rounded-full border px-2.5 py-1 text-xs", on ? "border-primary bg-primary/10 text-primary" : "hover:bg-muted")}>{r}</Button>
+                className={cn("rounded-full border px-2.5 py-1 text-xs", on ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>{r}</Button>
             })}
           </div>
           <Textarea rows={2} value={remark} onChange={(e) => setRemark(e.target.value)} placeholder="หรือพิมพ์เหตุผลเอง / รายละเอียดเพิ่มเติม" />
@@ -248,8 +248,8 @@ function CreateCreditNote({ inv, onClose }: { inv: Invoice; onClose: () => void 
                       {/* owner Row 50: per-course progress so the admin can judge how much of each course to give back */}
                       {l?.quote && <span className="block text-xs text-muted-foreground">{ses ? `ใช้ไปแล้ว ${ses.used}/${ses.total} คาบ (ตามเช็คชื่อ) · ค่าเรียนคาบละ ${fmtMoney(Math.round(ses.perSession))} · ถึง ${fmtDate(l.quote.to, { year: true })}` : `เรียนไปแล้ว ${l.quote.slots.filter((x) => x.date < today).length}/${l.quote.slots.length} คาบ · ถึง ${fmtDate(l.quote.to, { year: true })}`}</span>}
                       {wk && <span className="block text-xs text-muted-foreground">{tx("นับตั้งแต่ {0} · เหลือ {1} สัปดาห์ที่มีเรียน", [fmtDate(stopFrom || today, { year: true }), wk.weeksLeft])} · {wk.parts.map((p) => `${p.label} ${Math.round(p.factor * 100)}%`).join(" · ")}</span>}
-                      {on && wk && <Button variant="link" size="inline" type="button" className="mt-0.5 block text-left text-xs text-primary underline" onClick={() => setPicked((p) => ({ ...p, [i.key]: String(Math.min(wk.amount, i.max)) }))}>{tx("แนะนำ {0} (สูตรสัปดาห์เหลือ: 3+ = 100% · 2 = 60% · 1 = 30%)", [fmtMoney(wk.amount)])}</Button>}
-                      {on && ses && <Button variant="link" size="inline" type="button" className="mt-0.5 block text-left text-xs text-primary underline" onClick={() => setPicked((p) => ({ ...p, [i.key]: String(Math.min(ses.amount, i.max)) }))}>แนะนำ {fmtMoney(Math.round(ses.perSession))} × {ses.remaining} คาบที่เหลือ = {fmtMoney(ses.amount)}</Button>}
+                      {on && wk && <Button variant="link" size="inline" type="button" className="mt-0.5 block text-left text-xs text-primary" onClick={() => setPicked((p) => ({ ...p, [i.key]: String(Math.min(wk.amount, i.max)) }))}>{tx("แนะนำ {0} (สูตรสัปดาห์เหลือ: 3+ = 100% · 2 = 60% · 1 = 30%)", [fmtMoney(wk.amount)])}</Button>}
+                      {on && ses && <Button variant="link" size="inline" type="button" className="mt-0.5 block text-left text-xs text-primary" onClick={() => setPicked((p) => ({ ...p, [i.key]: String(Math.min(ses.amount, i.max)) }))}>แนะนำ {fmtMoney(Math.round(ses.perSession))} × {ses.remaining} คาบที่เหลือ = {fmtMoney(ses.amount)}</Button>}
                     </span>
                   </label>
                   {on && (

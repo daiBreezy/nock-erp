@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { ArrowDownIcon, ArrowUpIcon, SchoolIcon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpIcon, SchoolIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"

@@ -1,13 +1,28 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { CheckIcon, ChevronDownIcon, CircleDashedIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon, CircleDashedIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { enrollFormReadiness } from "@/domain/rules/form-hub"
 import type { Family } from "@/domain/types"
 import { tx } from "@/lib/i18n"
 import { useStore } from "@/store/store"
+
+// owner 2026-11-26: every group folds on its own (the form can be long — nothing is forced open but "what the parent still fills")
+const Block = ({ title, count, defaultOpen, children }: { title: string; count?: number; defaultOpen?: boolean; children: React.ReactNode }) => {
+  const [open, setOpen] = useState(!!defaultOpen)
+  return (
+    <div className="rounded-xl bg-background">
+      <Button variant="row" size="inline" type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm">
+        <span className="flex-1 font-medium">{title}</span>
+        {count !== undefined && <span className="text-xs text-muted-foreground">{count}</span>}
+        <ChevronDownIcon className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")} />
+      </Button>
+      {open && <ul className="space-y-1 px-3 pb-2.5 text-xs">{children}</ul>}
+    </div>
+  )
+}
 
 /**
  * owner 2026-11-26 — what is inside the Enroll Form, shown only when its card is expanded: what we already have (the parent won't retype it) ·
@@ -17,20 +32,6 @@ export function EnrollDetail({ family }: { family: Family }) {
   const students = useStore((s) => s.students)
   const kids = useMemo(() => students.filter((x) => x.familyId === family.id && !x.archived), [students, family.id])
   const ready = useMemo(() => enrollFormReadiness(family, kids), [family, kids])
-  // owner 2026-11-26: every group folds on its own (the form can be long — nothing is forced open but "what the parent still fills")
-  const Block = ({ title, count, defaultOpen, children }: { title: string; count?: number; defaultOpen?: boolean; children: React.ReactNode }) => {
-    const [open, setOpen] = useState(!!defaultOpen)
-    return (
-      <div className="rounded-xl bg-background">
-        <Button variant="row" size="inline" type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm">
-          <span className="flex-1 font-medium">{title}</span>
-          {count !== undefined && <span className="text-xs text-muted-foreground">{count}</span>}
-          <ChevronDownIcon className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")} />
-        </Button>
-        {open && <ul className="space-y-1 px-3 pb-2.5 text-xs">{children}</ul>}
-      </div>
-    )
-  }
   return (
     <div className="space-y-2">
       <Block title={tx("ผู้ปกครองต้องกรอก")} count={ready.missing.length} defaultOpen>

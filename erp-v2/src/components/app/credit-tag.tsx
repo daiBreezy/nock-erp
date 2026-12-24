@@ -1,4 +1,4 @@
-import { CreditCardIcon } from "lucide-react"
+import { CreditCardIcon } from "@/components/icons"
 import { TONE, type Tone } from "@/components/app/badges"
 import { tagChip } from "@/components/app/tags"
 import { cn } from "@/lib/utils"

@@ -1,14 +1,14 @@
 "use client"
 
 import { Children, createContext, isValidElement, useContext } from "react"
-import { ChevronRightIcon } from "lucide-react"
+import { ChevronRightIcon } from "@/components/icons"
 import { cn } from "@/lib/utils"
 import { InfoTip } from "@/components/app/info-tip"
 
 /** One overview number card — was copy-pasted per-page (classes/courses had byte-identical local
  *  copies); shared here so a style change doesn't need to be repeated across every list page. */
 export const KPI_TONE = {
-  primary: "bg-primary/10 text-primary",
+  primary: "bg-primary-soft text-primary",
   emerald: "bg-success-soft text-success-ink",
   red: "bg-danger-soft text-danger-ink",
   amber: "bg-warning-soft text-warning-ink",
@@ -117,13 +117,13 @@ export function Kpi({
   const Tag = onClick ? "button" : "div"
   const reserveSub = useContext(KpiLinesContext)
   return (
-    <Tag type={onClick ? "button" : undefined} onClick={onClick} aria-pressed={onClick ? !!active : undefined}
+    <Tag type={onClick ? "button" : undefined} onClick={onClick} aria-pressed={onClick ? !!active : undefined} data-card-shape=""
       className={cn("relative flex h-full w-full min-w-0 flex-col gap-1 px-3.5 text-left", size === "sm" ? "py-2" : variant === "tonal" ? "py-3" : "py-3 max-sm:min-h-24", go && onClick && "pr-8",
-        variant === "tonal" ? "justify-start rounded-card-sm bg-muted/50 max-sm:rounded-none max-sm:bg-transparent max-sm:px-0" : "justify-start rounded-card-sm bg-card shadow-sm ring-1 ring-foreground/5 sm:min-w-40",
+        variant === "tonal" ? "justify-start rounded-3xl bg-muted/50 max-sm:rounded-none max-sm:bg-transparent max-sm:px-0" : "justify-start rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5 sm:min-w-40",
         onClick && (variant === "tonal" ? "transition hover:bg-muted" : "transition hover:ring-foreground/20"), active && (variant === "tonal" ? "bg-foreground/10 hover:bg-foreground/10" : "ring-2 ring-primary hover:ring-primary"))}>
       <p title={typeof label === "string" ? label : undefined} className={cn("flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground", emphasis && KPI_INK[tone])}>
         {Icon && <Icon className="size-3.5 shrink-0" />}<span className="truncate text-muted-foreground">{label}</span>
-        {info && <InfoTip text={info} className="ml-auto -my-0.5" />}
+        {info && <InfoTip text={info} className="ml-auto -my-1" />}
       </p>
       <span className={cn("tabular-nums", size === "sm" ? "text-sm leading-5" : "text-2xl leading-tight font-semibold tracking-tight", variant === "tonal" && size === "md" && "max-sm:text-xl max-sm:font-medium", variant === "tonal" && !emphasis && "max-sm:text-foreground/80", emphasis && KPI_INK[tone])}>{typeof value === "number" ? <KpiNumber n={value} /> : value}</span>
       {/* the sub line: one fixed line (16px), there when this card OR any card of its group has a sub (see KpiGroup) */}

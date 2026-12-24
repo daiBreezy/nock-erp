@@ -4,7 +4,7 @@
 // One layout for both tabs of ฟอร์มผู้ปกครอง (owner 2026-11-06, so it's the same wherever you open it):
 // the picker as a switch + its controls + เริ่มใหม่ on one row; the phone on the left, what it is on the right.
 import { useEffect, useRef, useState } from "react"
-import { RotateCwIcon } from "lucide-react"
+import { RotateCwIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { tx } from "@/lib/i18n"
 
@@ -47,7 +47,7 @@ function SplitPanel({ left, panel, info }: { left: React.ReactNode; panel: { tit
   const box = useRef<HTMLDivElement>(null)
   const [w, setW] = useState<number | null>(null)
   const [drag, setDrag] = useState(false)
-  useEffect(() => { const v = Number(localStorage.getItem(SPLIT_KEY)); if (v) setW(v) }, [])
+  useEffect(() => { const v = Number(localStorage.getItem(SPLIT_KEY)); if (v) queueMicrotask(() => setW(v)) }, [])
   const move = (x: number) => {
     const r = box.current?.getBoundingClientRect(); if (!r) return
     setW(Math.round(Math.min(Math.max(x - r.left, LEFT_MIN), r.width - RIGHT_MIN)))

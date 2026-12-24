@@ -13,7 +13,7 @@ import { branchHasBus, busRate } from "@/domain/rules/settings"
 import { useIsPhone, useSidePanel } from "@/hooks/use-mobile"
 import { BottomSheet, BottomSheetBody, BottomSheetContent, BottomSheetHeader } from "@/components/ui/bottom-sheet"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { AlertTriangleIcon, BusIcon, CalendarIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, ClockIcon, SaveIcon, EyeIcon, HistoryIcon, MapPinIcon, PlusIcon, SunIcon, Trash2Icon, UserRoundSearchIcon, XIcon } from "lucide-react"
+import { AlertTriangleIcon, BusIcon, CalendarIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, ClockIcon, SaveIcon, EyeIcon, HistoryIcon, MapPinIcon, PlusIcon, SunIcon, Trash2Icon, UserRoundSearchIcon, XIcon } from "@/components/icons"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -506,7 +506,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
                   if (on) return null
                   return (
                     <Button variant="ghost" size="inline" key={e.id} type="button" onClick={() => renewPackage(e)}
-                      className={cn("rounded-full border px-2.5 py-1 text-xs max-sm:min-h-9 max-sm:px-3 max-sm:text-left", on ? "border-primary bg-primary/10 text-primary" : "border-border hover:bg-muted")}>
+                      className={cn("rounded-full border px-2.5 py-1 text-xs max-sm:min-h-9 max-sm:px-3 max-sm:text-left", on ? "border-primary bg-primary-soft text-primary" : "border-border hover:bg-muted")}>
                       {nm(c?.name ?? "คอร์ส")} · {classes.filter((k) => e.classIds.includes(k.id)).map((k) => k.name).join(" + ") || "—"} · {e.to < today ? "หมด" : "ถึง"} {fmtDate(e.to)}
                     </Button>
                   )
@@ -557,7 +557,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
                 return (
                   <Button variant="ghost" size="inline" key={f.id} type="button" aria-pressed={on}
                     onClick={() => setAdvancePicked(on ? advance.filter((a) => a.feeId !== f.id) : [...advance, { feeId: f.id, name: nm(f.name), amount: f.price }])}
-                    className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs", on ? "border-primary bg-primary/10 text-primary" : "hover:bg-muted")}>
+                    className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs", on ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>
                     {on && <CheckIcon className="size-3" />}{nm(f.name)} · {fmtMoney(advance.find((a) => a.feeId === f.id)?.amount ?? f.price)}
                     {paidBefore && <span className="text-muted-foreground">({waiver.reason === "imported" ? "นักเรียนเก่า" : "เคยจ่ายแล้ว"})</span>}
                   </Button>
@@ -666,7 +666,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
           <Label className="text-xs">กำหนดชำระ *</Label>
           <div className="flex flex-wrap items-center gap-1.5">
             {([["14", "14 วัน"], ["30", "30 วัน"]] as const).map(([k, label]) => (
-              <Button key={k} variant="chip" size="inline" type="button" aria-pressed={dueMode === k} onClick={() => setDueMode(k)} className="h-9 px-3 text-sm">{label}</Button>
+              <Button key={k} variant="toggle" size="inline" type="button" aria-pressed={dueMode === k} onClick={() => setDueMode(k)} className="h-9 px-3 text-sm">{label}</Button>
             ))}
             {/* owner 2026-12-01: the date picker is always there (no "own date" button) — picking a day is the custom case; a day that is exactly 14 / 30 days out lights that chip */}
             <StartDatePicker value={dueDate ?? ""} today={today} closed={holidays.filter((h) => closesBranch(h, branch.id))} periods={branch.specialPeriods} className="w-52"

@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { AlertTriangleIcon, CheckIcon, UserIcon } from "lucide-react"
+import { AlertTriangleIcon, CheckIcon, UserIcon } from "@/components/icons"
 import { subjectColor } from "@/components/app/subject-color"
 import { RoomMeta, StudentsMeta } from "@/components/calendar/session-meta"
 import { Button } from "@/components/ui/button"
@@ -151,7 +151,7 @@ export function ConflictResolver({ sessionIds, onClose, onOpen, variant = "dialo
             return (
               <Button variant="row" size="inline" key={o.key} type="button" aria-pressed={on} onClick={() => { setPick((p) => ({ ...p, [i]: o.key })); if (variant === "panel") setPreview(o.preview) }}
                 onMouseEnter={() => variant === "panel" && setPreview(o.preview)} onFocus={() => variant === "panel" && setPreview(o.preview)}
-                className={cn("flex h-auto w-full items-start justify-start gap-2 rounded-xl border text-left text-sm whitespace-normal", "p-2", on ? "border-primary bg-primary/5" : "hover:bg-muted/50")}>
+                className={cn("flex h-auto w-full items-start justify-start gap-2 rounded-xl border text-left text-sm whitespace-normal", "p-2", on ? "border-primary bg-primary-soft" : "hover:bg-muted/50")}>
                 <span className={cn("mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3" />}</span>
                 <span className="min-w-0 flex-1"><span className="font-medium">{o.label}</span><span className="block text-xs text-muted-foreground">{o.detail}</span></span>
               </Button>

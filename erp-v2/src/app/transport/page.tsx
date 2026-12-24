@@ -6,7 +6,7 @@
 // adds / moves / removes, swaps van or driver, and approves & sends — one trip or the whole week.
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import { AlertTriangleIcon, BusIcon, CalendarDaysIcon, ChartColumnIcon, CheckIcon, MapIcon, MessagesSquareIcon, PlusIcon, RouteIcon, SettingsIcon, SquareCheckBigIcon, TableIcon, UsersIcon } from "lucide-react"
+import { AlertTriangleIcon, BusIcon, CalendarDaysIcon, ChartColumnIcon, CheckIcon, MapIcon, MessagesSquareIcon, PlusIcon, RouteIcon, SettingsIcon, SquareCheckBigIcon, TableIcon, UsersIcon } from "@/components/icons"
 import { Kpi } from "@/components/app/kpi"
 import { NativeSelect } from "@/components/app/native-select"
 import { KpiRow, ListBar, Page, PageHeader, RangeStepper, SearchBox, Segmented, Toolbar } from "@/components/app/page-layout"
@@ -125,7 +125,7 @@ export default function TransportPage() {
         : view === "zones" ? <ZonesView branch={branch} />
         : !hasBus ? (
           <Empty>
-            {`สาขา${nm(branch.name)}ยังไม่มีรอบรถ — `}<Button variant="link" size="inline" type="button" className="text-primary underline" onClick={() => setView("vehicles")}>เพิ่มรถและรอบรถ</Button>
+            {`สาขา${nm(branch.name)}ยังไม่มีรอบรถ — `}<Button variant="link" size="inline" type="button" className="text-primary" onClick={() => setView("vehicles")}>เพิ่มรถและรอบรถ</Button>
           </Empty>
         ) : <>
           {view === "report" ? <TransportReportKpis rows={live} /> : <KpiRow>
@@ -167,7 +167,7 @@ export default function TransportPage() {
                     <div className="flex flex-wrap items-center gap-3 border-b pb-2">
                       <h3 className="text-base font-semibold">{fmtDate(d, { weekday: true })}</h3>
                       <span className="text-sm text-muted-foreground">{`${rows.length} เที่ยว · ${Math.round(rows.filter((r) => r.trip.status !== "cancelled").reduce((n, r) => n + r.trip.km, 0))} กม.`}</span>
-                      {d === today && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">วันนี้</span>}
+                      {d === today && <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary">วันนี้</span>}
                       <Button size="s" variant="outline" className="ml-auto" onClick={() => setAdding({ date: d, branch: scope.length === 1 ? scope[0] : branch })}><PlusIcon /> เพิ่มเที่ยว</Button>
                     </div>
                     {issues.length > 0 && (
@@ -195,7 +195,7 @@ export default function TransportPage() {
                     {!rows.length && !issues.length && (
                       <Empty>
                         ไม่มีเที่ยวรถวันนี้
-                        {nextDay && <> · <Button variant="link" size="inline" type="button" className="text-primary underline" onClick={() => setDate(nextDay)}>{`ไปวันที่มีเที่ยวถัดไป ${fmtDate(nextDay, { weekday: true })}`}</Button></>}
+                        {nextDay && <> · <Button variant="link" size="inline" type="button" className="text-primary" onClick={() => setDate(nextDay)}>{`ไปวันที่มีเที่ยวถัดไป ${fmtDate(nextDay, { weekday: true })}`}</Button></>}
                       </Empty>
                     )}
                   </section>

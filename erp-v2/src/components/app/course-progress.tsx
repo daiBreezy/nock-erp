@@ -3,7 +3,7 @@
 // The picture of a course (owner 2026-10-14: "อยากเห็น Graph หรือ Chart ที่ช่วยให้เห็นภาพ การพัฒนาการ" +
 // "ยังไม่เห็น การประเมินจาก AI"): understanding 1–5 per session as a line, attendance per month as bars,
 // and the AI reading of both — all computed by Sum.courseProgress so the Dev team builds it from one rule.
-import { AlertTriangleIcon, InfoIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react"
+import { AlertTriangleIcon, InfoIcon, TrendingDownIcon, TrendingUpIcon } from "@/components/icons"
 import { fmtDate } from "@/domain/dates"
 import * as Sum from "@/domain/rules/summaries"
 import { AI_TONE, AiIcon } from "./ai"
@@ -104,7 +104,7 @@ function LevelChart({ rows }: { rows: Sum.ProgressRow[] }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="กราฟความเข้าใจรายคาบ">
       <defs>
-        <linearGradient id="lvl-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ec4899" stopOpacity="0.25" /><stop offset="1" stopColor="#ec4899" stopOpacity="0" /></linearGradient>
+        <linearGradient id="lvl-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--color-pink)" stopOpacity="0.25" /><stop offset="1" stopColor="var(--color-pink)" stopOpacity="0" /></linearGradient>
       </defs>
       {[1, 2, 3, 4, 5].map((v) => (
         <g key={v}>
@@ -113,10 +113,10 @@ function LevelChart({ rows }: { rows: Sum.ProgressRow[] }) {
         </g>
       ))}
       <path d={area} fill="url(#lvl-fill)" />
-      <path d={avgLine} fill="none" stroke="#0ea5e9" strokeWidth="1.5" strokeDasharray="4 3" />
-      <path d={line} fill="none" stroke="#ec4899" strokeWidth="2" strokeLinejoin="round" />
+      <path d={avgLine} fill="none" stroke="var(--color-info)" strokeWidth="1.5" strokeDasharray="4 3" />
+      <path d={line} fill="none" stroke="var(--color-pink)" strokeWidth="2" strokeLinejoin="round" />
       {pts.map((r, i) => (
-        <circle key={i} cx={x(i)} cy={y(r.level!)} r="3" fill="#fff" stroke="#ec4899" strokeWidth="1.5">
+        <circle key={i} cx={x(i)} cy={y(r.level!)} r="3" fill="var(--color-card)" stroke="var(--color-pink)" strokeWidth="1.5">
           <title>{`${fmtDate(r.date)} · ${r.level}/5 ${Sum.LEVEL_LABEL[r.level!] ?? ""}`}</title>
         </circle>
       ))}

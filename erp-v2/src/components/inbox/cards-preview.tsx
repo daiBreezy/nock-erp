@@ -2,7 +2,7 @@
 
 // owner 2026-10-15: "ทำให้ฉันเห็นตัวอย่างได้หน่อย" — every card the Inbox chat can show, in every state, with sample
 // data. The buttons work as a preview: they say what they would do and never change real data.
-import { ChevronRightIcon } from "lucide-react"
+import { ChevronRightIcon } from "@/components/icons"
 import { RequestCard } from "@/components/app/parent-requests"
 import { FormLinkBubble, FormRequestBubble } from "@/components/inbox/form-request-bubble"
 import { MessageBubble } from "@/components/inbox/message-bubble"
@@ -37,7 +37,7 @@ function Flow({ steps }: { steps: { title: string; hint: string; node: React.Rea
     <div className="grid items-start gap-3 lg:grid-cols-[1fr_auto_1fr_auto_1fr]">
       {steps.flatMap((st, i) => [
         <div key={st.title} className="min-w-0 space-y-2">
-          <div className="flex items-center gap-2"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{i + 1}</span><div><p className="text-sm font-semibold leading-tight">{st.title}</p><p className="text-xs text-muted-foreground">{st.hint}</p></div></div>
+          <div className="flex items-center gap-2"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-semibold text-primary">{i + 1}</span><div><p className="text-sm font-semibold leading-tight">{st.title}</p><p className="text-xs text-muted-foreground">{st.hint}</p></div></div>
           {st.node}
         </div>,
         ...(i < steps.length - 1 ? [<ChevronRightIcon key={`a${i}`} className="mt-1 hidden size-5 self-start text-muted-foreground lg:block" />] : []),

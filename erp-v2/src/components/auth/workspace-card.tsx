@@ -28,7 +28,7 @@ export function PersonCard({ name, email, initial, photo }: { name: string; emai
       {photo
         // eslint-disable-next-line @next/next/no-img-element -- a data URL / a file in /public
         ? <img src={photo} alt={name} className="size-10 shrink-0 rounded-full object-cover" />
-        : <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-base font-semibold text-primary">{initial}</span>}
+        : <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-base font-semibold text-primary">{initial}</span>}
       <div className="min-w-0">
         {name && <p className="truncate text-base font-semibold">{name}</p>}
         <p className="truncate text-sm text-muted-foreground">{email}</p>

@@ -35,7 +35,7 @@ export function LeadFunnel({ steps }: { steps: FunnelStep[] }) {
         <defs>
           <linearGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" x1="0" x2={W} y1="0" y2="0">
             {/* owner 2026-12-08: starts sky blue, ends in the theme colour (the colour of the conversion rate) */}
-            <stop offset="0" stopColor="#7dd3fc" />
+            <stop offset="0" stopColor="color-mix(in oklab, var(--color-info) 60%, white)" />
             <stop offset="1" stopColor="var(--color-primary)" />
           </linearGradient>
           <linearGradient id={`${id}-fw`} gradientUnits="userSpaceOnUse" x1={from} x2={from + win} y1="0" y2="0">

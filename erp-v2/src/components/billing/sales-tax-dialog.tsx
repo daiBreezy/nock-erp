@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CheckIcon, ChevronDownIcon, DownloadIcon, EyeIcon, FileSpreadsheetIcon, Share2Icon, TriangleAlertIcon } from "lucide-react"
+import { CheckIcon, ChevronDownIcon, DownloadIcon, EyeIcon, FileSpreadsheetIcon, Share2Icon, TriangleAlertIcon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
 import { BranchCode } from "@/components/app/branch-scope"
 import { InfoTip } from "@/components/app/info-tip"
@@ -42,13 +42,12 @@ async function shareLink(path: string, title: string) {
 
 /** a small icon button with a hover hint (Hover Card, like the rest of the app) */
 function IconAction({ label, icon: Icon, onClick, href, disabled }: { label: string; icon: React.ComponentType<{ className?: string }>; onClick?: () => void; href?: string; disabled?: boolean }) {
-  const cls = "size-8 rounded-full"
   return (
     <HoverCard>
       <HoverCardTrigger render={<span className="inline-flex" />}>
         {href && !disabled
-          ? <Button variant="ghost" size="icon-s" className={cls} aria-label={label} nativeButton={false} render={<a href={href} target="_blank" rel="noreferrer" />}><Icon className="size-4" /></Button>
-          : <Button variant="ghost" size="icon-s" className={cls} aria-label={label} disabled={disabled} onClick={onClick}><Icon className="size-4" /></Button>}
+          ? <Button variant="ghost" size="icon-s" aria-label={label} nativeButton={false} render={<a href={href} target="_blank" rel="noreferrer" />}><Icon /></Button>
+          : <Button variant="ghost" size="icon-s" aria-label={label} disabled={disabled} onClick={onClick}><Icon /></Button>}
       </HoverCardTrigger>
       <HoverCardContent side="top" className="w-auto px-2.5 py-1.5 text-xs">{label}</HoverCardContent>
     </HoverCard>

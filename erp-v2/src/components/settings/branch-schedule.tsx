@@ -3,7 +3,7 @@
 import { PERIOD_ICONS } from "@/components/app/period-tag"
 import { Segmented } from "@/components/app/page-layout"
 import { useState } from "react"
-import { ChevronDownIcon, ChevronsDownIcon, ChevronsUpIcon, ChevronUpIcon, MessageSquareTextIcon, PlusIcon, SunIcon, TrashIcon } from "lucide-react"
+import { ChevronDownIcon, ChevronsDownIcon, ChevronsUpIcon, ChevronUpIcon, MessageSquareTextIcon, PlusIcon, SunIcon, TrashIcon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
 import { Field } from "@/components/app/student-form"
 import { Button } from "@/components/ui/button"
@@ -219,7 +219,7 @@ function SpecialPeriodEditor({ p, branchId, saved, normal, today, startOpen, cla
         </Button>
         <Pill tone={status.tone} className="order-3 ml-6 sm:order-2 sm:ml-0">{status.label}</Pill>
         {saved && p.to >= today && <Button size="xs" variant="outline" className="order-4 sm:order-3" onClick={() => setImpactOpen(true)}><SunIcon /> {tx("ผลกระทบ")} ({impact.students.length})</Button>}
-        <Switch size="sm" className="order-2 sm:order-4" checked={p.active} onCheckedChange={(v) => onChange({ active: v })} aria-label={tx("เปิดใช้งานช่วงนี้")} title={p.active ? "Active" : "Inactive"} />
+        <Switch size="xs" className="order-2 sm:order-4" checked={p.active} onCheckedChange={(v) => onChange({ active: v })} aria-label={tx("เปิดใช้งานช่วงนี้")} title={p.active ? "Active" : "Inactive"} />
       </div>
       {impactOpen && <PeriodImpactPanel period={p} branchId={branchId} open onClose={() => setImpactOpen(false)} />}
       {open && (

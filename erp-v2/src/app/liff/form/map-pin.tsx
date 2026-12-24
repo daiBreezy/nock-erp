@@ -25,7 +25,7 @@ export function MapPin({ value, onChange, onLocate, locateLabel, hideLocate, loc
     ;(async () => {
       const L = (await import("leaflet")).default
       if (dead || !box.current || map.current) return
-      const icon = L.divIcon({ className: "", html: '<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:#e11d48;transform:rotate(-45deg);border:3px solid white;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>', iconSize: [22, 22], iconAnchor: [11, 22] })
+      const icon = L.divIcon({ className: "", html: '<div style="width:22px;height:22px;border-radius:50% 50% 50% 0;background:var(--color-rose);transform:rotate(-45deg);border:3px solid white;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>', iconSize: [22, 22], iconAnchor: [11, 22] })
       const m = L.map(box.current, { zoomControl: true, attributionControl: true }).setView(value ?? BANGKOK, value ? 17 : 11)
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(m)
       const place = (ll: LatLng) => {

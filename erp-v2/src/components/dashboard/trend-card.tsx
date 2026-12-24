@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useRef, useState } from "react"
-import { ArrowDownIcon, ArrowUpIcon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpIcon } from "@/components/icons"
 import { useIsPhone } from "@/hooks/use-mobile"
 import { Area, AreaChart, ReferenceDot, Tooltip, XAxis, YAxis } from "recharts"
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
@@ -61,9 +61,9 @@ export function TrendCard({ title, value, sub, change, up, points, fmt, footer, 
   const vals = points.flatMap((p) => (hasPrev && typeof p.prev === "number" ? [p.value, p.prev] : [p.value]))
   const lo = Math.min(...vals), hi = Math.max(...vals, lo + 1)
   return (
-    <div className={cn("relative flex h-full min-h-36 flex-col rounded-[1.125rem] bg-card ring-1 ring-foreground/10", up ? "text-success" : "text-danger", className)}>
+    <div className={cn("relative flex h-full min-h-36 flex-col rounded-7xl bg-card ring-1 ring-foreground/10", up ? "text-success" : "text-danger", className)}>
       {/* the soft glow, from the bottom-right corner */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" style={{ background: "radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, currentColor 14%, transparent), transparent 65%)" }} />
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] [corner-shape:inherit]" style={{ background: "radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, currentColor 14%, transparent), transparent 65%)" }} />
       <div ref={box} className="relative min-h-36 flex-1 touch-pan-y" onPointerDown={(e) => { if (phone) { setTouched(true); follow(e) } }}
         onPointerMove={(e) => { if (phone && (touched || e.pointerType === "mouse")) { setTouched(true); follow(e) } }}
         onPointerLeave={(e) => { if (phone && e.pointerType === "mouse") setTouched(false) }}>

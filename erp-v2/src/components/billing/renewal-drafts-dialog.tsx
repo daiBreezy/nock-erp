@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { CopyPlusIcon } from "lucide-react"
+import { CopyPlusIcon } from "@/components/icons"
 import { GradeCell } from "@/components/app/data-table"
 import { gradeTone } from "@/components/app/subject-color"
 import { Button } from "@/components/ui/button"

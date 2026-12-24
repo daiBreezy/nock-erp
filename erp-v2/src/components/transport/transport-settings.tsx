@@ -4,7 +4,7 @@
 // to the driver by themselves. Home pins, the branch pin and fee distances stay in Settings › Branch › Fees.
 import { Empty } from "@/components/app/empty"
 import Link from "next/link"
-import { PlusIcon, TrashIcon } from "lucide-react"
+import { PlusIcon, TrashIcon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
 import { NativeSelect } from "@/components/app/native-select"
 import { SaveRow, SettingsCard, useBranchDraft } from "@/components/settings/common"
@@ -72,7 +72,7 @@ export function TransportSettings({ branch }: { branch: Branch }) {
               <Input type="time" className="w-28" value={r.time} onChange={(e) => putR(r.id, { time: e.target.value })} />
               <span className="flex gap-1">
                 {([1, 2, 3, 4, 5, 6, 0] as Weekday[]).map((d) => { const on = r.weekdays.includes(d); return (
-                  <Button variant="chip" size="inline" key={d} type="button" onClick={() => putR(r.id, { weekdays: on ? r.weekdays.filter((x) => x !== d) : [...r.weekdays, d] })} aria-pressed={on} className="h-7 min-w-8 px-1.5 text-xs">{weekdayShort(d)}</Button>
+                  <Button variant="toggle" size="inline" key={d} type="button" onClick={() => putR(r.id, { weekdays: on ? r.weekdays.filter((x) => x !== d) : [...r.weekdays, d] })} aria-pressed={on} className="h-7 min-w-8 px-1.5 text-xs">{weekdayShort(d)}</Button>
                 ) })}
               </span>
               <NativeSelect className="w-40" value={r.vehicleId ?? ""} placeholder="เลือกรถ" onChange={(e) => putR(r.id, { vehicleId: e.target.value || undefined })}

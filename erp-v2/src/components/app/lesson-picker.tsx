@@ -1,13 +1,15 @@
 "use client"
 
+import { RowSlot } from "./list-row"
 import { useState } from "react"
-import { ChevronDownIcon, MergeIcon, PencilIcon, PlusIcon, Settings2Icon } from "lucide-react"
+import { ChevronDownIcon, MergeIcon, PencilIcon, PlusIcon, Settings2Icon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import * as Les from "@/domain/rules/lessons"
 import type { ID, Result } from "@/domain/types"
 import { report } from "@/lib/feedback"
+import { PopupRow } from "@/components/app/list-row"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { nm } from "@/lib/i18n"
@@ -44,22 +46,22 @@ export function CatalogCombo({ label, items, value, onChange, onCreate, disabled
       <Button variant="row" size="inline" type="button" disabled={disabled} onClick={() => setOpen((o) => !o)} aria-label={label} title={current ? `${label}: ${nm(current.name)}` : undefined}
         className="flex h-9 w-full items-center gap-2 rounded-3xl border border-transparent bg-input/50 px-3 text-left text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50">
         <span className={cn("flex-1 truncate", !current && "text-muted-foreground")}>{current?.name ?? placeholder ?? label}</span>
-        <ChevronDownIcon className="size-4 text-muted-foreground" />
+        <RowSlot><ChevronDownIcon className="size-4 text-muted-foreground" /></RowSlot>
       </Button>
       {open && (
         <div className="absolute inset-x-0 top-11 z-30 space-y-1 rounded-xl border bg-popover p-1.5 shadow-lg">
           <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหา หรือพิมพ์ชื่อใหม่"
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (same) pick(same.id); else if (q.trim() && !similar.length) create() } if (e.key === "Escape") setOpen(false) }} />
           <ul className="max-h-56 overflow-y-auto">
-            {current && <li><Button variant="row" size="inline" type="button" className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-muted-foreground hover:bg-muted" onClick={() => pick(undefined)}>— ไม่ระบุ —</Button></li>}
+            {current && <li><PopupRow label={<span className="text-muted-foreground">— ไม่ระบุ —</span>} onClick={() => pick(undefined)} /></li>}
             {list.map((x) => (
-              <li key={x.id}><Button variant="row" size="inline" type="button" onClick={() => pick(x.id)} className={cn("w-full rounded-lg px-2 py-1.5 text-left text-sm hover:bg-muted", x.id === value && "bg-primary/10 font-medium text-primary")}>{nm(x.name)}</Button></li>
+              <li key={x.id}><PopupRow label={nm(x.name)} on={x.id === value} onClick={() => pick(x.id)} /></li>
             ))}
             {!list.length && !q && <li className="px-2 py-1.5 text-xs text-muted-foreground">ยังไม่มีรายการ — พิมพ์ชื่อเพื่อสร้าง</li>}
           </ul>
           {similar.length > 0 && (
             <div className="rounded-lg bg-warning-soft/60 p-2 text-xs text-warning-ink">
-              ใช่อันนี้ไหม? {similar.map((x) => <Button variant="link" size="inline" key={x.id} type="button" className="mr-1 font-semibold underline" onClick={() => pick(x.id)}>{nm(x.name)}</Button>)}
+              ใช่อันนี้ไหม? {similar.map((x) => <Button variant="link" size="inline" key={x.id} type="button" className="mr-1 font-semibold" onClick={() => pick(x.id)}>{nm(x.name)}</Button>)}
             </div>
           )}
           {q.trim() && !same && (

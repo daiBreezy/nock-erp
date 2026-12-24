@@ -1,6 +1,6 @@
 "use client"
 
-import { ReceiptIcon } from "lucide-react"
+import { ReceiptIcon } from "@/components/icons"
 import { CreditTag } from "@/components/app/credit-tag"
 import { Pill } from "@/components/app/badges"
 import { Button } from "@/components/ui/button"

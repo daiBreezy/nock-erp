@@ -59,11 +59,11 @@ export function CreditDecisionDialog({ ent, onClose }: { ent: Entitlement; onClo
         </DialogHeader>
         <div className="space-y-2">
           {OPTIONS.map((o) => (
-            <button key={o.key} type="button" onClick={() => setChoice(o.key)} aria-pressed={choice === o.key}
-              className={cn("w-full rounded-xl border p-3 text-left text-sm transition-colors", choice === o.key ? "border-primary bg-primary/5" : "hover:bg-muted/40")}>
+            <Button variant="ghost" size="inline" key={o.key} type="button" onClick={() => setChoice(o.key)} aria-pressed={choice === o.key}
+              className={cn("block w-full rounded-xl border p-3 text-left text-sm font-normal whitespace-normal transition-colors", choice === o.key ? "border-primary bg-primary-soft" : "hover:bg-muted/40")}>
               <span className="font-semibold">{o.title}</span>
               <span className="mt-0.5 block text-xs text-muted-foreground">{o.desc}</span>
-            </button>
+            </Button>
           ))}
         </div>
         {choice === "extend" && (
@@ -72,8 +72,8 @@ export function CreditDecisionDialog({ ent, onClose }: { ent: Entitlement; onClo
         {choice === "pause" && (
           <div className="flex flex-wrap gap-2 text-sm" role="radiogroup" aria-label="ขอบเขตการพักเรียน">
             {([["course", "เฉพาะคอร์สนี้"], ["all", "ทุกคอร์สของนักเรียน"]] as const).map(([k, label]) => (
-              <button key={k} type="button" role="radio" aria-checked={scope === k} onClick={() => setScope(k)}
-                className={cn("h-9 rounded-full border px-3", scope === k ? "border-primary bg-primary/10 font-semibold" : "hover:bg-muted/40")}>{label}</button>
+              <Button variant="ghost" size="inline" key={k} type="button" role="radio" aria-checked={scope === k} onClick={() => setScope(k)}
+                className={cn("h-9 rounded-full border px-3 font-normal", scope === k ? "border-primary bg-primary-soft font-semibold" : "hover:bg-muted/40")}>{label}</Button>
             ))}
           </div>
         )}

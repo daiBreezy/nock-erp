@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { FormRequestPreviewDialog } from "./form-request-preview"
-import { ClipboardListIcon, EyeIcon, ExternalLinkIcon, FileTextIcon, HeartHandshakeIcon, LogOutIcon, UserPlusIcon } from "lucide-react"
+import { ClipboardListIcon, EyeIcon, ExternalLinkIcon, FileTextIcon, HeartHandshakeIcon, LogOutIcon, UserPlusIcon } from "@/components/icons"
 import { FORM_LINK_LABEL, formLinkOf } from "@/domain/rules/inbox"
 import { Confirmation, ConfirmationBody, ConfirmationHeader } from "@/components/ai-elements/confirmation"
 import { FORM_TYPE_LABEL } from "@/domain/rules/forms"

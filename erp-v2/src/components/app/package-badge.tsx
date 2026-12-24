@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils"
 // Design "Package Type Status": coloured circle = package type, number = package size bought
 // (H 24 = 24-hour pack · W 4 = 4-week pack · M 1 = one month · S 10 = 10 sessions).
 const STYLE: Record<PriceUnit, { letter: string; bg: string }> = {
-  hour: { letter: "H", bg: "bg-[#D9A13A]" },
-  week: { letter: "W", bg: "bg-[#EC6BA0]" },
-  month: { letter: "M", bg: "bg-[#58B6B4]" },
-  session: { letter: "S", bg: "bg-[#7C8BE0]" },
+  hour: { letter: "H", bg: "bg-warning" },
+  week: { letter: "W", bg: "bg-pink" },
+  month: { letter: "M", bg: "bg-teal" },
+  session: { letter: "S", bg: "bg-indigo" },
 }
 
 export function PackageBadge({ course, size = "sm", className }: { course: Pick<Course, "unit" | "duration">; size?: "sm" | "md"; className?: string }) {

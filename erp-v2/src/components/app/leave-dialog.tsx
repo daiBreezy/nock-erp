@@ -15,7 +15,7 @@ import { useStore } from "@/store/store"
 import { Field } from "./student-form"
 import { Segmented } from "./page-layout"
 import { PeriodNote } from "@/components/app/period-note"
-import { MinusIcon, PlusIcon } from "lucide-react"
+import { MinusIcon, PlusIcon } from "@/components/icons"
 import { cn } from "@/lib/utils"
 import { nm, sj } from "@/lib/i18n"
 

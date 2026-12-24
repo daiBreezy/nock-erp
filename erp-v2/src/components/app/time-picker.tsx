@@ -1,7 +1,8 @@
 "use client"
 
+import { RowSlot, POPUP_BOX } from "./list-row"
 import { useEffect, useRef, useState } from "react"
-import { ClockIcon } from "lucide-react"
+import { ClockIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
@@ -31,7 +32,7 @@ export function TimeColumns({ value, onChange, step = 15, onMinute, before }: { 
     <div ref={box} data-no-pan role="listbox" aria-label={label} className="max-h-60 w-20 overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]">
       {items.map((v) => (
         <Button key={v} variant="ghost" size="inline" type="button" role="option" aria-selected={v === chosen} onClick={() => pick(v)}
-          className={cn("h-8 w-full justify-start rounded-xl px-3 text-sm font-normal tabular-nums", v === chosen && "bg-primary font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground")}>{v}</Button>
+          className={cn("h-8 w-full justify-start rounded-full px-3 text-sm font-normal tabular-nums", v === chosen && "bg-primary font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground")}>{v}</Button>
       ))}
     </div>
   )
@@ -56,9 +57,9 @@ export function TimePicker({ value, onChange, step = 15, className, "aria-label"
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={<Button variant="ghost" size="inline" type="button" aria-label={ariaLabel ?? tx("เวลา")} className={cn("h-8 w-32 justify-between gap-1.5 rounded-3xl bg-input/50 px-3 text-sm font-normal tabular-nums hover:bg-input/70", !value && "text-muted-foreground", className)} />}>
         <span>{value || "00:00"}</span>
-        {!noIcon && <ClockIcon className="size-4 shrink-0 text-muted-foreground" />}
+        {!noIcon && <RowSlot><ClockIcon className="size-4 shrink-0 text-muted-foreground" /></RowSlot>}
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto flex-row gap-0 p-1">
+      <PopoverContent align="start" className={cn(POPUP_BOX, "w-auto flex-row gap-0 p-1.5")}>
         <TimeColumns value={value} onChange={onChange} step={step} onMinute={() => setOpen(false)} />
       </PopoverContent>
     </Popover>

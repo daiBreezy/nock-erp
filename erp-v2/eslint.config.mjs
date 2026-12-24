@@ -35,7 +35,7 @@ const eslintConfig = defineConfig([
       "no-restricted-syntax": ["error", ...dsRules],
       // raw controls reached 0 (DESIGN-SYSTEM.md topic 2) → error. Real exceptions: `// eslint-disable-next-line react/forbid-elements -- ds-exception: <why>`
       "react/forbid-elements": ["error", { forbid: ["button", "input", "textarea", "select"].map((element) => ({ element, message: `Design System: use Button / Input / Textarea / NativeSelect instead of raw <${element}> (no-raw-controls).` })) }],
-      "no-restricted-imports": ["warn", { paths: [{ name: "@/components/ui/select", message: "Design System: use NativeSelect (components/app/native-select) — works better on iPad / phones." }] }],
+      "no-restricted-imports": ["warn", { paths: [{ name: "@/components/ui/select", message: "Design System: use NativeSelect (components/app/native-select) — works better on iPad / phones." }, { name: "lucide-react", message: "Design System: import icons from @/components/icons, so the icon source chosen on /kit reaches them." }] }],
     },
   },
   // Override default ignores of eslint-config-next.

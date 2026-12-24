@@ -3,7 +3,7 @@
 // owner 2026-11-12: one LINE message — plain text you can edit freely (no bubble, no frame). A spec to talk through with
 // Admin / Dev; it never changes what the system really sends.
 import { useEffect, useRef, useState } from "react"
-import { MoreHorizontalIcon, PencilIcon, RotateCcwIcon, Trash2Icon } from "lucide-react"
+import { MoreHorizontalIcon, PencilIcon, RotateCcwIcon, Trash2Icon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"

@@ -5,11 +5,12 @@
 // runs through the same formula as a business's brand colour (contrast-checked), and the tint has locked lightness.
 // Saved in this browser (prototype: no backend). Mounted once in the shell via <ThemeChip />.
 import { useEffect, useState, useSyncExternalStore } from "react"
-import { CheckIcon, ChevronRightIcon, ChevronsUpDownIcon, GlobeIcon, MonitorIcon, MoonIcon, PaletteIcon, RotateCcwIcon, SunIcon } from "lucide-react"
+import { CheckIcon, ChevronRightIcon, ChevronsUpDownIcon, GlobeIcon, MonitorIcon, MoonIcon, PaletteIcon, RotateCcwIcon, SunIcon } from "@/components/icons"
 import { MenuSheet, SheetRadioRow } from "./menu-sheet"
 import { Segmented } from "./page-layout"
 import { UI_LANGS, useUiLang } from "@/lib/i18n"
 import { Switch } from "@/components/ui/switch"
+import { hexToRgb, rgbToOklch, tokensFromColour } from "@/design/colour-math"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -53,59 +54,7 @@ export function useThemePrefs(): [ThemePrefs, (p: Partial<ThemePrefs>) => void] 
   return [prefs, write]
 }
 
-// ---------- colour maths (OKLCH ⇄ sRGB) ----------
-function hexToRgb(hex: string): [number, number, number] {
-  const h = hex.replace("#", "")
-  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number]
-}
-const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-const enc = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)
-function rgbToOklch([r, g, b]: [number, number, number]): [number, number, number] {
-  const [R, G, B] = [lin(r), lin(g), lin(b)]
-  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B)
-  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B)
-  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B)
-  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s
-  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s
-  const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
-  return [L, Math.hypot(a, bb), ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360]
-}
-function oklchToRgb(L: number, C: number, H: number): [number, number, number] {
-  const a = C * Math.cos((H * Math.PI) / 180), b = C * Math.sin((H * Math.PI) / 180)
-  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
-  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
-  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
-  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s]
-  return rgb.map((x) => Math.min(1, Math.max(0, enc(Math.max(0, x))))) as [number, number, number]
-}
-const luminance = (rgb: [number, number, number]) => { const [r, g, b] = rgb.map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
-const contrast = (a: [number, number, number], b: [number, number, number]) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
-
-/**
- * One colour → the brand-driven tokens, light and dark (the same formula as Design System › ธีมและแบรนด์).
- * Light: L ≤ 0.55 and lowered until white text reaches 4.5:1. Dark: L 0.72 with dark text on it.
- */
-export function tokensFromColour(hex: string, dark: boolean): Record<string, string> {
-  const [, C0, H] = rgbToOklch(hexToRgb(hex))
-  if (dark) {
-    const C = Math.min(C0, 0.16)
-    return { "--primary": `oklch(0.72 ${C.toFixed(3)} ${H.toFixed(1)})`, "--primary-foreground": `oklch(0.2 0.02 ${H.toFixed(1)})`, "--ring": "oklch(0.556 0 0)" }
-  }
-  const C = Math.min(C0, 0.2)
-  let L = 0.55
-  const white: [number, number, number] = [1, 1, 1]
-  while (L > 0.3 && contrast(oklchToRgb(L, C, H), white) < 4.5) L -= 0.01
-  return {
-    "--primary": `oklch(${L.toFixed(2)} ${C.toFixed(3)} ${H.toFixed(1)})`,
-    "--primary-foreground": "oklch(0.985 0 0)",
-    "--ring": "oklch(0.708 0 0)",
-    "--sidebar": `oklch(0.985 0.003 ${H.toFixed(1)})`,
-    "--sidebar-accent": `oklch(0.95 0.02 ${H.toFixed(1)})`,
-    "--sidebar-accent-foreground": `oklch(0.3 0.08 ${H.toFixed(1)})`,
-  }
-}
-
-const USER_VARS = ["--primary", "--primary-foreground", "--ring", "--sidebar", "--sidebar-accent", "--sidebar-accent-foreground", "--page-tint"]
+const USER_VARS = ["--primary", "--primary-foreground", "--primary-soft", "--primary-ink", "--ring", "--sidebar", "--sidebar-accent", "--sidebar-accent-foreground", "--page-tint"]
 
 /** pages outside the shell (sign in …) apply the saved theme too */
 export function useApplyThemePrefs() {
@@ -163,7 +112,7 @@ export function ThemeChip({ filter }: { filter?: boolean } = {}) {
             <div className="flex items-center justify-between">
               <span className="text-base">สีหลักของฉัน</span>
               {prefs.primary && (
-                <Button variant="link" size="inline" type="button" onClick={() => set({ primary: "" })} className="flex items-center gap-1 text-xs text-primary hover:underline">
+                <Button variant="link" size="inline" type="button" onClick={() => set({ primary: "" })} className="flex items-center gap-1 text-xs text-primary">
                   <RotateCcwIcon className="size-3" />กลับไปใช้สีแบรนด์
                 </Button>
               )}
@@ -182,7 +131,7 @@ export function ThemeChip({ filter }: { filter?: boolean } = {}) {
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium">สีหลักของฉัน</span>
               {prefs.primary && (
-                <Button variant="link" size="inline" type="button" onClick={() => set({ primary: "" })} className="flex items-center gap-1 text-xs text-primary hover:underline">
+                <Button variant="link" size="inline" type="button" onClick={() => set({ primary: "" })} className="flex items-center gap-1 text-xs text-primary">
                   <RotateCcwIcon className="size-3" />กลับไปใช้สีแบรนด์
                 </Button>
               )}
@@ -237,11 +186,12 @@ function DragPad({ on, className, style, children, label }: { on: (x: number, y:
   )
 }
 
-function ColourPanel({ prefs, set }: { prefs: ThemePrefs; set: (p: Partial<ThemePrefs>) => void }) {
-  const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(prefs.primary))
+/** the app's own colour picker: square, hue bar and code */
+export function ColourPanel({ value, onChange }: { value: string; onChange: (hex: string) => void }) {
+  const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(value))
   const [draft, setDraft] = useState<string | null>(null)
   const hex = hsvToHex(hsv)
-  const apply = (n: Hsv) => { setHsv(n); setDraft(null); set({ primary: hsvToHex(n) }) }
+  const apply = (n: Hsv) => { setHsv(n); setDraft(null); onChange(hsvToHex(n)) }
   return (
     <div className="flex flex-col gap-4 pb-6">
       {/* saturation (→) and brightness (↑) */}
@@ -261,7 +211,7 @@ function ColourPanel({ prefs, set }: { prefs: ThemePrefs; set: (p: Partial<Theme
         <span className="size-11 shrink-0 rounded-full ring-1 ring-foreground/10" style={{ background: hex }} />
         <Input value={draft ?? hex.toUpperCase()} aria-label="รหัสสี" maxLength={7} spellCheck={false} autoCapitalize="characters"
           className="h-11 flex-1 font-mono text-base uppercase tracking-wide"
-          onChange={(e) => { const v = e.target.value.startsWith("#") ? e.target.value : "#" + e.target.value; setDraft(v); if (/^#[0-9a-f]{6}$/i.test(v)) { setHsv(hexToHsv(v)); set({ primary: v.toLowerCase() }) } }}
+          onChange={(e) => { const v = e.target.value.startsWith("#") ? e.target.value : "#" + e.target.value; setDraft(v); if (/^#[0-9a-f]{6}$/i.test(v)) { setHsv(hexToHsv(v)); onChange(v.toLowerCase()) } }}
           onBlur={() => setDraft(null)} />
       </div>
     </div>
@@ -278,7 +228,7 @@ function CustomColour({ prefs, set }: { prefs: ThemePrefs; set: (p: Partial<Them
         {custom ? <CheckIcon className="size-3.5" /> : <PaletteIcon className="size-3.5" />}
       </T>
     )}>
-      <ColourPanel prefs={prefs} set={set} />
+      <ColourPanel value={prefs.primary} onChange={(primary) => set({ primary })} />
     </MenuSheet>
   )
 }

@@ -2,7 +2,7 @@
 
 // Suggestion chips above the Inbox composer (owner 2026-12-15) — one short chip per case that is true now; a click fills the
 // composer with the full text (staff review / edit / send). The last chip opens every message of this family with its Log.
-import { BellRingIcon, ListChecksIcon, SparklesIcon } from "lucide-react"
+import { BellRingIcon, ListChecksIcon, SparklesIcon } from "@/components/icons"
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -55,7 +55,7 @@ function CaseChip({ s, shrink, disabled, onUse }: { s: Suggestion; shrink: numbe
   const open = 1 - shrink
   return (
     <Button size="s" variant="ghost" aria-label={label} title={shrink > 0.5 ? label : undefined} disabled={disabled}
-      className="h-8 min-w-8 shrink-0 justify-start gap-0 rounded-full bg-primary/10 px-2 font-normal text-primary transition-none hover:bg-primary/15"
+      className="h-8 min-w-8 shrink-0 justify-start gap-0 rounded-full bg-primary-soft px-2 font-normal text-primary transition-none hover:bg-primary/15"
       onClick={() => onUse(s)}>
       <BellRingIcon />
       <span ref={(el) => { if (el && open === 1 && el.scrollWidth !== full) setFull(el.scrollWidth) }} className="overflow-hidden whitespace-nowrap"

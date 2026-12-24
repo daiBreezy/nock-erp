@@ -1,6 +1,6 @@
 "use client"
 
-import { AlertTriangleIcon, BanknoteIcon, CheckCircle2Icon, GraduationCapIcon, HeartHandshakeIcon, LightbulbIcon, MegaphoneIcon, SearchIcon, UserCheckIcon, UsersIcon, type LucideIcon } from "lucide-react"
+import { AlertTriangleIcon, BanknoteIcon, CheckCircle2Icon, GraduationCapIcon, HeartHandshakeIcon, LightbulbIcon, MegaphoneIcon, SearchIcon, UserCheckIcon, UsersIcon, type LucideIcon } from "@/components/icons"
 import type { ReportData } from "@/components/reports/use-reports"
 import { LEAD_SOURCE_LABEL } from "@/domain/rules/crm"
 import { buildInsights, type Insight, type InsightArea, type InsightInput, type InsightTone } from "@/domain/rules/insights"

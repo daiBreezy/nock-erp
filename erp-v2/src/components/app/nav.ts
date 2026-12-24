@@ -1,7 +1,8 @@
 import {
   AwardIcon, BellIcon, BookOpenIcon, FileTextIcon, CalendarDaysIcon, ClipboardCheckIcon, ClockIcon, InboxIcon, LayoutDashboardIcon, NotebookPenIcon, ReceiptIcon,
-  HistoryIcon, SettingsIcon, SquareLibraryIcon, ChartColumnIcon, ListTodoIcon, UserCogIcon, UserSearchIcon, SparklesIcon, UsersIcon, GraduationCapIcon, type LucideIcon, BusIcon, ListChecksIcon } from "lucide-react"
+  HistoryIcon, SettingsIcon, SquareLibraryIcon, ChartColumnIcon, ListTodoIcon, UserCogIcon, UserSearchIcon, SparklesIcon, UsersIcon, GraduationCapIcon, type LucideIcon, BusIcon, ListChecksIcon, PaletteIcon } from "@/components/icons"
 import type { Permission } from "@/domain/rules/permissions"
+
 
 export interface NavItem {
   href: string
@@ -11,6 +12,10 @@ export interface NavItem {
   perm: Permission | Permission[]
   /** route is a Coming-soon placeholder — spec not agreed yet */
   soon?: boolean
+  /** the page exists on a computer only — not in the menu on a tablet or phone */
+  desktopOnly?: boolean
+  /** opens beside the app, never in place of it (owner 2026-12-24) */
+  newTab?: boolean
 }
 
 /** Order + grouping follow Dev staging's sidebar (owner 2026-09-29). Extra pages staging doesn't have yet
@@ -67,6 +72,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
       { href: "/logs", label: "Logs & Timeline", icon: HistoryIcon, perm: "dashboard.view" },
       // owner 2026-11-24: what is done / still open / should be done next, in one list (src/data/checklist.ts) — the ERP map (/architecture) hangs off its header
       { href: "/checklist", label: "Checklist", icon: ListChecksIcon, perm: "calendar.view" },
+      { href: "/kit", label: "Kit", icon: PaletteIcon, perm: "calendar.view", desktopOnly: true, newTab: true }, // the Design System (owner 2026-12-24)
       // owner 2026-12-14: Visualize (top-down classrooms per class, src/app/visualize) is HIDDEN from the menu until the look is right — the page + code stay, add this line back to show it:
       // { href: "/visualize", label: "Visualize", icon: BoxIcon, perm: "calendar.view" },
     ],

@@ -24,7 +24,7 @@ export function TeacherPicker({ teachers, subject, value, onChange }: { teachers
             onChange({ ids: next, primaryId: on && primary ? (next[0] ?? "") : !on && !primaryId ? t.id : primaryId })
           }
           return (
-            <span key={t.id} className={cn("inline-flex items-center overflow-hidden rounded-full border text-xs", on ? "border-primary bg-primary/10" : "hover:bg-muted")}>
+            <span key={t.id} className={cn("inline-flex items-center overflow-hidden rounded-full border text-xs", on ? "border-primary bg-primary-soft" : "hover:bg-muted")}>
               <Button variant="ghost" size="inline" type="button" onClick={toggle} className="px-2.5 py-1">
                 {nm(t.nickname)}
                 {subject && !t.subjects.includes(subject) && <span className="text-muted-foreground"> · ไม่ได้สอน{subject}</span>}

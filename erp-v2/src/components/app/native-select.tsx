@@ -1,14 +1,17 @@
 "use client"
 
-import { fieldHeightClass } from "./list-row"
 import { Fragment, type ComponentProps, type ComponentType, type ReactNode } from "react"
-import { ChevronDownIcon } from "lucide-react"
+import { ChevronDownIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
+import { RowSlot } from "./list-row"
 import { MenuSheet, SheetPickRow, SheetSection } from "@/components/app/menu-sheet"
 import { useIsPhone } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 // eslint-disable-next-line no-restricted-imports -- ds-exception: this IS the shared NativeSelect wrapper around the shadcn Select
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Select, SelectContent, SelectGroup, SelectItem, selectItemClass, SelectLabel, SelectTrigger, selectTriggerClass, SelectValue, type SelectSize } from "@/components/ui/select"
+
+/** the look of the closed field and of a row, for /kit */
+export { selectItemClass, selectTriggerClass }
 
 export interface Option {
   value: string
@@ -21,10 +24,13 @@ export interface Option {
   thumb?: ReactNode
 }
 
-function OptionLabel({ o }: { o: Option }) {
+function OptionLabel({ o, wide }: { o: Option; /** the list has pictures */ wide: boolean }) {
   const Icon = o.icon
-  return <>{(o.thumb || Icon) && <span className="grid size-7 shrink-0 place-items-center">{o.thumb ?? (Icon && <Icon className="size-4 text-muted-foreground" />)}</span>}<span className="truncate">{o.label}</span></>
+  return <>{(o.thumb || Icon) && <RowSlot wide={wide}>{o.thumb ?? (Icon && <Icon className="size-(--row-icon) text-muted-foreground" />)}</RowSlot>}<span className="truncate">{o.label}</span></>
 }
+
+// the box takes its height from the size its trigger says it has
+const BOX = "relative rounded-full h-(--select-h-s) has-data-[size=xs]:h-(--select-h-xs) has-data-[size=m]:h-(--select-h-m)"
 
 type Props = Pick<ComponentProps<"button">, "id" | "disabled" | "className" | "aria-label" | "aria-labelledby" | "aria-describedby" | "aria-invalid" | "title" | "tabIndex"> & {
   value?: string
@@ -34,31 +40,33 @@ type Props = Pick<ComponentProps<"button">, "id" | "disabled" | "className" | "a
   options: Option[]
   placeholder?: string
   onChange?: (event: { target: { value: string } }) => void
+  /** xs 32 · s 40 (standard) · m 56 — the same ladder as Button (owner 2026-12-24) */
+  size?: SelectSize
   /** kept for old call sites — since 2026-12-17 EVERY select opens as a bottom sheet on a phone (48px rows, tap = choose + close) */
   sheet?: boolean
 }
 
 /** Shared Luma select. Keep the existing call-site API while using shadcn for the popup. */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `sheet` is accepted for old call sites but ignored (every select is a sheet on a phone)
-export function NativeSelect({ options, placeholder, className, value, defaultValue, onChange, name, required, disabled, sheet: _sheet, ...props }: Props) {
+export function NativeSelect({ options, placeholder, className, value, defaultValue, onChange, name, required, disabled, size = "s", sheet: _sheet, ...props }: Props) {
   const items = placeholder === undefined ? options : [{ value: "", label: placeholder }, ...options.filter((o) => o.value !== "")]
   const phone = useIsPhone()
   if (phone) {
     const current = items.find((o) => o.value === (value ?? defaultValue ?? ""))
     const title = props["aria-label"] ?? placeholder ?? ""
     return (
-      <div className={cn("relative rounded-full", fieldHeightClass(), className)}>
+      <div className={cn(BOX, className)}>
         <MenuSheet picker title={title} trigger={(T) => (
-          <T render={<Button variant="ghost" size="inline" type="button" data-slot="select-trigger" disabled={disabled} aria-label={title} className={cn("relative h-full w-full justify-between gap-1.5 rounded-full bg-input/50 px-3 text-sm font-normal hover:bg-input/70", "after:absolute after:content-[''] after:-inset-y-1.25 after:inset-x-0")} />}>
+          <T render={<Button {...props} variant="ghost" size="inline" type="button" data-slot="select-trigger" data-size={size} disabled={disabled} aria-label={title} className={cn(selectTriggerClass(size), "h-full! w-full min-w-0 font-normal hover:bg-input/70")} />}>
             {/* no leading icon in the field itself (the list rows keep theirs) — every select's text starts at the same x */}
             {current ? <span className="truncate">{current.label}</span> : null}
-            <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
+            <RowSlot><ChevronDownIcon className="text-muted-foreground" /></RowSlot>
           </T>
         )}>
           {groupsOf(items).map(([group, list], index) => (
             <Fragment key={group ?? index}>
               {group && <SheetSection>{group}</SheetSection>}
-              {list.map((o) => <SheetPickRow key={o.value} label={o.label} icon={o.icon} thumb={o.thumb} lead={items.some((x) => x.icon || x.thumb)} disabled={o.disabled} on={o.value === current?.value} onSelect={() => onChange?.({ target: { value: o.value } })} />)}
+              {list.map((o) => <SheetPickRow key={o.value} label={o.label} icon={o.icon} thumb={o.thumb} lead={items.some((x) => x.icon || x.thumb)} wide={items.some((x) => x.thumb)} disabled={o.disabled} on={o.value === current?.value} onSelect={() => onChange?.({ target: { value: o.value } })} />)}
             </Fragment>
           ))}
         </MenuSheet>
@@ -67,17 +75,17 @@ export function NativeSelect({ options, placeholder, className, value, defaultVa
   }
   return (
     // rounded like the trigger — a background given to the select (bg-background) follows the pill, no square box behind it
-    <div className={cn("relative rounded-full", fieldHeightClass(), className)}>
+    <div className={cn(BOX, className)}>
       <Select value={value} defaultValue={defaultValue} name={name} required={required} disabled={disabled}
         items={items} onValueChange={(next) => onChange?.({ target: { value: next ?? "" } })}>
-        <SelectTrigger {...props} className="h-full! w-full min-w-0" aria-label={props["aria-label"] ?? placeholder}>
-          <SelectValue className="min-w-0 truncate">{items.some((o) => o.icon || o.thumb) ? (v: string | null) => { const o = items.find((x) => x.value === v); return o ? <OptionLabel o={o} /> : null } : undefined}</SelectValue>
+        <SelectTrigger {...props} size={size} className="h-full! w-full min-w-0" aria-label={props["aria-label"] ?? placeholder}>
+          <SelectValue className="min-w-0 truncate">{items.some((o) => o.icon || o.thumb) ? (v: string | null) => { const o = items.find((x) => x.value === v); return o ? <OptionLabel o={o} wide={items.some((x) => x.thumb)} /> : null } : undefined}</SelectValue>
         </SelectTrigger>
         <SelectContent align="start" alignItemWithTrigger={false} className="max-h-80">
           {groupsOf(items).map(([group, list], index) => (
             <SelectGroup key={group ?? index}>
               {group && <SelectLabel>{group}</SelectLabel>}
-              {list.map((o) => <SelectItem key={o.value} value={o.value} disabled={o.disabled}>{o.icon || o.thumb ? <OptionLabel o={o} /> : o.label}</SelectItem>)}
+              {list.map((o) => <SelectItem key={o.value} value={o.value} disabled={o.disabled}>{o.icon || o.thumb ? <OptionLabel o={o} wide={items.some((x) => x.thumb)} /> : <span className="truncate">{o.label}</span>}</SelectItem>)}
             </SelectGroup>
           ))}
         </SelectContent>

@@ -16,7 +16,7 @@ export function LeaveReasonPicker({ onChange }: { onChange: (reason: string) => 
       <p className="text-sm font-medium">เหตุผลที่ลา</p>
       <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="เหตุผลที่ลา">
         {TEACHER_LEAVE_REASONS.map((r) => (
-          <Button variant="chip" size="inline" key={r} type="button" role="radio" aria-checked={pick === r} onClick={() => update(r, note)}
+          <Button variant="toggle" size="inline" key={r} type="button" role="radio" aria-checked={pick === r} onClick={() => update(r, note)}
             className="h-8 px-3 text-sm">
             {r}
           </Button>

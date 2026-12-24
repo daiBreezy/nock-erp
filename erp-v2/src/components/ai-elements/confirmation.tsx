@@ -1,6 +1,6 @@
 "use client"
 
-import { CheckCircle2Icon, CircleDashedIcon, ClockIcon, XCircleIcon } from "lucide-react"
+import { CheckCircle2Icon, CircleDashedIcon, ClockIcon, XCircleIcon } from "@/components/icons"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { cn } from "@/lib/utils"
 

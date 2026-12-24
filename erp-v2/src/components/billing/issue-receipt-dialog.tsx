@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ReceiptIcon } from "lucide-react"
+import { ReceiptIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -62,7 +62,7 @@ export function IssueReceiptDialog({ invoices: base, more = [], onClose }: { inv
         {many && (
           <div className="flex gap-1.5">
             {([["combined", "ใบเสร็จรวมทุกใบ"], ["separate", "ใบเสร็จแยกรายนักเรียน"]] as const).map(([k, label]) => (
-              <Button variant="chip" size="inline" key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)}
+              <Button variant="toggle" size="inline" key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)}
                 className="flex-1 px-3 py-1.5 text-sm">{label}</Button>
             ))}
           </div>

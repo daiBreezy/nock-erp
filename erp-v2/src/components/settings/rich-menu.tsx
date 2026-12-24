@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { BookOpenIcon, BusIcon, CalendarOffIcon, CopyIcon, ExternalLinkIcon, MessageCircleIcon, RefreshCwIcon, UserPlusIcon, ClipboardListIcon, SmartphoneIcon } from "lucide-react"
+import { BookOpenIcon, BusIcon, CalendarOffIcon, CopyIcon, ExternalLinkIcon, MessageCircleIcon, RefreshCwIcon, UserPlusIcon, ClipboardListIcon, SmartphoneIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { fmtDateTime } from "@/domain/dates"
 import type { Branch } from "@/domain/types"

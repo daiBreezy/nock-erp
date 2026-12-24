@@ -3,7 +3,7 @@
 // Where the bus homes are (owner 2026-10-19: "เอา Location เหล่านั้นไป Analyze ได้ว่า จุดไหนมีความหนาแน่น และจะวาง Zone ใน
 // รูปแบบไหน ให้สามารถเดินรถได้อย่างสะดวก และถูกต้อง"): how many homes are pinned, where they bunch up, and the ways to
 // split them into zones side by side — the system marks the best one, the admin applies it (or sets zones by hand).
-import { CheckIcon, MapPinHouseIcon, MapPinOffIcon, SparklesIcon } from "lucide-react"
+import { CheckIcon, MapPinHouseIcon, MapPinOffIcon, SparklesIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import type { Hotspot, ZoneOption } from "@/domain/rules/zone-analysis"
 import { cn } from "@/lib/utils"
@@ -34,7 +34,7 @@ export function ZoneAnalysisCard({ homes, kids, pinned, spots, options, current,
             <ol className="space-y-1">
               {spots.slice(0, 5).map((s, i) => (
                 <li key={i} className="flex items-center gap-2 rounded-xl bg-muted/50 px-3 py-1.5 text-sm">
-                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary/10 text-2xs font-semibold text-primary">{i + 1}</span>
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary-soft text-2xs font-semibold text-primary">{i + 1}</span>
                   <span className="min-w-0 flex-1">{`${s.direction} · ${s.km} กม. จากสาขา`}</span>
                   <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{`${s.homes} บ้าน · ${s.kids} คน`}</span>
                 </li>
@@ -46,7 +46,7 @@ export function ZoneAnalysisCard({ homes, kids, pinned, spots, options, current,
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-muted-foreground">แบบการแบ่งโซน — รถออกพร้อมกัน 1 โซนต่อรถ 1 คัน · เวลา = รถวิ่งจากบ้านไกลสุดเข้าสาขา</p>
           {options.length === 0 ? <Empty>ยังไม่มีบ้านที่ปักหมุด</Empty> : options.map((o) => (
-            <div key={o.count} className={cn("space-y-1.5 rounded-2xl p-3 ring-1", o.recommended ? "bg-primary/5 ring-primary/30" : "ring-foreground/10")}>
+            <div key={o.count} className={cn("space-y-1.5 rounded-2xl p-3 ring-1", o.recommended ? "bg-primary-soft ring-primary/30" : "ring-foreground/10")}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{o.count === 1 ? "ไม่แบ่ง (1 โซน)" : `${o.count} โซน`}</span>
                 {o.recommended && <span className="rounded-full bg-primary px-2 py-0.5 text-2xs font-semibold text-primary-foreground">แนะนำ</span>}

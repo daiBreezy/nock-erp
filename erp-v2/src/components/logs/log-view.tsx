@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
-import { BookOpenIcon, CircleCheckIcon, ClipboardListIcon, CogIcon, GraduationCapIcon, InboxIcon, NotebookPenIcon, ReceiptIcon, UserSearchIcon } from "lucide-react"
+import { BookOpenIcon, CircleCheckIcon, ClipboardListIcon, CogIcon, GraduationCapIcon, InboxIcon, NotebookPenIcon, ReceiptIcon, UserSearchIcon } from "@/components/icons"
 import { BranchCode } from "@/components/app/branch-scope"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { Pager, usePage } from "@/components/app/data-table"

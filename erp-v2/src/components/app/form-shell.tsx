@@ -4,7 +4,7 @@
 // <PanelForm> — inside the record's side panel as Header · Body (scrolls) · Bottom (CTA). That gives each page the
 // same View → Edit → Create flow in one panel without writing every form twice.
 import { createContext, useContext, useState, type ComponentType, type ReactNode } from "react"
-import { EllipsisIcon, EllipsisVerticalIcon } from "lucide-react"
+import { EllipsisIcon, EllipsisVerticalIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"

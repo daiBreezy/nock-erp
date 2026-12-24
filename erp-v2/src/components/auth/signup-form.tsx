@@ -57,7 +57,7 @@ export function SignupForm() {
           <PasswordInput value={f.confirm} placeholder={t("กรอกรหัสผ่านอีกครั้ง")} onChange={up("confirm")} autoComplete="new-password" invalid={!!errors.confirm} />
         </AuthField>
         <div>
-          <label className="flex min-h-11 items-start gap-3 text-base"><Checkbox checked={terms} onCheckedChange={(v) => { setTerms(!!v); setErrors((e) => ({ ...e, terms: undefined })) }} className="mt-0.5 size-5" aria-invalid={!!errors.terms} />{t("ฉันยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว")}</label>
+          <label className="flex min-h-11 items-start gap-3 text-base"><Checkbox checked={terms} onCheckedChange={(v) => { setTerms(!!v); setErrors((e) => ({ ...e, terms: undefined })) }} size="s" className="mt-0.5" aria-invalid={!!errors.terms} />{t("ฉันยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว")}</label>
           <p role={errors.terms ? "alert" : undefined} className="min-h-5 text-sm text-danger">{errors.terms ? t(errors.terms) : ""}</p>
         </div>
       </form>

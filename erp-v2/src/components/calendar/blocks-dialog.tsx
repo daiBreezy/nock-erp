@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CheckIcon, PlusIcon, SparklesIcon, TrashIcon } from "lucide-react"
+import { CheckIcon, PlusIcon, SparklesIcon, TrashIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { endTime, fmtDate, fromMinutes, toMinutes, weekdayOf } from "@/domain/dates"
@@ -19,7 +19,7 @@ const DAY_FULL = ["อาทิตย์", "จันทร์", "อังค�
 function Choice({ on, onClick, title, detail }: { on: boolean; onClick: () => void; title: string; detail?: string }) {
   return (
     <Button variant="ghost" size="inline" type="button" aria-pressed={on} onClick={onClick}
-      className={cn("flex items-start gap-2 rounded-xl border p-2 text-left text-sm", on ? "border-primary bg-primary/5" : "hover:bg-muted/50")}>
+      className={cn("flex items-start gap-2 rounded-xl border p-2 text-left text-sm", on ? "border-primary bg-primary-soft" : "hover:bg-muted/50")}>
       <span className={cn("mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3" />}</span>
       <span><span className="font-medium">{title}</span>{detail && <span className="block text-xs text-muted-foreground">{detail}</span>}</span>
     </Button>
@@ -108,7 +108,7 @@ export function BlocksDialog({ branch, date, onClose, scope: initialScope = "day
           {scope === "following" && (
             <div className="flex flex-wrap gap-1.5">
               {([["same", `ทุกวัน${DAY_FULL[wd]}`], ["weekdays", "จ.–ศ. ทั้งหมด"], ["weekend", "ส.–อา."], ["all", "ทุกวัน"]] as const).map(([k, label]) => (
-                <Button variant="chip" size="inline" key={k} type="button" aria-pressed={days === k} onClick={() => setDays(k)}
+                <Button variant="toggle" size="inline" key={k} type="button" aria-pressed={days === k} onClick={() => setDays(k)}
                   className="px-3 py-1 text-xs">{label}</Button>
               ))}
             </div>

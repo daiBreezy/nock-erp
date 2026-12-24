@@ -6,7 +6,7 @@
 import { PhotoCell, PhotoField } from "@/components/app/photo-cell"
 import { LogPanel } from "@/components/logs/log-view"
 import { useMemo, useState } from "react"
-import { ArrowLeftRightIcon, PencilIcon, PlusIcon, TrashIcon, UserXIcon } from "lucide-react"
+import { ArrowLeftRightIcon, PencilIcon, PlusIcon, TrashIcon, UserXIcon } from "@/components/icons"
 import {EntityPanel, PanelMore, PanelHeader } from "@/components/app/form-shell"
 import { RangeStepper } from "@/components/app/page-layout"
 import { SessionSheet } from "@/components/app/session-sheet"
@@ -481,7 +481,7 @@ function Chips({ label, items, on, toggle }: { label: string; items: { key: stri
       <p className="mb-1 text-xs text-muted-foreground">{label}</p>
       <div className="flex flex-wrap gap-1.5">
         {items.map((x) => (
-          <Button variant="chip" size="inline" key={x.key} type="button" aria-pressed={on(x.key)} onClick={() => toggle(x.key)}
+          <Button variant="toggle" size="inline" key={x.key} type="button" aria-pressed={on(x.key)} onClick={() => toggle(x.key)}
             className="px-2.5 py-0.5 text-xs">{x.label}</Button>
         ))}
       </div>

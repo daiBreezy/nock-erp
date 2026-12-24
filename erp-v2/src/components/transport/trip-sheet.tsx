@@ -4,7 +4,7 @@
 // time, child, parent's phone and how to find the house. Copy as text for LINE, print, or mark it sent.
 import { tagChip } from "@/components/app/tags"
 import { cn } from "@/lib/utils"
-import { CopyIcon, PrinterIcon, SendIcon, UserIcon } from "lucide-react"
+import { CopyIcon, PrinterIcon, SendIcon, UserIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { fmtDate } from "@/domain/dates"

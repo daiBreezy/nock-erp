@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 import { Segmented } from "@/components/app/page-layout"
 import Link from "next/link"
 import { useState } from "react"
-import { PlusIcon, XIcon } from "lucide-react"
+import { PlusIcon, XIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { defaultLeaveQuota, durationsOf, GRADE_GROUPS, LEAVE_EVERY_SESSIONS, HOURS_PER_SESSION, setLeaveQuota, PACKAGE_LABEL, brandPriceUnits, priceOf, setPrice, sortGrades } from "@/domain/rules/settings"
@@ -92,10 +92,10 @@ export function PackagesTab({ branch }: { branch: Branch }) {
       {unit !== "month" && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
           {durations.map((d) => (
-            <span key={d} className="flex items-center gap-1 rounded-full border px-3 py-1 text-sm">
+            <span key={d} className="flex items-center gap-1 rounded-full border py-1 pr-1 pl-3 text-sm">
               {durationText(unit, d)}
               <span className="text-xs text-muted-foreground">{unit === "hour" ? tx("· {0} นาที", [d * 60]) : unit === "session" ? tx("· หัก 1 ต่อคาบที่เรียน") : tx("· หลายคลาส & ชั่วโมง")}</span>
-              <Button variant="ghost" size="inline" aria-label={tx("ลบระยะเวลา")} onClick={() => removeDuration(d)}><XIcon className="size-3.5" /></Button>
+              <Button variant="ghost" size="icon-xs" aria-label={tx("ลบระยะเวลา")} onClick={() => removeDuration(d)}><XIcon /></Button>
             </span>
           ))}
           <span className="flex items-center gap-1">

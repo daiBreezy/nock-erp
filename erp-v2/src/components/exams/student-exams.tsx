@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { PencilIcon } from "lucide-react"
+import { PencilIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { PctChange, ExamSheet } from "@/components/exams/exam-sheet"
 import { RangeStepper, Segmented } from "@/components/app/page-layout"

@@ -8,7 +8,7 @@ import { useParams } from "next/navigation"
 import {
   BookOpenIcon, BuildingIcon, ClockIcon, LandmarkIcon, MessageCircleIcon,
   FileTextIcon, PackageIcon, PowerIcon, PowerOffIcon, TagIcon, WalletIcon,
-} from "lucide-react"
+} from "@/components/icons"
 import { Segmented } from "@/components/app/page-layout"
 import { useState } from "react"
 import { Pill } from "@/components/app/badges"

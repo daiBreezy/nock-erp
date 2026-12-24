@@ -7,7 +7,7 @@ import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { Pager, usePage, useSort } from "@/components/app/data-table"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { useState } from "react"
-import { BookOpenIcon, PlusIcon, StarIcon, UsersIcon, WalletIcon } from "lucide-react"
+import { BookOpenIcon, PlusIcon, StarIcon, UsersIcon, WalletIcon } from "@/components/icons"
 import { Kpi, kpiMoney } from "@/components/app/kpi"
 import { FilterMenu } from "@/components/app/filter-menu"
 import { emptyCourse } from "@/components/courses/course-dialog"
@@ -119,7 +119,7 @@ export default function CoursesPage() {
       {/* owner 2026-10-12: subject and course name in their own columns, branch as its code only, package as the badge
           (legend on the header ⓘ) · columns arranged per person (DataTable) */}
       <DataTable id="courses" columns={columns} rows={pg.rows} rowKey={(c) => c.id} onRowClick={(c) => setPanel(c.id)}
-        rowClassName={(c) => cn(panel === c.id && "bg-primary/5", c.archived && "opacity-50")} sort={sort} onSort={toggle} minWidth={1180} empty="ไม่มีคอร์สตามเงื่อนไข" />
+        rowClassName={(c) => cn(panel === c.id && "bg-primary-soft", c.archived && "opacity-50")} sort={sort} onSort={toggle} minWidth={1180} empty="ไม่มีคอร์สตามเงื่อนไข" />
       <Pager {...pg} unit="คอร์ส" />
 
       <CoursePanel key={typeof panel === "string" ? panel : panel?.id ?? "none"} target={panel} stats={(id) => stats.get(id)} onClose={() => setPanel(null)} />

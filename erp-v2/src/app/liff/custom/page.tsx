@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { CheckCircle2Icon, LoaderCircleIcon, XCircleIcon } from "lucide-react"
+import { CheckCircle2Icon, LoaderCircleIcon, XCircleIcon } from "@/components/icons"
 import { FormRenderer } from "@/components/forms/form-renderer"
 import type { CustomFormToken, FormAnswer, ID } from "@/domain/types"
 import { tx, useUiLang } from "@/lib/i18n"

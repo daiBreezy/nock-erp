@@ -4,7 +4,7 @@
 // school's own, or an outsource driver (with the company) hired for a day. Each gets their own app link (no login).
 import { Empty } from "@/components/app/empty"
 import { useState } from "react"
-import { CopyIcon, PlusIcon, SaveIcon, XIcon } from "lucide-react"
+import { CopyIcon, PlusIcon, SaveIcon, XIcon } from "@/components/icons"
 import { SettingsCard } from "@/components/settings/common"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -48,7 +48,7 @@ export function DriversCard({ branch }: { branch: Branch }) {
           </div>
         ))}
         {draft && (
-          <div className="grid items-center gap-2 rounded-xl border border-primary/40 bg-primary/5 p-2 sm:grid-cols-[1fr_1fr_9rem_auto_auto_auto_auto]">
+          <div className="grid items-center gap-2 rounded-xl border border-primary/40 bg-primary-soft p-2 sm:grid-cols-[1fr_1fr_9rem_auto_auto_auto_auto]">
             <Input value={draft.nickname} placeholder="ชื่อเล่น เช่น น้าเบ้ง" onChange={(e) => put({ nickname: e.target.value })} />
             <Input value={draft.name} placeholder="ชื่อ-นามสกุล" onChange={(e) => put({ name: e.target.value })} />
             <Input value={draft.phone ?? ""} placeholder="เบอร์โทร" onChange={(e) => put({ phone: e.target.value })} />

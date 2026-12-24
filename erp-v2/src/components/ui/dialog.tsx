@@ -7,7 +7,7 @@ import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import { BottomSheetContent, BottomSheetFooter, BottomSheetHeaderFrame } from "@/components/ui/bottom-sheet"
 import { useSidePanel } from "@/hooks/use-mobile"
-import { XIcon } from "lucide-react"
+import { XIcon } from "@/components/icons"
 
 /**
  * owner 2026-12-23: a dialog written as `{x && <Dialog open …>}` is MOUNTED already open and UNMOUNTED the moment it closes — Base UI then plays neither
@@ -147,7 +147,7 @@ function DialogHeader({ className, children, leading, ...props }: React.Componen
   const inner = toks.filter((t) => !outer(t)).join(" ")
   if (close) {
     return (
-      <BottomSheetHeaderFrame leading={leading} padded={false} pinned className={cn(sheet ? "-mx-4 px-4 pt-4" : "pt-4", frame)} contentClassName={inner} {...props}>{children}</BottomSheetHeaderFrame>
+      <BottomSheetHeaderFrame leading={leading} padded={false} pinned className={cn(sheet ? "-mx-4 px-4 pt-4" : "rounded-t-[inherit] pt-4", frame)} contentClassName={inner} {...props}>{children}</BottomSheetHeaderFrame>
     )
   }
   return (

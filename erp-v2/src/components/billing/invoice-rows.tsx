@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronRightIcon } from "lucide-react"
+import { ChevronRightIcon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
 import { Button } from "@/components/ui/button"
 import { fmtMoney, fmtMonth } from "@/domain/dates"

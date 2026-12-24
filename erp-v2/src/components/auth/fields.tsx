@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react"
-import { EyeIcon, EyeOffIcon } from "lucide-react"
+import { EyeIcon, EyeOffIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"

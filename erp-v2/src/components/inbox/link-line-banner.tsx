@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { LinkIcon, XIcon } from "lucide-react"
+import { LinkIcon, XIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { fmtDateTime } from "@/domain/dates"
@@ -29,7 +29,7 @@ function LinkLineContent({ target, conversations, onPick, onClose, sheet }: Prop
   const unlinked = useMemo(() => conversations.filter((c) => !c.familyId && !c.leadId && !c.group && c.id.startsWith("line_")).sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt)), [conversations])
   const missingFamily = target.kind === "student" && !family
   return (
-    <div className={cn("space-y-2 text-sm", !sheet && "rounded-xl bg-primary/5 p-3")}>
+    <div className={cn("space-y-2 text-sm", !sheet && "rounded-xl bg-primary-soft p-3")}>
       {sheet ? <p className="text-xs text-muted-foreground">{tx("ถ้าผู้ปกครองเพิ่มเพื่อนแล้วแต่ยังไม่เห็นแชท ให้เขาพิมพ์ข้อความมาหาเรา 1 ครั้งก่อน แล้วแชทจะขึ้นที่นี่ — กด “ผูก” ที่แชทของเขา")}</p> : <div className="flex items-start gap-2">
         <LinkIcon className="mt-0.5 size-4 shrink-0 text-primary" />
         <div className="min-w-0 flex-1 space-y-0.5">

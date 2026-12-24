@@ -8,7 +8,7 @@
 // รับแล้ว / ส่งแล้ว → จบเที่ยว).
 import { tagChip } from "@/components/app/tags"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { ArrowLeftIcon, BusIcon, CheckIcon, ChevronRightIcon, FlagIcon, LoaderCircleIcon, MapIcon, MapPinCheckIcon, NavigationIcon, PhoneIcon, PlayIcon, RotateCcwIcon, SchoolIcon, UserIcon, UserXIcon } from "lucide-react"
+import { ArrowLeftIcon, BusIcon, CheckIcon, ChevronRightIcon, FlagIcon, LoaderCircleIcon, MapIcon, MapPinCheckIcon, NavigationIcon, PhoneIcon, PlayIcon, RotateCcwIcon, SchoolIcon, UserIcon, UserXIcon } from "@/components/icons"
 import { cn } from "@/lib/utils"
 import { DEMO_DRIVER, demoTrips } from "@/data/driver-demo"
 import { today } from "@/lib/today"
@@ -76,7 +76,7 @@ export function DriverApp({ token, demo }: { token: string; demo?: boolean }) {
     <div className="mx-auto min-h-dvh max-w-lg bg-muted/40 pb-10">
       <header className="sticky top-0 z-10 space-y-2 bg-background/95 px-4 py-3 shadow-sm backdrop-blur">
         <div className="flex items-center gap-2">
-          <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><BusIcon className="size-5" /></span>
+          <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary"><BusIcon className="size-5" /></span>
           <div className="min-w-0 flex-1"><p className="font-semibold">{`สวัสดีครับ ${name}`}</p><p className="text-xs text-muted-foreground">งานขับรถรับส่งของคุณ — แตะรอบที่จะขับ</p></div>
         </div>
         <div className="flex gap-1.5 overflow-x-auto">
@@ -166,7 +166,7 @@ function RouteStrip({ t, p, speed }: { t: Trip; p: ReturnType<typeof progress>; 
   return (
     <div key={prev} className="animate-in duration-500 fade-in">
       <div className="relative h-8 overflow-hidden rounded-full bg-info/30">
-        <div className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-1000 ease-linear" style={{ width: `min(100%, calc(${at} + 24px))`, background: "linear-gradient(90deg, #4a93d3, #2a5a82)" }} />
+        <div className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-1000 ease-linear" style={{ width: `min(100%, calc(${at} + 24px))`, background: "linear-gradient(90deg, var(--color-info), var(--color-info-strong))" }} />
         {/* the van (public/brand/van-top.png) is hidden — owner 2026-11-09; put the <img> back here to show it again */}
         {ends.map((nd, i) => (
           <span key={i} className={cn("absolute z-10 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-sm font-semibold", i === 0 ? "left-1 bg-info-soft text-info" : "right-1 bg-info text-white")}>
@@ -201,7 +201,7 @@ function TripView({ t, events, busy, onBack, onTap, speed }: { t: Trip; events: 
     <div className="mx-auto min-h-dvh max-w-lg bg-muted/40 pb-32">
       <header className="sticky top-0 z-30 bg-background/95 px-3 py-2.5 shadow-sm backdrop-blur">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon-s" type="button" onClick={onBack} aria-label="กลับ" className="shrink-0 rounded-full hover:bg-muted"><ArrowLeftIcon className="size-5" /></Button>
+          <Button variant="ghost" size="icon-s" type="button" onClick={onBack} aria-label="กลับ" className="shrink-0 rounded-full hover:bg-muted"><ArrowLeftIcon /></Button>
           <div className="min-w-0 flex-1">
             <p className="font-semibold">{`${KIND[t.kind]} ${t.time}`}{t.name ? <span className="font-normal text-muted-foreground">{` · ${nm(t.name)}`}</span> : null}</p>
             <p className="truncate text-xs text-muted-foreground">{`${t.vehicle ? `${nm(t.vehicle.name)} · ${t.vehicle.plate} · ` : ""}${t.used}/${t.seats} ที่${t.km ? ` · ${t.km} กม.` : ""}`}</p>
@@ -245,7 +245,7 @@ function TripView({ t, events, busy, onBack, onTap, speed }: { t: Trip; events: 
             {t.stops.map((s, i) => {
               const out = p.outOf(s.key), inn = p.inOf(s.key), now = s.key === cur?.key
               return (
-                <li key={s.key} className={cn("px-4 py-3", now && "bg-primary/10 shadow-[inset_4px_0_0_var(--primary)]", out && "bg-muted/50")}>
+                <li key={s.key} className={cn("px-4 py-3", now && "bg-primary-soft shadow-[inset_4px_0_0_var(--primary)]", out && "bg-muted/50")}>
                   <div className="flex items-center gap-3">
                     <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold",
                       out?.type === "done" ? "bg-success text-white" : out?.type === "noshow" ? "bg-danger-soft text-danger-ink" : now ? "bg-primary text-primary-foreground" : "bg-muted")}>
@@ -255,8 +255,7 @@ function TripView({ t, events, busy, onBack, onTap, speed }: { t: Trip; events: 
                       <span className="flex items-center gap-1.5 font-medium">
                                                 <span className={cn("shrink-0 rounded-full px-1.5 text-2xs", tagChip("busLeg", s.leg === "pickup" ? "pickup" : "dropoff"))}>{verb(s)}</span>
                         <span className="truncate">{nm(s.nickname)}</span>
-                        {/* eslint-disable-next-line no-restricted-syntax -- ds-exception: guardian-rides-along icon = busLeg.adult teal */}
-                        {s.adult && <UserIcon className="size-3.5 shrink-0 text-teal-700" />}
+                        {s.adult && <UserIcon className="size-3.5 shrink-0 text-teal-ink" />}
                         {out?.type === "noshow" && <span className="shrink-0 rounded-full bg-danger-soft/60 px-1.5 text-2xs text-danger">ไม่มา</span>}
                       </span>
                       <Address className="text-sm text-foreground/75" text={[s.addressNote, s.address].filter(Boolean).join(" · ")} />

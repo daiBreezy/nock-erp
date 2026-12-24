@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { BellRingIcon, ChevronRightIcon, FlaskConicalIcon, RotateCcwIcon, UserRoundIcon } from "lucide-react"
+import { BellRingIcon, ChevronRightIcon, FlaskConicalIcon, RotateCcwIcon, UserRoundIcon } from "@/components/icons"
 import { Checkbox } from "@/components/ui/checkbox"
 import { conversationType } from "@/domain/rules/inbox"
 import { notify } from "./noti"
@@ -102,7 +102,7 @@ export function DemoPanel({ extra, row }: { extra?: React.ReactNode; row?: boole
           </div>
           {offset !== 0 && (
             // owner 2026-12-23: "make it clear" — while the clock is moved, the way back is a real button (outlined, brand tone, with an icon)
-            <Button size="xs" variant="outline" className="mt-2 w-full border-primary/40 bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary max-sm:mt-3 max-sm:h-12 max-sm:text-base" onClick={() => setOffset(0)}>
+            <Button size="xs" variant="outline" className="mt-2 w-full border-primary/40 bg-primary-soft text-primary hover:bg-primary/10 hover:text-primary max-sm:mt-3 max-sm:h-12 max-sm:text-base" onClick={() => setOffset(0)}>
               <RotateCcwIcon /> กลับเป็นเวลาจริง
             </Button>
           )}

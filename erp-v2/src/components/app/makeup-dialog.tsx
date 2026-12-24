@@ -2,7 +2,7 @@
 
 import { PeriodNote } from "@/components/app/period-note"
 import { useMemo, useState } from "react"
-import { PlusIcon } from "lucide-react"
+import { PlusIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
