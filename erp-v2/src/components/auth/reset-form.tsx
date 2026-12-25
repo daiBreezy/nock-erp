@@ -25,7 +25,7 @@ export function ResetForm() {
     window.setTimeout(() => router.push("/login?reset=1"), 500)
   }
   return (
-    <AuthLayout cta={<Button type="submit" form="auth-form" disabled={busy} className="h-12 w-full text-base">{t(busy ? "กำลังบันทึก…" : "บันทึกรหัสผ่านใหม่")}</Button>} title="ตั้งรหัสผ่านใหม่" subtitle={t("เลือกรหัสผ่านใหม่ที่คุณจำได้")}>
+    <AuthLayout cta={<Button size="m" type="submit" form="auth-form" disabled={busy} className="w-full text-base">{t(busy ? "กำลังบันทึก…" : "บันทึกรหัสผ่านใหม่")}</Button>} title="ตั้งรหัสผ่านใหม่" subtitle={t("เลือกรหัสผ่านใหม่ที่คุณจำได้")}>
       <form id="auth-form" onSubmit={submit} noValidate>
         <AuthField label="รหัสผ่านใหม่" error={errors.password} hint={t("อย่างน้อย 8 ตัวอักษร และมีตัวเลข")}>
           <PasswordInput value={password} onChange={setPassword} autoComplete="new-password" invalid={!!errors.password} />

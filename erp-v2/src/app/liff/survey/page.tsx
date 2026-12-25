@@ -190,7 +190,7 @@ function Survey() {
       <div className="fixed inset-x-0 bottom-0 border-t bg-background/95 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
         <div className="mx-auto max-w-lg">
           {tried && Object.values(missing).some(Boolean) && <p className="mb-2 text-center text-xs text-danger">{t.need}</p>}
-          <Button className="h-12 w-full text-base" disabled={phase === "sending"} onClick={submit}><SendIcon /> {phase === "sending" ? t.sending : t.submit}</Button>
+          <Button size="m" className="w-full text-base" disabled={phase === "sending"} onClick={submit}><SendIcon /> {phase === "sending" ? t.sending : t.submit}</Button>
         </div>
       </div>
     </div>

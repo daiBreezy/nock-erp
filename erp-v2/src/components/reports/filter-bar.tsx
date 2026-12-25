@@ -135,7 +135,7 @@ export function ReportFilterBar({ today, years, state, onChange, filter }: {
           <NativeSelect className="w-full" aria-label={tx("เทียบกับ")} value={String(compare)} onChange={(e) => set({ cmp: e.target.value === "none" || e.target.value === "prev" ? e.target.value : Number(e.target.value) }, false)} options={compareOptions} />
         </div>
         {changed && (
-          <Button variant="outline" type="button" className="h-11 w-full text-muted-foreground" onClick={() => { onChange(initialFilter(today)); setOpen(false) }}>
+          <Button variant="outline" type="button" className="w-full text-muted-foreground" onClick={() => { onChange(initialFilter(today)); setOpen(false) }}>
             <RotateCcwIcon /> {tx("รีเซ็ต")}
           </Button>
         )}

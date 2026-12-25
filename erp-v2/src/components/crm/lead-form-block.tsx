@@ -63,7 +63,7 @@ export function LeadParentCard({ lead, canEdit, onOpenFamily }: { lead: Lead; ca
         <>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="flex-1 basis-32">{tx("เบอร์ผู้ปกครอง")}</span>
-            <Input className="h-8 w-40" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="08x-xxx-xxxx" aria-label={tx("เบอร์ผู้ปกครอง")} />
+            <Input className="w-40" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="08x-xxx-xxxx" aria-label={tx("เบอร์ผู้ปกครอง")} />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <Button size="xs" variant="outline" type="button" onClick={onOpenFamily}>{tx("กรอกข้อมูลครอบครัว")}</Button>
@@ -115,7 +115,7 @@ export function CourseWishEditor({ kid, courseId, disabled, onChange, startDate 
       {startDate && <div className="space-y-1.5">
         <p className="font-medium text-muted-foreground">{tx("วันเริ่มเรียน")}</p>
         <div className="flex flex-wrap items-center gap-2">
-          <Input key={w?.startDate} className="h-8 w-40" type="date" disabled={disabled} defaultValue={w?.startDate ?? ""} aria-label={tx("วันเริ่มเรียน")}
+          <Input key={w?.startDate} className="w-40" type="date" disabled={disabled} defaultValue={w?.startDate ?? ""} aria-label={tx("วันเริ่มเรียน")}
             onChange={(e) => { if (e.target.value !== (w?.startDate ?? "")) onChange({ slots: w?.slots ?? [], startDate: e.target.value || undefined }) }} />
           {w?.startDate && <span className="text-muted-foreground">{fmtDate(w.startDate, { weekday: true })}</span>}
         </div>
@@ -155,8 +155,8 @@ function SlotEditor({ slots, disabled, onChange, tonal, part }: { tonal?: boolea
                 <p className="px-4 pt-1.5 text-left text-2xs font-medium text-muted-foreground">{tx("วัน")}</p>
                 <div data-no-pan role="listbox" aria-label={tx("วัน")} className="w-28 p-1">
                   {[1, 2, 3, 4, 5, 6, 0].map((d) => (
-                    <Button key={d} type="button" variant="ghost" size="inline" role="option" aria-selected={day === d} onClick={() => setDay(d as Weekday)}
-                      className={cn("h-8 w-full justify-start rounded-xl px-3 text-sm font-normal", day === d && "bg-primary font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground")}>{weekdayLong(d)}</Button>
+                    <Button key={d} type="button" variant="ghost" size="xs" role="option" aria-selected={day === d} onClick={() => setDay(d as Weekday)}
+                      className={cn("w-full justify-start text-sm font-normal", day === d && "bg-primary font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground")}>{weekdayLong(d)}</Button>
                   ))}
                 </div>
               </div>

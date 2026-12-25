@@ -37,7 +37,7 @@ export function SignupForm() {
     window.setTimeout(() => router.push(`/verify?purpose=signup&email=${encodeURIComponent(f.email.trim())}`), 500)
   }
   return (
-    <AuthLayout cta={<Button type="submit" form="auth-form" disabled={busy} className="h-12 w-full text-base">{t(busy ? "กำลังส่งรหัส…" : "ต่อไป")}</Button>} title="สร้างบัญชีพนักงาน" subtitle={t("กรอกข้อมูลของคุณ แล้วเรายืนยันอีเมลด้วยรหัส OTP")}
+    <AuthLayout cta={<Button size="m" type="submit" form="auth-form" disabled={busy} className="w-full text-base">{t(busy ? "กำลังส่งรหัส…" : "ต่อไป")}</Button>} title="สร้างบัญชีพนักงาน" subtitle={t("กรอกข้อมูลของคุณ แล้วเรายืนยันอีเมลด้วยรหัส OTP")}
       footer={<>{t("มีบัญชีอยู่แล้ว?")} <Link href="/login" className="font-medium text-primary hover:underline">{t("ลงชื่อเข้าใช้")}</Link></>}>
       <form id="auth-form" onSubmit={submit} noValidate>
         <CompanyCodeField value={f.company} onChange={up("company")} error={errors.company} />

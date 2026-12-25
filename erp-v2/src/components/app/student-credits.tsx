@@ -68,7 +68,7 @@ export function SessionCreditsCard({ kids }: { kids: Student[] }) {
           <div className="flex flex-wrap items-center gap-1.5">
             <NativeSelect className="w-52" value={mode} onChange={(e) => setMode(e.target.value as CreditSettle)} aria-label={tx("วิธีใช้ Credit")}
               options={(Object.keys(SETTLE_LABEL) as CreditSettle[]).map((m) => ({ value: m, label: tx(SETTLE_LABEL[m]) }))} />
-            <Input className="h-8 min-w-40 flex-1" value={note} onChange={(e) => setNote(e.target.value)} placeholder={tx("หมายเหตุ / เหตุผลที่ยกเลิก")} />
+            <Input className="min-w-40 flex-1" value={note} onChange={(e) => setNote(e.target.value)} placeholder={tx("หมายเหตุ / เหตุผลที่ยกเลิก")} />
           </div>
           <div className="flex justify-end gap-1.5">
             <Button size="xs" variant="ghost" onClick={() => { if (report(revoke([...pick], note), tx("ยกเลิก Credit แล้ว"))) done() }}>{tx("ยกเลิก Credit (ต้องใส่เหตุผล)")}</Button>

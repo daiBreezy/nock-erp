@@ -557,7 +557,7 @@ function StudentRow({ s, sid, viewOnly, canManage, mine, onOpenStudent, text, se
             return (
               <span className="inline-flex items-center gap-2">
                 <Button variant="outline" type="button" aria-expanded={summaryOpen} onClick={() => setSummaryOpen((o) => !o)} title="Lesson Summary / Student Summary"
-                  className={cn("h-9 gap-1.5 px-4", summaryOpen && "bg-muted")}>
+                  className={cn("gap-1.5", summaryOpen && "bg-muted")}>
                   <NotebookPenIcon />Summary
                 </Button>
                 {sm?.text.trim() && <Pill tone={sm.status === "sent" && !Sum.keptOnly(sm) ? "blue" : sm.status === "approved" ? "green" : sm.status === "submitted" ? "amber" : sm.status === "changes_requested" ? "red" : "gray"}>{Sum.summaryLabel(sm)}</Pill>}
@@ -1060,8 +1060,8 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
         </DialogHeader>
         <div className="flex flex-wrap items-center gap-2">
           {(["once", "always"] as const).map((m) => (
-            <Button variant="ghost" size="inline" key={m} type="button" disabled={m === "always" && !from.classId} onClick={() => { setMode(m); setPick(null); setToClass(null); setCreating(false) }}
-              className={cn("h-9 rounded-full px-3.5 text-sm ring-1 ring-foreground/10 disabled:opacity-40", mode === m ? "bg-primary-soft font-medium text-primary ring-primary/40" : "hover:bg-muted")}>
+            <Button variant="ghost" size="s" key={m} type="button" disabled={m === "always" && !from.classId} onClick={() => { setMode(m); setPick(null); setToClass(null); setCreating(false) }}
+              className={cn("text-sm ring-1 ring-foreground/10 disabled:opacity-40", mode === m ? "bg-primary-soft font-medium text-primary ring-primary/40" : "hover:bg-muted")}>
               {m === "once" ? "ครั้งนี้ครั้งเดียว" : "ตั้งแต่ครั้งนี้เป็นต้นไป"}
             </Button>
           ))}
@@ -1082,9 +1082,9 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
           <div className="shrink-0 space-y-2 rounded-2xl bg-muted/50 p-3">
             <p className="text-sm font-medium">ย้ายกี่คาบ?</p>
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant="toggle" size="inline" type="button" aria-pressed={moveAll} onClick={() => setMoveAll(true)} className="h-9 px-3.5 text-sm">{`ทุกคาบที่เหลือ (${oldRemaining})`}</Button>
-              <Button variant="toggle" size="inline" type="button" aria-pressed={!moveAll} onClick={() => setMoveAll(false)} className="h-9 px-3.5 text-sm">เลือกจำนวน</Button>
-              {!moveAll && <Input type="number" min={1} max={oldRemaining - 1} value={moveN} onChange={(e) => setMoveN(Math.max(1, Math.min(oldRemaining - 1, Number(e.target.value) || 1)))} className="h-9 w-20 text-center" aria-label="จำนวนคาบที่จะย้าย" />}
+              <Button variant="toggle" size="s" type="button" aria-pressed={moveAll} onClick={() => setMoveAll(true)} className="text-sm">{`ทุกคาบที่เหลือ (${oldRemaining})`}</Button>
+              <Button variant="toggle" size="s" type="button" aria-pressed={!moveAll} onClick={() => setMoveAll(false)} className="text-sm">เลือกจำนวน</Button>
+              {!moveAll && <Input type="number" min={1} max={oldRemaining - 1} value={moveN} onChange={(e) => setMoveN(Math.max(1, Math.min(oldRemaining - 1, Number(e.target.value) || 1)))} className="w-20 text-center" aria-label="จำนวนคาบที่จะย้าย" />}
               {!moveAll && <span className="text-sm text-muted-foreground">/ {oldRemaining} คาบ</span>}
             </div>
             {!moveAll && <p className="text-xs text-muted-foreground">{`ย้าย ${moveCount} คาบถัดไป · อีก ${moveStaying} คาบยังอยู่คลาสเดิม — นักเรียนเรียนทั้งสองวัน`}</p>}
@@ -1189,7 +1189,7 @@ function ClassMovePicker({ from, studentId, value, onChange, entitlementTo }: { 
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       {/* fixed filter bar — stays put while the class list below scrolls */}
       <div className="shrink-0 space-y-2">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาคลาส / วิชา / ชั้น / ครู" className="h-9" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาคลาส / วิชา / ชั้น / ครู" />
         <div className="grid grid-cols-3 gap-2">
           <NativeSelect value={dayF} onChange={(e) => setDayF(e.target.value)} placeholder="ทุกวัน" options={dayOptions.map((d) => ({ value: String(d), label: TH_DAYS_FULL[d] }))} />
           <NativeSelect value={subjF} onChange={(e) => setSubjF(e.target.value)} placeholder="ทุกวิชา" options={subjOptions.map((x) => ({ value: x, label: x }))} />
@@ -1381,7 +1381,7 @@ function LinkPicker({ studentId, candidates, linked, setLinked, disabled, noteOf
   if (candidates.length === 0) return null
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" type="button" disabled={disabled} className="h-9 gap-1.5 px-3" />}>
+      <DropdownMenuTrigger render={<Button variant="outline" type="button" disabled={disabled} className="gap-1.5" />}>
         <UsersRoundIcon /> {tx("ใช้กับ {0} คน", [linked.size])} <ChevronDownIcon />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64">
@@ -1448,7 +1448,7 @@ function LessonPart({ session, studentId, canEdit }: { session: Session; student
             {(mine?.bookId || mine?.topicId) && <p className="flex items-center gap-1.5"><BookOpenIcon className="size-3.5 shrink-0 text-muted-foreground" />{nm(books.find((b) => b.id === mine.bookId)?.name ?? "—")}{mine.topicId && ` · ${nm(topics.find((t) => t.id === mine.topicId)?.name ?? "")}`}</p>}
             {mine?.detail && <p className="text-muted-foreground">{mine.detail}</p>}
           </div>
-          {canEdit && <Button variant="outline" type="button" className="h-8 shrink-0" onClick={() => setEditing(true)}><PencilIcon /> แก้ไข</Button>}
+          {canEdit && <Button size="xs" variant="outline" type="button" className="shrink-0" onClick={() => setEditing(true)}><PencilIcon /> แก้ไข</Button>}
         </div>
       ) : (
         <>
@@ -1460,18 +1460,18 @@ function LessonPart({ session, studentId, canEdit }: { session: Session; student
           onChange={(topicId) => setLesson((l) => ({ ...l, topicId }))}
           onCreate={(name) => addTopic(lesson.bookId!, name)} onManage={() => setManaging("topic")} />
       </div>
-      <Input style={{ fontSize: "0.875rem" }} className="h-9 rounded-3xl border-transparent bg-input/50" disabled={!canEdit} value={lesson.detail ?? ""} onChange={(e) => setLesson((l) => ({ ...l, detail: e.target.value }))} placeholder="Lesson Detail · เช่น หน้า 12–15 แบบฝึกหัด 2.1" aria-label="Lesson Detail" />
+      <Input style={{ fontSize: "0.875rem" }} className="border-transparent bg-input/50" disabled={!canEdit} value={lesson.detail ?? ""} onChange={(e) => setLesson((l) => ({ ...l, detail: e.target.value }))} placeholder="Lesson Detail · เช่น หน้า 12–15 แบบฝึกหัด 2.1" aria-label="Lesson Detail" />
       <div className="flex flex-wrap items-center gap-2">
         <LinkPicker studentId={studentId} candidates={candidates} linked={linked} setLinked={setLinked} disabled={!canEdit} noteOf={(sid) => (!group.includes(sid) && hasContent(sid) ? "มีบันทึกอยู่แล้ว" : undefined)} />
         {group.length > 1 && canEdit && (
-          <Button variant="ghost" type="button" className="h-9" title="แยกคนนี้ออกจากกลุ่ม — เก็บเนื้อหาไว้เป็นของตัวเอง แล้วแก้แยกได้"
+          <Button variant="ghost" type="button" title="แยกคนนี้ออกจากกลุ่ม — เก็บเนื้อหาไว้เป็นของตัวเอง แล้วแก้แยกได้"
             onClick={() => { if (report(unlinkLesson(session.id, studentId), "แยกออกจากกลุ่มแล้ว — แก้แยกได้")) setLinked(new Set([studentId])) }}>
             <UnlinkIcon /> แยกออกจากกลุ่ม
           </Button>
         )}
         <span className="ml-auto flex gap-1.5">
-          {hasSaved && <Button variant="outline" type="button" className="h-9" onClick={() => { setEditing(false); setLesson({ bookId: mine?.bookId, topicId: mine?.topicId, detail: mine?.detail ?? "" }); setLinked(new Set(group)) }}>ยกเลิก</Button>}
-          <Button className="h-9" disabled={!canEdit} onClick={save}>Save</Button>
+          {hasSaved && <Button variant="outline" type="button" onClick={() => { setEditing(false); setLesson({ bookId: mine?.bookId, topicId: mine?.topicId, detail: mine?.detail ?? "" }); setLinked(new Set(group)) }}>ยกเลิก</Button>}
+          <Button disabled={!canEdit} onClick={save}>Save</Button>
         </span>
       </div>
         </>
@@ -1557,7 +1557,7 @@ function SummaryInline({ session, sessionId, studentId, summary, viewOnly, text,
             <LinkPicker studentId={studentId} candidates={candidates} linked={linked} setLinked={setLinked} blocked={lockedWhy}
               noteOf={(sid) => (!group.includes(sid) && smOf(sid)?.text.trim() && smOf(sid)?.text !== text ? "มีสรุปอยู่แล้ว (จะเขียนทับ)" : undefined)} />
             {group.length > 1 && (
-              <Button variant="ghost" type="button" className="h-9" title="แยกคนนี้ออกจากกลุ่ม — เก็บข้อความไว้เป็นของตัวเอง แล้วแก้แยกได้"
+              <Button variant="ghost" type="button" title="แยกคนนี้ออกจากกลุ่ม — เก็บข้อความไว้เป็นของตัวเอง แล้วแก้แยกได้"
                 onClick={() => { if (report(unlinkStudent(sessionId, studentId), "แยกออกจากกลุ่มแล้ว — แก้แยกได้")) setLinked(new Set([studentId])) }}><UnlinkIcon /> แยกออกจากกลุ่ม</Button>
             )}
             {/* history hugs the left gutter · Save only as wide as it needs · Send fills to the right gutter */}

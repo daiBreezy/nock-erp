@@ -240,7 +240,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
                   options={periods.map((p) => ({ value: p.id, label: `${nm(p.name)} · ${fmtDate(p.from)}–${fmtDate(p.to)}` }))} />
               </Field>
             )}
-            <Field label="เริ่มตั้งแต่" className={periods.length ? "" : "ml-auto"}><Input className="h-8 w-40" type="date" value={startDate} min={period?.from} max={period?.to} onChange={(e) => setStartDate(e.target.value)} />{!period && <PeriodNote date={startDate} branchId={branch.id} block />}</Field>
+            <Field label="เริ่มตั้งแต่" className={periods.length ? "" : "ml-auto"}><Input className="w-40" type="date" value={startDate} min={period?.from} max={period?.to} onChange={(e) => setStartDate(e.target.value)} />{!period && <PeriodNote date={startDate} branchId={branch.id} block />}</Field>
           </div>
           {rows.map((r, i) => {
             const mins = minutesOf(r)
@@ -253,9 +253,9 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
                     <NativeSelect className="w-32" value={String(r.weekday)} onChange={(e) => setRow(r.key, { weekday: Number(e.target.value) as Weekday })}
                       options={WEEK.map((d) => ({ value: String(d), label: TH_DAYS_FULL[d] }))} />
                   </Field>
-                  <Field label="เวลาเริ่ม"><Input className="h-9 w-28" type="time" step={300} value={r.start} onChange={(e) => setRow(r.key, { start: e.target.value, end: fromMinutes(toMinutes(e.target.value) + Math.max(mins, 5)) })} /></Field>
+                  <Field label="เวลาเริ่ม"><Input className="w-28" type="time" step={300} value={r.start} onChange={(e) => setRow(r.key, { start: e.target.value, end: fromMinutes(toMinutes(e.target.value) + Math.max(mins, 5)) })} /></Field>
                   <span className="pb-2 text-muted-foreground">–</span>
-                  <Field label="เวลาจบ"><Input className="h-9 w-28" type="time" step={300} value={r.end} onChange={(e) => setRow(r.key, { end: e.target.value })} /></Field>
+                  <Field label="เวลาจบ"><Input className="w-28" type="time" step={300} value={r.end} onChange={(e) => setRow(r.key, { end: e.target.value })} /></Field>
                   <span className={cn("pb-2 text-xs", mins >= 5 && mins % 5 === 0 ? "text-muted-foreground" : "text-danger")}>{mins > 0 ? `${mins} นาที` : "เวลาจบต้องหลังเวลาเริ่ม"}</span>
                   <span className="pb-2 text-xs text-muted-foreground">· {occurrences(r)} คาบ</span>
                   {/* the branch's standard blocks for that day (Settings → เวลาเปิด-ปิด) */}

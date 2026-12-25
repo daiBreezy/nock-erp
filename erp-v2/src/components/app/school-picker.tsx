@@ -65,7 +65,7 @@ export function SchoolPicker({ value, schoolId, province, onChange, className }:
               if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)) }
               if (e.key === "Enter") { e.preventDefault(); if (hits[active]) pick(hits[active]); else typed() }
             }}
-            className="h-9 w-full rounded-xl bg-input/50 px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+            className="w-full bg-input/50 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
           />
         </div>
         <ul className="max-h-72 overflow-y-auto p-1">

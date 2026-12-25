@@ -84,9 +84,9 @@ export function BlocksDialog({ branch, date, onClose, scope: initialScope = "day
           {blocks.map((b, i) => (
             <div key={i} className="flex items-center gap-2 text-sm">
               <span className="w-12 text-xs text-muted-foreground">ช่วง {i + 1}</span>
-              <Input type="time" step={900} value={b.start} aria-label="เวลาเริ่ม" className="h-9 rounded-3xl bg-input/50 px-3" onChange={(e) => put(i, { start: e.target.value })} />
+              <Input type="time" step={900} value={b.start} aria-label="เวลาเริ่ม" className="bg-input/50" onChange={(e) => put(i, { start: e.target.value })} />
               <span className="text-muted-foreground">–</span>
-              <Input type="time" step={900} value={b.end} aria-label="เวลาจบ" className="h-9 rounded-3xl bg-input/50 px-3" onChange={(e) => put(i, { end: e.target.value })} />
+              <Input type="time" step={900} value={b.end} aria-label="เวลาจบ" className="bg-input/50" onChange={(e) => put(i, { end: e.target.value })} />
               <span className="text-xs text-muted-foreground tabular-nums">{b.start && b.end && toMinutes(b.end) > toMinutes(b.start) ? `${(toMinutes(b.end) - toMinutes(b.start)) / 60} ชม.` : ""}</span>
               <Button size="icon-s" variant="ghost" className="ml-auto" aria-label="ลบช่วง" onClick={() => setBlocks((x) => x.filter((_, j) => j !== i))}><TrashIcon /></Button>
             </div>

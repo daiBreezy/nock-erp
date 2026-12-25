@@ -18,7 +18,7 @@ export function PaymentRefInput({ invoiceId, paymentId }: { invoiceId: ID; payme
   const [v, setV] = useState("")
   return (
     <div className="flex w-full items-center gap-1.5">
-      <Input className="h-8 min-w-0 flex-1 text-xs" value={v} onChange={(e) => setV(e.target.value)} aria-label="เลขอ้างอิงในสลิป (Ref ID)" placeholder="Ref ID จากสลิป *"
+      <Input className="min-w-0 flex-1 text-xs" value={v} onChange={(e) => setV(e.target.value)} aria-label="เลขอ้างอิงในสลิป (Ref ID)" placeholder="Ref ID จากสลิป *"
         onKeyDown={(e) => { if (e.key === "Enter" && v.trim()) report(set(invoiceId, paymentId, v), "บันทึกเลขอ้างอิงแล้ว") }} />
       <InfoTip text="ต้องมีเลขอ้างอิงจากสลิปก่อนยืนยันยอดเงิน — ในระบบจริงมี OCR อ่านให้ ช่องนี้กรอกเองได้เมื่อจำเป็น" />
       <Button size="xs" disabled={!v.trim()} onClick={() => report(set(invoiceId, paymentId, v), "บันทึกเลขอ้างอิงแล้ว")}><CheckIcon /> บันทึก</Button>

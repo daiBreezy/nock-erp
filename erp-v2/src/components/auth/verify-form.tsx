@@ -33,7 +33,7 @@ export function VerifyForm() {
   }
   const resend = () => { setCode(""); setWrong(false); setSent(true); setLeft(RESEND_SECONDS) }
   return (
-    <AuthLayout cta={<Button type="submit" form="auth-form" disabled={busy} className="h-12 w-full text-base">{t(busy ? "กำลังตรวจสอบ…" : "ยืนยัน")}</Button>} title="ยืนยันรหัส OTP" back={{ href: reset ? "/forgot-password" : "/signup", label: "กลับ" }}
+    <AuthLayout cta={<Button size="m" type="submit" form="auth-form" disabled={busy} className="w-full text-base">{t(busy ? "กำลังตรวจสอบ…" : "ยืนยัน")}</Button>} title="ยืนยันรหัส OTP" back={{ href: reset ? "/forgot-password" : "/signup", label: "กลับ" }}
       subtitle={t("เราส่งรหัส 6 หลักไปที่ {0}", [maskEmail(email) || "—"])}>
       <form id="auth-form" onSubmit={(e) => { e.preventDefault(); check(code) }} className="space-y-5">
         <OtpInput value={code} onChange={(v) => { setCode(v); setWrong(false); if (v.length < OTP_LENGTH) setSent(false) }} invalid={wrong} onComplete={check} />

@@ -492,7 +492,7 @@ function CalendarView() {
     <div className="flex min-w-0 flex-1 items-center gap-2">
       <MenuSheet title="มุมมองและวันที่" align="start"
         trigger={(T) => (
-          <T render={<Button variant="ghost" type="button" aria-label="มุมมองและวันที่" className="h-12 min-w-0 flex-1 justify-start gap-1 px-2 text-base font-semibold" />}>
+          <T render={<Button size="m" variant="ghost" type="button" aria-label="มุมมองและวันที่" className="min-w-0 flex-1 justify-start gap-1 text-base font-semibold" />}>
             <span className="truncate text-foreground/80">{navTitle}</span><ChevronDownIcon className="size-4 shrink-0" />
           </T>
         )}>
@@ -509,7 +509,7 @@ function CalendarView() {
           )}
           {showFold && (
             <Button variant="outline" type="button" aria-pressed={foldOn} onClick={toggleFold}
-              className={cn("h-11 w-full justify-start gap-2 border-transparent bg-muted/60 px-4 text-base hover:bg-muted dark:border-transparent dark:bg-muted/60 dark:hover:bg-muted", foldOn && "border-primary bg-primary-soft font-medium text-primary hover:bg-primary/15")}>
+              className={cn("w-full justify-start gap-2 border-transparent bg-muted/60 text-base hover:bg-muted dark:border-transparent dark:bg-muted/60 dark:hover:bg-muted", foldOn && "border-primary bg-primary-soft font-medium text-primary hover:bg-primary/15")}>
               {foldOn ? <UnfoldVerticalIcon /> : <FoldVerticalIcon />}
               {foldName}
             </Button>

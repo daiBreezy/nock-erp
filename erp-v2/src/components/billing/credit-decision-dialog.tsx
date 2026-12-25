@@ -72,8 +72,8 @@ export function CreditDecisionDialog({ ent, onClose }: { ent: Entitlement; onClo
         {choice === "pause" && (
           <div className="flex flex-wrap gap-2 text-sm" role="radiogroup" aria-label="ขอบเขตการพักเรียน">
             {([["course", "เฉพาะคอร์สนี้"], ["all", "ทุกคอร์สของนักเรียน"]] as const).map(([k, label]) => (
-              <Button variant="ghost" size="inline" key={k} type="button" role="radio" aria-checked={scope === k} onClick={() => setScope(k)}
-                className={cn("h-9 rounded-full border px-3 font-normal", scope === k ? "border-primary bg-primary-soft font-semibold" : "hover:bg-muted/40")}>{label}</Button>
+              <Button variant="ghost" size="s" key={k} type="button" role="radio" aria-checked={scope === k} onClick={() => setScope(k)}
+                className={cn("border font-normal", scope === k ? "border-primary bg-primary-soft font-semibold" : "hover:bg-muted/40")}>{label}</Button>
             ))}
           </div>
         )}

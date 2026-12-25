@@ -253,8 +253,8 @@ function SpecialPeriodEditor({ p, branchId, saved, normal, today, startOpen, cla
           <div className="flex flex-wrap items-center gap-2 rounded-xl bg-muted/40 p-2 text-sm">
             
             {tx("เปิดทุกวัน")}
-            <Input className="h-8 w-28" type="time" step={900} value={all.open} onChange={(e) => setAll({ ...all, open: e.target.value })} />  {tx("ถึง")}
-            <Input className="h-8 w-28" type="time" step={900} value={all.close} onChange={(e) => setAll({ ...all, close: e.target.value })} />
+            <Input className="w-28" type="time" step={900} value={all.open} onChange={(e) => setAll({ ...all, open: e.target.value })} />  {tx("ถึง")}
+            <Input className="w-28" type="time" step={900} value={all.close} onChange={(e) => setAll({ ...all, close: e.target.value })} />
             <Button size="xs" onClick={() => onChange({ hours: everyDay(all) })}>{tx("ใช้กับทุกวัน")}</Button>
             <span className="text-xs text-muted-foreground">{tx("หรือปรับรายวันด้านล่าง")}</span>
           </div>

@@ -117,7 +117,7 @@ export function ZonesView({ branch }: { branch: Branch }) {
               <section key={z.id} className="rounded-card bg-card p-3 shadow-sm ring-1 ring-foreground/5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={cn("size-3 shrink-0 rounded-full", ZONE_DOT[z.color] ?? "bg-muted-foreground/60")} />
-                  <Input className="h-8 min-w-28 flex-1 font-medium" defaultValue={z.name} onBlur={(e) => e.target.value.trim() && e.target.value !== z.name && putZone(z.id, { name: e.target.value.trim() })} />
+                  <Input className="min-w-28 flex-1 font-medium" defaultValue={z.name} onBlur={(e) => e.target.value.trim() && e.target.value !== z.name && putZone(z.id, { name: e.target.value.trim() })} />
                   <NativeSelect className="w-36" value={z.vehicleId ?? ""} placeholder="รถที่วิ่ง" onChange={(e) => putZone(z.id, { vehicleId: e.target.value || undefined })}
                     options={vans.map((v) => ({ value: v.id, label: `${nm(v.name)} · ${v.driverName}` }))} />
                   <span className="text-xs text-muted-foreground tabular-nums">{`${members.length} บ้าน · ${members.reduce((a, h) => a + h.kids.length, 0)} คน`}</span>
@@ -126,9 +126,9 @@ export function ZonesView({ branch }: { branch: Branch }) {
                 {/* direction slice (degrees clockwise from north) + colour */}
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <span>ทิศ</span>
-                  <Input key={`f${z.id}${z.from}`} type="number" min={0} max={359} className="h-8 w-16 text-right tabular-nums" defaultValue={z.from} onBlur={(e) => Number(e.target.value) !== z.from && putZone(z.id, { from: ((Number(e.target.value) % 360) + 360) % 360 })} />
+                  <Input key={`f${z.id}${z.from}`} type="number" min={0} max={359} className="w-16 text-right tabular-nums" defaultValue={z.from} onBlur={(e) => Number(e.target.value) !== z.from && putZone(z.id, { from: ((Number(e.target.value) % 360) + 360) % 360 })} />
                   <span>° ถึง</span>
-                  <Input key={`t${z.id}${z.to}`} type="number" min={0} max={360} className="h-8 w-16 text-right tabular-nums" defaultValue={z.to} onBlur={(e) => Number(e.target.value) !== z.to && putZone(z.id, { to: ((Number(e.target.value) % 360) + 360) % 360 || 360 })} />
+                  <Input key={`t${z.id}${z.to}`} type="number" min={0} max={360} className="w-16 text-right tabular-nums" defaultValue={z.to} onBlur={(e) => Number(e.target.value) !== z.to && putZone(z.id, { to: ((Number(e.target.value) % 360) + 360) % 360 || 360 })} />
                   <span>° (0 = เหนือ · 90 = ตะวันออก · 180 = ใต้ · 270 = ตะวันตก)</span>
                   <span className="ml-auto flex gap-1">
                     {ZONE_COLORS.map((c) => <Button variant="ghost" size="inline" key={c} type="button" aria-label={c} onClick={() => putZone(z.id, { color: c })} className={cn("size-5 rounded-full ring-offset-2", ZONE_DOT[c], z.color === c && "ring-2 ring-foreground/40")} />)}

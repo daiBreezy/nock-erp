@@ -210,7 +210,7 @@ export function ColourPanel({ value, onChange }: { value: string; onChange: (hex
       <div className="flex items-center gap-3">
         <span className="size-11 shrink-0 rounded-full ring-1 ring-foreground/10" style={{ background: hex }} />
         <Input value={draft ?? hex.toUpperCase()} aria-label="รหัสสี" maxLength={7} spellCheck={false} autoCapitalize="characters"
-          className="h-11 flex-1 font-mono text-base uppercase tracking-wide"
+          className="flex-1 font-mono text-base uppercase tracking-wide"
           onChange={(e) => { const v = e.target.value.startsWith("#") ? e.target.value : "#" + e.target.value; setDraft(v); if (/^#[0-9a-f]{6}$/i.test(v)) { setHsv(hexToHsv(v)); onChange(v.toLowerCase()) } }}
           onBlur={() => setDraft(null)} />
       </div>

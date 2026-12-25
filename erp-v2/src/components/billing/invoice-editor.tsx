@@ -666,7 +666,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
           <Label className="text-xs">กำหนดชำระ *</Label>
           <div className="flex flex-wrap items-center gap-1.5">
             {([["14", "14 วัน"], ["30", "30 วัน"]] as const).map(([k, label]) => (
-              <Button key={k} variant="toggle" size="inline" type="button" aria-pressed={dueMode === k} onClick={() => setDueMode(k)} className="h-9 px-3 text-sm">{label}</Button>
+              <Button key={k} variant="toggle" size="s" type="button" aria-pressed={dueMode === k} onClick={() => setDueMode(k)} className="text-sm">{label}</Button>
             ))}
             {/* owner 2026-12-01: the date picker is always there (no "own date" button) — picking a day is the custom case; a day that is exactly 14 / 30 days out lights that chip */}
             <StartDatePicker value={dueDate ?? ""} today={today} closed={holidays.filter((h) => closesBranch(h, branch.id))} periods={branch.specialPeriods} className="w-52"

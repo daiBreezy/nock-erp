@@ -128,7 +128,7 @@ export function CreditCourseDialog({ studentId, onClose, preset }: { studentId: 
           <Label className="flex items-center gap-1 text-xs">กำหนดชำระ * <InfoTip text="ระบบสร้างใบร่างให้ทันทีทุกครั้งที่เพิ่ม Credit Course — กำหนดชำระใช้ติดตามหนี้ (เลยกำหนด 3 วัน ทีมต้องมาตัดสินใจ) แก้ได้ในใบร่าง" /></Label>
           <div className="flex flex-wrap items-center gap-1.5">
             {([["14", "14 วัน"], ["30", "30 วัน"]] as const).map(([k, label]) => (
-              <Button key={k} variant="toggle" size="inline" type="button" aria-pressed={dueMode === k} onClick={() => setDueMode(k)} className="h-9 px-3 text-sm">{label}</Button>
+              <Button key={k} variant="toggle" size="s" type="button" aria-pressed={dueMode === k} onClick={() => setDueMode(k)} className="text-sm">{label}</Button>
             ))}
             <StartDatePicker value={dueDate ?? ""} today={today} closed={holidays.filter((h) => closesBranch(h, branch.id))} periods={branch.specialPeriods} className="w-52"
               onChange={(d) => { setDueCustom(d); const g = dueGap(d); setDueMode(g === 14 ? "14" : g === 30 ? "30" : "custom") }} />

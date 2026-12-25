@@ -289,7 +289,7 @@ function TopicFilter({ value, onChange, total, allLabel, options }: { value: Top
     <div className="mb-1 flex items-center justify-between gap-3">
       <p className="min-w-0 truncate text-sm font-medium">{allLabel} <span className="text-muted-foreground tabular-nums">({cur?.count ?? total})</span></p>
       <MenuSheet picker title="หัวข้อ" open={open} onOpenChange={setOpen} align="end" trigger={(T) => (
-        <T render={<Button variant="ghost" type="button" data-slot="select-trigger" aria-label="หัวข้อ" className="max-w-[55%] shrink-0 justify-between gap-1.5 rounded-3xl bg-input/50 px-3 text-sm font-normal hover:bg-input/70 sm:h-9" />}>
+        <T render={<Button variant="ghost" type="button" data-slot="select-trigger" aria-label="หัวข้อ" className="max-w-[55%] shrink-0 justify-between gap-1.5 bg-input/50 text-sm font-normal hover:bg-input/70" />}>
           <span className="truncate">{cur?.label ?? "ทั้งหมด"}</span>
           <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
         </T>
@@ -342,7 +342,7 @@ function TeamMessage({ onClose }: { onClose: () => void }) {
             ...roles.map((r) => ({ value: r, label: `${ROLE_LABEL[r]} ทุกคน (สาขานี้)` })),
             { value: "people", label: "เลือกเป็นรายคน" },
           ]} />
-        <Input className="h-9 min-w-40 flex-1" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="หัวข้อ (ไม่ใส่ก็ได้)" />
+        <Input className="min-w-40 flex-1" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="หัวข้อ (ไม่ใส่ก็ได้)" />
       </div>
       {to === "people" && (
         <div className="flex flex-wrap gap-3 rounded-lg border p-2">

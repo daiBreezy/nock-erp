@@ -133,7 +133,7 @@ function SubjectCatalog() {
           <div key={s} className="flex items-center gap-2 p-2 text-sm">
             {editing === s ? (
               <>
-                <Input autoFocus className="h-8 flex-1" value={name} onChange={(e) => setName(e.target.value)} />
+                <Input autoFocus className="flex-1" value={name} onChange={(e) => setName(e.target.value)} />
                 <Button size="icon-s" aria-label={tx("บันทึก")} onClick={() => report(rename(s, name), tx("เปลี่ยนชื่อเป็น {0} ทุกที่แล้ว", [name.trim()])) && setEditing(null)}><CheckIcon /></Button>
                 <Button size="icon-s" variant="ghost" aria-label={tx("ยกเลิก")} onClick={() => setEditing(null)}><XIcon /></Button>
               </>
@@ -142,7 +142,7 @@ function SubjectCatalog() {
                 <SubjectColorPicker label={s} value={subjectColorKey(s)} onChange={(k) => setColor(s, k)} />
                 <span className="flex-1"><span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", subjectColor(s).chip)}>{s}</span></span>
                 {/* owner 2026-10-15: the short code (En / Ma …) for tight spots — empty = the standard one shown greyed */}
-                <Input key={`${s}-abbr-${sys.subjectNames?.[s]?.abbr ?? ""}`} className="h-8 w-16 text-center" aria-label={tx("ตัวย่อ")} title={tx("ตัวย่อ")}
+                <Input key={`${s}-abbr-${sys.subjectNames?.[s]?.abbr ?? ""}`} className="w-16 text-center" aria-label={tx("ตัวย่อ")} title={tx("ตัวย่อ")}
                   placeholder={subjectAbbr(s, { ...sys.subjectNames, [s]: { ...sys.subjectNames?.[s], abbr: undefined } })} defaultValue={sys.subjectNames?.[s]?.abbr ?? ""} maxLength={4}
                   onBlur={(e) => {
                     const v = e.target.value.trim()
@@ -151,7 +151,7 @@ function SubjectCatalog() {
                   }} />
                 {/* how the parent form shows it in English / Japanese — saved when leaving the box */}
                 {(["en", "ja"] as const).map((l) => (
-                  <Input key={`${s}-${l}-${sys.subjectNames?.[s]?.[l] ?? ""}`} className="h-8 w-28" placeholder={l === "en" ? "English" : "日本語"} defaultValue={sys.subjectNames?.[s]?.[l] ?? ""}
+                  <Input key={`${s}-${l}-${sys.subjectNames?.[s]?.[l] ?? ""}`} className="w-28" placeholder={l === "en" ? "English" : "日本語"} defaultValue={sys.subjectNames?.[s]?.[l] ?? ""}
                     onBlur={(e) => {
                       const v = e.target.value.trim()
                       if (v === (sys.subjectNames?.[s]?.[l] ?? "")) return
@@ -166,7 +166,7 @@ function SubjectCatalog() {
       </div>
       <div className="mt-2 flex gap-2">
         <SubjectColorPicker label={adding.trim() || tx("วิชาใหม่")} value={addColor ?? freeColor} onChange={setAddColor} />
-        <Input className="h-8 max-w-60" value={adding} onChange={(e) => setAdding(e.target.value)} placeholder={tx("เพิ่มวิชาใหม่ เช่น Eng (Grammar)")} />
+        <Input className="max-w-60" value={adding} onChange={(e) => setAdding(e.target.value)} placeholder={tx("เพิ่มวิชาใหม่ เช่น Eng (Grammar)")} />
         <Button size="s" variant="outline" disabled={!adding.trim()} onClick={() => report(saveSystem({ ...sys, subjects: [...subjects, adding.trim()], subjectColors: { ...sys.subjectColors, [adding.trim()]: addColor ?? freeColor } }), tx("เพิ่มวิชา {0} แล้ว — เปิดใช้ที่แท็บ Subjects ของแต่ละสาขา", [adding.trim()])) && (setAdding(""), setAddColor(null))}><PlusIcon />  {tx("เพิ่ม")}</Button>
       </div>
     </SettingsCard>
@@ -196,9 +196,9 @@ function LossReasons() {
           <thead className="text-xs text-muted-foreground"><tr><th className="text-left font-normal">{tx("ไทย *")}</th><th className="text-left font-normal">English</th><th className="text-left font-normal">日本語</th><th className="text-left font-normal">{tx("ใช้กับ")}</th><th className="font-normal">{tx("ใช้งาน")}</th></tr></thead>
           <tbody>{list.map((r) => (
             <tr key={r.id} className={cn("border-t", !r.active && "opacity-50")}>
-              <td className="py-1 pr-1"><Input className="h-8" value={r.label} onChange={(e) => put(r.id, { label: e.target.value })} placeholder={tx("ชื่อเหตุผล")} />{r.contactOnly && <span className="text-2xs text-muted-foreground">{tx("ใช้เมื่อยังติดต่อไม่ได้")}</span>}</td>
-              <td className="py-1 pr-1"><Input className="h-8" value={r.en ?? ""} onChange={(e) => put(r.id, { en: e.target.value })} /></td>
-              <td className="py-1 pr-1"><Input className="h-8" value={r.ja ?? ""} onChange={(e) => put(r.id, { ja: e.target.value })} /></td>
+              <td className="py-1 pr-1"><Input value={r.label} onChange={(e) => put(r.id, { label: e.target.value })} placeholder={tx("ชื่อเหตุผล")} />{r.contactOnly && <span className="text-2xs text-muted-foreground">{tx("ใช้เมื่อยังติดต่อไม่ได้")}</span>}</td>
+              <td className="py-1 pr-1"><Input value={r.en ?? ""} onChange={(e) => put(r.id, { en: e.target.value })} /></td>
+              <td className="py-1 pr-1"><Input value={r.ja ?? ""} onChange={(e) => put(r.id, { ja: e.target.value })} /></td>
               <td className="py-1 pr-1"><NativeSelect className="w-40" value={r.for} onChange={(e) => put(r.id, { for: e.target.value as LossReason["for"] })} options={FOR} /></td>
               <td className="text-center"><Switch size="xs" checked={r.active} onCheckedChange={(v) => put(r.id, { active: v })} aria-label={tx("ใช้งาน")} /></td>
             </tr>

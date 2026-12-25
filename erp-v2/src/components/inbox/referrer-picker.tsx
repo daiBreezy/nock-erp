@@ -36,7 +36,7 @@ export function ReferrerPicker({ text, exceptFamilyId, value, onChange }: { text
             ))}
             {!suggestions.length && <span className="text-muted-foreground">ยังเดาไม่ได้ — ค้นหาเอง</span>}
           </div>
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาชื่อผู้ปกครอง / นักเรียน" className="h-8 text-xs" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาชื่อผู้ปกครอง / นักเรียน" className="text-xs" />
         </>
       )}
       <p className="text-2xs text-muted-foreground">ครูของคอร์สที่ครอบครัวนั้นเรียนได้คะแนนคนละเท่าๆ กัน (รวม 1 คะแนน) เมื่อครอบครัวใหม่ชำระเงินแล้ว</p>

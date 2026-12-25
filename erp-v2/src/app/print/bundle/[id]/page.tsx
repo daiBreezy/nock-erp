@@ -20,7 +20,7 @@ export default function BundlePrint() {
       <title>{members.map((m) => m.number).join(" + ")}</title>
       <div className={embed ? "hidden" : "mx-auto mb-4 flex max-w-[210mm] items-center gap-3 px-2 print:hidden"}>
         <span className="text-sm text-neutral-600">{members.length} ใบ · {members.map((m) => m.number).join(" + ")}</span>
-        <Button onClick={() => window.print()} className="ml-auto gap-2 bg-neutral-900 px-4 text-white hover:bg-neutral-800"><PrinterIcon className="size-4" /> พิมพ์ / บันทึก PDF</Button>
+        <Button onClick={() => window.print()} className="ml-auto gap-2 bg-neutral-900 text-white hover:bg-neutral-800"><PrinterIcon className="size-4" /> พิมพ์ / บันทึก PDF</Button>
       </div>
       {members.map((m, i) => (
         // every paper is exactly A4 (210 × 297 mm) with a clear gap to the next one on screen; one page each when printed

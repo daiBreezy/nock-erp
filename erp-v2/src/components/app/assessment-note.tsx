@@ -31,7 +31,7 @@ export function AssessmentResult({ a, editable, compact = true }: { a: Assessmen
   if (editable && (editing || (!has && !compact))) {
     return (
       <div className="space-y-1.5">
-        <Input className="h-8 text-sm" value={result} onChange={(e) => setResult(e.target.value)} placeholder={a.type === "test" ? "ผลสอบ เช่น ระดับ ป.5 · 18/25 (ไม่บังคับ)" : "ผลทดลองเรียน เช่น เหมาะกับคลาสกลุ่ม (ไม่บังคับ)"} />
+        <Input className="text-sm" value={result} onChange={(e) => setResult(e.target.value)} placeholder={a.type === "test" ? "ผลสอบ เช่น ระดับ ป.5 · 18/25 (ไม่บังคับ)" : "ผลทดลองเรียน เช่น เหมาะกับคลาสกลุ่ม (ไม่บังคับ)"} />
         <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="โน้ตครู: จุดแข็ง/จุดที่ต้องเสริม ความพร้อม ฯลฯ — เก็บไว้เป็นข้อมูลประเมินผล" />
         <div className="flex justify-end gap-1.5">
           {/* opened by mistake / not ready to save → cancel always works (it only hides the form when nothing is saved yet) */}

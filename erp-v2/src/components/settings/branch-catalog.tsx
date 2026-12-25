@@ -99,7 +99,7 @@ export function PackagesTab({ branch }: { branch: Branch }) {
             </span>
           ))}
           <span className="flex items-center gap-1">
-            <Input className="h-8 w-20" type="number" min={1} step={unit === "hour" ? 0.5 : 1} value={newDur} onChange={(e) => setNewDur(e.target.value)} placeholder={unit === "hour" ? tx("ชม.") : tx("สัปดาห์")} />
+            <Input className="w-20" type="number" min={1} step={unit === "hour" ? 0.5 : 1} value={newDur} onChange={(e) => setNewDur(e.target.value)} placeholder={unit === "hour" ? tx("ชม.") : tx("สัปดาห์")} />
             <Button size="xs" variant="outline" onClick={addDuration}><PlusIcon />  {tx("เพิ่ม")}</Button>
           </span>
         </div>
@@ -125,7 +125,7 @@ export function PackagesTab({ branch }: { branch: Branch }) {
               return (
                 <label key={d} className="flex items-center gap-2 rounded-full border bg-background py-1 pr-1 pl-3 text-sm">
                   <span className="text-muted-foreground">{unit === "month" ? tx("รายเดือน") : durationText(unit, d)}</span>
-                  <Input className="h-7 w-20 text-right tabular-nums" type="number" min={0} step={1} value={set ?? ""}
+                  <Input className="w-20 text-right tabular-nums" type="number" min={0} step={1} value={set ?? ""}
                     placeholder={def != null ? String(def) : tx("อัตโนมัติ")} aria-label={tx("โควตาลา")}
                     onChange={(e) => setQuota(d, e.target.value)} />
                 </label>
@@ -157,7 +157,7 @@ export function PackagesTab({ branch }: { branch: Branch }) {
                       const v = priceOf(b, unit, d, subject, grade)
                       return (
                         <td key={d} className="p-1">
-                          <Input className="h-8 min-w-24 text-right tabular-nums" type="number" min={0} step={50} value={v ?? ""} placeholder="—"
+                          <Input className="min-w-24 text-right tabular-nums" type="number" min={0} step={50} value={v ?? ""} placeholder="—"
                             onChange={(e) => setB({ ...b, priceChart: setPrice(b.priceChart, { unit, duration: d, subject, grade }, e.target.value === "" ? null : Number(e.target.value)) })} />
                         </td>
                       )

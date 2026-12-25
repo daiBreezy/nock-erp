@@ -41,8 +41,8 @@ export function usePeriod(initial: PeriodMode = "week", opts?: { modes?: Exclude
       {/* `modes: []` = no switch at all: the page opens on its default period and the date picker alone picks any range (Billing, owner 2026-12-17) */}
       {shownModes.length > 0 && <div role="group" aria-label="ช่วงเวลา" className="flex h-9 w-full items-center rounded-full bg-muted p-1 max-sm:hidden sm:inline-flex sm:w-auto">
         {shownModes.map((m) => (
-          <Button variant="ghost" size="inline" key={m.key} type="button" aria-pressed={mode === m.key} onClick={() => pick(m.key)}
-            className={cn("h-7 flex-1 rounded-full px-3 text-sm whitespace-nowrap sm:flex-none", mode === m.key ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")}>{m.label}</Button>
+          <Button variant="ghost" size="xs" key={m.key} type="button" aria-pressed={mode === m.key} onClick={() => pick(m.key)}
+            className={cn("flex-1 text-sm whitespace-nowrap sm:flex-none", mode === m.key ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")}>{m.label}</Button>
         ))}
       </div>}
       <RangeStepper label={label} current={current || mode === "custom"} onPrev={() => step(-1)} onNext={() => step(1)} onToday={() => { setAt(""); setFrom(""); setTo(""); if (mode === "custom") setMode("week") }}

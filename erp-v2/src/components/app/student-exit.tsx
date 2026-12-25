@@ -93,7 +93,7 @@ export function ExitRequestDialog({ stu, onClose, onCloseNow }: { stu: Student; 
           <div className="space-y-2">
             <p className="text-sm">ลิงก์ของ{fam ? familyDisplay(fam.name) : stu.nickname} (ใช้ได้ 14 วัน ครั้งเดียว)</p>
             <div className="flex gap-1.5">
-              <Input readOnly value={link.url} className="h-8 text-xs" onFocus={(e) => e.target.select()} />
+              <Input readOnly value={link.url} className="text-xs" onFocus={(e) => e.target.select()} />
               <Button size="icon-s" variant="outline" aria-label="คัดลอกลิงก์" onClick={() => { navigator.clipboard?.writeText(link.url); report({ ok: true, value: undefined }, "คัดลอกลิงก์แล้ว") }}><CopyIcon /></Button>
               <Button size="icon-s" variant="outline" aria-label="เปิดลิงก์" nativeButton={false} render={<a href={link.url} target="_blank" rel="noreferrer" />}><ExternalLinkIcon /></Button>
             </div>

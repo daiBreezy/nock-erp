@@ -403,7 +403,7 @@ function MoveStudentDialog({ from, studentId, to, onClose }: { from: string; stu
               <p className="text-sm font-medium">{t}</p><p className="text-xs text-muted-foreground">{h}</p>
             </Button>
           ))}
-          {kind === "count" && <label className="flex items-center gap-2 text-sm">จำนวน <Input type="number" min={1} className="h-9 w-20" value={nText} onChange={(e) => setNText(e.target.value)} /> คาบ</label>}
+          {kind === "count" && <label className="flex items-center gap-2 text-sm">จำนวน <Input type="number" min={1} className="w-20" value={nText} onChange={(e) => setNText(e.target.value)} /> คาบ</label>}
         </div>
         {(subjectOff || (k && b.studentIds.length >= classCapacity(k))) && (
           <p className="rounded-xl bg-warning-soft/60 p-2 text-xs text-warning-ink">

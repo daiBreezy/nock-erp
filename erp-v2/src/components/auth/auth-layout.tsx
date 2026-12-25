@@ -40,7 +40,7 @@ export function AuthLayout({ title, subtitle, back, footer, tip, cta, children }
       <div className="mx-auto w-full max-w-sm shrink-0 bg-background pt-3 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
         {cta}
         {/* owner 2026-12-23: prototype shortcut on every sign-in / sign-up page — straight in, no email or password */}
-        <Button nativeButton={false} render={<Link href="/" />} variant="tonal" className="mt-2 h-12 w-full text-base"><ZapIcon />{t("เข้าใช้เลย (ทดลอง)")}</Button>
+        <Button size="m" nativeButton={false} render={<Link href="/" />} variant="tonal" className="mt-2 w-full text-base"><ZapIcon />{t("เข้าใช้เลย (ทดลอง)")}</Button>
         {(footer || tip) && <div className="mt-4 flex items-center justify-center gap-2 text-center text-base text-muted-foreground"><span>{footer}</span>{tip && <InfoTip text={tip} />}</div>}
       </div>
     </div>

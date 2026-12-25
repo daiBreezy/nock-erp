@@ -67,7 +67,7 @@ export function FollowUpSection({ lead, canManage, onClose }: { lead: Lead; canM
           </div>
           {result && (
             <div className="flex gap-1.5">
-              <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="ได้คุยอะไร / นัดอะไรไว้ (ไม่บังคับ)" className="h-8" onKeyDown={(e) => e.key === "Enter" && save()} />
+              <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="ได้คุยอะไร / นัดอะไรไว้ (ไม่บังคับ)" onKeyDown={(e) => e.key === "Enter" && save()} />
               <Button size="s" onClick={save}><CheckIcon /> บันทึก</Button>
             </div>
           )}

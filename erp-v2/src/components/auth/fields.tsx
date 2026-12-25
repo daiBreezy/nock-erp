@@ -61,7 +61,7 @@ export function OtpInput({ value, onChange, invalid, onComplete }: { value: stri
             // several digits at once (SMS / keyboard auto-fill, fast typing) → spread them over the boxes from here; one digit over a filled box → replace it
             const add = c[i] ? d[d.length - 1] : d; const v = set(c.slice(0, i) + add + c.slice(i + add.length)); focus(Math.min(i + add.length, v.length)) }}
           onKeyDown={(e) => onKey(i, e)} onPaste={onPaste} onFocus={(e) => e.currentTarget.select()}
-          className={cn("h-14 rounded-2xl px-0 text-center text-xl font-semibold tabular-nums", invalid && "border-danger bg-danger/5")} />
+          className={cn("px-0 text-center text-xl font-semibold tabular-nums", invalid && "border-danger bg-danger/5")} />
       ))}
     </div>
   )

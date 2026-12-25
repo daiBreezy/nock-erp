@@ -127,7 +127,7 @@ export function CalendarNotes({ s, studentId, canEdit, extra, hideAdd, before, i
       ) : (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {canEdit && !hideAdd && !editing && (
-            <Button variant="outline" type="button" onClick={() => (phone ? setSheet(null) : setAdding(true))} className={cn("h-9 gap-1.5 px-4", inline && "max-sm:h-12")}>
+            <Button variant="outline" type="button" onClick={() => (phone ? setSheet(null) : setAdding(true))} className={cn("gap-1.5", inline && "max-sm:h-12")}>
               <PlusIcon />Note
             </Button>
           )}

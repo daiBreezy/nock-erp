@@ -122,7 +122,7 @@ function NockMenuButton() {
   const { setOpenMobile } = useSidebar()
   const t = useT()
   return (
-    <Button variant="outline" size="s" className="h-12 w-full justify-start gap-2" onClick={() => { setOpenMobile(false); window.dispatchEvent(new Event("nock:open")) }}>
+    <Button variant="outline" size="m" className="w-full justify-start gap-2" onClick={() => { setOpenMobile(false); window.dispatchEvent(new Event("nock:open")) }}>
       <AiAvatar size="xs" /><span className="truncate">{t("ถาม Nock")}</span>
     </Button>
   )
@@ -399,8 +399,8 @@ function UserCard() {
           </FilterPick>
           {/* owner 2026-12-23: Action Zone — a line, then the leave-the-account action at the very bottom */}
           <div className="mt-6 border-t pt-3">
-            <Button variant="ghost" type="button" onClick={signOut}
-              className="h-12 w-full justify-start gap-2 rounded-2xl px-0 text-base font-normal text-danger hover:bg-danger/10 hover:text-danger">
+            <Button size="m" variant="ghost" type="button" onClick={signOut}
+              className="w-full justify-start gap-2 text-base font-normal text-danger hover:bg-danger/10 hover:text-danger">
               <LogOutIcon className="size-5" />{t("ลงชื่อออก")}
             </Button>
           </div>

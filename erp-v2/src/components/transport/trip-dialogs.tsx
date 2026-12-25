@@ -54,7 +54,7 @@ export function TripCancelDialog({ t, onClose }: { t: TripPlan; onClose: () => v
           <DialogDescription>{`${fmtDate(t.date, { weekday: true })} · เด็ก ${t.stops.length} คนบนเที่ยวนี้จะย้ายไปกล่อง "ต้องตัดสินใจ" ให้เลือกรอบอื่น — กู้คืนได้ภายหลัง`}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-wrap gap-1.5">
-          {REASONS.map((r) => <Button variant="toggle" size="inline" key={r} type="button" onClick={() => setReason(r)} aria-pressed={reason === r} className="h-8 px-3 text-sm">{r}</Button>)}
+          {REASONS.map((r) => <Button variant="toggle" size="xs" key={r} type="button" onClick={() => setReason(r)} aria-pressed={reason === r} className="text-sm">{r}</Button>)}
         </div>
         <Textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="เหตุผล (จำเป็น)" />
         <DialogFooter>
@@ -101,7 +101,7 @@ export function AddRiderDialog({ t, branch, onClose }: { t: TripPlan; branch: Br
         </ul>
         {t.round.kind === "both" && (
           <div className="flex gap-1.5">
-            {(["dropoff", "pickup"] as const).map((k) => <Button variant="toggle" size="inline" key={k} type="button" onClick={() => setLeg(k)} aria-pressed={leg === k} className="h-8 px-3 text-sm">{k === "pickup" ? "รับมาเรียน (P)" : "ส่งกลับบ้าน (D)"}</Button>)}
+            {(["dropoff", "pickup"] as const).map((k) => <Button variant="toggle" size="xs" key={k} type="button" onClick={() => setLeg(k)} aria-pressed={leg === k} className="text-sm">{k === "pickup" ? "รับมาเรียน (P)" : "ส่งกลับบ้าน (D)"}</Button>)}
           </div>
         )}
         <label className="flex items-center gap-2 text-sm"><Checkbox checked={charge} onCheckedChange={(v) => setCharge(!!v)} />{`คิดค่ารถ ${fmtMoney(rate)} (ถ้ายังไม่ได้ซื้อรอบนี้)`}</label>

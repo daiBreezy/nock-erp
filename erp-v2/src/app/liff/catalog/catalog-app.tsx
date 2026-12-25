@@ -184,7 +184,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
                   <p className="text-xs text-muted-foreground">{meta(open)}</p>
                 </div>
                 {history.length > 0 && (
-                  <Button type="button" variant="outline" size="s" aria-expanded={sentOpen === open.id} onClick={() => setSentOpen(sentOpen === open.id ? null : open.id)} className="h-9 shrink-0 gap-1.5 px-3 text-xs text-success">
+                  <Button type="button" variant="outline" size="s" aria-expanded={sentOpen === open.id} onClick={() => setSentOpen(sentOpen === open.id ? null : open.id)} className="shrink-0 gap-1.5 text-xs text-success">
                     <SendIcon className="size-3.5" />{tx("ส่งแล้ว")} {history.length}
                   </Button>
                 )}
@@ -221,7 +221,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
                       const on = pkgId === c.id
                       return (
                         <Button key={c.id} type="button" variant="outline" size="s" aria-pressed={on} onClick={() => { setPkgId(on ? null : c.id); setNote("") }}
-                          className={cn("h-9 px-4", on && "border-primary bg-primary-soft text-primary")}>
+                          className={cn(on && "border-primary bg-primary-soft text-primary")}>
                           {sentCourses.has(c.id) && <CheckIcon className="text-success" />}{pkgLabel(c)}
                         </Button>
                       )

@@ -235,8 +235,8 @@ export function EnrollFields({ t, lang, grade, subjects, subjectLabel, courses, 
             <div key={p} className="contents">
               <span className="self-center text-left text-muted-foreground">{t.periods[p]}</span>
               {DAY_ORDER.map((d) => { const k = `${d}-${p}`, on = v.times.includes(k); return (
-                <Button variant="toggle" size="inline" key={k} type="button" aria-label={timeLabel(k, t)} aria-pressed={on} onClick={() => toggle("times", k)}
-                  className="h-9">{on && <CheckIcon className="size-3.5" />}</Button>
+                <Button variant="toggle" size="s" key={k} type="button" aria-label={timeLabel(k, t)} aria-pressed={on} onClick={() => toggle("times", k)}
+                 >{on && <CheckIcon className="size-3.5" />}</Button>
               ) })}
             </div>
           ))}
@@ -267,8 +267,8 @@ const CHIP_GRID = "grid grid-cols-3 gap-2 @min-[26rem]:grid-cols-4"
 /** a chip of the SAME size as its neighbours (owner 2026-11-30: subjects · days · parts of the day sit left to right in an equal-size grid — a list ate too much room) */
 function PickChip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <Button variant="row" size="inline" type="button" aria-pressed={on} onClick={onClick}
-      className={cn("flex h-11 w-full items-center justify-center whitespace-nowrap rounded-2xl border px-1 text-center text-xs @min-[26rem]:text-sm", on ? "border-primary bg-primary-soft font-medium text-primary" : "border-border bg-card text-foreground hover:bg-muted")}>
+    <Button variant="row" size="s" type="button" aria-pressed={on} onClick={onClick}
+      className={cn("flex w-full items-center justify-center whitespace-nowrap border text-center text-xs @min-[26rem]:text-sm", on ? "border-primary bg-primary-soft font-medium text-primary" : "border-border bg-card text-foreground hover:bg-muted")}>
       {children}
     </Button>
   )
@@ -382,8 +382,8 @@ export function DeclinePanel({ t, lang, reasons, note, onReasons, onNote, error 
         {ENROLL_DECLINE_REASONS.map((r) => {
           const on = reasons.includes(r.id)
           return (
-            <Button key={r.id} type="button" variant="row" size="inline" aria-pressed={on} onClick={() => onReasons(on ? reasons.filter((x) => x !== r.id) : [...reasons, r.id])}
-              className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm", on ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>
+            <Button key={r.id} type="button" variant="row" size="s" aria-pressed={on} onClick={() => onReasons(on ? reasons.filter((x) => x !== r.id) : [...reasons, r.id])}
+              className={cn("inline-flex items-center gap-1.5 border text-sm", on ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>
               {on && <CheckIcon className="size-3.5" />}{r[lang]}
             </Button>
           )

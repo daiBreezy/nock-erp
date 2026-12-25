@@ -43,8 +43,8 @@ export function CatalogCombo({ label, items, value, onChange, onCreate, disabled
   return (
     <div className="relative">
       {/* shadcn field look: the label is the placeholder, no floating caption (owner 2026-09-30) */}
-      <Button variant="row" size="inline" type="button" disabled={disabled} onClick={() => setOpen((o) => !o)} aria-label={label} title={current ? `${label}: ${nm(current.name)}` : undefined}
-        className="flex h-9 w-full items-center gap-2 rounded-3xl border border-transparent bg-input/50 px-3 text-left text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50">
+      <Button variant="row" size="s" type="button" disabled={disabled} onClick={() => setOpen((o) => !o)} aria-label={label} title={current ? `${label}: ${nm(current.name)}` : undefined}
+        className="flex w-full items-center gap-2 border border-transparent bg-input/50 text-left text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50">
         <span className={cn("flex-1 truncate", !current && "text-muted-foreground")}>{current?.name ?? placeholder ?? label}</span>
         <RowSlot><ChevronDownIcon className="size-4 text-muted-foreground" /></RowSlot>
       </Button>

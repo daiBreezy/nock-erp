@@ -1634,7 +1634,7 @@ function CohortPanel({ d, compare }: { d: ReportData; compare: boolean }) {
                     {r.branch ? <>
                       {first && (
                         <td rowSpan={group} className={cn(STK, "w-24 min-w-24 max-w-24 px-1 pr-3 align-top whitespace-nowrap")} style={{ left: 0 }}>
-                          <Button variant="link" size="inline" type="button" className="h-7 text-left text-sm" onClick={() => setDrill(r.branch)}>{r.label}</Button>
+                          <Button variant="link" size="xs" type="button" className="text-left text-sm" onClick={() => setDrill(r.branch)}>{r.label}</Button>
                         </td>
                       )}
                       <td className={cn(STK, "w-10 min-w-10 px-1 text-left text-muted-foreground tabular-nums")} style={{ left: "6rem" }}>{r.sub}</td>

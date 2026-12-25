@@ -81,7 +81,7 @@ export function DriverApp({ token, demo }: { token: string; demo?: boolean }) {
         </div>
         <div className="flex gap-1.5 overflow-x-auto">
           {(days.length ? days : [today()]).map((d) => (
-            <Button variant="ghost" size="inline" key={d} type="button" onClick={() => setDay(d)} className={cn("h-9 shrink-0 rounded-full px-4 text-sm", d === day ? "bg-primary font-medium text-primary-foreground" : "bg-muted text-muted-foreground")}>{d === today() ? "วันนี้" : dayLabel(d)}</Button>
+            <Button variant="ghost" size="s" key={d} type="button" onClick={() => setDay(d)} className={cn("shrink-0 text-sm", d === day ? "bg-primary font-medium text-primary-foreground" : "bg-muted text-muted-foreground")}>{d === today() ? "วันนี้" : dayLabel(d)}</Button>
           ))}
         </div>
       </header>
@@ -231,7 +231,7 @@ function TripView({ t, events, busy, onBack, onTap, speed }: { t: Trip; events: 
             <div className={cn("grid gap-2", curIn ? "grid-cols-3" : "grid-cols-2")}>
               {cur.phone ? <a href={`tel:${cur.phone.replace(/[^0-9+]/g, "")}`} className="flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-info/40 bg-white/70 text-sm font-medium"><PhoneIcon className="size-4 shrink-0" />{curIn ? "โทร" : "โทรผู้ปกครอง"}</a> : <span />}
               {cur.loc ? <a href={`https://www.google.com/maps/dir/?api=1&destination=${cur.loc.lat},${cur.loc.lng}`} target="_blank" rel="noreferrer" className="flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-info/40 bg-white/70 text-sm font-medium"><NavigationIcon className="size-4 shrink-0" />นำทาง</a> : <span />}
-              {curIn && <Button variant="ghost" size="inline" type="button" disabled={busy} onClick={() => onTap("undo", cur.key)} className="flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-warning/40 bg-warning-soft/60 text-sm font-medium text-warning-ink disabled:opacity-50"><RotateCcwIcon className="size-4 shrink-0" />ยังไม่ถึง</Button>}
+              {curIn && <Button variant="ghost" size="m" type="button" disabled={busy} onClick={() => onTap("undo", cur.key)} className="flex items-center justify-center gap-1.5 border border-warning/40 bg-warning-soft/60 text-sm font-medium text-warning-ink disabled:opacity-50"><RotateCcwIcon className="size-4 shrink-0" />ยังไม่ถึง</Button>}
             </div>
           </div>)}
         </section>
@@ -260,7 +260,7 @@ function TripView({ t, events, busy, onBack, onTap, speed }: { t: Trip; events: 
                       </span>
                       <Address className="text-sm text-foreground/75" text={[s.addressNote, s.address].filter(Boolean).join(" · ")} />
                     </span>
-                    {out && p.started && !p.finished && <Button variant="outline" size="inline" type="button" disabled={busy} onClick={() => onTap("undo", s.key)} className="flex h-8 shrink-0 items-center gap-1 rounded-full border px-2.5 text-xs text-muted-foreground"><RotateCcwIcon className="size-3" />แก้</Button>}
+                    {out && p.started && !p.finished && <Button variant="outline" size="xs" type="button" disabled={busy} onClick={() => onTap("undo", s.key)} className="flex shrink-0 items-center gap-1 border text-xs text-muted-foreground"><RotateCcwIcon className="size-3" />แก้</Button>}
                   </div>
                   <div className="mt-2 ml-11 grid grid-cols-3 divide-x text-center">
                     <TimeCell label="ประมาณ" value={s.eta ?? "—"} />

@@ -29,7 +29,7 @@ function DeadLink() {
   const t = useT()
   return (
     <AuthLayout title="ลิงก์เชิญนี้ใช้ไม่ได้แล้ว" subtitle={t("ลิงก์หมดอายุหรือถูกใช้ไปแล้ว — ขอให้ Admin ส่งคำเชิญใหม่ให้คุณ")}
-      cta={<Button nativeButton={false} render={<Link href="/login" />} className="h-12 w-full text-base">{t("ไปหน้าลงชื่อเข้าใช้")}</Button>}>
+      cta={<Button size="m" nativeButton={false} render={<Link href="/login" />} className="w-full text-base">{t("ไปหน้าลงชื่อเข้าใช้")}</Button>}>
       <div className="grid place-items-center py-6 text-muted-foreground"><LinkIcon className="size-12" /></div>
     </AuthLayout>
   )
@@ -63,7 +63,7 @@ function Activate({ invite }: { invite: typeof DEMO_INVITE }) {
   }
   return (
     <AuthLayout title="ยินดีต้อนรับ" subtitle={t("{0} เชิญคุณเข้าใช้งาน — ตั้งรหัสผ่านเพื่อเริ่มต้น", [invite.invitedBy])}
-      cta={<Button type="submit" form="auth-form" disabled={busy} className="h-12 w-full text-base">{t(busy ? "กำลังเปิดใช้งาน…" : "เปิดใช้งานบัญชี")}</Button>}>
+      cta={<Button size="m" type="submit" form="auth-form" disabled={busy} className="w-full text-base">{t(busy ? "กำลังเปิดใช้งาน…" : "เปิดใช้งานบัญชี")}</Button>}>
       <div className="space-y-3">
         <WorkspaceCard code={invite.company} />
         <PersonCard name="" email={invite.email} initial={initialOf(name, invite.email)} />

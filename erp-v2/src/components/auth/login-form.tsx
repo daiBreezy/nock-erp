@@ -44,7 +44,7 @@ function WelcomeBack({ saved, onSwitch }: { saved: ReturnType<typeof readAuth>; 
   }
   return (
     <AuthLayout title="ยินดีต้อนรับกลับ" subtitle={t("ใส่รหัสผ่านเพื่อเข้าใช้งานต่อ")} tip={tip}
-      cta={<Button type="submit" form="auth-form" disabled={busy} className="h-12 w-full text-base">{t(busy ? "กำลังตรวจสอบ…" : "ลงชื่อเข้าใช้")}</Button>}
+      cta={<Button size="m" type="submit" form="auth-form" disabled={busy} className="w-full text-base">{t(busy ? "กำลังตรวจสอบ…" : "ลงชื่อเข้าใช้")}</Button>}
       footer={<>{t("ไม่ใช่คุณ?")} <Button type="button" variant="link" size="inline" onClick={onSwitch} className="text-base font-medium">{t("เปลี่ยนบัญชี")}</Button></>}>
       <div className="space-y-3">
         <WorkspaceCard code={saved.company} />
@@ -83,7 +83,7 @@ function FullLogin({ blank }: { blank?: boolean }) {
     window.setTimeout(() => { saveAuth({ remember, email: remember ? email.trim() : "", company: remember ? company.trim().toUpperCase() : "", name: remember ? readAuth().name : "" }); router.push("/") }, 600)
   }
   return (
-    <AuthLayout tip={tip} cta={<Button type="submit" form="auth-form" disabled={busy} className="h-12 w-full text-base">{t(busy ? "กำลังตรวจสอบ…" : "ลงชื่อเข้าใช้")}</Button>} title="ลงชื่อเข้าใช้" subtitle={t("ยินดีต้อนรับกลับ — ใช้บัญชีพนักงานของคุณ")}
+    <AuthLayout tip={tip} cta={<Button size="m" type="submit" form="auth-form" disabled={busy} className="w-full text-base">{t(busy ? "กำลังตรวจสอบ…" : "ลงชื่อเข้าใช้")}</Button>} title="ลงชื่อเข้าใช้" subtitle={t("ยินดีต้อนรับกลับ — ใช้บัญชีพนักงานของคุณ")}
       footer={t("ได้รับอีเมลเชิญ? กดลิงก์ในอีเมลเพื่อเปิดใช้งาน")}>
       {justReset && (
         <p role="status" className="flex items-start gap-2 rounded-2xl bg-success-soft px-4 py-3 text-sm text-success-ink"><CheckCircle2Icon className="mt-0.5 size-4 shrink-0" />{t("ตั้งรหัสผ่านใหม่เรียบร้อย — ลงชื่อเข้าใช้ได้เลย")}</p>

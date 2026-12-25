@@ -562,7 +562,7 @@ function PickField({ label, summary, footer, children }: { label: string; summar
     <div className="grid gap-1 pt-3">
       <span className="text-sm text-muted-foreground">{label}</span>
       <MenuSheet picker title={label} footer={footer} trigger={(T) => (
-        <T render={<Button variant="ghost" type="button" data-slot="select-trigger" aria-label={label} className="h-11 w-full justify-between gap-1.5 rounded-3xl bg-input/50 px-3 text-sm font-normal hover:bg-input/70" />}>
+        <T render={<Button variant="ghost" type="button" data-slot="select-trigger" aria-label={label} className="w-full justify-between gap-1.5 bg-input/50 text-sm font-normal hover:bg-input/70" />}>
           <span className="truncate">{summary}</span>
           <RowSlot><ChevronDownIcon className="size-4 text-muted-foreground" /></RowSlot>
         </T>
@@ -606,7 +606,7 @@ export function FilterMenu(props: FilterMenuProps) {
   const { label, groups, onClear } = props
   if (sheet.merged) return sheet.put(
     <PickField label={label} summary={n > 0 ? `เลือกแล้ว ${n} รายการ` : "ทั้งหมด"}
-      footer={n > 0 ? <Button variant="outline" type="button" onClick={onClear} className="h-12 w-full rounded-3xl text-base">ล้างตัวกรอง</Button> : undefined}>
+      footer={n > 0 ? <Button size="m" variant="outline" type="button" onClick={onClear} className="w-full text-base">ล้างตัวกรอง</Button> : undefined}>
       {groups.map((g) => (
         <Fragment key={g.label}>
           <SheetSection>{g.label}</SheetSection>
@@ -617,7 +617,7 @@ export function FilterMenu(props: FilterMenuProps) {
   )
   return (
     <MenuSheet title={label} trigger={(T) => <SheetIconTrigger T={T} label={label} icon={SlidersHorizontalIcon} n={n} />}
-      footer={n > 0 ? <Button variant="outline" type="button" onClick={onClear} className="h-12 w-full rounded-3xl text-base">ล้างตัวกรอง</Button> : undefined}>
+      footer={n > 0 ? <Button size="m" variant="outline" type="button" onClick={onClear} className="w-full text-base">ล้างตัวกรอง</Button> : undefined}>
       {groups.map((g) => (
         <Fragment key={g.label}>
           <SheetSection>{g.label}</SheetSection>

@@ -13,7 +13,7 @@ export function MultiPick<T extends string>({ value, onChange, options, placehol
   const shown = options.filter((o) => value.includes(o.value)).map((o) => o.label).join(", ")
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="ghost" size="inline" type="button" className="flex h-9 w-full items-center justify-between gap-2 rounded-3xl bg-input/50 px-3 text-left text-base font-normal sm:text-sm" />}>
+      <PopoverTrigger render={<Button variant="ghost" size="s" type="button" className="flex w-full items-center justify-between gap-2 bg-input/50 text-left text-base font-normal sm:text-sm" />}>
         <span className={cn("min-w-0 flex-1 truncate", !shown && "text-muted-foreground")}>{shown || placeholder}</span>
         <RowSlot><ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" /></RowSlot>
       </PopoverTrigger>

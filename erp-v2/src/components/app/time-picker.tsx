@@ -31,8 +31,8 @@ export function TimeColumns({ value, onChange, step = 15, onMinute, before }: { 
   const col = (items: string[], chosen: string, pick: (v: string) => void, label: string, box?: React.RefObject<HTMLDivElement | null>) => (
     <div ref={box} data-no-pan role="listbox" aria-label={label} className="max-h-60 w-20 overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]">
       {items.map((v) => (
-        <Button key={v} variant="ghost" size="inline" type="button" role="option" aria-selected={v === chosen} onClick={() => pick(v)}
-          className={cn("h-8 w-full justify-start rounded-full px-3 text-sm font-normal tabular-nums", v === chosen && "bg-primary font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground")}>{v}</Button>
+        <Button key={v} variant="ghost" size="xs" type="button" role="option" aria-selected={v === chosen} onClick={() => pick(v)}
+          className={cn("w-full justify-start text-sm font-normal tabular-nums", v === chosen && "bg-primary font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground")}>{v}</Button>
       ))}
     </div>
   )
@@ -55,7 +55,7 @@ export function TimePicker({ value, onChange, step = 15, className, "aria-label"
   const [open, setOpen] = useState(false)
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={<Button variant="ghost" size="inline" type="button" aria-label={ariaLabel ?? tx("เวลา")} className={cn("h-8 w-32 justify-between gap-1.5 rounded-3xl bg-input/50 px-3 text-sm font-normal tabular-nums hover:bg-input/70", !value && "text-muted-foreground", className)} />}>
+      <PopoverTrigger render={<Button variant="ghost" size="xs" type="button" aria-label={ariaLabel ?? tx("เวลา")} className={cn("w-32 justify-between gap-1.5 bg-input/50 text-sm font-normal tabular-nums hover:bg-input/70", !value && "text-muted-foreground", className)} />}>
         <span>{value || "00:00"}</span>
         {!noIcon && <RowSlot><ClockIcon className="size-4 shrink-0 text-muted-foreground" /></RowSlot>}
       </PopoverTrigger>

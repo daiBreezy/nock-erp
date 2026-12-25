@@ -254,7 +254,7 @@ export function SalesTaxDialog({ open, onOpenChange, onOpenInvoice }: { open?: b
                   <span className="w-36 shrink-0 truncate font-mono">{inv.number ?? "ร่าง"}</span>
                   <span className="min-w-0 flex-1 truncate">{nm(stu?.nickname ?? "—")}</span>
                   <Pill tone={r.tone}>{r.label}</Pill>
-                  {onOpenInvoice && <Button variant="outline" size="s" className="h-7 shrink-0" onClick={() => { setShowOpen(false); onOpenInvoice(inv.id) }}>เปิดใบ</Button>}
+                  {onOpenInvoice && <Button variant="outline" size="xs" className="shrink-0" onClick={() => { setShowOpen(false); onOpenInvoice(inv.id) }}>เปิดใบ</Button>}
                 </li>
               )
             })}

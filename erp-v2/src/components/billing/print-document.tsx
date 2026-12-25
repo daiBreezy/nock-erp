@@ -76,7 +76,7 @@ export function PrintDocument({ kind, id, bare = false, preview }: { kind: Kind;
       <style>{`@page { size: A4; margin: 12mm } @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact } }`}</style>
       <div className={embed ? "hidden" : "mx-auto mb-4 flex max-w-[210mm] items-center gap-3 px-2 print:hidden"}>
         <span className="text-sm text-neutral-600">{Doc.documentFileName(number!, customer.name)}.pdf</span>
-        <Button onClick={() => window.print()} className="ml-auto gap-2 bg-neutral-900 px-4 text-white hover:bg-neutral-800"><PrinterIcon className="size-4" /> พิมพ์ / บันทึก PDF</Button>
+        <Button onClick={() => window.print()} className="ml-auto gap-2 bg-neutral-900 text-white hover:bg-neutral-800"><PrinterIcon className="size-4" /> พิมพ์ / บันทึก PDF</Button>
       </div>
 
       {/* Layout follows the owner's template (Invocie asset/INV Test.jpg · RE Test.jpg): logo on top, company name + addresses

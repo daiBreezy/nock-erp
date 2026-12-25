@@ -58,8 +58,8 @@ export function CalendarPanel({ branchId, subject: initialSubject, onInsert, onC
           <div className="space-y-2 border-b px-3 py-2.5">
             <div className="flex flex-wrap gap-1.5">
               {branch.subjects.map((s) => (
-                <Button variant="ghost" size="inline" key={s} type="button" onClick={() => { setSubject(s); setPicked(new Set()) }}
-                  className={cn("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm", subject === s ? "border-foreground/40 bg-muted font-medium" : "text-muted-foreground hover:bg-muted/60")}>
+                <Button variant="ghost" size="xs" key={s} type="button" onClick={() => { setSubject(s); setPicked(new Set()) }}
+                  className={cn("inline-flex items-center gap-1.5 border text-sm", subject === s ? "border-foreground/40 bg-muted font-medium" : "text-muted-foreground hover:bg-muted/60")}>
                   <span className="size-2 rounded-full" style={{ background: subjectHex(s) }} />{s}
                 </Button>
               ))}

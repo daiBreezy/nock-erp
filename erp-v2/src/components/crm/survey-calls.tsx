@@ -45,7 +45,7 @@ export function SurveyCalls({ branchId }: { branchId: ID }) {
               {r.answers.message && <span className="text-xs text-muted-foreground">“{r.answers.message}”</span>}
               <span className={cn("text-xs", overdue ? "font-medium text-danger" : "text-muted-foreground")}>{overdue ? `เกินกำหนด (${fmtDate(due)})` : `โทรภายใน ${fmtDate(due)}`}</span>
               <span className="ml-auto flex min-w-64 flex-1 gap-1 sm:flex-none">
-                <Input className="h-8 text-xs" placeholder="โทรแล้วได้อะไร" value={notes[r.id] ?? ""} onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))} />
+                <Input className="text-xs" placeholder="โทรแล้วได้อะไร" value={notes[r.id] ?? ""} onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))} />
                 <Button size="s" disabled={!notes[r.id]?.trim()} onClick={() => report(followUp(r.id, notes[r.id] ?? ""), "บันทึกการโทรแล้ว")}>บันทึก</Button>
               </span>
             </li>

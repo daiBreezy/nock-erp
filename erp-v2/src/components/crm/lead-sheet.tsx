@@ -470,7 +470,7 @@ function EnrollLinkButton({ lead }: { lead: Lead }) {
         <Button size="s" variant="outline" disabled={busy} onClick={send}><SendIcon /> {lead.lineUserId ? "ส่งใบสมัครเรียนทาง LINE" : "สร้างลิงก์ใบสมัครเรียน"}</Button>
         <InfoTip text="ผู้ปกครองกรอกข้อมูล · เลือกคอร์ส/เวลาที่สะดวก · ขึ้นที่หัวหน้า CRM ให้จัดคลาสและออกใบแจ้งหนี้" />
       </div>
-      {url && <Input readOnly value={url} className="h-8 text-xs" onFocus={(e) => { e.target.select(); navigator.clipboard?.writeText(url) }} />}
+      {url && <Input readOnly value={url} className="text-xs" onFocus={(e) => { e.target.select(); navigator.clipboard?.writeText(url) }} />}
     </div>
   )
 }
@@ -1010,7 +1010,7 @@ function LeadKids({ lead, canManage, kids, interests, onOpenFamily }: { lead: Le
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_8rem]">
             <KidField label={tx("ชื่อ")}>
-              <Input key={`${k.id}-${nm(k.name)}`} className="h-9 max-sm:h-10" defaultValue={k.name} disabled={!canManage} placeholder={tx("ชื่อลูกคนที่ {0}", [i + 1])} aria-label={tx("ชื่อลูกคนที่ {0}", [i + 1])}
+              <Input key={`${k.id}-${nm(k.name)}`} className="max-sm:h-10" defaultValue={k.name} disabled={!canManage} placeholder={tx("ชื่อลูกคนที่ {0}", [i + 1])} aria-label={tx("ชื่อลูกคนที่ {0}", [i + 1])}
                 onBlur={(e) => { const v = e.target.value.trim(); if (v !== k.name) patch(k.id, { name: v }) }} />
             </KidField>
             <KidField label={tx("ชั้น")}>

@@ -41,7 +41,7 @@ export function PaperStack({ pages, title, summary }: { pages: { key: string; no
       <title>{title}</title>
       <div className={embed ? "hidden" : "mx-auto mb-4 flex max-w-[210mm] items-center gap-3 px-2 print:hidden"}>
         <span className="text-sm text-neutral-600">{summary}</span>
-        <Button onClick={() => window.print()} className="ml-auto gap-2 bg-neutral-900 px-4 text-white hover:bg-neutral-800"><PrinterIcon className="size-4" /> พิมพ์ / บันทึก PDF</Button>
+        <Button onClick={() => window.print()} className="ml-auto gap-2 bg-neutral-900 text-white hover:bg-neutral-800"><PrinterIcon className="size-4" /> พิมพ์ / บันทึก PDF</Button>
       </div>
       {pages.map((p, i) => (
         <div key={p.key} className={`mx-auto w-[210mm] bg-white shadow print:shadow-none ${i < pages.length - 1 ? "mb-8 break-after-page print:mb-0" : ""}`}>{p.node}</div>
