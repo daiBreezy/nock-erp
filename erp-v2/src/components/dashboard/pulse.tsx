@@ -15,7 +15,7 @@ export interface PulseData {
   revByDay: { d: string; label: string; total: number }[]
   revTotal: number
   revDelta: number | null
-  attendance: { present: number; leave: number; absent: number }
+  attendance: { present: number; leave: number }
   attendanceRate: number | null
   newCount: number
   lostCount: number
@@ -26,7 +26,7 @@ export interface PulseData {
 export function Pulse({ data, bare }: { data: PulseData; /** no section frame of its own (no top line, no caption) — the page gives the heading (dashboard draft) */ bare?: boolean }) {
   const { periodLabel, revByDay, revTotal, revDelta, attendance, attendanceRate, newCount, lostCount, leadsBySource, today } = data
   const net = newCount - lostCount
-  const attTotal = attendance.present + attendance.leave + attendance.absent
+  const attTotal = attendance.present + attendance.leave
   return (
     <section className={bare ? undefined : "border-t pt-3"}>
       {!bare && <p className="mb-2 px-0.5 text-2xs font-medium uppercase tracking-wide text-muted-foreground">{tx("ภาพรวมสาขา · จังหวะของสาขา")}</p>}
@@ -46,7 +46,7 @@ export function Pulse({ data, bare }: { data: PulseData; /** no section frame of
               ? <p className="py-6 text-center text-sm text-muted-foreground">{tx("ยังไม่มีการเช็คชื่อ")}</p>
               : <DonutLegend title="" stack center={attendanceRate === null ? "—" : `${Math.round(attendanceRate * 100)}%`} sub={tx("มาเรียน")}
                   colors={["var(--color-success)", "var(--color-warning)", "var(--color-danger)"]}
-                  parts={[{ label: tx("มา"), value: attendance.present }, { label: tx("ลา"), value: attendance.leave }, { label: tx("ขาด"), value: attendance.absent }]} />}
+                  parts={[{ label: tx("มา"), value: attendance.present }, { label: tx("ลา"), value: attendance.leave }]} />}
           </CardContent>
         </DashCard>
 

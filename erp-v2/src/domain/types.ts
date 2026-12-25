@@ -557,7 +557,8 @@ export interface Session {
   teacherLeave?: { teacherId: ID; reason: string; substituteId: ID | null; by: ID; at: string }
 }
 
-export type AttendanceStatus = "present" | "absent" | "leave"
+/** owner 2026-12-25: no "absent" — a student came, is on leave, or was moved (a move is not a mark) */
+export type AttendanceStatus = "present" | "leave"
 
 /** The part of a longer class a student attends (owner 2026-09-30): a 2-hour class, one student only the first
  *  hour. offset = minutes after the class start. */

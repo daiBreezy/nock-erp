@@ -5,12 +5,12 @@ import { churnPeriods, churnRate, courseFlow, coursesBought, leadAppointments, l
 const R = { from: "2026-10-01", to: "2026-10-31" }
 const days = ["2026-09-01", "2026-09-08", "2026-09-15", "2026-09-22", "2026-09-29", "2026-10-06", "2026-10-13"]
 const sess = (cls: string, ds = days) => ds.map((date, i) => ({ id: `${cls}${i}`, classId: cls, date, start: "16:00", studentIds: ["s1"], cancelled: false }))
-const att = (cls: string, statuses: string[]) => statuses.map((status, i) => ({ sessionId: `${cls}${i}`, studentId: "s1", status: status as "present" | "leave" | "absent" }))
+const att = (cls: string, statuses: string[]) => statuses.map((status, i) => ({ sessionId: `${cls}${i}`, studentId: "s1", status: status as "present" | "leave" | "leave" }))
 const ents = [{ studentId: "s1", courseId: "math", classIds: ["m"] }, { studentId: "s1", courseId: "eng", classIds: ["e"] }]
 
 describe("returning (3+ sessions missed in a row, then back)", () => {
   it("a long leave then back in the period = a returning student and a returning course", () => {
-    const r = returningIn({ sessions: sess("m"), attendance: att("m", ["present", "leave", "leave", "absent", "leave", "present", "present"]), leaves: [], entitlements: ents, range: R })
+    const r = returningIn({ sessions: sess("m"), attendance: att("m", ["present", "leave", "leave", "leave", "leave", "present", "present"]), leaves: [], entitlements: ents, range: R })
     expect(r).toEqual({ students: 1, courses: 1 })
   })
   it("only 2 missed is not a break", () => {
@@ -94,7 +94,7 @@ describe("the 12-month trend (owner 2026-10-21)", () => {
     expect(m[11].range).toEqual({ from: "2026-10-01", to: "2026-10-21" })
   })
   it("a course back after a break counts in the month it came back, not the month before", () => {
-    const b = returningBack({ sessions: sess("m"), attendance: att("m", ["present", "leave", "leave", "absent", "leave", "present", "present"]), leaves: [], entitlements: ents })
+    const b = returningBack({ sessions: sess("m"), attendance: att("m", ["present", "leave", "leave", "leave", "leave", "present", "present"]), leaves: [], entitlements: ents })
     expect(b.in({ from: "2026-10-01", to: "2026-10-31" })).toEqual({ students: 1, courses: 1 })
     expect(b.in({ from: "2026-09-01", to: "2026-09-30" })).toEqual({ students: 0, courses: 0 })
   })
@@ -121,7 +121,7 @@ describe("Test / Trial by the appointment records (owner 2026-10-21)", () => {
     asm("b", "test", "2026-10-05"), asm("b", "trial", "2026-10-09"), // missed the Test, came to the Trial (checked in)
     asm("c", "trial", "2026-10-06"), // missed (day passed, no check-in)
     asm("d", "trial", "2026-10-25"), // still ahead
-  ], [{ sessionId: "s_b_test", studentId: "st_b", status: "absent" }, { sessionId: "s_b_trial", studentId: "st_b", status: "present" }], "2026-10-21")
+  ], [{ sessionId: "s_b_test", studentId: "st_b", status: "leave" }, { sessionId: "s_b_trial", studentId: "st_b", status: "present" }], "2026-10-21")
   it("came / no-show / booked per appointment", () => {
     expect(ap.get(L[0])).toEqual({ test: "came", trial: undefined })
     expect(ap.get(L[1])).toEqual({ test: "no_show", trial: "came" })

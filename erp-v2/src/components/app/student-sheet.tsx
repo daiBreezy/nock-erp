@@ -477,8 +477,8 @@ function CourseHistory({ kids, ents }: { kids: Student[]; ents: Entitlement[] })
   )
 }
 
-const ATT_LABEL = { present: "มา", absent: "ขาด", leave: "ลา" } as const
-const ATT_TONE = { present: "green", absent: "red", leave: "amber" } as const
+const ATT_LABEL = { present: "มา", leave: "ลา" } as const
+const ATT_TONE = { present: "green", leave: "amber" } as const
 
 /**
  * คาบเรียน + การเข้าเรียน in one list (owner 2026-10-29): every session past and upcoming with its check-in, filter by

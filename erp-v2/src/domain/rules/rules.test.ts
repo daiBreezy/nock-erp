@@ -1717,7 +1717,6 @@ describe("flexible class time: 1 of 2 hours (owner 2026-09-30)", () => {
     const b = balance(e, sessions, att, [k120])
     expect(b.remainingMinutes).toBe(24 * 60 - 180)
     expect(b.remaining).toBe(10) // 1260 min ÷ 120 = 10 full sessions, 60 min still there
-    expect(Seats.minutesCharged({ status: "absent" }, { offset: 0, minutes: 60 })).toBe(60)
     expect(Seats.attendedChoices({ offset: 0, minutes: 120 })).toEqual([120, 90, 60, 30])
   })
 })
@@ -2624,7 +2623,7 @@ describe("staff overview — one teacher's week (owner 2026-10-09)", () => {
   const ses = (id: string, date: string, over: Partial<Session> = {}): Session => ({ id, branchId: "b1", classId: null, subject: "คณิต", date, start: "10:00", minutes: 90, teacherId: "t1", coTeacherIds: [], roomId: null, studentIds: ["a", "b"], trial: false, customized: false, cancelled: false, ...over })
   const now = new Date(2026, 9, 9, 12, 0) // Fri 9 Oct
   const sessions = [ses("mon", "2026-10-05"), ses("fri", "2026-10-09", { start: "15:00" }), ses("next", "2026-10-12"), ses("other", "2026-10-06", { teacherId: "t2" })]
-  const att = [{ sessionId: "mon", studentId: "a", status: "present" as const, markedBy: "t1", markedAt: "" }, { sessionId: "mon", studentId: "b", status: "absent" as const, markedBy: "t1", markedAt: "" }]
+  const att = [{ sessionId: "mon", studentId: "a", status: "present" as const, markedBy: "t1", markedAt: "" }, { sessionId: "mon", studentId: "b", status: "leave" as const, markedBy: "t1", markedAt: "" }]
   it("counts this week's sessions and summaries — marked students need one if present, unmarked ones are expected", () => {
     const w = teacherWeek("t1", "2026-10-09", { sessions, attendance: att, summaries: [{ sessionId: "mon", studentId: "a", status: "submitted" }], now })
     expect(w.rows.map((r) => r.session.id)).toEqual(["mon", "fri"])
@@ -3134,7 +3133,7 @@ describe("lead with several test/trial subjects on different days", () => {
   const all = [asm("a1", "se1"), asm("a2", "se2")]
   it("stays 'ทดลองเรียนนัดแล้ว' until the child came to every subject", () => {
     expect(allAssessmentsAttended("ld1", "trial", all, [{ sessionId: "se1", studentId: "st1", status: "present" }])).toBe(false)
-    expect(allAssessmentsAttended("ld1", "trial", all, [{ sessionId: "se1", studentId: "st1", status: "present" }, { sessionId: "se2", studentId: "st1", status: "absent" }])).toBe(false)
+    expect(allAssessmentsAttended("ld1", "trial", all, [{ sessionId: "se1", studentId: "st1", status: "present" }, { sessionId: "se2", studentId: "st1", status: "leave" }])).toBe(false)
     expect(allAssessmentsAttended("ld1", "trial", all, [{ sessionId: "se1", studentId: "st1", status: "present" }, { sessionId: "se2", studentId: "st1", status: "present" }])).toBe(true)
   })
 })
@@ -3311,7 +3310,7 @@ describe("refund by session (owner 2026-11-05)", () => {
     const se = (id: string, date: string): Session => ({ id, branchId: "b1", classId: "k", subject: "Maths", date, start: "16:00", minutes: 60, teacherId: "t1", coTeacherIds: [], roomId: "r1", studentIds: ["a"], trial: false, customized: false, cancelled: false })
     const ss = ["1", "2", "3", "4", "5"].map((n) => se("s" + n, `2026-10-0${n}`))
     const mk = (id: string, status: Attendance["status"]): Attendance => ({ sessionId: id, studentId: "a", status, markedBy: "t", markedAt: "" })
-    const att = [mk("s1", "present"), mk("s2", "absent"), mk("s3", "leave"), mk("s4", "leave")]
+    const att = [mk("s1", "present"), mk("s2", "leave"), mk("s3", "leave"), mk("s4", "leave")]
     expect(Refund.consumedSessions(e, ss, att)).toBe(3) // 2 taken + 1 leave beyond the quota of 1
     expect(Refund.consumedSessions(e, ss, att.slice(0, 3))).toBe(2) // one leave = inside the quota
   })
@@ -3347,7 +3346,6 @@ describe("partial time with several windows (owner 2026-11-05, #54)", () => {
   })
   it("a multi-window seat is charged by its total on an hour pack", () => {
     const seat = Seats.seatFromBlocks(180, [0, 2])!
-    expect(Seats.minutesCharged({ status: "absent" }, seat)).toBe(120)
     expect(Seats.minutesCharged({ status: "present" }, seat)).toBe(120)
     expect(Seats.minutesCharged({ status: "leave" }, seat)).toBe(0)
     expect(Seats.shiftSeat(seat, 60)).toEqual({ offset: 60, minutes: 60, more: [{ offset: 180, minutes: 60 }] })

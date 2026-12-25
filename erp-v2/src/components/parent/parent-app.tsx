@@ -46,7 +46,7 @@ const DICT = {
     hello: "สวัสดีค่ะ", schedule: "ตารางเรียน", summaries: "สรุปการเรียน", attendance: "การเข้าเรียน", bus: "รถรับส่ง",
     next: "คาบถัดไป", noClass: "ยังไม่มีคาบเรียนใน 30 วันข้างหน้า", packages: "คอร์สที่เรียนอยู่", left: (n: number, t: number) => `เหลือ ${n} / ${t} คาบ`, until: "ถึง",
     teacher: "ครู", room: "ห้อง", cancelled: "งดเรียน", pickup: "รถรับ", dropoff: "รถส่ง", busNote: "เวลารถรับ-ส่งแอดมินจะแจ้งทาง LINE",
-    noSummary: "ยังไม่มีสรุปการเรียน", noAttendance: "ยังไม่มีประวัติการเข้าเรียน", noBus: "ไม่ได้ใช้รถรับส่ง", present: "มาเรียน", absent: "ขาด", leave: "ลา",
+    noSummary: "ยังไม่มีสรุปการเรียน", noAttendance: "ยังไม่มีประวัติการเข้าเรียน", noBus: "ไม่ได้ใช้รถรับส่ง", present: "มาเรียน", leave: "ลา",
     rate: "มาเรียน", updated: "อัปเดต", today: "วันนี้", tomorrow: "พรุ่งนี้",
     courseEnd: "สรุปจบคอร์ส", newTag: "ใหม่", attendanceLabel: "การเข้าเรียน", showSessions: (n: number) => `ดูสรุปทุกคาบ (${n} คาบ)`, hideSessions: "ซ่อนสรุปทุกคาบ", readAll: "...อ่านทั้งหมด", lessText: "...ย่อข้อความ", noSessions: "ยังไม่มีสรุปรายคาบ", sessionN: (n: number) => `คาบที่ ${n}`, nextClasses: "คาบเรียนถัดไป", thisWeek: "สัปดาห์นี้", weekClasses: "คาบเรียนในสัปดาห์", prevWeek: "สัปดาห์ก่อน", nextWeek: "สัปดาห์ถัดไป", noClassWeek: "ไม่มีคาบเรียนในสัปดาห์นี้", classesN: (n: number) => `${n} คาบ`, showMore: (n: number) => `ดูเพิ่มเติม (${n})`, showLess: "ย่อ", perDayHours: "ชม./วัน", allCourses: "คอร์สเรียนทั้งหมด", noCourseEnd: "ยังไม่มีสรุปจบคอร์ส", lessonNotes: "สรุปรายคาบ", view: "ดูสรุปและพัฒนาการ", back: "กลับ", whole: "ทั้งคอร์ส",
     overall: "ภาพรวมพัฒนาการ", strengths: "จุดแข็ง", improve: "สิ่งที่ควรฝึกเพิ่ม", progress: "พัฒนาการ", by: "สรุปโดย",
@@ -69,7 +69,7 @@ const DICT = {
     hello: "Hello", schedule: "Schedule", summaries: "Summaries", attendance: "Attendance", bus: "School bus",
     next: "Next class", noClass: "No classes in the next 30 days", packages: "Current courses", left: (n: number, t: number) => `${n} of ${t} classes left`, until: "until",
     teacher: "Teacher", room: "Room", cancelled: "No class", pickup: "Pick-up", dropoff: "Drop-off", busNote: "Bus times will be sent on LINE by our staff",
-    noSummary: "No lesson summaries yet", noAttendance: "No attendance yet", noBus: "Not using the school bus", present: "Present", absent: "Absent", leave: "Leave",
+    noSummary: "No lesson summaries yet", noAttendance: "No attendance yet", noBus: "Not using the school bus", present: "Present", leave: "Leave",
     rate: "Attended", updated: "Updated", today: "Today", tomorrow: "Tomorrow",
     courseEnd: "Course summaries", newTag: "New", attendanceLabel: "Attendance", showSessions: (n: number) => `Show every session summary (${n})`, hideSessions: "Hide session summaries", readAll: "...Read all", lessText: "...Show less", noSessions: "No session summaries yet", sessionN: (n: number) => `Session ${n}`, nextClasses: "Next classes", thisWeek: "This week", weekClasses: "Classes this week", prevWeek: "Previous week", nextWeek: "Next week", noClassWeek: "No classes this week", classesN: (n: number) => `${n} ${n === 1 ? "class" : "classes"}`, showMore: (n: number) => `Show more (${n})`, showLess: "Show less", perDayHours: "h/day", allCourses: "All courses", noCourseEnd: "No course summary yet", lessonNotes: "Lesson notes", view: "View summary & progress", back: "Back", whole: "Whole course",
     overall: "Overall progress", strengths: "Strengths", improve: "To improve", progress: "Progress", by: "By",
@@ -92,7 +92,7 @@ const DICT = {
     hello: "こんにちは", schedule: "時間割", summaries: "授業レポート", attendance: "出欠", bus: "送迎バス",
     next: "次の授業", noClass: "30日以内の授業はありません", packages: "受講中のコース", left: (n: number, t: number) => `残り ${n} / ${t} 回`, until: "まで",
     teacher: "講師", room: "教室", cancelled: "休講", pickup: "お迎え", dropoff: "お送り", busNote: "送迎時間はスタッフからLINEでお知らせします",
-    noSummary: "授業レポートはまだありません", noAttendance: "出欠の記録はまだありません", noBus: "送迎バスの利用なし", present: "出席", absent: "欠席", leave: "お休み",
+    noSummary: "授業レポートはまだありません", noAttendance: "出欠の記録はまだありません", noBus: "送迎バスの利用なし", present: "出席", leave: "お休み",
     rate: "出席率", updated: "更新", today: "今日", tomorrow: "明日",
     courseEnd: "コース修了レポート", newTag: "新着", attendanceLabel: "出席状況", showSessions: (n: number) => `各回のまとめを見る（${n}回分）`, hideSessions: "各回のまとめを閉じる", readAll: "…すべて読む", lessText: "…閉じる", noSessions: "授業ごとのまとめはまだありません", sessionN: (n: number) => `第${n}回`, nextClasses: "次の授業", thisWeek: "今週", weekClasses: "今週の授業", prevWeek: "前の週", nextWeek: "次の週", noClassWeek: "今週の授業はありません", classesN: (n: number) => `${n}コマ`, showMore: (n: number) => `もっと見る (${n})`, showLess: "閉じる", perDayHours: "時間/日", allCourses: "受講中のコース", noCourseEnd: "コース修了レポートはまだありません", lessonNotes: "授業レポート", view: "レポートと成長を見る", back: "戻る", whole: "コース全体",
     overall: "全体の成長", strengths: "得意なところ", improve: "練習したいところ", progress: "成長の記録", by: "担当",
@@ -559,7 +559,7 @@ function CourseDetail({ kid, courseId, onCourse, hl, today, t, lang, dayLabel, o
   const key = (x: { date: string; subjects: string[] }) => `${x.date}|${x.subjects.join("+")}`
   const past = (() => {
     const sums = new Map(kid.summaries.filter(inC).map((x) => [key(x), x]))
-    const rows: (ParentClassInfo & { date: string; start: string; subjects: string[]; courseId?: string; status?: "present" | "absent" | "leave"; sum?: ParentChild["summaries"][number] })[] = kid.attendance.filter(inC).map((a) => ({ ...a, sum: sums.get(key(a)) }))
+    const rows: (ParentClassInfo & { date: string; start: string; subjects: string[]; courseId?: string; status?: "present" | "leave"; sum?: ParentChild["summaries"][number] })[] = kid.attendance.filter(inC).map((a) => ({ ...a, sum: sums.get(key(a)) }))
     const used = new Set(rows.map((r) => (r.sum ? key(r.sum) : "")))
     kid.summaries.filter(inC).filter((x) => !used.has(key(x))).forEach((x) => rows.push({ date: x.date, start: "", subjects: x.subjects, courseId: x.courseId, sum: x }))
     // a class that was held but is not checked yet still shows (the Overview's week list counts it)
@@ -699,13 +699,12 @@ function ClassLead({ icon, day, hot, time }: { icon: React.ReactNode; day: strin
   )
 }
 
-function PastRow({ hit, r, t, lang, tag, course, open, onOpenChange }: { hit?: boolean; r: ParentClassInfo & { date: string; start: string; subjects: string[]; status?: "present" | "absent" | "leave"; sum?: { teacher: string; text: string; detail?: string } }; t: T; lang: FormLang; tag?: string; course?: string; open: boolean; onOpenChange: (o: boolean) => void }) {
+function PastRow({ hit, r, t, lang, tag, course, open, onOpenChange }: { hit?: boolean; r: ParentClassInfo & { date: string; start: string; subjects: string[]; status?: "present" | "leave"; sum?: { teacher: string; text: string; detail?: string } }; t: T; lang: FormLang; tag?: string; course?: string; open: boolean; onOpenChange: (o: boolean) => void }) {
   const box = useHit<HTMLLIElement>(hit)
   const setOpen = onOpenChange
   // the state in front — the ERP's own icons (WORK_ICON: done = ✓), small and faded so they do not pull the eye; every other state has its own icon too
   const DoneIcon = WORK_ICON.done
-  const att = r.status === "absent" ? { Icon: XIcon, tone: "text-danger/70", label: t.absent }
-    : r.status === "leave" ? { Icon: CalendarOffIcon, tone: "text-warning/80", label: t.leave }
+  const att = r.status === "leave" ? { Icon: CalendarOffIcon, tone: "text-warning/80", label: t.leave }
     : r.status === "present" ? { Icon: DoneIcon, tone: cn("opacity-60", WORK_ICON_TONE.done), label: t.present }
     : { Icon: DoneIcon, tone: cn("opacity-40", WORK_ICON_TONE.done), label: t.notChecked }
   const mark = <att.Icon aria-label={att.label} className={cn("size-4", att.tone)} />
@@ -883,7 +882,6 @@ function CourseEnd({ cs, t, lang }: { cs: ParentCourseSummary; t: T; lang: FormL
   const done = rows.filter((r) => r.attended)
   const present = done.filter((r) => r.attended === "present").length
   const leave = done.filter((r) => r.attended === "leave").length
-  const absent = done.filter((r) => r.attended === "absent").length
   const lines = (v: string) => v.split("\n").map((l) => l.trim()).filter(Boolean)
     .map((l) => { const m = l.match(/^([^:：]{1,20})[:：]\s*(.*)$/); return m && cs.subjects.includes(m[1].trim()) ? { subject: m[1].trim(), text: m[2], heading: false } : { subject: "", text: l, heading: /[:：]$/.test(l) && l.length <= 40 } })
     .filter((l) => !only || l.subject === only)
@@ -917,7 +915,7 @@ function CourseEnd({ cs, t, lang }: { cs: ParentCourseSummary; t: T; lang: FormL
       <section className="space-y-2.5 rounded-2xl bg-muted/60 px-3 pb-3 pt-3 ring-1 ring-foreground/5">
         <SectionHead icon={CalendarCheckIcon} tone="bg-background text-muted-foreground" text="text-foreground" label={t.attendanceLabel} />
         <div className="grid grid-cols-4 divide-x pl-0 text-center">
-          {[[t.statDone, `${done.length}`], [t.statPresent, `${present}`], [t.statLeave, `${leave}`], [t.absent, `${absent}`]].map(([label, value]) => (
+          {[[t.statDone, `${done.length}`], [t.statPresent, `${present}`], [t.statLeave, `${leave}`]].map(([label, value]) => (
             <div key={label}><p className="text-lg leading-tight font-semibold tabular-nums">{value}</p><p className="text-2xs text-muted-foreground">{label}</p></div>
           ))}
         </div>

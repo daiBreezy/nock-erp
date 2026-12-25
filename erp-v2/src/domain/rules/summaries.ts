@@ -219,7 +219,7 @@ export const LEVEL_LABEL: Record<number, string> = { 1: "ยังไม่เ�
 export type Insight = { tone: "good" | "watch" | "info"; text: string }
 
 export interface ProgressRow {
-  date: DateStr; attended: "present" | "leave" | "absent" | null; level?: number; text?: string
+  date: DateStr; attended: "present" | "leave" | null; level?: number; text?: string
   /** the teacher's "detail" line of that session's summary (what was covered) — the parent's week-by-week page shows it */
   detail?: string
   /** the session's subjects + a Bundle session's per-subject understanding — for the per-subject view */

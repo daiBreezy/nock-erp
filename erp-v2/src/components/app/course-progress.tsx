@@ -128,29 +128,28 @@ function LevelChart({ rows }: { rows: Sum.ProgressRow[] }) {
 }
 
 function AttendanceBars({ rows }: { rows: Sum.ProgressRow[] }) {
-  const by = new Map<string, { present: number; leave: number; absent: number }>()
+  const by = new Map<string, { present: number; leave: number }>()
   for (const r of rows) {
     if (!r.attended) continue
     const k = r.date.slice(0, 7)
-    const m = by.get(k) ?? { present: 0, leave: 0, absent: 0 }
+    const m = by.get(k) ?? { present: 0, leave: 0 }
     m[r.attended]++
     by.set(k, m)
   }
   const months = [...by.entries()].sort(([a], [b]) => a.localeCompare(b)).slice(-6)
   if (!months.length) return <p className="py-8 text-center text-xs text-muted-foreground">ยังไม่มีการเช็คชื่อ</p>
-  const max = Math.max(...months.map(([, m]) => m.present + m.leave + m.absent))
+  const max = Math.max(...months.map(([, m]) => m.present + m.leave))
   return (
     <div>
       <div className="flex h-29.5 items-end gap-2">
         {months.map(([k, m]) => {
-          const total = m.present + m.leave + m.absent
+          const total = m.present + m.leave
           return (
-            <div key={k} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`มา ${m.present} · ลา ${m.leave} · ขาด ${m.absent}`}>
+            <div key={k} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`มา ${m.present} · ลา ${m.leave}`}>
               <span className="text-2xs tabular-nums text-muted-foreground">{total}</span>
               <div className="flex w-full max-w-8 flex-col-reverse overflow-hidden rounded-md" style={{ height: `${(total / max) * 90}px` }}>
                 <div className="bg-success" style={{ flex: m.present }} />
                 <div className="bg-warning" style={{ flex: m.leave }} />
-                <div className="bg-danger" style={{ flex: m.absent }} />
               </div>
               <span className="text-2xs text-muted-foreground">{MONTHS[Number(k.slice(5, 7)) - 1]}</span>
             </div>

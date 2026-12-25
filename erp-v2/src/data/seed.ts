@@ -947,7 +947,7 @@ function buildCourseHistory(db: { today: string; branches: Branch[]; courses: Co
       se.studentIds.push(st.id)
       const at = new Date(`${date}T${klass.start}:00`).getTime() + klass.minutes * 60000
       const by = klass.teacherId ?? "u_ploy"
-      db.attendance.push({ sessionId: se.id, studentId: st.id, status: missed ? (i % 2 ? "absent" : "leave") : "present", markedBy: by, markedAt: new Date(at - 30 * 60000).toISOString() })
+      db.attendance.push({ sessionId: se.id, studentId: st.id, status: missed ? "leave" : "present", markedBy: by, markedAt: new Date(at - 30 * 60000).toISOString() })
       if (!missed) db.summaries.push({ id: `sm_c${db.summaries.length}`, sessionId: se.id, studentId: st.id, text: "เรียนตามแผน", status: "sent", authorId: by, lastEditorId: by, history: [] })
     })
   }

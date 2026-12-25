@@ -39,12 +39,12 @@ import { nm } from "@/lib/i18n"
 const DAY_FULL = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"]
 const dayTone = (date: DateStr, today: DateStr) => { const t = WEEKDAY_TONE[weekdayOf(date)]; return date === today ? t.strong : date < today ? t.faded : t.soft }
 
-const MARK_TEXT = { present: "มา", absent: "ขาด", leave: "ลา" } as const
+const MARK_TEXT = { present: "มา", leave: "ลา" } as const
 // owner 2026-11-13: fewer colours — only an absence stands out; present / leave are quiet grey
-const MARK_TONE = { absent: "text-danger", leave: "text-muted-foreground" } as const
+const MARK_TONE = { leave: "text-muted-foreground" } as const
 // owner 2026-10-15: the check-in result as an icon that tells the story — the word stays as its tooltip
-// owner 2026-11-13: one shape per meaning, no circles around them — ✕ absent · crossed calendar = leave (the clock = part of the class only)
-const MARK_ICON = { absent: XIcon, leave: CalendarOffIcon } as const
+// owner 2026-11-13: one shape per meaning, no circles around them — crossed calendar = leave (the clock = part of the class only)
+const MARK_ICON = { leave: CalendarOffIcon } as const
 // owner 2026-10-15: the same state icons as the Week and List views (components/app/work-state.tsx)
 const STATE_ICON = Object.fromEntries(WORK_ORDER.map((w) => [w, { icon: WORK_ICON[w], tone: WORK_ICON_TONE[w], label: WORK_LABEL[w] }])) as Record<WorkState, { icon: typeof CheckIcon; tone: string; label: string }>
 

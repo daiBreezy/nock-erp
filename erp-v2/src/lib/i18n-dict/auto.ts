@@ -166,6 +166,7 @@ export const AUTO: Record<string, Entry> = {
   "คำตอบไม่ดี": { en: "Bad answer", ja: "悪い回答" },
   "ขอเพิ่ม": { en: "Add", ja: "追加" },
   "จองแล้ว": { en: "Booked", ja: "予約済み" },
+  "{0}% ของที่มาและลา": { en: "{0}% of present + leave", ja: "出席と欠席連絡の{0}%" },
   "รูปแบบการเรียน": { en: "Lesson format", ja: "レッスン形式" },
   "รับได้ {0} คน": { en: "Takes {0}", ja: "定員{0}名" },
   "ห้อง": { en: "Room", ja: "教室" },

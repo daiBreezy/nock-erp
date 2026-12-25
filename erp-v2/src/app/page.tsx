@@ -263,8 +263,8 @@ export default function DashboardPage() {
   const revByDay = Array.from({ length: 7 }, (_, i) => addDays(barFrom, i)).map((d) => ({ d, label: fmtDate(d, { weekday: true }).split(" ")[0], total: revRows.filter((x) => x.date === d).reduce((a, x) => a + x.total, 0) }))
   const myStudentOk = (id: string) => !mineOnly || myStudentIds.has(id)
   const periodMarks = attendance.filter((a) => { const se = sessions.find((x) => x.id === a.sessionId); return !!se && inScope(se.branchId) && mine(se) && myStudentOk(a.studentId) && R.inRange(se.date, periodRange) })
-  const attParts = { present: periodMarks.filter((a) => a.status === "present").length, leave: periodMarks.filter((a) => a.status === "leave").length, absent: periodMarks.filter((a) => a.status === "absent").length }
-  const attRate = attParts.present + attParts.absent > 0 ? attParts.present / (attParts.present + attParts.absent) : null
+  const attParts = { present: periodMarks.filter((a) => a.status === "present").length, leave: periodMarks.filter((a) => a.status === "leave").length }
+  const attRate = attParts.present + attParts.leave > 0 ? attParts.present / (attParts.present + attParts.leave) : null
   const lostCount = R.countEvents(events, periodRange, "lost")
   const periodLeads = leads.filter((l) => R.inRange(l.createdAt.slice(0, 10), periodRange))
   const leadsBySource = Object.entries(periodLeads.reduce<Record<string, number>>((m, l) => ({ ...m, [l.source]: (m[l.source] ?? 0) + 1 }), {}))

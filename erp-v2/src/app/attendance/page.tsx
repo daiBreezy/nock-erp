@@ -46,7 +46,6 @@ export default function AttendancePage() {
   const [openId, setOpenId] = useState<ID | null>(null)
   const [q, setQ] = useState("")
   // owner 2026-10-13: status filter — who still needs marking, who was on leave, sessions all done
-  // owner 2026-11-13: no "absent" — nothing in the UI ever marks a session that way, so there is nothing real to filter by
   const [status, setStatus] = useState<"" | "unmarked" | "complete" | "leave">("")
   const classes = useStore((s) => s.classes)
   const L = useLookup()
@@ -106,15 +105,13 @@ export default function AttendancePage() {
   ]
 
   const marked = count("present") + count("leave")
-  const notMarked = Math.max(0, expected - att.length)
 
   return (
     <ListPage branch={scope.select} title="รายงานเข้าเรียน" description="มา ลา ของนักเรียนแต่ละคน ในช่วงที่เลือก"
       kpis={<>
         <Kpi icon={CalendarDaysIcon} label="คาบที่เรียนไปแล้ว" value={inRange.length} />
-        <Kpi icon={UserCheckIcon} label="มาเรียน" value={count("present")} tone="emerald" sub={marked ? `${Math.round((count("present") / marked) * 100)}% ของที่เช็คชื่อแล้ว` : undefined} />
+        <Kpi icon={UserCheckIcon} label="มาเรียน" value={count("present")} tone="emerald" sub={marked ? `${Math.round((count("present") / marked) * 100)}% ของที่มาและลา` : undefined} />
         <Kpi icon={CalendarOffIcon} label="ลา" value={count("leave")} tone="amber" />
-        <Kpi icon={ClipboardCheckIcon} label="ยังไม่เช็คชื่อ" value={notMarked} tone="amber" emphasis={!!(notMarked)} />
       </>}
       period={period.control}
       search={<SearchBox value={q} onChange={setQ} placeholder={view === "day" ? "ค้นหาคลาส / ครู / นักเรียน" : "ค้นหานักเรียน"} />}
@@ -159,10 +156,8 @@ function ByDay({ sessions, attendance, multi, code, onOpen }: { sessions: Sessio
           <h3 className="mb-1 text-sm font-semibold">{fmtDate(d, { weekday: true })}</h3>
           <div className="divide-y overflow-hidden rounded-card bg-card shadow-sm ring-1 ring-foreground/5">
             {sorted.filter((s) => s.date === d).map((s) => {
-              const marked = attendance.filter((a) => a.sessionId === s.id).length
-              const left = Math.max(0, s.studentIds.length - marked)
-              // owner 2026-11-13: grey by default, coloured only once it actually has a count — and always all 4 tags
-              // (never conditionally dropping "ยังไม่เช็ค") so every row has the same tag count and the row heights
+              // owner 2026-11-13: grey by default, coloured only once it actually has a count — and always both tags
+              // so every row has the same tag count and the row heights
               // (and SessionLine's items-center) line up instead of jumping around with the data
               const tag = (label: string, count: number, tone: string) => (
                 <span className={cn("rounded-full px-2 py-0.5 tabular-nums", count > 0 ? tone : "bg-muted text-muted-foreground")}>
@@ -175,11 +170,8 @@ function ByDay({ sessions, attendance, multi, code, onOpen }: { sessions: Sessio
                   title={<>{nm(classes.find((k) => k.id === s.classId)?.name ?? s.subject)}{multi && <span className="ml-1.5 align-middle"><BranchCode code={code(s.branchId)} /></span>}</>}
                   sub={<>{L.teacher(s.teacherId).label} · {L.room(s.roomId)} · {s.studentIds.length} คน</>}
                   status={<span className="flex flex-wrap justify-end gap-1 text-xs">
-                    {/* owner 2026-11-13: no "ขาด" tag — nothing in the UI ever marks a session that way, so it never has a real count */}
                     {tag("มา", n(s.id, "present"), "bg-success-soft text-success-ink")}
                     {tag("ลา", n(s.id, "leave"), "bg-warning-soft text-warning-ink")}
-                    {/* informational, not an outcome to flag — stays dark grey even when there's a count */}
-                    <span className="rounded-full bg-muted px-2 py-0.5 tabular-nums text-foreground/70">ยังไม่เช็ค {left > 0 ? left : "–"}</span>
                   </span>} />
               )
             })}

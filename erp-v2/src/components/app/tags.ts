@@ -32,7 +32,7 @@ export const TAG_HUE = {
   /** a session by time */
   sessionState: { upcoming: "sky", live: "emerald", ended: "gray", closed: "gray", cancelled: "red" },
   /** a check-in */
-  attendance: { present: "emerald", absent: "red", leave: "amber" },
+  attendance: { present: "emerald", leave: "amber" },
   /** how a student / course moves (Reports) — the student-status hues: studying emerald, waiting to renew amber, on a
    *  long break gray, gone red; new = the students page's "new this month" sky */
   /** an NPS answer's group (0–6 / 7–8 / 9–10) */

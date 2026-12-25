@@ -83,7 +83,7 @@ export function seatTime(start: string, seat: Seat) {
 
 export const fmtLen = (m: number) => (m % 60 === 0 ? `${m / 60} ชม.` : m > 60 ? `${Math.floor(m / 60)} ชม. ${m % 60} นาที` : `${m} นาที`)
 
-/** Minutes a mark takes from an hour pack: present = what was really attended, absent = the seat, leave = nothing. */
+/** Minutes a mark takes from an hour pack: present = what was really attended (or the seat), leave = nothing. */
 export function minutesCharged(a: Pick<Attendance, "status" | "minutes">, seat: Seat): number {
   if (a.status === "leave") return 0
   if (a.status === "present" && a.minutes !== undefined) return a.minutes

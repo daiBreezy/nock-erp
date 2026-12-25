@@ -40,7 +40,7 @@ export function coveringEntitlement(studentId: ID, s: Pick<Session, "classId" | 
   return ents.find((e) => e.studentId === studentId && packageCovers(e, s)) ?? null
 }
 
-/** Sessions used = present + absent (leave does not consume). */
+/** Sessions used = present (leave does not consume). */
 export function usedSessions(e: Entitlement, sessions: Session[], attendance: Attendance[]) {
   const ids = new Set(sessions.filter((s) => packageCovers(e, s)).map((s) => s.id))
   return attendance.filter((a) => a.studentId === e.studentId && ids.has(a.sessionId) && a.status !== "leave").length
