@@ -1,5 +1,6 @@
 "use client"
 
+import { personThumb } from "@/components/app/photo-cell"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { FormShell, useInPanel } from "@/components/app/form-shell"
@@ -84,7 +85,7 @@ export function LeadDialog({ onClose, initialName, initial, onSaved, lead: editi
             <NativeSelect value={source} onChange={(e) => setSource(e.target.value as Lead["source"])} options={SOURCES.map((s) => ({ value: s, label: LEAD_SOURCE_LABEL[s] }))} />
           </Field>
           <Field label="ผู้ดูแล">
-            <NativeSelect value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} placeholder="ยังไม่มอบหมาย" options={assignable.map((s) => ({ value: s.id, label: nm(s.nickname) }))} />
+            <NativeSelect value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} placeholder="ยังไม่มอบหมาย" options={assignable.map((s) => ({ value: s.id, thumb: personThumb(s), label: nm(s.nickname) }))} />
           </Field>
           <Field label="เบอร์โทร">
             <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0812345678" />

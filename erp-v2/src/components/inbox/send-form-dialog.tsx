@@ -1,5 +1,6 @@
 "use client"
 
+import { personThumb } from "@/components/app/photo-cell"
 import { OptionCard } from "@/components/app/option-card"
 import { familyDisplay } from "@/domain/rules/people"
 import { tx, nm, sj } from "@/lib/i18n"
@@ -368,7 +369,7 @@ export function SendFormDialog({
                             <span className="tabular-nums">{fmtDate(c.date, { weekday: true })} {c.start}–{fromMinutes(toMinutes(c.start) + c.minutes)}</span>
                             {/* the subjects are in the header above — a row is just time + teacher; one possible teacher = plain text, no dropdown */}
                             {commonOf(c).length > 1
-                              ? <NativeSelect className="ml-auto w-32 shrink-0" aria-label="ครูที่รับผิดชอบ" value={visitTeacherOf(c) ?? ""} onChange={(e) => setVisitTeacher((p) => ({ ...p, [key]: e.target.value }))} options={commonOf(c).map((t) => ({ value: t.id, label: nm(t.nickname) }))} />
+                              ? <NativeSelect className="ml-auto w-32 shrink-0" aria-label="ครูที่รับผิดชอบ" value={visitTeacherOf(c) ?? ""} onChange={(e) => setVisitTeacher((p) => ({ ...p, [key]: e.target.value }))} options={commonOf(c).map((t) => ({ value: t.id, thumb: personThumb(t), label: nm(t.nickname) }))} />
                               : <span className="ml-auto text-muted-foreground">{nm(commonOf(c)[0]?.nickname ?? "—")}</span>}
                             <Button variant="ghost" size="icon-s" type="button" aria-label="เอาเวลานี้ออก" onClick={() => toggleVisit(key)}><XIcon /></Button>
                           </li>
@@ -378,7 +379,7 @@ export function SendFormDialog({
                         const free = freeAt(subject, slot.date, slot.start, slot.minutes)
                         const teacher = staff.find((t) => t.id === slot.teacherId)
                         const ids = new Set(free.map((t) => t.id))
-                        const options = [...(teacher && !ids.has(teacher.id) ? [teacher] : []), ...free].map((t) => ({ value: t.id, label: nm(t.nickname) }))
+                        const options = [...(teacher && !ids.has(teacher.id) ? [teacher] : []), ...free].map((t) => ({ value: t.id, thumb: personThumb(t), label: nm(t.nickname) }))
                         return (
                           <li key={`${subject}|${slot.id}`} className="flex items-center gap-2 px-3 py-1.5 text-sm">
                             <span className="size-2 shrink-0 rounded-full" style={{ background: subjectHex(subject) }} />

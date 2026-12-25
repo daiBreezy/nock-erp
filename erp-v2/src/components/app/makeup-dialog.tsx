@@ -1,5 +1,6 @@
 "use client"
 
+import { personThumb } from "@/components/app/photo-cell"
 import { PeriodNote } from "@/components/app/period-note"
 import { useMemo, useState } from "react"
 import { PlusIcon } from "@/components/icons"
@@ -114,7 +115,7 @@ export function MakeupDialog({ creditIds, onClose }: { creditIds: ID[]; onClose:
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               <div className="space-y-1"><Label className="text-xs">{tx("วันที่")}</Label><Input type="date" min={toDateStr(now)} value={mk.date} onChange={(e) => setMk({ ...mk, date: e.target.value })} /><PeriodNote date={mk.date} branchId={branch.id} /></div>
               <div className="space-y-1"><Label className="text-xs">{tx("เวลาเริ่ม")}</Label><Input type="time" step={900} value={mk.start} onChange={(e) => setMk({ ...mk, start: e.target.value })} /></div>
-              <div className="space-y-1"><Label className="text-xs">{tx("ครู")}</Label><NativeSelect value={mk.teacherId} onChange={(e) => setMk({ ...mk, teacherId: e.target.value })} placeholder={tx("ยังไม่เลือก")} options={teachers.map((t) => ({ value: t.id, label: nm(t.nickname) }))} /></div>
+              <div className="space-y-1"><Label className="text-xs">{tx("ครู")}</Label><NativeSelect value={mk.teacherId} onChange={(e) => setMk({ ...mk, teacherId: e.target.value })} placeholder={tx("ยังไม่เลือก")} options={teachers.map((t) => ({ value: t.id, thumb: personThumb(t), label: nm(t.nickname) }))} /></div>
               <div className="space-y-1"><Label className="text-xs">{tx("ห้อง")}</Label><NativeSelect value={mk.roomId} onChange={(e) => setMk({ ...mk, roomId: e.target.value })} placeholder={tx("ยังไม่เลือก")} options={branch.rooms.map((r) => ({ value: r.id, label: nm(r.name) }))} /></div>
             </div>
             <Button className="mt-2" size="xs" variant="outline" onClick={create}><PlusIcon /> {tx("สร้างคาบและเลือกเลย")}</Button>

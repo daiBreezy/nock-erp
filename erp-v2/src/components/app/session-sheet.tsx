@@ -1,5 +1,6 @@
 "use client"
 
+import { personThumb } from "@/components/app/photo-cell"
 import { ChoiceMark, OptionCard } from "@/components/app/option-card"
 import { PanelHeader } from "@/components/app/form-shell"
 import { ResponsiveSheetContent } from "@/components/ui/bottom-sheet"
@@ -1135,7 +1136,7 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1"><Label className="text-xs">เวลาเริ่ม</Label><Input type="time" step={300} value={nStart} onChange={(e) => setNStart(e.target.value)} /></div>
                   <div className="space-y-1"><Label className="text-xs">ความยาว (นาที)</Label><Input type="number" min={5} step={5} value={nMinutes} onChange={(e) => setNMinutes(Number(e.target.value))} /></div>
-                  <div className="space-y-1"><Label className="text-xs">ครู</Label><NativeSelect value={nTeacher} onChange={(e) => setNTeacher(e.target.value)} placeholder="เลือกครู" options={teachers.map((t) => ({ value: t.id, label: nm(t.nickname) }))} /></div>
+                  <div className="space-y-1"><Label className="text-xs">ครู</Label><NativeSelect value={nTeacher} onChange={(e) => setNTeacher(e.target.value)} placeholder="เลือกครู" options={teachers.map((t) => ({ value: t.id, thumb: personThumb(t), label: nm(t.nickname) }))} /></div>
                   <div className="space-y-1"><Label className="text-xs">ห้อง</Label><NativeSelect value={nRoom} onChange={(e) => setNRoom(e.target.value)} placeholder="ยังไม่ระบุ" options={branch.rooms.map((r) => ({ value: r.id, label: nm(r.name) }))} /></div>
                 </div>
                 <label className="flex items-start gap-2 text-xs"><Checkbox checked={agreed} onCheckedChange={(v) => setAgreed(!!v)} className="mt-0.5" /> ตกลงวัน/เวลากับครูและผู้ปกครองแล้ว <InfoTip text="ระบบตรวจครู/ห้องชน และวันหยุดให้ · คาบใหม่เป็นคาบเดี่ยว ใช้แพ็กเกจเดิมของนักเรียน" className="-mt-0.5" /></label>
@@ -1192,7 +1193,7 @@ function ClassMovePicker({ from, studentId, value, onChange, entitlementTo }: { 
         <div className="grid grid-cols-3 gap-2">
           <NativeSelect value={dayF} onChange={(e) => setDayF(e.target.value)} placeholder="ทุกวัน" options={dayOptions.map((d) => ({ value: String(d), label: TH_DAYS_FULL[d] }))} />
           <NativeSelect value={subjF} onChange={(e) => setSubjF(e.target.value)} placeholder="ทุกวิชา" options={subjOptions.map((x) => ({ value: x, label: x }))} />
-          <NativeSelect value={teacherF} onChange={(e) => setTeacherF(e.target.value)} placeholder="ครูทุกคน" options={teacherOptions.map((t) => ({ value: t, label: L.teacher(t).label }))} />
+          <NativeSelect value={teacherF} onChange={(e) => setTeacherF(e.target.value)} placeholder="ครูทุกคน" options={teacherOptions.map((t) => ({ value: t, thumb: personThumb(useStore.getState().staff.find((x) => x.id === t)), label: L.teacher(t).label }))} />
         </div>
         {current && <p className="text-xs text-muted-foreground">คลาสเดิม: <b className="text-foreground">{nm(current.name)}</b> · ทุก{TH_DAYS_FULL[current.weekday]} {current.start}–{endTime(current.start, current.minutes)}</p>}
       </div>
@@ -1706,7 +1707,7 @@ function EditSessionDialog({ id, onClose }: { id: ID; onClose: () => void }) {
           <div className="space-y-1">
             <Label>ครู</Label>
             <NativeSelect value={teacherId} onChange={(e) => setTeacherId(e.target.value)} placeholder="เลือกครู"
-              options={staff.map((t) => staffAt(t, branch.id)).filter((t) => t.active && t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, label: nm(t.nickname) }))} />
+              options={staff.map((t) => staffAt(t, branch.id)).filter((t) => t.active && t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, thumb: personThumb(t), label: nm(t.nickname) }))} />
           </div>
           <div className="space-y-1">
             <Label>ห้อง</Label>

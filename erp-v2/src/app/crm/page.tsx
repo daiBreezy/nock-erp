@@ -1,5 +1,6 @@
 "use client"
 
+import { personThumb } from "@/components/app/photo-cell"
 import { SubjectChip } from "@/components/app/subject-chip"
 import { ListPage, Segmented, SearchBox } from "@/components/app/page-layout"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
@@ -90,7 +91,7 @@ export default function CrmPage() {
   const saveLead = useStore((s) => s.saveLead)
   // inline edit (owner 2026-10-07, back 2026-10-12): one field at a time, same rules as the lead form; only some cells — the rest open the side panel
   const edit = (l: Lead, patch: Partial<Lead>) => report(saveLead({ ...l, ...patch }), "บันทึกแล้ว")
-  const staffOptions = [{ value: "", label: "ยังไม่มอบหมาย" }, ...staff.filter((s) => s.active && s.branchIds.includes(branch.id)).map((s) => ({ value: s.id, label: nm(s.nickname) }))]
+  const staffOptions = [{ value: "", label: "ยังไม่มอบหมาย" }, ...staff.filter((s) => s.active && s.branchIds.includes(branch.id)).map((s) => ({ value: s.id, thumb: personThumb(s), label: nm(s.nickname) }))]
 
   // finished leads stay out of both views by default (owner 2026-10-05: once paid and a student, the card leaves the
   // board) — archived ones and ones that became students; the switch below brings them back

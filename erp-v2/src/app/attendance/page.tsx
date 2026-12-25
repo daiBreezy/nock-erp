@@ -1,5 +1,6 @@
 "use client"
 
+import { personThumb } from "@/components/app/photo-cell"
 import { usePeriod } from "@/components/app/period-control"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { staffAt } from "@/domain/rules/permissions"
@@ -119,7 +120,7 @@ export default function AttendancePage() {
       filters={<>
         <FilterMenu fields={[
           { id: "subject", label: "วิชา", value: subject, onChange: setSubject, placeholder: "ทุกวิชา", options: branch.subjects.map((x) => ({ value: x, label: x })) },
-          { id: "teacher", label: "ครู", value: teacher, onChange: setTeacher, placeholder: "ครูทุกคน", options: staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, label: nm(t.nickname) })) },
+          { id: "teacher", label: "ครู", value: teacher, onChange: setTeacher, placeholder: "ครูทุกคน", options: staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, thumb: personThumb(t), label: nm(t.nickname) })) },
           { id: "status", label: "สถานะการเช็คชื่อ", value: status, onChange: (v) => setStatus(v as typeof status), placeholder: "ทุกสถานะ", options: [{ value: "unmarked", label: "ยังเช็คไม่ครบ" }, { value: "complete", label: "เช็คครบแล้ว" }, { value: "leave", label: "มีลา" }] },
         ]} />
         {view !== "day" && <ColumnsMenu id="attendance" columns={columns} />}

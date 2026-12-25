@@ -1,5 +1,7 @@
 "use client"
 
+import { CourseThumb } from "@/components/app/course-thumb"
+import { personThumb } from "@/components/app/photo-cell"
 import { Segmented } from "@/components/app/page-layout"
 import { staffAt } from "@/domain/rules/permissions"
 import { useState } from "react"
@@ -163,7 +165,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
               <InfoTip text={course ? `${course.subjects.join(" + ")} · ${packageLabel(course)} — คาบของคลาสนี้หักจากแพ็กเกจของคอร์สนี้` : "ผูกเพื่อให้รู้ว่าคาบนี้หักจากแพ็กเกจไหน และขึ้นในหน้าคอร์ส"} /></p>
           </div>
           <NativeSelect className="w-full sm:w-64" value={courseId} onChange={(e) => pickCourse(e.target.value)} placeholder="ไม่ผูกคอร์ส"
-            options={courses.map((c) => ({ value: c.id, label: nm(c.name) }))} />
+            options={courses.map((c) => ({ value: c.id, thumb: <CourseThumb course={c} className="size-7" />, label: nm(c.name) }))} />
         </div>
 
         </>}
@@ -194,7 +196,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
           </Field>
           <Field label="Support Teacher" hint="ไม่บังคับ · เลือกครูคนไหนก็ได้">
             <NativeSelect value={supportId} onChange={(e) => setSupportId(e.target.value)} placeholder="ไม่มี"
-              options={teachers.filter((t) => t.id !== teacherId).map((t) => ({ value: t.id, label: nm(t.nickname) }))} />
+              options={teachers.filter((t) => t.id !== teacherId).map((t) => ({ value: t.id, thumb: personThumb(t), label: nm(t.nickname) }))} />
           </Field>
         </div>
 

@@ -1,5 +1,6 @@
 "use client"
 
+import { personThumb } from "@/components/app/photo-cell"
 import { usePeriod } from "@/components/app/period-control"
 import { BranchCode, useBranchScope } from "@/components/app/branch-scope"
 import { staffAt } from "@/domain/rules/permissions"
@@ -75,8 +76,8 @@ export default function SessionsPage() {
         <FilterMenu fields={[
           { id: "subject", label: "วิชา", value: subject, onChange: setSubject, placeholder: "ทุกวิชา", options: branch.subjects.map((x) => ({ value: x, label: x })) },
           { id: "teacher", label: "ครู", value: teacher, onChange: setTeacher, placeholder: "ครูทุกคน", options: [
-            ...(me.roles.includes("teacher") ? [{ value: me.id, label: "เฉพาะคาบของฉัน" }] : []),
-            ...staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id) && t.id !== me.id).map((t) => ({ value: t.id, label: nm(t.nickname) })),
+            ...(me.roles.includes("teacher") ? [{ value: me.id, thumb: personThumb(me), label: "เฉพาะคาบของฉัน" }] : []),
+            ...staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id) && t.id !== me.id).map((t) => ({ value: t.id, thumb: personThumb(t), label: nm(t.nickname) })),
           ] },
           // every state, incl. the ones without a card (รอเริ่ม / กำลังเรียน / ยกเลิก)
           { id: "work", label: "สถานะ", value: work ?? "", onChange: (v) => setWork((v || null) as WorkState | null), placeholder: `ทุกสถานะ (${withState.length})`, options: WORK_ORDER.map((w) => ({ value: w, label: `${WORK_LABEL[w]} (${counts[w] ?? 0})` })) },

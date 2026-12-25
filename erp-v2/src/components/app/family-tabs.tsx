@@ -1,6 +1,6 @@
 "use client"
 
-import { PersonAvatar } from "@/components/app/photo-cell"
+import { PersonAvatar, personThumb } from "@/components/app/photo-cell"
 import { useState } from "react"
 import { CalendarClockIcon, GraduationCapIcon, PhoneCallIcon, PlaneIcon, StickyNoteIcon, UserCheckIcon, UserRoundPlusIcon, TimerIcon, ChevronRightIcon, CopyIcon, NavigationIcon, MapPinIcon, MegaphoneIcon, ReceiptIcon, ShieldCheckIcon, StarIcon, StoreIcon, UsersIcon, WalletIcon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
@@ -36,7 +36,7 @@ import { SpanTip } from "@/components/app/span-tip"
 /** owner 2026-11-20: a DROPDOWN (not a segmented control) — "everyone" + one entry per child; only when the family has more than one child */
 function KidFilter({ kids, value, onChange }: { kids: Student[]; value: ID | "all"; onChange: (v: ID | "all") => void }) {
   if (kids.length < 2) return null
-  return <NativeSelect className="w-36 shrink-0" value={value} onChange={(e) => onChange(e.target.value as ID | "all")} options={[{ value: "all", label: tx("ทุกคน") }, ...kids.map((k) => ({ value: k.id, label: nm(k.nickname) }))]} />
+  return <NativeSelect className="w-36 shrink-0" value={value} onChange={(e) => onChange(e.target.value as ID | "all")} options={[{ value: "all", label: tx("ทุกคน") }, ...kids.map((k) => ({ value: k.id, thumb: personThumb(k), label: nm(k.nickname) }))]} />
 }
 
 /** Billing tab = the student's own Billing tab for the picked child (or every child at once) — the child dropdown sits in the table's own toolbar, before the columns icon */

@@ -1,5 +1,6 @@
 "use client"
 
+import { personThumb } from "@/components/app/photo-cell"
 import { tx, nm } from "@/lib/i18n"
 import { InvoiceSheet } from "@/components/billing/invoice-sheet"
 import {EntityPanel, PanelForm, PanelHeader } from "@/components/app/form-shell"
@@ -274,7 +275,7 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
             onChange={(e) => report(assignLead(lead.id, e.target.value || null), e.target.value ? "มอบหมายแล้ว" : "ยกเลิกมอบหมายแล้ว")}
             options={[
               { value: "", label: "ยังไม่มอบหมาย" },
-              ...staff.filter((x) => (x.active && x.branchIds.includes(lead.branchId) && can(x, "lead.manage")) || x.id === lead.assigneeId).map((x) => ({ value: x.id, label: nm(x.nickname) })),
+              ...staff.filter((x) => (x.active && x.branchIds.includes(lead.branchId) && can(x, "lead.manage")) || x.id === lead.assigneeId).map((x) => ({ value: x.id, thumb: personThumb(x), label: nm(x.nickname) })),
             ]}
           />
         </div>

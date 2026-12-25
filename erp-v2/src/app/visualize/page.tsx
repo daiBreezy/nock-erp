@@ -7,7 +7,7 @@ import { useBranchScope } from "@/components/app/branch-scope"
 import { Pill } from "@/components/app/badges"
 import { FilterMenu } from "@/components/app/filter-menu"
 import { CountdownPills, usePeriodCountdown } from "@/components/app/period-countdown"
-import { PersonAvatar } from "@/components/app/photo-cell"
+import { PersonAvatar, personThumb } from "@/components/app/photo-cell"
 import { WEEKDAY_TONE } from "@/components/app/tags"
 import { WORK_ORDER } from "@/components/app/work-state"
 import { classTypeOf } from "@/components/calendar/session-meta"
@@ -81,7 +81,7 @@ export default function VisualizePage() {
   }).filter((c) => c.sessionIds.every((id) => { const x = inScope.find((y) => y.id === id); return !!x && sessionState(x, now) === "upcoming" })), [scope.ids, branches, inScope, staff, now])
   const conflictIds = useMemo(() => new Set(conflicts.flatMap((c) => c.sessionIds)), [conflicts])
   const teacherOptions = [
-    ...staff.filter((t) => t.roles.includes("teacher") && t.branchIds.some((b) => scope.ids.includes(b))).map((t) => ({ value: t.id, label: t.active ? nm(staffAt(t, scope.ids[0]).nickname) : `${nm(t.nickname)} (ออกแล้ว)` })),
+    ...staff.filter((t) => t.roles.includes("teacher") && t.branchIds.some((b) => scope.ids.includes(b))).map((t) => ({ value: t.id, thumb: personThumb(t), label: t.active ? nm(staffAt(t, scope.ids[0]).nickname) : `${nm(t.nickname)} (ออกแล้ว)` })),
   ]
   const workCounts: Partial<Record<WorkState, number>> = {}
   inScope.forEach((s) => { const w = workState(s, now, attendance, summaries).state; workCounts[w] = (workCounts[w] ?? 0) + 1 })

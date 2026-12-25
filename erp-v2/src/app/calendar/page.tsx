@@ -1,5 +1,6 @@
 "use client"
 
+import { personThumb } from "@/components/app/photo-cell"
 import { inBranch, staffAt } from "@/domain/rules/permissions"
 import { scopeOptions } from "@/components/app/branch-scope"
 import { MenuSheet, SheetAction } from "@/components/app/menu-sheet"
@@ -287,8 +288,8 @@ function CalendarView() {
   const canCreate = can(me, "class.manage")
   const teacherOptions = [
     { value: "all", label: "ครูทุกคน" },
-    ...(me.roles.includes("teacher") ? [{ value: me.id, label: "เฉพาะคาบของฉัน" }] : []),
-    ...staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id) && t.id !== me.id).map((t) => ({ value: t.id, label: t.active ? t.nickname : `${nm(t.nickname)} (ออกแล้ว)` })),
+    ...(me.roles.includes("teacher") ? [{ value: me.id, thumb: personThumb(me), label: "เฉพาะคาบของฉัน" }] : []),
+    ...staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id) && t.id !== me.id).map((t) => ({ value: t.id, thumb: personThumb(t), label: t.active ? t.nickname : `${nm(t.nickname)} (ออกแล้ว)` })),
   ]
 
   const cardProps = { conflictIds, now, onOpen: setOpenId, classes, onMove: (id: string, target: MoveTarget) => setMoving({ id, target }), canMove: (s: Session) => canCreate && sessionState(s, now) === "upcoming", fixFor: canCreate ? (id: string) => { const c = conflicts.find((x) => x.sessionIds.includes(id)); return c ? { message: c.message, ids: c.sessionIds } : undefined } : undefined }

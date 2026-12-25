@@ -1,5 +1,6 @@
 "use client"
 
+import { personThumb } from "@/components/app/photo-cell"
 import { SubjectChip } from "@/components/app/subject-chip"
 import { ColumnsMenu, DataTable, type Column } from "@/components/app/data-grid"
 import { ChipOverflow } from "@/components/app/chip-overflow"
@@ -166,7 +167,7 @@ function SessionSummaryTab({ head }: { head: Head }) {
         <FilterMenu checks={[sentCheck]} fields={[
           { id: "subject", label: "วิชา", value: subject, onChange: setSubject, placeholder: "ทุกวิชา", options: branch.subjects.map((x) => ({ value: x, label: x })) },
           statusField,
-          { id: "teacher", label: "ครู", hidden: mineOnly, value: teacher, onChange: setTeacher, placeholder: "ครูทุกคน", options: staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, label: nm(t.nickname) })) },
+          { id: "teacher", label: "ครู", hidden: mineOnly, value: teacher, onChange: setTeacher, placeholder: "ครูทุกคน", options: staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, thumb: personThumb(t), label: nm(t.nickname) })) },
         ]} />
         {mineOnly && <span className="text-xs text-muted-foreground">เฉพาะคาบของฉัน</span>}
       </>}>
@@ -314,7 +315,7 @@ function CourseSummaryTab({ head }: { head: Head }) {
         <FilterMenu checks={[sentCheck]} fields={[
           { id: "subject", label: "วิชา", value: subject, onChange: setSubject, placeholder: "ทุกวิชา", options: branch.subjects.map((x) => ({ value: x, label: x })) },
           statusField,
-          { id: "teacher", label: "ครู", hidden: mineOnly, value: teacher, onChange: setTeacher, placeholder: "ครูทุกคน", options: staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, label: nm(t.nickname) })) },
+          { id: "teacher", label: "ครู", hidden: mineOnly, value: teacher, onChange: setTeacher, placeholder: "ครูทุกคน", options: staff.map((t) => staffAt(t, branch.id)).filter((t) => t.roles.includes("teacher") && t.branchIds.includes(branch.id)).map((t) => ({ value: t.id, thumb: personThumb(t), label: nm(t.nickname) })) },
         ]} />
         <ColumnsMenu id="course-summaries" columns={columns} />
         <InfoTip text={`แพ็กเกจใกล้หมด (ภายใน ${renewalDays} วัน) หรือหมดแล้ว · กดแถวเพื่อดู / เขียน / อนุมัติ`} />
