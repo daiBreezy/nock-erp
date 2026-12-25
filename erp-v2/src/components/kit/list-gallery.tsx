@@ -163,21 +163,37 @@ function mixedLead(lead: Lead) {
   return <RowSlot wide media><span className="grid place-items-center">{glyph}</span></RowSlot>
 }
 
+/** The space between a picture and the row's edge (top, bottom, left). The row's height and the picture's centre stay put:
+ *  a smaller edge only grows the picture, so the words do not move either. Owner 2026-12-25 picked 6 (picture 28) for the xs row. */
+const EDGES = [8, 6, 4] as const
+
 function MixedMenu() {
   const [size, setSize] = useState<"24" | "32">("24")
+  const base = Number(size)
   return (
-    <div className="space-y-3" style={{ "--row-picture-xs": size === "24" ? "1.5rem" : "2rem" } as CSSProperties}>
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         <h3 className="text-base font-semibold">ตัวอย่าง: เมนูที่มีแถวหลายแบบปนกัน</h3>
         <Segmented label="ขนาดรูป" size="xs" value={size} onChange={setSize} options={[{ value: "24", label: "รูป 24" }, { value: "32", label: "รูป 32" }]} />
       </div>
-      <div data-kit-box="" className="max-w-sm rounded-2xl bg-popover px-2 py-1 shadow-md ring-1 ring-foreground/10">
-        {MIXED.map((r, i) => (
-          <div key={i} data-slot="list-row" className={listItemClass("media-xs")}>
-            {mixedLead(r.lead)}
-            <ListItemContent label={r.label} on={i === 1} />
-          </div>
-        ))}
+      <div className="grid gap-4 sm:grid-cols-3">
+        {EDGES.map((edge) => {
+          const grow = 8 - edge, picture = base + grow * 2
+          const row = { "--row-h-media-xs": `${base + 16}px`, "--row-picture-xs": `${picture}px`, "--row-pl-media-xs": `${edge}px`, "--row-lead-media-xs": `${12 - grow}px` } as CSSProperties
+          return (
+            <div key={edge} data-kit-box="" className="space-y-2">
+              <p className="text-sm font-semibold">{`ขอบ ${edge} · รูป ${picture}`}</p>
+              <div className="rounded-2xl bg-popover px-1 py-1 shadow-md ring-1 ring-foreground/10">
+                {MIXED.map((r, i) => (
+                  <div key={i} data-slot="list-row" style={row} className={listItemClass("media-xs")}>
+                    {mixedLead(r.lead)}
+                    <ListItemContent label={r.label} on={i === 1} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )
+        })}
       </div>
     </div>
   )

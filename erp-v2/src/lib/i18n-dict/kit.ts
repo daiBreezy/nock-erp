@@ -601,4 +601,5 @@ export const KIT: Record<string, Entry> = {
   "คณิต ป.5": { en: "Math P.5", ja: "算数 小5" },
   "เพิ่มคลาสใหม่": { en: "Add a new class", ja: "クラスを追加" },
   "ตัวอย่าง: เมนูที่มีแถวหลายแบบปนกัน": { en: "Sample: a menu with mixed row kinds", ja: "サンプル：種類の違う行が混ざるメニュー" },
+  "ขอบ {0} · รูป {1}": { en: "Edge {0} · picture {1}", ja: "余白 {0} · 画像 {1}" },
 }

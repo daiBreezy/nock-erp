@@ -88,7 +88,7 @@ export function NativeSelect({ options, placeholder, className, value, defaultVa
           {groupsOf(items).map(([group, list], index) => (
             <SelectGroup key={group ?? index}>
               {group && <SelectLabel>{group}</SelectLabel>}
-              {list.map((o) => <SelectItem key={o.value} value={o.value} disabled={o.disabled} className={o.thumb ? cn("min-h-(--row-h-media-xs)", PICTURE) : undefined}>{o.icon || o.thumb ? <OptionLabel o={o} wide={items.some((x) => x.thumb)} /> : <span className="truncate">{o.label}</span>}</SelectItem>)}
+              {list.map((o) => <SelectItem key={o.value} value={o.value} disabled={o.disabled} className={o.thumb ? cn("min-h-(--row-h-media-xs) pl-1.5 [&>[data-row-slot]:first-child]:mr-0.5", PICTURE) : undefined}>{o.icon || o.thumb ? <OptionLabel o={o} wide={items.some((x) => x.thumb)} /> : <span className="truncate">{o.label}</span>}</SelectItem>)}
             </SelectGroup>
           ))}
         </SelectContent>
@@ -97,7 +97,7 @@ export function NativeSelect({ options, placeholder, className, value, defaultVa
   )
 }
 
-/** owner 2026-12-25: a list with pictures follows ListRow's small picture row (media-xs: row 40, picture 24). A row
+/** owner 2026-12-25: a list with pictures follows ListRow's small picture row (media-xs: row 40, picture 28). A row
  *  without a picture ("every teacher", "not assigned") keeps the 16 icon, centred in a slot as big as the pictures — no circle behind it (plan "ก." on /kit › ListRow) */
 function withLead(items: Option[]): Option[] {
   const pictured = items.find((o) => o.thumb)
