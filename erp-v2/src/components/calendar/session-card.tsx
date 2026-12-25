@@ -55,6 +55,7 @@ export function SessionCard({ s, conflictIds, now, onOpen, classes, compact, box
   const card = (
     <Button variant="ghost" size="inline" data-session-id={s.id}
       draggable={canMove(s)}
+      data-card-shape
       onDragStart={(e) => { e.dataTransfer.setData("text/session", s.id); e.dataTransfer.effectAllowed = "move" }}
       onClick={(e) => { e.stopPropagation(); onOpen(s.id) }}
       className={cn(

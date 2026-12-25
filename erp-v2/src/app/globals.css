@@ -381,8 +381,8 @@
     @apply font-sans;
   }
 }
-/* Apple "squircle" (continuous corners) — ONLY for the corners of CARDS and surfaces (owner 2026-12-23), never buttons / chips / fields / pills.
-   Cards = the Card component, dialogs / sheets / popovers / menus, and any box that paints itself as a card (`bg-card` / `bg-popover` + a radius).
+/* Apple "squircle" (continuous corners) — for the corners of CARDS, surfaces and boxes (owner 2026-12-23, widened 2026-12-25), never buttons / chips / fields / pills.
+   Cards = the Card component, dialogs / sheets / popovers / menus, any other box with a rounded-md…3xl corner, and buttons that are really cards (data-card-shape).
    Everything else keeps the plain round corner. Browsers without `corner-shape` (Chrome < 139, Safari, Firefox as of writing) keep the plain corner too.
    (owner 2026-12-25) A squircle looks less round than a plain corner of the same radius, so these surfaces get radius × --sq (design/squircle.ts):
    the radius tokens above stay the plain value and every `rounded-*` class multiplies by --sq. It does not inherit: only the surface itself. */
@@ -397,6 +397,11 @@
   }
   /* a card that opens something is a <button> in the code, but still a card (owner 2026-12-24) */
   button:is([class*="rounded-card"]) {
+    corner-shape: squircle;
+    --sq: 1.841;
+  }
+  /* owner 2026-12-25: every box takes the shape too (tinted rows, bordered panels, tiles…), not only the ones painted as cards — still never controls or pills */
+  :is([class*="rounded-md"], [class*="rounded-lg"], [class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-3xl"]):not(button, input, select, textarea, [data-slot="button"], [class*="rounded-full"]) {
     corner-shape: squircle;
     --sq: 1.841;
   }

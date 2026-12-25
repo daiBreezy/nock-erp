@@ -15,7 +15,7 @@ export function OptionCard({ type = "radio", on, children, trailing, className, 
   type?: "radio" | "checkbox"; on: boolean; children: ReactNode; /** at the right end: a price, a time */ trailing?: ReactNode; className?: string
 }) {
   return (
-    <Button variant="option" size="inline" type="button" role={type} aria-checked={on} className={cn("flex w-full items-start gap-3 text-sm", className)} {...rest}>
+    <Button variant="option" size="inline" type="button" data-card-shape role={type} aria-checked={on} className={cn("flex w-full items-start gap-3 text-sm", className)} {...rest}>
       <span aria-hidden className={cn("mt-0.5 grid size-4.5 shrink-0 place-items-center border-2 border-muted-foreground", type === "radio" ? "rounded-full" : "rounded-[0.25rem]", on && "border-primary", on && type === "checkbox" && "bg-primary text-primary-foreground")}>
         {on && (type === "radio" ? <span className="size-2 rounded-full bg-primary" /> : <CheckIcon className="size-3.5" />)}
       </span>
