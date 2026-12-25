@@ -29,6 +29,15 @@ function OptionLabel({ o, wide }: { o: Option; /** the list has pictures */ wide
   return <>{(o.thumb || Icon) && <RowSlot wide={wide} media={!!o.thumb}>{o.thumb ?? (Icon && <Icon className="size-(--row-icon) text-muted-foreground" />)}</RowSlot>}<span className="truncate">{o.label}</span></>
 }
 
+/** The closed field (owner 2026-12-25). A list with pictures: the field draws the same slot as the list, at the same x
+ *  (see the trigger's padding), so picture, icon and words do not jump when it opens. A list with icons only: the icon
+ *  stands where the search box's icon stands. */
+function FieldLabel({ o, wide }: { o: Option; wide: boolean }) {
+  const Icon = o.icon
+  if (wide || !Icon) return <OptionLabel o={o} wide={wide} />
+  return <><Icon className="-ml-0.5 mr-0.5 size-4 shrink-0 text-muted-foreground" /><span className="truncate">{o.label}</span></>
+}
+
 /** ListRow's media-xs picture size, for the select's own rows and closed field */
 const PICTURE = "[&_[data-row-media]]:size-(--row-picture-xs) [&_[data-row-media]>*]:size-full!"
 
@@ -81,8 +90,8 @@ export function NativeSelect({ options, placeholder, className, value, defaultVa
     <div className={cn(BOX, className)}>
       <Select value={value} defaultValue={defaultValue} name={name} required={required} disabled={disabled}
         items={items} onValueChange={(next) => onChange?.({ target: { value: next ?? "" } })}>
-        <SelectTrigger {...props} size={size} className={cn("h-full! w-full min-w-0", size !== "xs" && PICTURE)} aria-label={props["aria-label"] ?? placeholder}>
-          <SelectValue className="min-w-0 truncate">{items.some((o) => o.icon || o.thumb) ? (v: string | null) => { const o = items.find((x) => x.value === v); return o ? <OptionLabel o={o} wide={items.some((x) => x.thumb)} /> : null } : undefined}</SelectValue>
+        <SelectTrigger {...props} size={size} className={cn("h-full! w-full min-w-0", size !== "xs" && PICTURE, size === "s" && items.some((x) => x.thumb) && "pl-[calc(0.375rem+0.25rem-1px)] [&_[data-row-media]]:mr-0.5")} aria-label={props["aria-label"] ?? placeholder}>
+          <SelectValue className="min-w-0 truncate">{items.some((o) => o.icon || o.thumb) ? (v: string | null) => { const o = items.find((x) => x.value === v); return o ? <FieldLabel o={o} wide={items.some((x) => x.thumb)} /> : null } : undefined}</SelectValue>
         </SelectTrigger>
         <SelectContent align="start" alignItemWithTrigger={false} className="max-h-80">
           {groupsOf(items).map(([group, list], index) => (

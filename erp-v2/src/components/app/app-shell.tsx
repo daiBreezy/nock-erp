@@ -246,8 +246,8 @@ function SidebarToggle() {
   const { toggleSidebar } = useSidebar()
   const t = useT()
   return (
-    <Button variant="ghost" size="icon-s" type="button" onClick={toggleSidebar} aria-label={t("เมนู")} data-sidebar="trigger"
-      className="absolute top-3.5 right-2 hidden lg:inline-flex group-data-[collapsible=icon]:static group-data-[collapsible=icon]:mx-auto">
+    <Button variant="ghost" size="icon-xs" type="button" onClick={toggleSidebar} aria-label={t("เมนู")} data-sidebar="trigger"
+      className="absolute top-3 right-2 hidden lg:inline-flex group-data-[collapsible=icon]:static group-data-[collapsible=icon]:inset-auto group-data-[collapsible=icon]:mx-auto">
       <PanelLeftIcon />
     </Button>
   )
