@@ -6,6 +6,7 @@
 ---
 
 ## 2026-12-25 — erp-v2: Kit มีเวอร์ชัน (ค่าที่ Confirm Change ไม่โดนทับอีก)
+- 📒 รายละเอียดทั้งหมดของวันนี้ (ต้นเหตุ สูตร squircle 1.841 หลักดีไซน์ audit): `erp-v2/docs/design-system-notes.md`
 - **ต้นเหตุที่ค่าเด้งกลับ:** Confirm Change เขียนลง `globals.css` / ไฟล์ component บนเครื่องเท่านั้น ไม่ได้ commit · งานแก้โค้ดรอบอื่นที่แตะไฟล์เดียวกันเขียนค่าเก่าทับ
 - **แก้:** Confirm Change → commit ในเครื่องเองทุกครั้ง ไม่ push (เจ้าของสั่ง: เก็บในเครื่องก่อน · push = Vercel deploy, เปิดได้ด้วย `DESIGN_KIT_PUSH=on`) (หนึ่งครั้ง = หนึ่งเวอร์ชัน) · ปุ่มประวัติเวอร์ชันในหัว `/kit` เลือกย้อนได้ ย้อนแล้วเป็นเวอร์ชันใหม่ (`src/server/design-git.ts`, `/api/design-versions`, `components/kit/version-history.tsx`)
 - **ทดสอบมุมโค้งใน `/kit` › มุมโค้ง:** ลากรัศมี เทียบมุมธรรมดา (ม่วงประ) กับ Squircle (ชมพูทึบ) · Squircle ที่มนเท่ากัน = × 1.841 (`design/squircle.ts`) · ยังไม่ได้ใช้กับการ์ดจริง รอเจ้าของดู
