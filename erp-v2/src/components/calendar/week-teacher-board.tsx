@@ -22,7 +22,7 @@ import { blockFor, blocksOn, periodsOn, isHoliday, subjectsOf, workState, type W
 import * as Seats from "@/domain/rules/seats"
 import { PersonAvatar } from "@/components/app/photo-cell"
 import { WORK_ICON, WORK_ICON_TONE, WORK_ORDER } from "@/components/app/work-state"
-import { KIND_ICON, kindOf, RoomMeta, StudentsMeta } from "@/components/calendar/session-meta"
+import { KIND_ICON, kindOf, RoomMeta, StudentsMeta, KindMark, sessionTitle } from "@/components/calendar/session-meta"
 import { subjectAbbr } from "@/domain/rules/settings"
 import { calendarNotesFor, NOTE_KIND_LABEL } from "@/domain/rules/calendar-notes"
 import { useIsPhone } from "@/hooks/use-mobile"
@@ -497,7 +497,7 @@ export function SessionBlock({ s, room, state, ended, dayDate, canEdit, onOpen, 
         <span className={cn("size-2 shrink-0 rounded-full", c.bar)} />
         <Button variant="row" size="inline" type="button" onClick={() => onOpen(s.id)} title={subjectsOf(s).join(" + ")} className="min-w-0 truncate text-left text-sm font-semibold text-foreground hover:underline">
           {/* owner 2026-12-21: the card's title is the CLASS name; the subject is the colour dot (and the fallback for a one-off session) */}
-          {klass?.name || subjectsOf(s).join(" + ")}
+          {sessionTitle(s, klass)}
         </Button>
         {klass?.periodId && <span className="shrink-0 rounded-full bg-special-soft px-1.5 text-2xs font-medium text-special-ink" title="คลาสพิเศษของช่วงนี้">{periodName(klass.periodId)}</span>}
         {s.teacherLeave?.substituteId && (
@@ -505,18 +505,7 @@ export function SessionBlock({ s, room, state, ended, dayDate, canEdit, onOpen, 
             <ArrowLeftRightIcon className="size-3" />แทน{L.teacher(s.teacherLeave.teacherId).label}
           </span>
         )}
-        {(() => {
-          const kind = kindOf(s, klass)
-          const K = kind ? KIND_ICON[kind] : null
-          return K && (
-            <HoverCard>
-              <HoverCardTrigger render={<span tabIndex={0} aria-label={K.label} className={cn("ml-auto grid size-5 shrink-0 place-items-center rounded-full", K.tone)} />}>
-                <K.icon className="size-3" />
-              </HoverCardTrigger>
-              <HoverCardContent>{K.label}</HoverCardContent>
-            </HoverCard>
-          )
-        })()}
+        {kindOf(s, klass) && <KindMark kind={kindOf(s, klass)!} className="ml-auto" />}
         <HoverCard>
           <HoverCardTrigger render={<span tabIndex={0} aria-label={St.label} className={cn("inline-flex shrink-0", !kindOf(s, klass) && "ml-auto", dot && "mr-3")} />}>
             <St.icon className={cn("size-3.5", state === "live" ? "text-primary" : St.tone)} />

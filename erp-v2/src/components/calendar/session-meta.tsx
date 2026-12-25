@@ -2,9 +2,11 @@
 
 // owner 2026-10-15: the same small icons for a session's room and head-count in every calendar view
 import { DoorOpenIcon, FlaskConicalIcon, ListChecksIcon, MessagesSquareIcon, ShapesIcon, UsersRoundIcon } from "@/components/icons"
+import { subjectsOf } from "@/domain/rules/scheduling"
 import type { Klass, Session } from "@/domain/types"
 import { useLookup } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 
 /** 🚪 3 — the room's number / short name, the full name on hover */
 export function RoomMeta({ roomId, className }: { roomId: string | null; className?: string }) {
@@ -51,4 +53,22 @@ export function KindChip({ s, klass, className }: { s: Session; klass?: Klass; c
   if (!k) return null
   const K = KIND_ICON[k]
   return <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 align-middle text-xs font-medium", K.tone, className)}><K.icon className="size-3" />{K.label}</span>
+}
+
+/** a session's title in both calendar views: the class name, or its subjects when it has no class */
+export const sessionTitle = (s: Session, klass?: Klass) => klass?.name || subjectsOf(s).join(" + ")
+
+/** The kind mark (Test / Trial …) of a session box — one piece, two places: a corner tab flush with a card (owner 2026-12-22), or a round dot on a line */
+export function KindMark({ kind, corner, className }: { kind: keyof typeof KIND_ICON; corner?: boolean; className?: string }) {
+  const K = KIND_ICON[kind]
+  // the card is itself a button, so its corner tab only carries a title
+  if (corner) return <span title={K.label} className={cn("absolute right-0 bottom-0 grid size-5 place-items-center rounded-tl-md rounded-br-md", K.tone, className)}><K.icon className="size-3" /></span>
+  return (
+    <HoverCard>
+      <HoverCardTrigger render={<span tabIndex={0} aria-label={K.label} className={cn("grid size-5 shrink-0 place-items-center rounded-full", K.tone, className)} />}>
+        <K.icon className="size-3" />
+      </HoverCardTrigger>
+      <HoverCardContent>{K.label}</HoverCardContent>
+    </HoverCard>
+  )
 }

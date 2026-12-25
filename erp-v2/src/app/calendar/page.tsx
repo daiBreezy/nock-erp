@@ -8,7 +8,7 @@ import { RangeStepper, Page, PageHeader, Segmented } from "@/components/app/page
 import { flushSync } from "react-dom"
 import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { MoreHorizontalIcon, AlertTriangleIcon, CalendarDaysIcon, ChevronDownIcon, ClipboardListIcon, PalmtreeIcon, FoldVerticalIcon, CircleHelpIcon, MousePointer2Icon, PlusIcon, Settings2Icon, UnfoldVerticalIcon, UserIcon, UsersIcon, SunIcon } from "@/components/icons"
+import { MoreHorizontalIcon, AlertTriangleIcon, CalendarDaysIcon, ChevronDownIcon, ClipboardListIcon, PalmtreeIcon, FoldVerticalIcon, CircleHelpIcon, MousePointer2Icon, PlusIcon, Settings2Icon, UnfoldVerticalIcon, UsersIcon, SunIcon } from "@/components/icons"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { BlocksDialog } from "@/components/calendar/blocks-dialog"
@@ -21,27 +21,26 @@ import { FilterBody, FilterMenu, filterCount, type FilterField } from "@/compone
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { SessionSheet } from "@/components/app/session-sheet"
 import { subjectColor } from "@/components/app/subject-color"
-import { WORK_ORDER, WorkIcon } from "@/components/app/work-state"
-import { KIND_ICON, kindOf, classTypeOf, RoomMeta, StudentsMeta } from "@/components/calendar/session-meta"
+import { WORK_ORDER } from "@/components/app/work-state"
+import { classTypeOf } from "@/components/calendar/session-meta"
+import { SessionCard, type CardCtx } from "@/components/calendar/session-card"
 import { SessionListTable } from "@/components/calendar/session-list-table"
 import { MoveDialog } from "@/components/calendar/move-dialog"
 import { WeekTeacherBoard } from "@/components/calendar/week-teacher-board"
 import type { CardData } from "@/components/calendar/class-card"
 import { Button } from "@/components/ui/button"
-import { addDays, dayShort, daysBetween, endTime, fmtDate, fmtMonth, fromMinutes, parseDate, toDateStr, toMinutes, weekdayOf } from "@/domain/dates"
+import { addDays, dayShort, daysBetween, fmtDate, fmtMonth, fromMinutes, parseDate, toDateStr, toMinutes, weekdayOf } from "@/domain/dates"
 import { can } from "@/domain/rules/permissions"
 import { HUE } from "@/components/app/tags"
 import { tx, nm } from "@/lib/i18n"
 import { dayRange, emptyRuns, timeAxis, usedRange, findConflicts, isHoliday, periodsOn, sessionState, showsDay, WORK_LABEL, workState, type MoveTarget, type WorkState } from "@/domain/rules/scheduling"
 import type { DateStr, Session } from "@/domain/types"
-import { useBranch, useLookup, useNow, useQueryState } from "@/lib/hooks"
+import { useBranch, useNow, useQueryState } from "@/lib/hooks"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { useConflictFix } from "@/store/conflict-fix"
-import { useIsPhone, useSidePanel } from "@/hooks/use-mobile"
+import { useIsPhone } from "@/hooks/use-mobile"
 import { ConflictResolver } from "@/components/app/conflict-resolver"
-import { sessionKindLabel } from "@/domain/rules/forms"
-import { GradeChips } from "@/components/app/grade-chips"
 import { removedWithClass, subjectsOf } from "@/domain/rules/scheduling"
 import { CountdownPills, usePeriodCountdown } from "@/components/app/period-countdown"
 
@@ -700,94 +699,6 @@ export default function CalendarPage() {
   )
 }
 
-interface CardCtx {
-  conflictIds: Set<string>
-  now: Date
-  onOpen: (id: string) => void
-  classes: { id: string; name: string; grades?: string[] }[]
-  onMove: (id: string, target: MoveTarget) => void
-  canMove: (s: Session) => boolean
-  dim?: (s: Session) => boolean
-  /** clash info for a class the user can fix (desktop floating fixer) */
-  fixFor?: (id: string) => { message: string; ids: string[] } | undefined
-}
-
-function SessionCard({ s, conflictIds, now, onOpen, classes, compact, boxH, canMove, dim, fixFor }: CardCtx & { s: Session; compact?: boolean; boxH?: number }) {
-  const L = useLookup()
-  const attendance = useStore((st) => st.attendance)
-  const summaries = useStore((st) => st.summaries)
-  const t = L.teacher(s.teacherId)
-  const name = classes.find((c) => c.id === s.classId)?.name ?? `${s.subject}${sessionKindLabel(s) ? ` · ${sessionKindLabel(s)}` : ""}`
-  const conflict = conflictIds.has(s.id)
-  const previewing = useConflictFix((st) => !!st.preview?.[s.id])
-  const docked = useConflictFix((st) => st.docked)
-  const wide = useSidePanel()
-  const fixable = docked && wide
-  const openFix = useConflictFix((st) => st.open)
-  const w = workState(s, now, attendance, summaries)
-  const c = subjectColor(s.subject)
-  const live = w.state === "live"
-  const filled = w.state !== "done"
-  const kind = kindOf(s, useStore.getState().classes.find((k) => k.id === s.classId))
-  const fix = conflict && fixable ? fixFor?.(s.id) : undefined
-  const kindBadge = kind ? (() => { const K = KIND_ICON[kind]; return <span className={cn("absolute right-0 bottom-0 grid size-5 place-items-center rounded-tl-md rounded-br-md", K.tone)} title={K.label}><K.icon className="size-3" /></span> })() : null
-  // owner 2026-12-21: a section the card has no room for is hidden whole (never half-cut) — name · time · grades · icons, dropped from the bottom up (the kind badge sits on the name line, so it is always seen)
-  const room = boxH === undefined ? Infinity : boxH - 10
-  const showTime = room >= 32, showGrades = room >= 50, showMeta = room >= 66
-  const card = (
-    <Button variant="ghost" size="inline" data-session-id={s.id}
-      draggable={canMove(s)}
-      onDragStart={(e) => { e.dataTransfer.setData("text/session", s.id); e.dataTransfer.effectAllowed = "move" }}
-      onClick={(e) => { e.stopPropagation(); onOpen(s.id) }}
-      className={cn(
-        "relative h-full w-full flex-col items-stretch justify-start gap-0 overflow-hidden [&>*]:shrink-0 rounded-md border px-1.5 py-1 pl-2.5 text-left text-xs shadow-sm transition hover:shadow-md",
-        compact && "px-0.5 pl-1.5", // owner 2026-12-21: a narrow card gives its text the room (thin bar, small margins)
-        filled ? c.strong : c.soft, // owner 2026-12-22: coming up / playing now = dark filled · already over = the light colour
-        live && "ring-2 ring-foreground/60 ring-offset-1",
-        w.state === "done" && "opacity-75 saturate-75", // owner 2026-12-22: a class that is over fades back — in dark mode too
-        s.cancelled && "line-through opacity-50 grayscale",
-        conflict && "outline outline-danger outline-dashed",
-        previewing && "outline-2 outline-primary outline-offset-1",
-        dim?.(s) && "opacity-25",
-      )}
-      title={`${name} · ${s.start}–${endTime(s.start, s.minutes)} · ${t.label} · ${L.room(s.roomId)}`}
-    >
-            {!filled && <span className={cn("absolute inset-y-0 left-0 w-0.5", c.bar)} />}
-      <div className={cn("flex items-center gap-1 font-semibold", filled ? "text-white/90" : c.text)}>
-        {conflict && <AlertTriangleIcon className={cn("size-3 shrink-0", filled ? "text-white" : "text-danger")} />}
-        <span className="truncate">{name}</span>
-        {/* owner 2026-10-15: the same icons as the teacher board — state top-right, room / students as icons */}
-        {w.state !== "scheduled" && !compact && <WorkIcon w={w} students={s.studentIds.length} className={cn("ml-auto", filled && "[&_svg]:text-white/90")} />}
-      </div>
-      {showTime && <div className={cn("truncate text-2xs tabular-nums", filled ? "text-white/75" : cn(c.text, "opacity-65"))}>{s.start}–{endTime(s.start, s.minutes)}</div>}
-      {showGrades && <GradeChips plain className={cn(filled ? "text-white/75" : cn(c.text, "opacity-65"))} size="xs" max={compact ? 2 : 4} grades={s.studentIds.map((sid) => L.student(sid)?.grade ?? "")} planned={classes.find((c) => c.id === s.classId)?.grades} />}
-      {/* owner 2026-12-21: every icon on ONE line — teacher (icon + name) · students · room · the special kind (Test / Trial …) */}
-      {showMeta && <div className={cn("flex min-w-0 items-center gap-2 text-2xs [&_svg]:size-3", filled ? "text-white/75 [&_svg]:text-white/60" : cn(c.text, "opacity-65 [&_svg]:text-current"))}>
-        {!compact && (
-          <span className={cn("inline-flex min-w-0 items-center gap-1", t.missing && (filled ? "font-semibold underline decoration-dotted" : "font-medium text-warning"))} title={t.label}>
-            <UserIcon className="size-3.5 shrink-0" /><span className="truncate">{t.label}</span>
-          </span>
-        )}
-        <StudentsMeta n={s.studentIds.length} />
-        <RoomMeta roomId={s.roomId} />
-      </div>}
-      {/* owner 2026-12-22: the kind badge (Test / Trial …) is a corner tab flush with the card's bottom-right edge — out of the name, time and icon lines */}
-      {kindBadge}
-    </Button>
-  )
-  // owner 2026-12-21: hovering a clashing class → a small card with the problem and a "แก้ปัญหา" button (opens the floating fixer)
-  if (!fix) return card
-  return (
-    <HoverCard>
-      <HoverCardTrigger render={card} />
-      <HoverCardContent side="right" align="start" className="space-y-2 p-3">
-        <p className="flex items-center gap-1.5 text-sm font-medium text-danger"><AlertTriangleIcon className="size-4 shrink-0" /> คาบนี้ชนกับคาบอื่น</p>
-        <p className="text-xs text-muted-foreground">{fix.message}</p>
-        <Button size="s" variant="destructive" type="button" onClick={(e) => { e.stopPropagation(); openFix(fix.ids) }}>แก้ปัญหา</Button>
-      </HoverCardContent>
-    </HoverCard>
-  )
-}
 
 /** Assign overlapping sessions to side-by-side columns. */
 function layout(list: Session[]) {

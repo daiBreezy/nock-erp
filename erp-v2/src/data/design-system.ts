@@ -295,6 +295,7 @@ export const COMPONENT_GROUPS: ComponentGroup[] = [
       use: ["ในตาราง คู่กับ ⓘ ที่หัวคอลัมน์"], avoid: ["เขียนคำว่าชั่วโมง/สัปดาห์ซ้ำข้างป้าย"] },
   ] },
   { id: "display", title: "แสดงข้อมูล", items: [
+    { id: "SessionCard", what: "กล่องคาบในปฏิทิน", file: "components/calendar/session-card.tsx", also: ["components/calendar/session-meta.tsx"], tags: ["SessionCard", "SessionBlock"], use: ["สีตามวิชา · เข้ม = ยังไม่จบ · จาง = จบแล้ว", "ป้าย Test / ทดลอง ใช้ KindMark ตัวเดียวกันทุกมุมมอง"], avoid: ["วาดกล่องคาบเอง"] },
     { id: "Card", what: "กล่องหลักของเนื้อหา", file: UI + "card.tsx", also: ["components/reports/charts.tsx"], tags: ["Card", "Panel"], use: ["หนึ่งเรื่องต่อหนึ่งการ์ด", "หน้า Reports ใช้ Panel", "การ์ดที่วางคู่กันสูงเท่ากัน"], avoid: ["การ์ดซ้อนในการ์ด"] },
     { id: "Kpi", what: "การ์ดตัวเลขสรุป", file: APP + "kpi.tsx", also: ["components/dashboard/finance-kpi.tsx", "components/dashboard/stat-kpi.tsx", "components/dashboard/trend-card.tsx", "components/dashboard/my-performance.tsx", "components/reports/charts.tsx"], tags: ["Kpi", "FinanceKpi", "StatKpi", "TrendCard", "MyPerformance", "StatTile"], use: ["วางใน KpiRow", "กดแล้วกรองรายการข้างล่างได้", "บน Dashboard: FinanceKpi และ StatKpi แสดงยอดจริง · TrendCard แสดงแนวโน้ม"], avoid: ["ใส่กราฟเล็กที่ไม่มีแกน", "เกิน 4 ใบโดยไม่จำเป็น"] },
     { id: "DataTable", doc: "TABLE-RULES.md", what: "ตารางของทุกหน้ารายการ", tall: true, file: APP + "data-grid.tsx",

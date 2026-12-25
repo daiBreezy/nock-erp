@@ -42,6 +42,7 @@ import { ListGallery } from "./list-gallery"
 import { MenuDemo } from "./menu-demo"
 import { SelectDemo } from "./select-demo"
 import { ToggleDemo } from "./toggle-demo"
+import { SessionCardDemo } from "./session-demo"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -485,6 +486,7 @@ export const DEMOS: Record<string, (p: { part?: number }) => ReactNode> = {
   Badge: () => <div className="flex flex-wrap items-center gap-2">{(["default", "secondary", "destructive", "outline", "ghost"] as const).map((v) => <Badge key={v} variant={v}>{v}</Badge>)}</div>,
   Pill: PillDemo, TagChip: TagDemo, PackageBadge: PackageDemo,
   GradeChips: () => <Stack><Demo label="มีคนจองแล้ว"><GradeChips grades={["ป.4", "ป.4", "ป.5", "ม.1"]} /></Demo><Demo label="วางแผนไว้"><GradeChips grades={[]} planned={["ป.6", "ม.2"]} /></Demo></Stack>,
+  SessionCard: SessionCardDemo,
   Card: CardsDemo, Kpi: KpiDemo, DataTable: TableDemo, ListRow: ListRowDemo, EditCell: EditCellDemo, Avatar: AvatarDemo, Progress: ProgressDemo,
   Toast: ToastDemo, Noti: NotiDemo, Alert: AlertDemo, InfoTip: InfoTipDemo,
   Empty: () => <div className="max-w-md"><Empty text="ไม่พบนักเรียนที่ตรงกับตัวกรอง" action={<Button variant="link" size="inline">ล้างตัวกรอง</Button>} /></div>,

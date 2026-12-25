@@ -101,6 +101,8 @@ ${tok.type.fonts.map((f) => `@font-face { font-family: "${f.family}"; src: url("
 const STUBS = {
   "@/store/store": `const s = { userId: "design-system" }; export const useStore = Object.assign((f) => f(s), { getState: () => s, setState() {}, subscribe: () => () => {} })`,
   // the owner's picture lists stay out: the copy only needs a plain square where a course picture goes
+  // which clash the fixer is showing: the calendar card only reads it, the copy has none
+  "@/store/conflict-fix": `const s = { preview: null, docked: false, open() {} }; export const useConflictFix = Object.assign((f) => f(s), { getState: () => s })`,
   "@/data/photos": `export const courseThumb = (c) => c.thumb || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23ccc'/%3E%3C/svg%3E"`,
   "@/lib/i18n-dict": `export const DICTIONARY = {}`, // the EN / JA texts of every page
   "next/link": `import { createElement } from "react"; export default function Link({ href, prefetch, replace, scroll, ...p }) { return createElement("a", { href: "#", ...p, onClick: (e) => { e.preventDefault(); p.onClick?.(e) } }) }`,
