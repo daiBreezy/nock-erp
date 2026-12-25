@@ -11,7 +11,6 @@ import { endTime, fmtDate, TH_DAYS_FULL, weekdayOf } from "@/domain/dates"
 import { introducedConflicts, moveSession, type MoveScope, type MoveTarget } from "@/domain/rules/scheduling"
 import { report } from "@/lib/feedback"
 import { useBranch, useLookup, useNow } from "@/lib/hooks"
-import { cn } from "@/lib/utils"
 import { useStore } from "@/store/store"
 import { nm } from "@/lib/i18n"
 

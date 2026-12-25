@@ -1,7 +1,7 @@
 "use client"
 import { KindChip } from "@/components/calendar/session-meta"
 
-import { AlertTriangleIcon, CheckIcon, DoorOpenIcon, GripVerticalIcon, NotebookPenIcon, StarIcon, UsersIcon, XIcon } from "@/components/icons"
+import { AlertTriangleIcon, DoorOpenIcon, GripVerticalIcon, NotebookPenIcon, StarIcon, UsersIcon, XIcon } from "@/components/icons"
 import { avatarTone, gradeTone, initial, subjectColor } from "@/components/app/subject-color"
 import { GradeChips } from "@/components/app/grade-chips"
 import { WorkChip } from "@/components/app/work-state"
@@ -104,7 +104,6 @@ export function ClassCard({ s, d }: { s: Session; d: CardData }) {
                 <li key={sid} className={cn("flex min-w-0 items-center gap-1.5", onLeave && "opacity-50")} title={onLeave ? `${nm(stu?.name)} · ลาพักยาว: ${onLeave.reason}` : stu?.name}>
                   <span className={cn("grid size-5 shrink-0 place-items-center rounded-full text-2xs font-semibold", avatarTone(sid))}>{initial(stu?.nickname ?? "?")}</span>
                   <span className={cn("min-w-0 flex-1 truncate text-xs", a?.status === "absent" && "line-through opacity-60")}>{nm(stu?.nickname)}</span>
-                  {a?.status === "present" && <CheckIcon className={cn("size-3 shrink-0", live ? "text-white" : "text-success")} />}
                   {a?.status === "absent" && <XIcon className="size-3 shrink-0 text-danger" />}
                   {a?.status === "leave" && <span className="shrink-0 text-2xs font-semibold text-warning">ลา</span>}
                   {onLeave && <span className="shrink-0 text-2xs font-semibold text-special-ink">ลาพักยาว</span>}

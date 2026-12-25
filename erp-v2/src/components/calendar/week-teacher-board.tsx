@@ -4,7 +4,7 @@ import { OptionCard } from "@/components/app/option-card"
 import { WEEKDAY_TONE } from "@/components/app/tags"
 import { staffAt } from "@/domain/rules/permissions"
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { AlertTriangleIcon, ClockFadingIcon, CalendarOffIcon, CircleDashedIcon, XIcon, ArrowLeftRightIcon, ChevronLeftIcon, ChevronRightIcon, BanIcon, EllipsisIcon, CheckIcon, RotateCcwIcon, PencilLineIcon, PinIcon, PlusIcon, Trash2Icon, UserIcon, UsersIcon } from "@/components/icons"
+import { AlertTriangleIcon, ClockFadingIcon, CalendarOffIcon, XIcon, ArrowLeftRightIcon, ChevronLeftIcon, ChevronRightIcon, BanIcon, EllipsisIcon, CheckIcon, RotateCcwIcon, PencilLineIcon, PinIcon, PlusIcon, Trash2Icon, UserIcon, UsersIcon } from "@/components/icons"
 import type { ClassPrefill } from "@/components/app/class-dialog"
 import { ConflictResolver, liveConflicts } from "@/components/app/conflict-resolver"
 import { useConflictFix } from "@/store/conflict-fix"
@@ -41,10 +41,10 @@ const dayTone = (date: DateStr, today: DateStr) => { const t = WEEKDAY_TONE[week
 
 const MARK_TEXT = { present: "มา", absent: "ขาด", leave: "ลา" } as const
 // owner 2026-11-13: fewer colours — only an absence stands out; present / leave are quiet grey
-const MARK_TONE = { present: "text-muted-foreground", absent: "text-danger", leave: "text-muted-foreground" } as const
+const MARK_TONE = { absent: "text-danger", leave: "text-muted-foreground" } as const
 // owner 2026-10-15: the check-in result as an icon that tells the story — the word stays as its tooltip
-// owner 2026-11-13: one shape per meaning, no circles around them — ✓ came · ✕ absent · crossed calendar = leave (the clock = part of the class only)
-const MARK_ICON = { present: CheckIcon, absent: XIcon, leave: CalendarOffIcon } as const
+// owner 2026-11-13: one shape per meaning, no circles around them — ✕ absent · crossed calendar = leave (the clock = part of the class only)
+const MARK_ICON = { absent: XIcon, leave: CalendarOffIcon } as const
 // owner 2026-10-15: the same state icons as the Week and List views (components/app/work-state.tsx)
 const STATE_ICON = Object.fromEntries(WORK_ORDER.map((w) => [w, { icon: WORK_ICON[w], tone: WORK_ICON_TONE[w], label: WORK_LABEL[w] }])) as Record<WorkState, { icon: typeof CheckIcon; tone: string; label: string }>
 
@@ -519,7 +519,8 @@ export function SessionBlock({ s, room, state, ended, dayDate, canEdit, onOpen, 
         const seat = Seats.seatOf(s, sid, klass)
         const a = attendance.find((x) => x.sessionId === s.id && x.studentId === sid)
         const moved = s.rescheduledIn?.includes(sid) ? allSessions.find((x) => x.rescheduledOut?.some((m) => m.studentId === sid && m.toSessionId === s.id)) : undefined
-        const result = a ? { text: MARK_TEXT[a.status], tone: MARK_TONE[a.status], icon: MARK_ICON[a.status] } : ended && !s.trial ? { text: "ยังไม่เช็ค", tone: "text-warning", icon: CircleDashedIcon } : null
+        // owner 2026-12-25: everyone is present unless marked otherwise, so "came" shows nothing — only the exceptions do
+        const result = a && a.status !== "present" ? { text: MARK_TEXT[a.status], tone: MARK_TONE[a.status], icon: MARK_ICON[a.status] } : null
         return (
           <StudentLine key={sid} divider={idx > 0} drag={canDrag && !ended && !a ? JSON.stringify({ from: s.id, studentId: sid }) : undefined} nickname={L.student(sid)?.nickname ?? "?"} grade={L.student(sid)?.grade ?? ""} avatarKey={sid}
             notes={calendarNotesFor(s, sid, allNotes).map((n) => ({ id: n.id, text: n.text, kind: n.kind, when: noteWhen(n.at, now) }))}
@@ -576,7 +577,8 @@ function StudentLine({ divider, drag, nickname, grade, avatarKey, notes, time, r
   const [sheet, setSheet] = useState<string | null | false>(false) // phone: the Note manager sheet (false = closed · null = list · id = editing that note)
   const muted = inverted ? "text-white/75" : "text-muted-foreground"
   return (
-    <div className={cn("group/line min-w-0", divider && "border-t pt-1.5")}>
+    // owner 2026-12-25: a student on leave has the whole line tinted (leave = yellow), so it stands out from those attending
+    <div className={cn("group/line min-w-0", divider && "border-t pt-1.5", result?.icon === CalendarOffIcon && "-mx-1.5 rounded-md bg-warning-soft px-1.5 py-1")}>
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="inline" type="button" onClick={onOpen} draggable={!!drag} onDragStart={(e) => { if (drag) { e.dataTransfer.setData("application/x-student", drag); e.dataTransfer.effectAllowed = "move" } }}
           title={drag ? "ลากไปวางที่คาบอื่นเพื่อย้าย" : undefined} className={cn("shrink-0 truncate text-left font-medium hover:underline", drag && "cursor-grab active:cursor-grabbing")}>{nickname}</Button>
