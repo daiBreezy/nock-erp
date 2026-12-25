@@ -514,7 +514,7 @@ function FilterPick({ title, value, row, children }: { title: string; value: Rea
   const [open, setOpen] = useState(false)
   return (
     <MenuSheet picker title={title} open={open} onOpenChange={setOpen} align="start" trigger={(T) => (
-      <T render={<Button variant="ghost" type="button" data-slot="select-trigger" className={row ? "flex h-auto min-h-16 w-full justify-between gap-3 rounded-2xl border border-border bg-transparent px-3 py-2 text-left text-base font-normal hover:bg-muted/40" : "h-10 w-full justify-between gap-1.5 rounded-3xl bg-input/50 px-3 text-sm font-normal hover:bg-input/70"} />}>
+      <T render={<Button variant="ghost" type="button" data-slot="select-trigger" className={row ? "flex h-auto min-h-16 w-full justify-between gap-3 rounded-2xl border border-border bg-transparent px-3 py-2 text-left text-base font-normal hover:bg-muted/40" : "w-full justify-between gap-1.5 rounded-3xl bg-input/50 px-3 text-sm font-normal hover:bg-input/70"} />}>
         <span className={cn("flex min-w-0 flex-1 items-center text-left", row ? "gap-3" : "gap-2 truncate")}>{value}</span>
         {row ? <ChevronsUpDownIcon className="size-5 shrink-0 text-muted-foreground" /> : <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />}
       </T>

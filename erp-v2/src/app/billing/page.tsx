@@ -179,7 +179,7 @@ function BillingPage() {
     // owner 2026-11-05: the invoice itself at the very front of every row (a set shows a dropdown tile of the SAME size;
     // opening it lists every child's invoice, each with its own thumbnail)
     { id: "thumb", label: "", width: "64px", required: true, defaultLocked: true, cell: ({ inv, group }) => (group ? (
-      <Button type="button" variant="outline" size="icon-s" aria-label="ดูใบของแต่ละคน" aria-expanded={openGroups.includes(inv.bundleId!)} className="rounded-full" style={{ width: THUMB, height: THUMB }}
+      <Button type="button" variant="outline" size="icon-s" aria-label="ดูใบของแต่ละคน" aria-expanded={openGroups.includes(inv.bundleId!)} style={{ width: THUMB, height: THUMB }}
         onClick={(e) => { e.stopPropagation(); setOpenGroups((g) => (g.includes(inv.bundleId!) ? g.filter((x) => x !== inv.bundleId) : [...g, inv.bundleId!])) }}>
         <ChevronDownIcon className={cn("transition-transform", openGroups.includes(inv.bundleId!) && "rotate-180")} />
       </Button>

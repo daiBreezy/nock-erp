@@ -387,7 +387,7 @@ function Body({ id, slipMediaId, onEdit, onDuplicated, onDeleted, tabs }: { id: 
       extra: inv.sentAt && fam && inv.delivery !== "no_line" ? (
         <div className="mt-1 flex items-center gap-2 text-xs">
           <span className="min-w-0 truncate text-muted-foreground">ส่งให้ <span className="font-medium text-foreground">{familyDisplay(fam.name)}</span>{fam.parents.find((p) => p.primary) ? ` · ${nm(fam.parents.find((p) => p.primary)!.name)}` : ""}</span>
-          <Button size="icon-s" variant="outline" className="rounded-full" disabled={!conv} aria-label="เปิดแชท LINE ในหน้า Inbox" title={conv ? "เปิดแชท LINE กับผู้ปกครองใน Inbox" : "ครอบครัวนี้ยังไม่มีแชท LINE ใน Inbox"} nativeButton={!conv} render={conv ? <Link href={`/inbox?conversation=${conv.id}`} /> : undefined}><MessagesSquareIcon /></Button>
+          <Button size="icon-s" variant="outline" disabled={!conv} aria-label="เปิดแชท LINE ในหน้า Inbox" title={conv ? "เปิดแชท LINE กับผู้ปกครองใน Inbox" : "ครอบครัวนี้ยังไม่มีแชท LINE ใน Inbox"} nativeButton={!conv} render={conv ? <Link href={`/inbox?conversation=${conv.id}`} /> : undefined}><MessagesSquareIcon /></Button>
         </div>
       ) : undefined,
     },

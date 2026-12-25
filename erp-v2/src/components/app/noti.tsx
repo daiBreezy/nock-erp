@@ -165,7 +165,7 @@ function NotiStack() {
       {n >= 2 && !list && (
         // a hug button under the stack, at the right edge like ล้างทั้งหมด — not stretched across the card
         <div className="pointer-events-none relative z-[1100] mt-3 flex justify-end">
-          <Button variant="outline" type="button" onClick={() => setOpen(true)} className="pointer-events-auto rounded-full bg-popover shadow-sm">
+          <Button variant="outline" type="button" onClick={() => setOpen(true)} className="pointer-events-auto bg-popover shadow-sm">
             ดูทั้งหมด <span className="tabular-nums">({n})</span>
           </Button>
         </div>

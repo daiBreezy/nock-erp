@@ -289,7 +289,7 @@ function TopicFilter({ value, onChange, total, allLabel, options }: { value: Top
     <div className="mb-1 flex items-center justify-between gap-3">
       <p className="min-w-0 truncate text-sm font-medium">{allLabel} <span className="text-muted-foreground tabular-nums">({cur?.count ?? total})</span></p>
       <MenuSheet picker title="หัวข้อ" open={open} onOpenChange={setOpen} align="end" trigger={(T) => (
-        <T render={<Button variant="ghost" type="button" data-slot="select-trigger" aria-label="หัวข้อ" className="h-10 max-w-[55%] shrink-0 justify-between gap-1.5 rounded-3xl bg-input/50 px-3 text-sm font-normal hover:bg-input/70 sm:h-9" />}>
+        <T render={<Button variant="ghost" type="button" data-slot="select-trigger" aria-label="หัวข้อ" className="max-w-[55%] shrink-0 justify-between gap-1.5 rounded-3xl bg-input/50 px-3 text-sm font-normal hover:bg-input/70 sm:h-9" />}>
           <span className="truncate">{cur?.label ?? "ทั้งหมด"}</span>
           <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />
         </T>

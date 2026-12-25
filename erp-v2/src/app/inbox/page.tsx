@@ -547,7 +547,7 @@ export default function InboxPage() {
                     {/* owner 2026-12-15: case chips first (first class tomorrow · sessions low · holiday) — click fills the full text, staff send it; "ข้อความทั้งหมด" = every message + Log */}
                     {!selected.group && <SuggestionChips conversation={selected} kids={kids} branchId={selected.branchId} draft={draft} shrink={chipsShrink} onUse={fillFromSuggestion} />}
                     {QUICK_REPLIES.map((q) => (
-                      <Button key={q} size="xs" variant="ghost" disabled={draft.includes(q)} className="shrink-0 rounded-full bg-muted font-normal text-muted-foreground hover:bg-muted/70" onClick={() => addToDraft(q)}>{q}</Button>
+                      <Button key={q} size="xs" variant="ghost" disabled={draft.includes(q)} className="shrink-0 bg-muted font-normal text-muted-foreground hover:bg-muted/70" onClick={() => addToDraft(q)}>{q}</Button>
                     ))}
                    </div>
                    {/* pinned at the end — icon only, the word slides out on hover */}
@@ -558,7 +558,7 @@ export default function InboxPage() {
                 <div className={cn("flex items-center gap-1.5 rounded-3xl border bg-background p-1.5 shadow-sm max-sm:rounded-[1.5625rem] transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30", isNote && "border-warning bg-warning-soft/60 focus-within:border-warning focus-within:ring-warning/30")}>
                   {/* owner 2026-10-05: "+" before the type bar — send a form or a photo into this chat */}
                   <DropdownMenu>
-                    <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" className="rounded-full text-muted-foreground" aria-label="แนบฟอร์ม / รูปภาพ" />}><PlusIcon /></DropdownMenuTrigger>
+                    <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" className="text-muted-foreground" aria-label="แนบฟอร์ม / รูปภาพ" />}><PlusIcon /></DropdownMenuTrigger>
                     <DropdownMenuContent side="top" align="start" className="w-44">
                       {/* owner 2026-10-22: the branch's course catalog — the parent filters grade / subject and taps a class */}
                       {(!selected.group || family) && <DropdownMenuItem onClick={() => viaGroup(async () => report(await sendCatalogToChat(selected.id), "ส่ง Catalog แล้ว"))}><BookOpenIcon /> Catalog คอร์ส<Sent at={linkSent("pk_")} /></DropdownMenuItem>}
@@ -631,7 +631,7 @@ export default function InboxPage() {
                   {/* grows with the text (times from the Calendar Preview come in several lines) · Enter sends, Shift+Enter = new line */}
                   <Textarea ref={composer} rows={1} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit() } }}
                     placeholder="พิมพ์ตอบผู้ปกครอง… (// สำหรับโน้ตภายใน)" className={cn("max-h-40 min-h-9 flex-1", draft ? "field-sizing-content" : "h-9 overflow-hidden whitespace-nowrap", "resize-none rounded-none border-0 bg-transparent px-1 py-2 text-sm shadow-none outline-none placeholder:text-muted-foreground focus-visible:border-0 focus-visible:ring-0")} />
-                  <Button size="icon-s" className="rounded-full" onClick={submit} disabled={!draft.trim() || sending} aria-label={sending ? "กำลังส่ง…" : "ส่ง"}>{sending ? <Loader2Icon className="animate-spin" /> : <ArrowUpIcon />}</Button>
+                  <Button size="icon-s" onClick={submit} disabled={!draft.trim() || sending} aria-label={sending ? "กำลังส่ง…" : "ส่ง"}>{sending ? <Loader2Icon className="animate-spin" /> : <ArrowUpIcon />}</Button>
                 </div>
                 {/* owner 2026-11-12: the line under the box was crowded (3 notes wrapping) → only what matters: a group warning, or the demo's "simulate" link. "//" is already in the placeholder; the LINE live note is the radio icon in the header */}
                 {selected.group && (

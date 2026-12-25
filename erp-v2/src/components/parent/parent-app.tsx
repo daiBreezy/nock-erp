@@ -257,7 +257,7 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
           {courseView ? (
             <div className="flex items-center gap-1.5" style={{ height: "calc(2.75rem - var(--p) * 0.25rem)" }}>
               {/* scrolls → the sub line goes and the title gets smaller; the arrow keeps its size (the header keeps only what it needs) */}
-              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={goBack} className="-ml-2.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon /></Button>
+              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={goBack} className="-ml-2.5 shrink-0 text-muted-foreground hover:bg-muted"><ArrowLeftIcon /></Button>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold" style={{ fontSize: "calc(1.125rem - var(--p) * 0.25rem)", lineHeight: "calc(1.75rem - var(--p) * 0.5rem)" }}>{t.schedule}</p>
                 <p className="truncate overflow-hidden text-xs leading-4 text-muted-foreground" style={{ maxHeight: "calc((1 - var(--p)) * 1rem)", opacity: "calc(1 - var(--p) * 1.5)" }}>{nick(child)} · {family}</p>
@@ -265,14 +265,14 @@ export function ParentApp({ view, lang: initialLang, today, framed, openCourseSu
             </div>
           ) : summaryKid ? (
             <div className="flex items-center gap-1.5">
-              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={goBack} className="-ml-1.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon /></Button>
+              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={goBack} className="-ml-1.5 shrink-0 text-muted-foreground hover:bg-muted"><ArrowLeftIcon /></Button>
               {/* the child's name; the family sits on the line under it (owner 2026-12-09) */}
               <p className="min-w-0 flex-1 truncate"><span className="text-lg font-semibold">{nick(summaryKid)}</span></p>
               <Pill tone="blue">{summaryKid.grade}</Pill>
             </div>
           ) : catalogOpen ? (
             <div className="flex items-center gap-1.5" style={{ height: "calc(2.75rem - var(--p) * 0.25rem)" }}>
-              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={catalogOpen.back} className="-ml-2.5 shrink-0 rounded-full text-muted-foreground hover:bg-muted"><ArrowLeftIcon /></Button>
+              <Button variant="ghost" size="icon-s" type="button" aria-label={t.back} onClick={catalogOpen.back} className="-ml-2.5 shrink-0 text-muted-foreground hover:bg-muted"><ArrowLeftIcon /></Button>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold" style={{ fontSize: "calc(1.125rem - var(--p) * 0.25rem)", lineHeight: "calc(1.75rem - var(--p) * 0.5rem)" }}>{catalogOpen.info?.title ?? family}</p>
                 {catalogOpen.info?.sub !== "" && <p className="truncate overflow-hidden text-xs leading-4 text-muted-foreground" style={{ maxHeight: "calc((1 - var(--p)) * 1rem)", opacity: "calc(1 - var(--p) * 1.5)" }}>{catalogOpen.info?.sub ?? `${brand === "liclass" ? "Liclass" : "NockAcademy"} · ${child?.branchName ?? ""}`}</p>}
@@ -1144,7 +1144,7 @@ function RequestTab({ paid, setLang, updatedAt, view, child, t, lang, today, onR
                             {h.addr.addressNote.trim() && <span className="block text-xs text-muted-foreground">{h.addr.addressNote}</span>}
                           </span>
                         </Button>
-                        <Button type="button" variant="ghost" size="icon-s" aria-label={t.homeEdit} onClick={() => openHome(h.id)} className="m-1 shrink-0 self-start rounded-full text-muted-foreground"><PencilIcon /></Button>
+                        <Button type="button" variant="ghost" size="icon-s" aria-label={t.homeEdit} onClick={() => openHome(h.id)} className="m-1 shrink-0 self-start text-muted-foreground"><PencilIcon /></Button>
                       </div>
                     )
                   })}

@@ -71,7 +71,7 @@ export function FormsTab({ branch }: { branch: Branch }) {
                 </Button>
                 {!isFormOn(b, x.key) && <Pill tone="gray">{tx("ปิดอยู่")}</Pill>}
                 <DropdownMenu>
-                  <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" className="rounded-full" aria-label={`${nm(x.name)} · ${tx("เพิ่มเติม")}`} />}><EllipsisIcon /></DropdownMenuTrigger>
+                  <DropdownMenuTrigger render={<Button size="icon-s" variant="ghost" aria-label={`${nm(x.name)} · ${tx("เพิ่มเติม")}`} />}><EllipsisIcon /></DropdownMenuTrigger>
                   <DropdownMenuContent align="end" side="bottom" className="w-max min-w-40">
                     <DropdownMenuCheckboxItem checked={isFormOn(b, x.key)} onCheckedChange={(on) => toggle(x.key, !!on)}>Active</DropdownMenuCheckboxItem>
                     <DropdownMenuItem onClick={() => setKey(x.key)}><PencilIcon /> Edit</DropdownMenuItem>

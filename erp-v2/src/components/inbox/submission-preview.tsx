@@ -80,7 +80,7 @@ export function SubmissionPreviewDialog({ sub, onClose, editable = false, onSave
               {!compose.noLine && (
                 <div className="absolute right-2 bottom-2 flex items-center gap-1">
                   <DropdownMenu>
-                    <DropdownMenuTrigger render={<Button type="button" size="xs" variant="ghost" className="h-7 rounded-full px-2 text-xs font-normal text-muted-foreground hover:bg-muted hover:text-foreground" disabled={!!translating || !text.trim()} />}>
+                    <DropdownMenuTrigger render={<Button type="button" size="xs" variant="ghost" className="h-7 px-2 text-xs font-normal text-muted-foreground hover:bg-muted hover:text-foreground" disabled={!!translating || !text.trim()} />}>
                       <LanguagesIcon className="size-3.5" />{translating ? tx("กำลังแปล…") : view ? tx("แสดงเป็น {0}", [LANG_LABEL[view]]) : tx("แปล")}<ChevronDownIcon data-icon="inline-end" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" side="top" className="w-max min-w-44">

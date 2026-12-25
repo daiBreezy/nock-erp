@@ -51,7 +51,7 @@ export function NotificationPeek() {
           )
         })}
         <div className="flex shrink-0 justify-end">
-          <Button variant="outline" nativeButton={false} render={<Link href="/notifications" onClick={peekClose} />} className="rounded-full bg-popover shadow-sm">ดูทั้งหมด</Button>
+          <Button variant="outline" nativeButton={false} render={<Link href="/notifications" onClick={peekClose} />} className="bg-popover shadow-sm">ดูทั้งหมด</Button>
         </div>
       </div>
     </div>

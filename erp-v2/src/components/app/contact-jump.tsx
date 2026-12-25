@@ -31,12 +31,12 @@ export function ContactJump({ kind, id, conversationId, className }: { kind: key
   const onOtherPersonPage = !onHome && PERSON_PAGES.some((p) => pathname.startsWith(p))
   const allowed = can(me, home.perm)
   if ((onInbox || onOtherPersonPage) && allowed) {
-    return <Button size="icon-s" variant="outline" className={className ?? "rounded-full"} aria-label={tx(home.label)} title={tx(home.title)} nativeButton={false} render={<Link href={`${home.href}?open=${encodeURIComponent(id)}`} />}><Icon /></Button>
+    return <Button size="icon-s" variant="outline" className={className ?? ""} aria-label={tx(home.label)} title={tx(home.title)} nativeButton={false} render={<Link href={`${home.href}?open=${encodeURIComponent(id)}`} />}><Icon /></Button>
   }
   // already looking at the chat itself — nothing to jump to
   if (onInbox) return null
   // owner 2026-12-15: no chat yet is not a dead end — it opens the Inbox with the “ผูก LINE” helper for THIS person
   return conversationId
-    ? <Button size="icon-s" variant="outline" className={className ?? "rounded-full"} aria-label={tx("เปิดแชทใน Inbox")} title={tx("เปิดแชทใน Inbox")} nativeButton={false} render={<Link href={`/inbox?conversation=${conversationId}`} />}><MessagesSquareIcon /></Button>
-    : <Button size="icon-s" variant="outline" className={className ?? "rounded-full"} aria-label={tx("ผูก LINE ใน Inbox")} title={tx("ยังไม่มีแชท LINE — เปิด Inbox เพื่อผูก LINE")} nativeButton={false} render={<Link href={`/inbox?linkTo=${kind}:${encodeURIComponent(id)}`} />}><MessagesSquareIcon /></Button>
+    ? <Button size="icon-s" variant="outline" className={className ?? ""} aria-label={tx("เปิดแชทใน Inbox")} title={tx("เปิดแชทใน Inbox")} nativeButton={false} render={<Link href={`/inbox?conversation=${conversationId}`} />}><MessagesSquareIcon /></Button>
+    : <Button size="icon-s" variant="outline" className={className ?? ""} aria-label={tx("ผูก LINE ใน Inbox")} title={tx("ยังไม่มีแชท LINE — เปิด Inbox เพื่อผูก LINE")} nativeButton={false} render={<Link href={`/inbox?linkTo=${kind}:${encodeURIComponent(id)}`} />}><MessagesSquareIcon /></Button>
 }

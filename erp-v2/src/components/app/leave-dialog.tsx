@@ -69,10 +69,10 @@ export function CountStepper({ value, onChange, max = 60, disabled, invalid, cla
   const set = (x: number) => onChange(String(Math.max(1, Math.min(max, x))))
   return (
     <div className={cn("flex h-9 w-28 items-center rounded-3xl bg-background px-0.5 ring-1 ring-border focus-within:ring-2 focus-within:ring-ring/40", (invalid ?? !valid) && "ring-destructive/40", className)}>
-      <Button variant="ghost" size="icon-s" type="button" aria-label="ลดจำนวนคาบ" className="shrink-0 rounded-full" disabled={disabled || !valid || n <= 1} onClick={() => set(n - 1)}><MinusIcon /></Button>
+      <Button variant="ghost" size="icon-s" type="button" aria-label="ลดจำนวนคาบ" className="shrink-0" disabled={disabled || !valid || n <= 1} onClick={() => set(n - 1)}><MinusIcon /></Button>
       <Input type="number" min={1} max={max} className="h-7 min-w-0 flex-1 border-0 bg-transparent px-0 text-center shadow-none focus-visible:ring-0 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" value={value} disabled={disabled}
         onChange={(e) => { const x = Number(e.target.value); onChange(e.target.value === "" || !Number.isFinite(x) ? e.target.value : String(Math.min(max, x))) }} aria-invalid={invalid ?? !valid} aria-label="จำนวนคาบ" />
-      <Button variant="ghost" size="icon-s" type="button" aria-label="เพิ่มจำนวนคาบ" className="shrink-0 rounded-full" disabled={disabled || !valid || n >= max} onClick={() => set(n + 1)}><PlusIcon /></Button>
+      <Button variant="ghost" size="icon-s" type="button" aria-label="เพิ่มจำนวนคาบ" className="shrink-0" disabled={disabled || !valid || n >= max} onClick={() => set(n + 1)}><PlusIcon /></Button>
     </div>
   )
 }

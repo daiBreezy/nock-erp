@@ -225,7 +225,7 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
       extra: sentAt && fam && dl !== "no_line" ? (
         <div className="mt-1 flex items-center gap-2 text-xs">
           <span className="min-w-0 truncate text-muted-foreground">ส่งให้ <span className="font-medium text-foreground">{familyDisplay(fam.name)}</span>{fam.parents.find((x) => x.primary) ? ` · ${nm(fam.parents.find((x) => x.primary)!.name)}` : ""}</span>
-          <Button size="icon-s" variant="outline" className="rounded-full" disabled={!conv} aria-label="เปิดแชท LINE ในหน้า Inbox" title={conv ? "เปิดแชท LINE กับผู้ปกครองใน Inbox" : "ครอบครัวนี้ยังไม่มีแชท LINE ใน Inbox"} nativeButton={!conv} render={conv ? <Link href={`/inbox?conversation=${conv.id}`} /> : undefined}><MessagesSquareIcon /></Button>
+          <Button size="icon-s" variant="outline" disabled={!conv} aria-label="เปิดแชท LINE ในหน้า Inbox" title={conv ? "เปิดแชท LINE กับผู้ปกครองใน Inbox" : "ครอบครัวนี้ยังไม่มีแชท LINE ใน Inbox"} nativeButton={!conv} render={conv ? <Link href={`/inbox?conversation=${conv.id}`} /> : undefined}><MessagesSquareIcon /></Button>
         </div>
       ) : undefined },
     { label: "รับเงิน (บันทึก + ยืนยันโดยอีกคน)", state: allPaid ? "done" : allPays.length > 0 || waitingPay ? "current" : "todo",

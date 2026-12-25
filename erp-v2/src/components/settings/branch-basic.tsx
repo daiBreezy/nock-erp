@@ -364,7 +364,7 @@ export function LineTab({ branch }: { branch: Branch }) {
               <div className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={lo.qrImageDataUrl} alt="LINE QR" className="size-20 rounded-lg border object-contain" />
-                <Button size="icon-s" variant="destructive" className="absolute -top-1.5 -right-1.5 rounded-full" aria-label={tx("ลบ QR")} onClick={() => setLo({ qrImageDataUrl: undefined })}><XIcon /></Button>
+                <Button size="icon-s" variant="destructive" className="absolute -top-1.5 -right-1.5" aria-label={tx("ลบ QR")} onClick={() => setLo({ qrImageDataUrl: undefined })}><XIcon /></Button>
               </div>
             ) : (
               <label className="flex size-20 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-muted-foreground hover:bg-muted/50">

@@ -55,7 +55,7 @@ function CaseChip({ s, shrink, disabled, onUse }: { s: Suggestion; shrink: numbe
   const open = 1 - shrink
   return (
     <Button size="s" variant="ghost" aria-label={label} title={shrink > 0.5 ? label : undefined} disabled={disabled}
-      className="h-8 min-w-8 shrink-0 justify-start gap-0 rounded-full bg-primary-soft px-2 font-normal text-primary transition-none hover:bg-primary/15"
+      className="h-8 min-w-8 shrink-0 justify-start gap-0 bg-primary-soft px-2 font-normal text-primary transition-none hover:bg-primary/15"
       onClick={() => onUse(s)}>
       <BellRingIcon />
       <span ref={(el) => { if (el && open === 1 && el.scrollWidth !== full) setFull(el.scrollWidth) }} className="overflow-hidden whitespace-nowrap"
@@ -70,7 +70,7 @@ export function AllMessagesChip({ conversation, kids, branchId, onUse }: { conve
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button size="s" variant="ghost" aria-label={tx("ข้อความทั้งหมด")} className="group/all h-8 min-w-8 shrink-0 gap-0 rounded-full bg-muted px-0 font-normal text-muted-foreground hover:gap-1 hover:bg-muted/70 hover:px-3" onClick={() => setOpen(true)}>
+      <Button size="s" variant="ghost" aria-label={tx("ข้อความทั้งหมด")} className="group/all h-8 min-w-8 shrink-0 gap-0 bg-muted px-0 font-normal text-muted-foreground hover:gap-1 hover:bg-muted/70 hover:px-3" onClick={() => setOpen(true)}>
         <ListChecksIcon />
         <span className="max-w-0 overflow-hidden whitespace-nowrap transition-[max-width] duration-200 group-hover/all:max-w-24">{tx("ทั้งหมด")}</span>
       </Button>

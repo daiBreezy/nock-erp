@@ -184,7 +184,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
                   <p className="text-xs text-muted-foreground">{meta(open)}</p>
                 </div>
                 {history.length > 0 && (
-                  <Button type="button" variant="outline" size="s" aria-expanded={sentOpen === open.id} onClick={() => setSentOpen(sentOpen === open.id ? null : open.id)} className="h-9 shrink-0 gap-1.5 rounded-full px-3 text-xs text-success">
+                  <Button type="button" variant="outline" size="s" aria-expanded={sentOpen === open.id} onClick={() => setSentOpen(sentOpen === open.id ? null : open.id)} className="h-9 shrink-0 gap-1.5 px-3 text-xs text-success">
                     <SendIcon className="size-3.5" />{tx("ส่งแล้ว")} {history.length}
                   </Button>
                 )}
@@ -221,7 +221,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
                       const on = pkgId === c.id
                       return (
                         <Button key={c.id} type="button" variant="outline" size="s" aria-pressed={on} onClick={() => { setPkgId(on ? null : c.id); setNote("") }}
-                          className={cn("h-9 rounded-full px-4", on && "border-primary bg-primary-soft text-primary")}>
+                          className={cn("h-9 px-4", on && "border-primary bg-primary-soft text-primary")}>
                           {sentCourses.has(c.id) && <CheckIcon className="text-success" />}{pkgLabel(c)}
                         </Button>
                       )
@@ -272,7 +272,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
 
             {note && <p className="rounded-2xl bg-warning-soft/60 px-3 py-2 text-sm text-warning-ink">{note}</p>}
             <div className="sticky bottom-0 -mx-4 mt-auto flex gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur">
-              <Button type="button" className="h-10 flex-1" disabled={busy} onClick={() => send(open)}>
+              <Button type="button" className="flex-1" disabled={busy} onClick={() => send(open)}>
                 {busy ? <LoaderCircleIcon className="animate-spin" /> : <SendIcon />}
                 {chosen && picked.length ? tx("ส่งให้แอดมิน · {0} ช่วงเวลา", [picked.length]) : tx("ส่งให้แอดมิน")}
               </Button>
@@ -294,7 +294,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
             <div className="flex gap-2">
               <NativeSelect className="min-w-0 flex-1" value={grade} onChange={(e) => setGrade(e.target.value)} placeholder={tx("ทุกระดับชั้น")} options={t.grades.map((g) => ({ value: g, label: g }))} />
               <NativeSelect className="min-w-0 flex-1" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={tx("ทุกวิชา")} options={t.subjects.map((s) => ({ value: s, label: subjectName(s) }))} />
-              <Button variant="ghost" size="icon-s" type="button" aria-pressed={onlyFav} aria-label={tx("บันทึกไว้")} onClick={() => setOnlyFav(!onlyFav)} className={cn("shrink-0 rounded-full border", onlyFav ? "border-primary bg-primary-soft" : "")}>
+              <Button variant="ghost" size="icon-s" type="button" aria-pressed={onlyFav} aria-label={tx("บันทึกไว้")} onClick={() => setOnlyFav(!onlyFav)} className={cn("shrink-0 border", onlyFav ? "border-primary bg-primary-soft" : "")}>
                 <BookmarkIcon className={cn(onlyFav ? "fill-primary text-primary" : "text-muted-foreground")} />
               </Button>
             </div>

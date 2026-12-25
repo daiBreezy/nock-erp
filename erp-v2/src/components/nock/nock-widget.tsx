@@ -265,7 +265,7 @@ function NockPanel({ onClose, corner }: { onClose: () => void; corner: Corner })
             className="block max-h-28 min-h-8 w-full resize-none bg-transparent px-2.5 py-1.5 text-sm outline-none placeholder:text-muted-foreground" />
           <div className="flex items-center gap-1">
             <LocationPicker value={locs} onChange={setLocs} />
-            <Button type="submit" size="icon-s" className="ml-auto rounded-full" disabled={!text.trim() || !!pending} aria-label="ส่ง"><ArrowUpIcon /></Button>
+            <Button type="submit" size="icon-s" className="ml-auto" disabled={!text.trim() || !!pending} aria-label="ส่ง"><ArrowUpIcon /></Button>
           </div>
         </div>
         {mine.length > 0 && <p className="pt-1.5 text-center text-2xs text-muted-foreground">Nock อาจตอบผิดได้</p>}

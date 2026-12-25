@@ -62,7 +62,7 @@ export function PageHeader({ title, description, actions, phoneNav, back, pinned
       <div data-page-pin={pinned ? "" : undefined} className={cn("flex items-end gap-3 max-sm:gap-2 sm:contents", pinned && "max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:bg-background", "max-sm:-mx-4 max-sm:-mt-4 max-sm:py-3 max-sm:pl-3", actions && back ? "max-sm:pr-3" : "max-sm:pr-4", (!actions || back || inSheet) && "max-sm:mb-1")}>
         <MenuButton className={cn("self-center max-sm:ml-0", back && "max-sm:hidden")} />
         {/* owner 2026-12-15: on a phone a detail page's ← sits where the ☰ would (same 48px box, no ring) */}
-        {back && <Button size="icon-s" variant="outline" className="shrink-0 self-center rounded-full max-sm:border-0 max-sm:bg-transparent" aria-label={back.label} title={back.label} nativeButton={false} render={<Link href={back.href} />}><ChevronLeftIcon /></Button>}
+        {back && <Button size="icon-s" variant="outline" className="shrink-0 self-center max-sm:border-0 max-sm:bg-transparent" aria-label={back.label} title={back.label} nativeButton={false} render={<Link href={back.href} />}><ChevronLeftIcon /></Button>}
         {phoneNav && <div className="flex min-w-0 flex-1 self-center sm:hidden">{phoneNav}</div>}
         <div className={cn("min-w-0", phoneNav && "max-sm:hidden")}>
           <h1 className="text-xl font-semibold">{title}</h1>
@@ -93,7 +93,7 @@ export function PageMoreSheet({ children, badge = 0 }: { children?: ReactNode; b
   }, [open])
   return (
     <MenuSheet open={open} onOpenChange={setOpen} title="ตัวเลือกของหน้านี้" hint="ปุ่มหลัก · สาขา · ตัวกรอง"
-      trigger={(T) => <T render={<Button variant="ghost" size="icon-s" type="button" aria-label="ตัวเลือกของหน้านี้ (เพิ่ม · สาขา · ตัวกรอง)" className="relative ml-auto self-center rounded-full" />}><EllipsisIcon />{badge > 0 && <span className="absolute top-1.5 right-0 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums">{badge}</span>}</T>}>
+      trigger={(T) => <T render={<Button variant="ghost" size="icon-s" type="button" aria-label="ตัวเลือกของหน้านี้ (เพิ่ม · สาขา · ตัวกรอง)" className="relative ml-auto self-center" />}><EllipsisIcon />{badge > 0 && <span className="absolute top-1.5 right-0 rounded-full bg-primary px-1 text-2xs leading-4 font-semibold text-primary-foreground tabular-nums">{badge}</span>}</T>}>
       {children && (
         <InlineMenusCtx.Provider value={{ inline: true, close: () => setOpen(false) }}>
           <div ref={actionsRef}
@@ -176,7 +176,7 @@ export function SearchBox({ value, onChange, placeholder, block, autoFocus, comp
   useEffect(() => { if (open) ref.current?.focus() }, [open])
   return (
     <label className={cn("relative block", !icon && "after:absolute after:content-[''] after:-inset-y-1 after:inset-x-0", block ? "w-full" : "min-w-0 sm:w-auto sm:max-w-60 sm:min-w-48 sm:flex-1", !block && (icon ? "max-sm:flex-none" : compact ? "max-sm:basis-full" : "max-sm:flex-1"))}>
-      {icon && <Button type="button" variant="outline" size="icon-s" aria-label={placeholder} title={placeholder} className="rounded-full sm:hidden" onClick={() => setOpen(true)}><SearchIcon /></Button>}
+      {icon && <Button type="button" variant="outline" size="icon-s" aria-label={placeholder} title={placeholder} className="sm:hidden" onClick={() => setOpen(true)}><SearchIcon /></Button>}
       {/* icon · words · ✕ side by side in one capsule, so /kit can show and change each (owner 2026-12-24); above the label's enlarged tap area */}
       <span data-search="" className={cn(SEARCH_BOX, FIELD_TEXT[size], size !== "s" && [BUTTON_H[size], FIELD_PAD_ICON[size]], clear && FIELD_PR_ICON[size], icon && "max-sm:hidden")}>
         <RowSlot className={size === "m" ? "text-base" : "text-sm"}><SearchIcon className={cn(size === "s" ? "size-(--field-icon)" : FIELD_GLYPH[size], "text-muted-foreground")} /></RowSlot>
@@ -362,7 +362,7 @@ export function RangeStepper({ label, current = true, onPrev, onNext, onToday, p
   // fixed-width slot, kept even when the button is hidden → no layout shift when it appears
   const slot = onToday ? (
     <div className={cn("flex w-[4.5rem] shrink-0", todaySide === "left" && "justify-end", "max-sm:hidden")}>
-      <Button variant="tonal" type="button" onClick={onToday} aria-hidden={current} tabIndex={current ? -1 : 0} className={cn("rounded-full", current && "invisible")}>วันนี้</Button>
+      <Button variant="tonal" type="button" onClick={onToday} aria-hidden={current} tabIndex={current ? -1 : 0} className={cn(current && "invisible")}>วันนี้</Button>
     </div>
   ) : null
   return (
@@ -375,7 +375,7 @@ export function RangeStepper({ label, current = true, onPrev, onNext, onToday, p
           {field ? <div className="min-w-0 flex-1">{field}</div> : pick
             ? <DateRangePicker labelOnly={label} className={cn("px-0", size === "m" && "text-base")} week={pick.week} from={pick.from} to={pick.to} onChange={pick.onPick} />
             : <span className={cn(size === "m" ? "text-base" : "text-sm", "min-w-36 text-center font-medium whitespace-nowrap tabular-nums max-sm:min-w-0", !(onToday && !current) && "max-sm:flex-1")}>{label}</span>}
-          {onToday && !current && <Button variant="tonal" size="s" type="button" onClick={onToday} className="relative shrink-0 rounded-full after:absolute after:-inset-y-2 after:-left-1 after:right-0 after:content-[''] sm:hidden">วันนี้</Button>}
+          {onToday && !current && <Button variant="tonal" size="s" type="button" onClick={onToday} className="relative shrink-0 after:absolute after:-inset-y-2 after:-left-1 after:right-0 after:content-[''] sm:hidden">วันนี้</Button>}
         </div>
         <button type="button" aria-label={plusMinus ? "เพิ่ม" : "ถัดไป"} onClick={onNext} className={cn("flex h-full shrink-0 items-center rounded-r-full hover:bg-muted", STEP_NEXT[size], size === "m" ? "text-base" : "text-sm", "", TAP_Y)}>{plusMinus ? <RowSlot><PlusIcon className={FIELD_GLYPH[size]} /></RowSlot> : <RowSlot><ChevronRightIcon className={FIELD_GLYPH[size]} /></RowSlot>}</button>
       </div>
