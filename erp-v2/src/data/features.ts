@@ -158,6 +158,21 @@ const pend = (id: string, t: string, how: string, at?: string) => {
   else l.tree.push(node)
 }
 
+const LOGIN: FeatureNode[] = [
+  { t: "หน้า Login", how: "รหัสบริษัท · Welcome back พร้อมรูป · จดจำฉัน · ปุ่มเข้าใช้เลย (ทดลอง)", href: "/login" },
+  { t: "คำเชิญ · สมัคร · OTP", how: "หน้าจำลอง ยังไม่ส่งอีเมลหรือรหัสจริง", href: "/invite" },
+  { t: "ลืมรหัส · ตั้งรหัสใหม่", href: "/forgot-password" },
+  { t: "ลงชื่อออก", how: "พากลับไปหน้า Login" },
+]
+
+const KIT: FeatureNode[] = [
+  { t: "สี ตัวอักษร ขนาด มุมโค้ง ไอคอน", how: "แก้ → Save → Confirm Change แล้วมีผลทั้งแอป", href: "/kit" },
+  { t: "component กลางทีละตัว", how: "ตัวอย่างจริง ขนาดและสถานะ · คลิกแล้วปรับจากแผงขวา" },
+  { t: "ประวัติเวอร์ชัน", how: "หนึ่ง Confirm Change = หนึ่งเวอร์ชัน (commit ในเครื่อง) · ย้อนแล้วเป็นเวอร์ชันใหม่" },
+  { t: "ทดสอบมุมโค้ง", how: "เทียบมุมธรรมดากับ Squircle · ดูอย่างเดียว" },
+  { t: "หน้าที่เขียนค่าทับ Kit", how: "แก้ใน Kit แล้วหน้าเหล่านั้นยังไม่เปลี่ยน", pending: true },
+]
+
 const EXAMS: FeatureNode[] = [
   { t: "ผลสอบโรงเรียนต่อครั้ง", how: "เลือกปีการศึกษา (ตัวเลือกกลาง) + ครั้งสอบ (กลางภาค 1 · ปลายภาค 1 · กลางภาค 2 · ปลายภาค 2) — หัวหน้าบอกช่วงเดือนของครั้งนั้น · ตารางนักเรียน: Done / Waiting + คะแนนรายวิชา", c: [
     { t: "ช่องวิชา", how: "▲▼ เทียบครั้งก่อน · คะแนน/เต็ม · % ขึ้นเมื่อ hover แถว · วิชาเพิ่มเติม (Optional) ซ่อนไว้ก่อน เปิดจากเมนูคอลัมน์" },
@@ -271,6 +286,8 @@ export const FEATURE_LISTS: FeatureList[] = [
   L("logs", "ระบบ", "Logs & Timeline (Coming soon)", "/logs"),
   L("checklist", "ระบบ", "Checklist & ฟีเจอร์", "/checklist", CHECKLIST_TREE),
   L("notifications", "ระบบ", "แจ้งเตือน", "/notifications"),
+  L("login", "ระบบ", "เข้าสู่ระบบ (จำลอง)", "/login", LOGIN),
+  L("kit", "ระบบ", "Design System", "/kit", KIT),
   L("parent-app", "ฝั่งผู้ปกครอง & คนขับ (LINE)", "แอปผู้ปกครอง (LINE)", undefined, undefined, "/liff/form?app=parent"),
   L("liff-form", "ฝั่งผู้ปกครอง & คนขับ (LINE)", "ฟอร์มผู้ปกครอง (LIFF)", undefined, undefined, "/liff/form"),
   L("liff-exit", "ฝั่งผู้ปกครอง & คนขับ (LINE)", "ฟอร์มแจ้งออก", undefined, undefined, "/liff/exit"),

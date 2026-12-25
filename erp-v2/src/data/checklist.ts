@@ -47,6 +47,11 @@ export const CHECKLIST: CheckItem[] = [
   { id: "wk-present", area: "สัปดาห์นี้ (Weekly)", title: "Present Phase 3 ให้ทุกทีม (วิธีใช้ + ทำไม LINE Link Code สำคัญ) — รอยืนยัน", status: "decide", waiting: "คุณ", date: "2026-11-23" },
   { id: "wk-feedback", area: "สัปดาห์นี้ (Weekly)", title: "เก็บ Feedback การใช้งานจริงจากสาขา (เริ่มใช้จริงประมาณ 1 ธ.ค.)", status: "todo", waiting: "คุณ", date: "2026-11-23" },
 
+  { id: "o-squircle", area: "ระบบ & ทั่วไป", title: "การ์ดจริงจะใช้ Squircle สูตรใหม่ (รัศมี × 1.841) ไหม ตอนนี้มีแค่หน้าทดสอบ", status: "decide", waiting: "Dai", how: "Design System › มุมโค้งและเงา › ทดสอบมุมโค้ง", href: "/kit", date: "2026-12-25" },
+  { id: "o-kit-override", area: "ระบบ & ทั่วไป", title: "หลายหน้ายังเขียนความสูง มุม ขอบ สี ทับ Kit (audit ราว 740 จุด) แก้ใน Kit แล้วหน้าเหล่านั้นไม่เปลี่ยน", status: "decide", waiting: "Dai", how: "อ่าน docs/design-system-notes.md ข้อ 6 · เสนอเริ่มจากกล่องเตือนให้ใช้ Alert ตัวเดียว", date: "2026-12-25" },
+  { id: "o-kit-guard", area: "ระบบ & ทั่วไป", title: "กฎกันงานอื่นเขียนทับค่าดีไซน์ที่ Confirm Change ยังไม่อนุมัติ", status: "decide", waiting: "Dai", how: "อ่าน docs/design-system-notes.md ข้อ 7", date: "2026-12-25" },
+  { id: "o-inbox-width", area: "ระบบ & ทั่วไป", title: "Inbox คอลัมน์แชทแคบแล้วตัวกรองโดนตัด เสนอความกว้างขั้นต่ำ 360", status: "decide", waiting: "Dai", how: "Inbox › ลากคอลัมน์รายการแชทให้แคบ", href: "/inbox", date: "2026-12-24" },
+  { id: "o-kit-untested", area: "ระบบ & ทั่วไป", title: "Design System ยังไม่ได้ลอง: กรณีย้อนเวอร์ชันไม่ได้ (มีไฟล์ดีไซน์แก้ค้าง) และ Safari ที่ไม่รองรับ Squircle", status: "todo", waiting: "ผม (Claude)", how: "Design System › ประวัติเวอร์ชัน · เปิดหน้าทดสอบมุมโค้งใน Safari", href: "/kit", date: "2026-12-25" },
   // ───────────────────────── เสร็จแล้ว
   { id: "d-rc-add", area: "Invoice / Receipt", title: "เพิ่มใบอื่นเข้าใบเสร็จที่ออกไปแล้ว — Admin เลือกกี่เดือนก็ได้ (ปุ่ม เพิ่มใบอื่นเข้าใบเสร็จ ในขั้นตอนใบเสร็จ)", status: "done", date: "2026-11-24", round: "Feedback Shibasan", href: "/billing" },
   { id: "d-refund-weeks", area: "Invoice / Receipt", title: "Refund: Hourly ใช้ ÷ คาบ · Monthly/Weekly ใช้สัปดาห์ที่เหลือ (3+ = 100% · 2 = 60% · 1 = 30%) นับจากวันหยุดเรียน", status: "done", date: "2026-11-24", round: "Feedback Shibasan", href: "/billing" },
@@ -125,6 +130,10 @@ export const CHECKLIST: CheckItem[] = [
   { id: "o-mob-tip-flip", area: "ระบบ & ทั่วไป", title: "ป้ายกราฟ Dashboard ถ้าการ์ดอยู่ชิดขอบบนจอ ป้ายอาจถูกตัดออกนอกจอ — ควรสลับลงล่างอัตโนมัติ", status: "todo", waiting: "ผม (Claude)", how: "เลื่อนให้การ์ดรายรับชิดขอบบนแล้วแตะกราฟ", href: "/", date: "2026-12-23" },
   { id: "o-mob-hit48", area: "ระบบ & ทั่วไป", title: "พื้นที่กด 48px ของ NativeSelect (ช่วงเวลา/เทียบกับ) และแท็บของ Reports (ตอนนี้ 38–40px)", status: "todo", waiting: "ผม (Claude)", how: "Reports › แท็บ + ตัวกรอง", href: "/reports", date: "2026-12-23" },
   { id: "o-mob-other-tabs", area: "ระบบ & ทั่วไป", title: "ยังไม่ได้ดูแท็บอื่นของ Reports (นักเรียน/การเข้าเรียน/Operations/CRM/ความพึงพอใจ) กับหน้าอื่นที่ใช้ Donut/Panel บนมือถือ", status: "todo", waiting: "ผม (Claude)", how: "เปิดทีละแท็บที่จอ 375px", href: "/reports", date: "2026-12-23" },
+  { id: "d-login", area: "ระบบ & ทั่วไป", title: "หน้าเข้าสู่ระบบจำลอง: Login, คำเชิญ, OTP, ลืม/ตั้งรหัสใหม่, ลงชื่อออก", status: "done", how: "เปิดหน้า Login · มีปุ่มเข้าใช้เลยสำหรับทดลอง", href: "/login", date: "2026-12-22", round: "Design System & เข้าสู่ระบบ" },
+  { id: "d-size-system", area: "ระบบ & ทั่วไป", title: "ระบบขนาดกลาง: ปุ่ม xs 32 / s 40 / m 56 · ช่องกรอก 40 · พื้นที่กด 48", status: "done", how: "Design System › ขนาดและระยะ", href: "/kit", date: "2026-12-23", round: "Design System & เข้าสู่ระบบ" },
+  { id: "d-kit-edit", area: "ระบบ & ทั่วไป", title: "Design System ปรับขนาด ไอคอน สี จากที่เดียว แล้วมีผลทั้งแอป", status: "done", how: "กด Save แล้ว Confirm Change · บันทึกได้เฉพาะเครื่องที่รันโปรเจกต์", href: "/kit", date: "2026-12-24", round: "Design System & เข้าสู่ระบบ" },
+  { id: "d-kit-version", area: "ระบบ & ทั่วไป", title: "Confirm Change เก็บเป็นเวอร์ชันในเครื่อง (ไม่ push) ย้อนกลับได้ และมีหน้าทดสอบมุมโค้ง", status: "done", how: "ลองบน Mac แล้ว: บันทึก และย้อนเวอร์ชันได้", href: "/kit", date: "2026-12-25", round: "Design System & เข้าสู่ระบบ" },
 ]
 
 export const checklistOpen = () => CHECKLIST.filter((i) => i.status !== "done").length
