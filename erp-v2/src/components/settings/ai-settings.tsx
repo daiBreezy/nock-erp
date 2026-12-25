@@ -69,8 +69,8 @@ export function AiSettings() {
       <Field label="ผู้ให้บริการ">
         <div className="grid gap-2 sm:grid-cols-2">
           {PROVIDERS.map((x) => (
-            <Button variant="row" size="inline" key={x.id} type="button" aria-pressed={provider === x.id} onClick={() => { setProvider(x.id); setModel("") }}
-              className={cn("flex items-center gap-3 rounded-2xl border p-3 text-left", provider === x.id ? "border-primary bg-primary-soft" : "hover:bg-muted/50")}>
+            <Button variant="option" size="inline" key={x.id} type="button" aria-pressed={provider === x.id} onClick={() => { setProvider(x.id); setModel("") }}
+              className="flex items-center gap-3">
               <span className={cn("grid size-9 place-items-center rounded-xl", provider === x.id ? "bg-card text-primary" : "bg-muted text-muted-foreground")}><SparklesIcon className="size-4" /></span>
               <span><span className="block text-sm font-medium">{nm(x.name)}</span><span className="block text-xs text-muted-foreground">{x.hint}</span></span>
             </Button>

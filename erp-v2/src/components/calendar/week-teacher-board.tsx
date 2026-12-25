@@ -398,8 +398,8 @@ function MoveStudentDialog({ from, studentId, to, onClose }: { from: string; stu
         </DialogHeader>
         <div className="grid gap-2">
           {([["one", "เฉพาะคาบนี้", "ย้ายครั้งเดียว"], ["count", "หลายคาบ", "ย้ายคาบถัดไปของคลาสเดิม ไปเรียนคาบถัดไปของคลาสใหม่"], ["following", "ทุกคาบที่ตามมา (ย้ายคลาสถาวร)", "ออกจากคลาสเดิม เข้าคลาสใหม่ · แพ็กเกจย้ายตาม"]] as const).map(([v, t, h]) => (
-            <Button variant="ghost" size="inline" key={v} type="button" disabled={v !== "one" && !both} aria-pressed={kind === v} onClick={() => setKind(v)}
-              className={cn("rounded-xl border p-2.5 text-left disabled:opacity-40", kind === v ? "border-primary bg-primary-soft" : "hover:bg-muted/50")}>
+            <Button variant="option" size="inline" key={v} type="button" disabled={v !== "one" && !both} aria-pressed={kind === v} onClick={() => setKind(v)}
+              className="disabled:opacity-40">
               <p className="text-sm font-medium">{t}</p><p className="text-xs text-muted-foreground">{h}</p>
             </Button>
           ))}

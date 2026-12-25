@@ -62,6 +62,25 @@ function Toggles() {
   )
 }
 
+/** the pick card: one of several boxes, press to choose */
+function Options() {
+  const [on, setOn] = useState("a")
+  return (
+    <section data-kit-box="" className="rounded-card border p-5">
+      <h3 className="text-base font-semibold">option</h3>
+      <p className="text-sm text-muted-foreground">การ์ดให้เลือกหนึ่งอย่าง ใช้กับ size inline</p>
+      <div className="mt-4 grid gap-2 sm:grid-cols-3">
+        {(["a", "b", "c"] as const).map((k) => (
+          <Button key={k} variant="option" size="inline" type="button" aria-pressed={on === k} disabled={k === "c"} onClick={() => setOn(k)} className="block">
+            <span className="block text-sm font-medium">{k === "c" ? "กดไม่ได้" : on === k ? "เลือกอยู่" : "ยังไม่เลือก"}</span>
+            <span className="block text-xs text-muted-foreground">คำอธิบายสั้นๆ</span>
+          </Button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function ButtonsDemo() {
   useHeldStates()
   return (
@@ -90,6 +109,7 @@ export function ButtonsDemo() {
         )
       })}
       <Toggles />
+      <Options />
     </div>
   )
 }

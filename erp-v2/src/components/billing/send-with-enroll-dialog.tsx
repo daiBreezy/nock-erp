@@ -34,8 +34,8 @@ export function SendWithEnrollDialog({ bound, setLabel, onClose, onInvoiceOnly, 
         </DialogHeader>
         <div className="space-y-1.5">
           {opts.map((o) => (
-            <Button key={o.key} variant="row" size="inline" type="button" aria-pressed={mode === o.key} onClick={() => setMode(o.key)}
-              className={cn("flex w-full items-start gap-2 rounded-2xl border px-3 py-2 text-left text-sm", mode === o.key ? "border-primary bg-primary-soft" : "hover:bg-muted")}>
+            <Button key={o.key} variant="option" size="inline" type="button" aria-pressed={mode === o.key} onClick={() => setMode(o.key)}
+              className="flex w-full items-start gap-2 text-sm">
               <span className={cn("mt-1 size-3.5 shrink-0 rounded-full border", mode === o.key && "border-4 border-primary")} />
               <span className="min-w-0 flex-1"><span className="block font-medium">{o.title}</span><span className="block text-xs text-muted-foreground">{o.sub}</span></span>
             </Button>

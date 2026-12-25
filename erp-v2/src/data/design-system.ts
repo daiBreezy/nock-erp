@@ -259,7 +259,7 @@ const APP = "components/app/", UI = "components/ui/"
 export const COMPONENT_GROUPS: ComponentGroup[] = [
   { id: "actions", title: "ปุ่มและคำสั่ง", items: [
     { id: "Button", what: "ปุ่มทุกปุ่มของระบบ", tall: true, file: UI + "button.tsx",
-      use: ["default = สิ่งหลักของพื้นที่นั้น หนึ่งปุ่มต่อพื้นที่", "outline / secondary = ทำรองลงมา หรือยกเลิก", "ghost = ปุ่มเบาในแถวและแถบเครื่องมือ", "destructive = ลบ หรือ Archive", "toggle = ตัวเลือกที่กดเปิด/ปิดได้ เช่น ตัวกรอง"],
+      use: ["default = สิ่งหลักของพื้นที่นั้น หนึ่งปุ่มต่อพื้นที่", "outline / secondary = ทำรองลงมา หรือยกเลิก", "ghost = ปุ่มเบาในแถวและแถบเครื่องมือ", "destructive = ลบ หรือ Archive", "toggle = ตัวเลือกที่กดเปิด/ปิดได้ เช่น ตัวกรอง", "option = การ์ดให้เลือกหนึ่งอย่าง"],
       avoid: ["ปุ่ม default สองปุ่มติดกัน", "ปุ่มไอคอนที่ไม่มี aria-label"] },
     { id: "DropdownMenu", what: "เมนูคำสั่งจากปุ่ม ⋯ หรือปุ่มที่มีลูกศร", tall: true, file: UI + "dropdown-menu.tsx", also: [APP + "list-row.tsx"],
       use: ["คำสั่งรองของรายการ เช่น แก้ไข ย้าย", "คำสั่งลบอยู่ล่างสุดเสมอ", "ปุ่มที่กดเปิดมี xs, s, m เท่ากับ NativeSelect"],

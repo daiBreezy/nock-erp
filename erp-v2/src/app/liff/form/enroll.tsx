@@ -208,8 +208,8 @@ export function EnrollFields({ t, lang, grade, subjects, subjectLabel, courses, 
           <p className="mb-1.5 text-xs text-muted-foreground">{t.coursesSub}</p>
           <div className="space-y-1.5">
             {fit.map((c) => { const on = v.courseIds.includes(c.id); return (
-              <Button variant="row" size="inline" key={c.id} type="button" onClick={() => toggle("courseIds", c.id)}
-                className={cn("flex w-full items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm", on ? "border-primary bg-primary-soft" : "hover:bg-muted")}>
+              <Button variant="option" size="inline" key={c.id} type="button" aria-pressed={on} onClick={() => toggle("courseIds", c.id)}
+                className="flex w-full items-center gap-2 text-sm">
                 <span className={cn("grid size-4 shrink-0 place-items-center rounded border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3" />}</span>
                 <span className="min-w-0 flex-1"><span className="block truncate">{c.name}</span><span className="block text-xs text-muted-foreground">{courseLine(c, t)}</span></span>
               </Button>
@@ -252,8 +252,8 @@ export function EnrollFields({ t, lang, grade, subjects, subjectLabel, courses, 
 /** a tick-list row (owner 2026-11-30: subjects · days · parts of the day are lists top to bottom, tap any number of rows) — the class rows use it too */
 function PickRow({ on, disabled, onClick, children, trailing }: { on: boolean; disabled?: boolean; onClick: () => void; children: React.ReactNode; trailing?: React.ReactNode }) {
   return (
-    <Button variant="row" size="inline" type="button" disabled={disabled} aria-pressed={on} onClick={onClick}
-      className={cn("flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left text-sm disabled:opacity-50", on ? "border-primary bg-primary-soft" : "hover:bg-muted")}>
+    <Button variant="option" size="inline" type="button" disabled={disabled} aria-pressed={on} onClick={onClick}
+      className="flex w-full items-center gap-3 text-sm disabled:opacity-50">
       <span className={cn("grid size-5 shrink-0 place-items-center rounded-md border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3.5" />}</span>
       <span className="min-w-0 flex-1">{children}</span>
       {trailing}

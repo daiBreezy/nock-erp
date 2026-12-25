@@ -54,6 +54,8 @@ const buttonVariants = cva(
         dashed: "rounded-xl border-border border-dashed text-muted-foreground hover:bg-muted/50 hover:text-foreground",
         // Whole-row / card button (lists, option cards) — left aligned, wraps; selected = soft primary tint.
         row: "justify-start rounded-lg text-left text-foreground hover:bg-muted/50 aria-checked:bg-primary-soft aria-pressed:bg-primary-soft",
+        // Pick card (owner 2026-12-25): a bordered box you choose one of; picked = Primary border on Primary Container. Say `aria-pressed`.
+        option: "justify-start rounded-2xl border-border text-left text-foreground hover:bg-muted/50 aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:hover:bg-primary-soft",
       },
       size: {
         // text buttons — one height at every width
@@ -70,6 +72,7 @@ const buttonVariants = cva(
     },
     // on a tinted chip a grey hover would not show, so the small one darkens whatever is under it
     compoundVariants: [
+      { variant: "option", size: "inline", className: "p-3" },
       { variant: "toggle", size: "m", className: "aria-checked:rounded-[1rem] aria-pressed:rounded-[1rem]" },
       // the dashed and row looks keep their own corner on an icon button too
       { variant: "dashed", size: ["icon-xs", "icon-s", "icon-m"], className: "rounded-xl" },

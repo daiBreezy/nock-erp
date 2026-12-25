@@ -200,8 +200,8 @@ function CreateCreditNote({ inv, onClose }: { inv: Invoice; onClose: () => void 
 
         <div className="grid grid-cols-2 gap-2">
           {([["refund", "คืนเงิน", "โอนเงินคืนผู้ปกครอง", WalletIcon], ["credit", "เก็บเป็นเครดิต", "หักในใบถัดไปของคอร์สเดียวกัน", ReceiptIcon]] as const).map(([k, label, hint, Icon]) => (
-            <Button variant="ghost" size="inline" key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} disabled={k === "credit" && !hasCourse}
-              className={cn("rounded-xl border p-2.5 text-left disabled:opacity-50", mode === k ? "border-primary ring-2 ring-primary/20" : "hover:bg-muted/40")}>
+            <Button variant="option" size="inline" key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} disabled={k === "credit" && !hasCourse}
+              className="disabled:opacity-50">
               <div className="flex items-center gap-1.5 text-sm font-medium"><Icon className="size-4" /> {label}</div>
               <div className="text-xs text-muted-foreground">{k === "credit" && !hasCourse ? "ใบนี้ไม่มีคอร์ส" : hint}</div>
             </Button>

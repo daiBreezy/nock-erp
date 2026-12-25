@@ -940,8 +940,8 @@ function SeatDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onCl
           <DialogDescription>คาบ {s.start}–{endTime(s.start, s.minutes)} · แพ็กชั่วโมงหักตามเวลาที่เรียนจริง ราคารายเดือนเท่าเดิม</DialogDescription>
         </DialogHeader>
         <div className="grid gap-1.5">
-          <Button variant="ghost" size="inline" type="button" aria-pressed={!Seats.isPartial(pick, s.minutes)} onClick={() => setPick(Seats.fullSeat(s.minutes))}
-            className={cn("flex items-center justify-between rounded-xl border px-3 py-2 text-sm", !Seats.isPartial(pick, s.minutes) ? "border-primary bg-primary-soft font-medium" : "hover:bg-muted/50")}>
+          <Button variant="option" size="inline" type="button" aria-pressed={!Seats.isPartial(pick, s.minutes)} onClick={() => setPick(Seats.fullSeat(s.minutes))}
+            className="flex items-center justify-between text-sm">
             <span>{Seats.seatLabel(Seats.fullSeat(s.minutes), s.minutes)}</span><span className="text-xs text-muted-foreground tabular-nums">{Seats.seatTime(s.start, Seats.fullSeat(s.minutes))}</span>
           </Button>
           <div className="space-y-1.5 rounded-xl border px-3 py-2 text-sm">
@@ -1642,8 +1642,8 @@ function TeacherLeaveDialog({ s, onClose }: { s: Session; onClose: () => void })
         <LeaveReasonPicker onChange={setReason} />
         <div className="grid gap-2">
           {([["sub", "มีครูสอนแทน", "นักเรียนเรียนตามปกติ"], ["cancel", "ไม่มีครูสอนแทน — ยกเลิกคาบ", "วันเรียนจบของนักเรียนทุกคนเลื่อนออกไป 1 คาบ"]] as const).map(([k, label, hint]) => (
-            <Button variant="ghost" size="inline" key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)}
-              className={cn("rounded-xl border p-3 text-left", mode === k ? (k === "cancel" ? "border-danger bg-danger-soft/40" : "border-primary bg-primary-soft") : "hover:bg-muted/50")}>
+            <Button variant="option" size="inline" key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)}
+              className={cn("", k === "cancel" && "aria-pressed:border-danger aria-pressed:bg-danger-soft/40 aria-pressed:hover:bg-danger-soft/40")}>
               <p className="flex items-center gap-1 text-sm font-medium">{label}<InfoTip text={hint} /></p>
             </Button>
           ))}

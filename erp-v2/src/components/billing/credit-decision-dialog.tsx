@@ -59,8 +59,8 @@ export function CreditDecisionDialog({ ent, onClose }: { ent: Entitlement; onClo
         </DialogHeader>
         <div className="space-y-2">
           {OPTIONS.map((o) => (
-            <Button variant="ghost" size="inline" key={o.key} type="button" onClick={() => setChoice(o.key)} aria-pressed={choice === o.key}
-              className={cn("block w-full rounded-xl border p-3 text-left text-sm font-normal whitespace-normal transition-colors", choice === o.key ? "border-primary bg-primary-soft" : "hover:bg-muted/40")}>
+            <Button variant="option" size="inline" key={o.key} type="button" onClick={() => setChoice(o.key)} aria-pressed={choice === o.key}
+              className="block w-full text-sm">
               <span className="font-semibold">{o.title}</span>
               <span className="mt-0.5 block text-xs text-muted-foreground">{o.desc}</span>
             </Button>

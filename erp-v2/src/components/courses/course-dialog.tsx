@@ -1,5 +1,6 @@
 "use client"
 
+import { Segmented } from "@/components/app/page-layout"
 import { tx, nm } from "@/lib/i18n"
 import { useState } from "react"
 import { AlertTriangleIcon, CheckIcon, ChevronDownIcon, LayersIcon, MapPinIcon, StarIcon, TagIcon, UserIcon, UsersIcon } from "@/components/icons"
@@ -103,22 +104,12 @@ export function CourseDialog({ branch, initial, onClose, onSaved }: { branch: Br
         </div>
 
         <div className="flex flex-wrap gap-2">
-        <div className="inline-flex w-fit rounded-full bg-muted p-1">
-          {([["single", "Single", StarIcon], ["bundle", "Bundle", LayersIcon]] as const).map(([k, label, Icon]) => (
-            <Button variant="ghost" size="inline" key={k} type="button" onClick={() => set({ kind: k, subjects: k === "single" ? c.subjects.slice(0, 1) : c.subjects })}
-              className={cn("flex items-center gap-1.5 rounded-full px-4 py-1 text-sm", c.kind === k ? "bg-foreground font-medium text-background" : "text-muted-foreground")}>
-              <Icon className="size-3.5" /> {label}
-            </Button>
-          ))}
-        </div>
+        <Segmented label="ประเภทคอร์ส" value={c.kind} onChange={(k) => set({ kind: k, subjects: k === "single" ? c.subjects.slice(0, 1) : c.subjects })}
+          options={[{ value: "single", label: "Single", icon: StarIcon }, { value: "bundle", label: "Bundle", icon: LayersIcon }]} />
         {/* owner 2026-09-30: the branch decides which course types it offers — เรียนเดี่ยว (Private) or กลุ่ม */}
-        <div className="inline-flex w-fit rounded-full bg-muted p-1" title="รูปแบบการเรียน — ใบแจ้งหนี้จะเลือกได้เฉพาะคลาสแบบเดียวกัน">
-          {([["group", "กลุ่ม", UsersIcon], ["single", "เดี่ยว", UserIcon]] as const).map(([k, label, Icon]) => (
-            <Button variant="ghost" size="inline" key={k} type="button" onClick={() => set({ format: k })}
-              className={cn("flex items-center gap-1.5 rounded-full px-4 py-1 text-sm", c.format === k ? "bg-foreground font-medium text-background" : "text-muted-foreground")}>
-              <Icon className="size-3.5" /> {label}
-            </Button>
-          ))}
+        <div title="รูปแบบการเรียน — ใบแจ้งหนี้จะเลือกได้เฉพาะคลาสแบบเดียวกัน">
+          <Segmented label="รูปแบบการเรียน" value={c.format} onChange={(k) => set({ format: k })}
+            options={[{ value: "group", label: "กลุ่ม", icon: UsersIcon }, { value: "single", label: "เดี่ยว", icon: UserIcon }]} />
         </div>
         </div>
 

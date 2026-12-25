@@ -146,7 +146,7 @@ function CreateTicketPanel({ onSent }: { onSent: (id: ID) => void }) {
           <div className="grid gap-1.5 sm:grid-cols-4">
             {(Object.keys(DEV_KIND_LABEL) as DevTicketKind[]).map((k) => {
               const Icon = DEV_KIND_ICON[k]
-              return <Button variant="row" size="inline" key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={cn("flex items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm", kind === k ? "border-primary bg-primary-soft font-medium text-primary" : "hover:bg-muted")}><Icon className="size-4 shrink-0" />{DEV_KIND_LABEL[k]}</Button>
+              return <Button variant="option" size="inline" key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className="flex items-center gap-2 text-sm"><Icon className="size-4 shrink-0" />{DEV_KIND_LABEL[k]}</Button>
             })}
           </div>
         </Field>

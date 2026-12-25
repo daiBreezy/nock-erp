@@ -150,8 +150,8 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
 
         <div className="grid grid-cols-2 gap-2">
           {([["teacher", "ครู + ช่วงเวลา", "ช่วงสอน 2 ชม. ของครู — นักเรียนหลายวิชา/หลายระดับเรียนด้วยกันได้"], ["subject", "วิชา + ระดับชั้น", "คลาสของวิชาเดียว ระดับชั้นที่กำหนด"]] as const).map(([k, label, hint]) => (
-            <Button variant="ghost" size="inline" key={k} type="button" aria-pressed={layout === k} onClick={() => setLayout(k)}
-              className={cn("rounded-2xl border p-3 text-left", layout === k ? "border-primary ring-2 ring-primary/20" : "hover:bg-muted/40")}>
+            <Button variant="option" size="inline" key={k} type="button" aria-pressed={layout === k} onClick={() => setLayout(k)}
+             >
               <p className="flex items-center gap-1 text-sm font-medium">{label}<InfoTip text={hint} /></p>
             </Button>
           ))}

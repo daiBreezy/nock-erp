@@ -58,8 +58,8 @@ export function SendEnrollDialog({ conversationId, onClose, onInvoice, preferNew
           <div className="space-y-1.5">
             <p className="text-sm font-semibold">แนบใบแจ้งหนี้ไปด้วย <span className="font-normal text-muted-foreground">· ไม่บังคับ</span></p>
             {open.map((c) => { const on = pickKey === c.key; return (
-              <Button key={c.key} variant="row" size="inline" type="button" aria-pressed={on} onClick={() => setPickKey(on ? null : c.key)}
-                className={cn("flex w-full items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm", on ? "border-primary bg-primary-soft" : "hover:bg-muted")}>
+              <Button key={c.key} variant="option" size="inline" type="button" aria-pressed={on} onClick={() => setPickKey(on ? null : c.key)}
+                className="flex w-full items-center gap-2 text-sm">
                 <span className={cn("grid size-4 shrink-0 place-items-center rounded border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3" />}</span>
                 {c.kind === "set" && <UsersIcon className="size-4 shrink-0 text-muted-foreground" />}
                 <span className="min-w-0 flex-1 truncate">{c.kind === "set" ? `ชุดครอบครัว · ${c.studentIds.map((id) => students.find((x) => x.id === id)?.nickname).join(" + ")}` : `${c.numbers[0]} · ${nm(students.find((x) => x.id === c.studentIds[0])?.nickname)}`}</span>

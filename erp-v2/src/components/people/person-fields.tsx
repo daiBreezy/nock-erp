@@ -221,8 +221,8 @@ export function FamilyPdpa({ t, f, onChange, noTitle }: PartProps & { /** the se
         <Group title={noTitle ? undefined : t.pdpaTitle} sub={t.pdpaSub} first={noTitle}>
           <div className="space-y-1">
             {(["allow", "blur", "deny"] as const).map((k) => (
-              <Button variant="row" size="inline" key={k} type="button" aria-pressed={f.pdpa === k} onClick={() => onChange({ pdpa: k })}
-                className={cn("flex w-full items-start gap-3 rounded-2xl border px-3 py-1.5 text-left text-sm leading-snug", f.pdpa === k ? "border-primary bg-primary-soft" : "hover:bg-muted")}>
+              <Button variant="option" size="inline" key={k} type="button" aria-pressed={f.pdpa === k} onClick={() => onChange({ pdpa: k })}
+                className="flex w-full items-start gap-3 text-sm leading-snug">
                 <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border", f.pdpa === k && "border-primary bg-primary text-primary-foreground")}>{f.pdpa === k && <CheckIcon className="size-3.5" />}</span>
                 <span className="min-w-0 flex-1">{t.pdpa[k]}</span>
               </Button>

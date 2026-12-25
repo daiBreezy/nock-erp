@@ -18,8 +18,8 @@ const DAY_FULL = ["อาทิตย์", "จันทร์", "อังค�
 
 function Choice({ on, onClick, title, detail }: { on: boolean; onClick: () => void; title: string; detail?: string }) {
   return (
-    <Button variant="ghost" size="inline" type="button" aria-pressed={on} onClick={onClick}
-      className={cn("flex items-start gap-2 rounded-xl border p-2 text-left text-sm", on ? "border-primary bg-primary-soft" : "hover:bg-muted/50")}>
+    <Button variant="option" size="inline" type="button" aria-pressed={on} onClick={onClick}
+      className="flex items-start gap-2 text-sm">
       <span className={cn("mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3" />}</span>
       <span><span className="font-medium">{title}</span>{detail && <span className="block text-xs text-muted-foreground">{detail}</span>}</span>
     </Button>
