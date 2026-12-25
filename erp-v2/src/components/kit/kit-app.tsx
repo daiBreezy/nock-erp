@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils"
 import { Canvas, type CanvasHandle } from "./canvas"
 import { ColourPage, EnginePanel, useInkEditor } from "./colour-page"
 import { ConfirmChange } from "./confirm-change"
+import { VersionHistory } from "./version-history"
 import { Frame, type Device } from "./frame"
 import { IconGallery, type IconSet } from "./icon-gallery"
 import { usePanelWidth } from "@/components/ui/sheet"
@@ -153,9 +154,13 @@ export function KitApp({ tokens, usage, reach, copy, icons, canSave }: { icons: 
 
   const save = async () => {
     setSaving(true)
+    // one Confirm Change = one version (server/design-git.ts): every file it writes is committed under the same id
+    const version = Date.now().toString(36), notes: string[] = []
     const send = async (url: string, body: object) => {
-      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null)
-      return res?.ok ? null : ((await res?.json().catch(() => null))?.error as string | undefined) ?? "บันทึกไม่สำเร็จ"
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, version }) }).catch(() => null)
+      const got = (await res?.json().catch(() => null)) as { error?: string; git?: { note?: string } } | null
+      if (res?.ok) { if (got?.git?.note && !notes.includes(got.git.note)) notes.push(got.git.note); return null }
+      return got?.error ?? "บันทึกไม่สำเร็จ"
     }
     const written = new Set(idsOf(saved, tokens)), sent = only(saved, written)
     // what stays after this: kept now, because writing a component's file can reload the page before we get to say so
@@ -174,7 +179,7 @@ export function KitApp({ tokens, usage, reach, copy, icons, canSave }: { icons: 
     setSaving(false)
     setAsking(false)
     if (error) { writing.current = false; keep(work, saved, pageOf) }
-    if (!report(error ? { ok: false, error } : { ok: true, value: null }, SAVED)) return
+    if (!report(error ? { ok: false, error } : { ok: true, value: null, warnings: notes }, SAVED)) return
     startRefresh(() => { router.refresh(); put2(rest); setSaved(NONE); if (sent.tries.length) { pick(null); setRound((r) => r + 1) } })
   }
 
@@ -204,6 +209,8 @@ export function KitApp({ tokens, usage, reach, copy, icons, canSave }: { icons: 
                 <div inert={!comp} className={cn("flex", !comp && "opacity-40")}><Segmented value={device} onChange={(d) => { picked?.clear(); setDevice(d) }} options={DEVICES} iconOnly label="ขนาดจอของตัวอย่าง" /></div>
                 {/* zoom is by pinch or ⌘ + wheel; this brings the board back */}
                 <Button variant="ghost" size="icon-s" aria-label="กลับเป็น 100%" title="กลับเป็น 100%" disabled={!comp} onClick={() => board.current?.home()}><LocateFixedIcon /></Button>
+                {/* every Confirm Change is a version: list them, go back to any one (owner 2026-12-25) */}
+                {canSave && <VersionHistory />}
               </div>
               {(listed.size > 0 || dirtyHere.size > 0) && <div className="pointer-events-auto absolute top-0 right-0 flex items-center gap-2 rounded-full border bg-popover p-1 shadow-sm">
                 {listed.size > 0 && <Button variant="ghost" onClick={() => setAsking(true)}>{tx("รายการที่แก้ ({0})", [listed.size])}</Button>}

@@ -5,6 +5,7 @@ import { join } from "node:path"
 import { NextResponse } from "next/server"
 import { COMPONENTS, PICK_GROUPS, type ComponentInfo } from "@/data/design-system"
 import { applySwaps, findLiteral, type ClassSwap, type InkSource } from "@/design/class-swap"
+import { commitDesign, newVersionId, VERSION_ID } from "@/server/design-git"
 import { onlyHere } from "../design-tokens/guard"
 
 const filesOf = (c: ComponentInfo) => [c.file, ...(c.also ?? [])]
@@ -15,7 +16,7 @@ const path = (file: string) => join(process.cwd(), "src", file)
 export async function POST(req: Request) {
   const no = onlyHere(req)
   if (no) return no
-  const body = (await req.json().catch(() => null)) as { find?: InkSource; swaps?: ClassSwap[] } | null
+  const body = (await req.json().catch(() => null)) as { find?: InkSource; swaps?: ClassSwap[]; version?: string } | null
   try {
     if (body?.find) {
       const src = body.find
@@ -28,7 +29,9 @@ export async function POST(req: Request) {
     // all of it is worked out before anything is written
     const next = await Promise.all([...new Set(swaps.map((s) => s.file))].map(async (file) => ({ file, text: applySwaps(await readFile(path(file), "utf8"), swaps.filter((s) => s.file === file), TOKENS) })))
     for (const { file, text } of next) await writeFile(path(file), text)
-    return NextResponse.json({ ok: true })
+    const files = next.map((n) => n.file)
+    const git = await commitDesign(files, files.map((f) => f.split("/").pop()!.replace(/\.tsx$/, "")).join(", "), VERSION_ID.test(String(body?.version)) ? body!.version! : newVersionId())
+    return NextResponse.json({ ok: true, git })
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "บันทึกไม่สำเร็จ" }, { status: 400 })
   }
