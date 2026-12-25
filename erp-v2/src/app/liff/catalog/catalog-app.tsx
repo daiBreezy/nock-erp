@@ -1,5 +1,6 @@
 "use client"
 
+import { ChoiceMark } from "@/components/app/option-card"
 import { useEffect, useMemo, useState } from "react"
 import { flushSync } from "react-dom"
 import { ArrowLeftIcon, BookmarkIcon, CheckIcon, LoaderCircleIcon, SendIcon, XCircleIcon, XIcon } from "@/components/icons"
@@ -243,7 +244,7 @@ export function CatalogApp({ token, preview, embedded, onDetail }: { token: stri
                     return (
                       <Button key={k.id} type="button" variant="row" size="inline" aria-pressed={on} onClick={() => { setPicked((cur) => cur.includes(k.id) ? cur.filter((x) => x !== k.id) : [...cur, k.id]); setNote("") }}
                         className={cn("flex w-full items-center gap-3 px-3 py-3 text-left text-sm", on && "bg-primary-soft")}>
-                        <span className={cn("grid size-5 shrink-0 place-items-center rounded-md border", on ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40")}>{on && <CheckIcon className="size-3.5" />}</span>
+                        <ChoiceMark type="checkbox" on={on} />
                         <span className="min-w-0 flex-1"><span className="block font-medium">{tx("ทุก {0}", [tx(DAY_FULL[k.weekday])])}</span><span className="block text-xs text-muted-foreground">{k.start}–{endTime(k.start, k.minutes)}</span></span>
                         <span className="flex shrink-0 flex-col items-end gap-1 text-xs text-muted-foreground">
                           <span className="flex items-center gap-1.5">

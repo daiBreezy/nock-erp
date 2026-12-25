@@ -1,5 +1,6 @@
 "use client"
 
+import { OptionCard } from "@/components/app/option-card"
 import { useMemo, useState } from "react"
 import { CheckIcon, MessageCircleOffIcon, UserRoundIcon, UsersIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
@@ -103,15 +104,14 @@ export function CustomerPicker({
             const sel = picked?.kind === r.kind && picked.id === r.id
             return (
               <li key={`${r.kind}-${r.id}`}>
-                <Button variant="row" size="inline" type="button" aria-pressed={sel} onClick={() => setPicked(r)} onDoubleClick={() => onConfirm(r)}
-                  className="flex w-full items-center gap-3 rounded-2xl p-2.5 transition-colors">
-                  <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border-2", sel ? "border-primary" : "border-muted-foreground/50")}>{sel && <span className="size-2.5 rounded-full bg-primary" />}</span>
+                <OptionCard on={sel} onClick={() => setPicked(r)} onDoubleClick={() => onConfirm(r)}
+                  className="items-center [&>span:first-child]:mt-0">
                   <CustomerItem className="flex-1" id={r.id} short={r.short} title={r.title} sub={r.sub} grade={kinds.length > 1 || !r.grade ? undefined : r.grade}
                     trailing={<>
                       {kinds.length > 1 && <Pill tone={r.kind === "lead" ? "amber" : r.kind === "family" ? "blue" : "gray"}>{CUSTOMER_KIND_LABEL[r.kind]}</Pill>}
                       {kinds.length > 1 && r.grade && <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", gradeTone(r.grade))}>{r.grade}</span>}
                     </>} />
-                </Button>
+                </OptionCard>
               </li>
             )
           })}

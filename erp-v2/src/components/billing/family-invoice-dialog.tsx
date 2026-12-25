@@ -1,5 +1,6 @@
 "use client"
 
+import { OptionCard } from "@/components/app/option-card"
 import { familyDisplay } from "@/domain/rules/people"
 import { useMemo, useState } from "react"
 import { CheckIcon, UsersRoundIcon, UserRoundSearchIcon } from "@/components/icons"
@@ -128,9 +129,8 @@ function FamilyPicker({ onConfirm, onClose }: { onConfirm: (firstKidId: ID) => v
             const sel = picked === r.f.id
             return (
               <li key={r.f.id}>
-                <Button variant="row" size="inline" type="button" aria-pressed={sel} onClick={() => setPicked(r.f.id)} onDoubleClick={() => onConfirm(r.kids[0].id)}
-                  className="flex w-full items-center gap-3 rounded-2xl p-2.5 transition-colors">
-                  <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border-2", sel ? "border-primary" : "border-muted-foreground/50")}>{sel && <span className="size-2.5 rounded-full bg-primary" />}</span>
+                <OptionCard on={sel} onClick={() => setPicked(r.f.id)} onDoubleClick={() => onConfirm(r.kids[0].id)}
+                  className="items-center [&>span:first-child]:mt-0">
                   <span className={cn("grid size-10 shrink-0 place-items-center rounded-full font-semibold", avatarTone(r.f.id))}>{initial(r.f.name)}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{famLabel(r.f.name)} <span className="text-xs font-normal text-muted-foreground">· {r.kids.length} คน</span></span>
@@ -138,7 +138,7 @@ function FamilyPicker({ onConfirm, onClose }: { onConfirm: (firstKidId: ID) => v
                       {r.kids.map((c) => <span key={c.id} className="inline-flex items-center gap-1 text-xs text-muted-foreground">{nm(c.nickname)}<span className={cn("rounded-full px-1.5 py-0.5 text-2xs font-medium", gradeTone(c.grade))}>{c.grade}</span></span>)}
                     </span>
                   </span>
-                </Button>
+                </OptionCard>
               </li>
             )
           })}

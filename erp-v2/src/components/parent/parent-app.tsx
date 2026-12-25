@@ -2,6 +2,7 @@
 
 // Parent app v1 (owner 2026-10-09) — what a parent sees inside LINE. Pure view of a ParentView: no store, no staff data,
 // so the same screen runs on the parent's phone (/liff/parent) and in the staff preview (Family › ดูแบบผู้ปกครอง).
+import { ChoiceMark } from "@/components/app/option-card"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { AI_TONE, AiIcon } from "@/components/app/ai"
@@ -1130,7 +1131,7 @@ function RequestTab({ paid, setLang, updatedAt, view, child, t, lang, today, onR
                     return (
                       <div key={h.id} className={cn("flex items-stretch rounded-2xl ring-1", on ? "bg-primary-soft ring-primary" : "bg-card ring-foreground/10")}>
                         <Button variant="row" size="inline" type="button" onClick={() => pickHome(h.id)} className="flex min-w-0 flex-1 items-start gap-3 p-3 text-left">
-                          <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border", on ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40")}>{on && <CheckIcon className="size-3.5" />}</span>
+                          <ChoiceMark on={on} className="mt-0.5" />
                           <span className="min-w-0 flex-1 space-y-0.5 text-sm">
                             <span className="flex flex-wrap items-center gap-1.5">
                               {h.name && <span className="font-semibold">{h.name}</span>}

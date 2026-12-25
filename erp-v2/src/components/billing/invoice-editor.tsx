@@ -1,5 +1,6 @@
 "use client"
 
+import { ChoiceMark } from "@/components/app/option-card"
 import { kidForStudent, lineFromWish } from "@/domain/rules/crm"
 import { InvoicePaper, InvoicePapers, InvoicePreview } from "./invoice-preview"
 import { useEdgeDrag } from "@/components/ui/sheet"
@@ -796,7 +797,7 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
               <div key={k.id} className="flex flex-wrap items-center gap-x-2 pr-3 max-sm:pr-0">
                 <Button variant="row" size="inline" type="button" onClick={() => toggleClass(k.id)} aria-pressed={on}
                   className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-none border-0 px-3 py-2 text-left text-sm hover:bg-muted/50 aria-pressed:bg-transparent max-sm:gap-3 max-sm:pr-0 max-sm:pl-0">
-                  <span className={cn("grid size-4 shrink-0 place-items-center rounded border max-sm:size-6 max-sm:rounded-md", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3 max-sm:size-4" />}</span>
+                  <ChoiceMark type="checkbox" on={on} className="max-sm:size-6" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate max-sm:whitespace-normal"><span className="font-medium">{WEEKDAY_SHORT[k.weekday]} {k.start}</span> · {nm(k.name)}</span>
                     <span className="block truncate text-xs text-muted-foreground max-sm:whitespace-normal">{t?.active ? `ครู${nm(t.nickname)}` : "ยังไม่มีครู"} · {k.minutes} นาที · {k.studentIds.length} คน</span>

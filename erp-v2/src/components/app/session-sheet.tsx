@@ -1,6 +1,6 @@
 "use client"
 
-import { OptionCard } from "@/components/app/option-card"
+import { ChoiceMark, OptionCard } from "@/components/app/option-card"
 import { PanelHeader } from "@/components/app/form-shell"
 import { ResponsiveSheetContent } from "@/components/ui/bottom-sheet"
 import { tx, nm, sj } from "@/lib/i18n"
@@ -1112,23 +1112,22 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
                 const cap = classCapacity(k)
                 const check = canRescheduleStudent(from, x, studentId, now, cap)
                 return (
-                  <Button variant="row" size="inline" key={x.id} type="button" disabled={!check.ok} onClick={() => setPick(x.id)} title={check.ok ? undefined : check.error}
-                    className={cn("flex w-full items-center gap-3 rounded-2xl p-3 text-left transition", pick === x.id ? "bg-primary-soft ring-2 ring-primary" : "bg-primary-soft hover:bg-primary/10", !check.ok && "cursor-not-allowed opacity-50")}>
-                    <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border-2", pick === x.id ? "border-primary" : "border-muted-foreground/50")}>{pick === x.id && <span className="size-2.5 rounded-full bg-primary" />}</span>
+                  <OptionCard on={pick === x.id} key={x.id} disabled={!check.ok} onClick={() => setPick(x.id)} title={check.ok ? undefined : check.error}
+                    className={cn("items-center [&>span:first-child]:mt-0", !check.ok && "cursor-not-allowed opacity-50")}>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium">{nm(k?.name ?? subjectsOf(x).join(" + "))}</span>
                       <span className="block text-xs text-muted-foreground">{x.start}–{endTime(x.start, x.minutes)} · {L.room(x.roomId)} · {x.studentIds.length}/{cap} คน{!check.ok ? ` · ${check.error}` : ""}</span>
                     </span>
                     <Pill tone={k?.type === "single" ? "gray" : "blue"}>{k?.type === "single" ? "เดี่ยว" : "กลุ่ม"}</Pill>
                     {k?.grades.slice(0, 2).map((g) => <span key={g} className={cn("rounded-full px-2 py-0.5 text-xs font-medium", gradeTone(g))}>{g}</span>)}
-                  </Button>
+                  </OptionCard>
                 )
               })}
             </section>
           ))}
           <section className={cn("rounded-2xl border border-dashed p-3", creating && "border-primary bg-primary-soft")}>
-            <Button variant="row" size="inline" type="button" onClick={() => { setCreating(!creating); setPick(null) }} className="flex w-full items-center gap-2 text-left text-sm font-medium">
-              <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border-2", creating ? "border-primary" : "border-muted-foreground/50")}>{creating && <span className="size-2.5 rounded-full bg-primary" />}</span>
+            <Button variant="row" size="inline" type="button" role="radio" aria-checked={creating} onClick={() => { setCreating(!creating); setPick(null) }} className="flex w-full items-center gap-2 text-left text-sm font-medium">
+              <ChoiceMark on={creating} />
               สร้างคาบใหม่ {fmtDate(day, { weekday: true })} (วัน/เวลาที่ยังไม่มีคาบ)
             </Button>
             {creating && (
@@ -1204,15 +1203,14 @@ function ClassMovePicker({ from, studentId, value, onChange, entitlementTo }: { 
         const check = canMoveToClass(from, k, studentId, now, L.student(studentId)?.grade)
         const cap = classCapacity(k)
         return (
-          <Button variant="row" size="inline" key={k.id} type="button" disabled={!check.ok} onClick={() => onChange(k.id)} title={check.ok ? undefined : check.error}
-            className={cn("flex w-full items-center gap-3 rounded-2xl p-3 text-left transition", value === k.id ? "bg-primary-soft ring-2 ring-primary" : "bg-primary-soft hover:bg-primary/10", !check.ok && "cursor-not-allowed opacity-50")}>
-            <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border-2", value === k.id ? "border-primary" : "border-muted-foreground/50")}>{value === k.id && <span className="size-2.5 rounded-full bg-primary" />}</span>
+          <OptionCard on={value === k.id} key={k.id} disabled={!check.ok} onClick={() => onChange(k.id)} title={check.ok ? undefined : check.error}
+            className={cn("items-center [&>span:first-child]:mt-0", !check.ok && "cursor-not-allowed opacity-50")}>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium">{nm(k.name)}</span>
               <span className="block text-xs text-muted-foreground">ทุก{TH_DAYS_FULL[k.weekday]} {k.start}–{endTime(k.start, k.minutes)} · {L.teacher(k.teacherId).label} · {k.studentIds.length}/{cap} คน{!check.ok ? ` · ${check.error}` : check.warnings?.length ? ` · ${check.warnings[0]}` : ""}</span>
             </span>
             {k.grades.slice(0, 2).map((g) => <span key={g} className={cn("rounded-full px-2 py-0.5 text-xs font-medium", gradeTone(g))}>{g}</span>)}
-          </Button>
+          </OptionCard>
         )
       })}
       {picked && (

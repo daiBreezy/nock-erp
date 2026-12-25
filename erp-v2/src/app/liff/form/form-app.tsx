@@ -1,5 +1,6 @@
 "use client"
 
+import { OptionCard } from "@/components/app/option-card"
 import { useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import {
@@ -590,14 +591,13 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
               // Trial: several subjects on one day is fine, two at the same time is not (owner 2026-11-18)
               const clash = !active && slotClashes(x, s.chosen, subject)
               return (
-                <Button variant="row" size="inline" key={x.id} type="button" disabled={clash} onClick={() => onChange({ chosen: { ...s.chosen, [subject]: x } })}
-                  className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition disabled:opacity-40", active ? "bg-primary-soft ring-1 ring-primary" : "hover:bg-muted")}>
-                  <span className={cn("grid size-4 shrink-0 place-items-center rounded-full border-2", active ? "border-primary" : "border-muted-foreground/50")}>{active && <span className="size-2 rounded-full bg-primary" />}</span>
+                <OptionCard on={active} key={x.id} disabled={clash} onClick={() => onChange({ chosen: { ...s.chosen, [subject]: x } })}
+                  className="items-center [&>span:first-child]:mt-0 disabled:opacity-40">
                   <span>
                     <span className="block text-sm font-medium tabular-nums">{x.start}–{endTime(x.start, x.minutes)}</span>
                     <span className="block text-xs text-muted-foreground">{fmtFormDate(x.date, lang)}{clash && ` · ${t.clash}`}</span>
                   </span>
-                </Button>
+                </OptionCard>
               )
             })}
           </div></div>
@@ -615,14 +615,13 @@ function StudentCard({ t, lang, names, n, formType, student: s, grades, offers, 
             {times.map((x) => {
               const active = picked?.date === x.date && picked.start === x.start
               return (
-                <Button variant="row" size="inline" key={x.date + x.start} type="button" onClick={() => (together ? pickVisit(x.bySubject) : onChange({ chosen: x.bySubject }))}
-                  className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition", active ? "bg-primary-soft ring-1 ring-primary" : "hover:bg-muted")}>
-                  <span className={cn("grid size-4 shrink-0 place-items-center rounded-full border-2", active ? "border-primary" : "border-muted-foreground/50")}>{active && <span className="size-2 rounded-full bg-primary" />}</span>
+                <OptionCard on={active} key={x.date + x.start} onClick={() => (together ? pickVisit(x.bySubject) : onChange({ chosen: x.bySubject }))}
+                  className="items-center [&>span:first-child]:mt-0">
                   <span>
                     <span className="block text-sm font-medium tabular-nums">{x.start}–{endTime(x.start, x.minutes)}</span>
                     <span className="block text-xs text-muted-foreground">{fmtFormDate(x.date, lang)}</span>
                   </span>
-                </Button>
+                </OptionCard>
               )
             })}
           </div></div>
