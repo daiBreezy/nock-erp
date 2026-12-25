@@ -62,7 +62,7 @@ export function buildActivity(i: ActivityInput, scope: ActivityScope = {}, limit
     if (a.status === "leave") continue
     const se = ses.get(a.sessionId); const s = stu.get(a.studentId)
     if (!se || !s) continue
-    out.push({ id: `att-${a.sessionId}-${a.studentId}`, at: a.markedAt, kind: "attendance", tone: a.status === "present" ? "blue" : "red", text: `${a.status === "present" ? tr("เข้าเรียน") : tr("ขาดเรียน")} · ${s.nickname} · ${se.subject}`, branchId: se.branchId, studentId: s.id, familyId: s.familyId, sessionId: a.sessionId })
+    out.push({ id: `att-${a.sessionId}-${a.studentId}`, at: a.markedAt, kind: "attendance", tone: a.status === "present" ? "blue" : "amber", text: `${a.status === "present" ? tr("เข้าเรียน") : tr("ลา")} · ${s.nickname} · ${se.subject}`, branchId: se.branchId, studentId: s.id, familyId: s.familyId, sessionId: a.sessionId })
   }
   for (const l of i.leads) out.push({ id: `lead-${l.id}`, at: l.createdAt, kind: "lead", tone: "amber", text: tr("ลีดใหม่ · {0}", [l.name]), branchId: l.branchId, href: "/crm?view=table" })
   for (const r of i.parentRequests) {
@@ -92,11 +92,11 @@ function foldAttendance(events: ActivityEvent[], ses: Map<ID, Pick<Session, "id"
   const by = new Map<ID, ActivityEvent[]>()
   for (const e of events.filter((x) => x.kind === "attendance" && x.sessionId)) by.set(e.sessionId!, [...(by.get(e.sessionId!) ?? []), e])
   for (const [sid, list] of by) {
-    const absent = list.filter((e) => e.tone === "red").length
-    const present = list.length - absent
+    const leave = list.filter((e) => e.tone === "amber").length
+    const present = list.length - leave
     const at = list.map((e) => e.at).sort().at(-1)!
-    rest.push({ id: `att-${sid}`, at, kind: "attendance", tone: absent ? "red" : "blue", sessionId: sid, branchId: list[0].branchId,
-      text: absent ? tr("จบคาบ · {0} · มา {1} · ขาด {2}", [ses.get(sid)?.subject ?? "", present, absent]) : tr("จบคาบ · {0} · มา {1}", [ses.get(sid)?.subject ?? "", present]) })
+    rest.push({ id: `att-${sid}`, at, kind: "attendance", tone: "blue", sessionId: sid, branchId: list[0].branchId,
+      text: leave ? tr("จบคาบ · {0} · มา {1} · ลา {2}", [ses.get(sid)?.subject ?? "", present, leave]) : tr("จบคาบ · {0} · มา {1}", [ses.get(sid)?.subject ?? "", present]) })
   }
   return rest
 }

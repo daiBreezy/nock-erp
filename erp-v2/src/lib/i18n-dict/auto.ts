@@ -485,7 +485,6 @@ export const AUTO: Record<string, Entry> = {
   "นักเรียนที่มาเรียน": { en: "Students who came", ja: "出席した生徒" },
   "นักเรียนหลุด": { en: "Students lost", ja: "離脱した生徒" },
   "นักเรียนใหม่": { en: "New students", ja: "新規生徒" },
-  "มา {0} · ลา {1} · ขาด {2}": { en: "Present {0} · Leave {1} · Absent {2}", ja: "出席{0} · お休み{1} · 欠席{2}" },
   "มาเรียน · {0}": { en: "Present · {0}", ja: "出席 · {0}" },
   "ยังไม่มี Lead ใหม่ในช่วงนี้": { en: "No new leads in this period", ja: "この期間の新規リードはありません" },
   "ยังไม่มีนักเรียนใหม่ในช่วงนี้": { en: "No new students in this period", ja: "この期間の新規生徒はいません" },

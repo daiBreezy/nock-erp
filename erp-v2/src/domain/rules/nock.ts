@@ -56,7 +56,7 @@ export const NOCK_GUIDE: GuideEntry[] = [
     steps: "ใบแจ้งหนี้ & รับเงิน › สร้างใบแจ้งหนี้ → เลือกนักเรียน + คอร์ส (+ ค่ารถ/ค่าแรกเข้า) → บันทึก (ออกเลขทันที) → สร้าง PDF → ให้อีกคนอนุมัติ → ส่งผู้ปกครองทาง LINE → บันทึกรับเงิน → อีกคนยืนยันยอด → ออกใบเสร็จ + เข้าคลาสอัตโนมัติ", href: "/billing", hrefLabel: "ใบแจ้งหนี้" },
   { id: "invoice_approve", locations: ["billing"], title: "อนุมัติใบแจ้งหนี้ / ยืนยันยอดเงิน", keywords: ["อนุมัติใบ", "approve invoice", "ยืนยันยอด", "ยืนยันเงิน", "force approve"], perm: "billing.approve",
     steps: "คนอนุมัติต้องไม่ใช่คนสร้าง (maker–checker) · เปิดใบใน Billing › อนุมัติ PDF · ยืนยันยอดที่รายการรับเงิน · ถ้าทำเองจำเป็นจริงใช้ Force Approve ใส่เหตุผล (แจ้งทั้งสาขา + Director)", href: "/billing", hrefLabel: "ใบแจ้งหนี้" },
-  { id: "attendance", locations: ["sessions", "attendance"], title: "เช็คชื่อ", keywords: ["เช็คชื่อ", "attendance", "มาเรียน", "ขาดเรียน"], perm: "attendance.mark",
+  { id: "attendance", locations: ["sessions", "attendance"], title: "เช็คชื่อ", keywords: ["เช็คชื่อ", "attendance", "มาเรียน", "ลา"], perm: "attendance.mark",
     steps: "คาบเรียน & เช็คชื่อ › กดคาบ → กด มา / ลา ของนักเรียนแต่ละคน (บันทึกทันที) · คาบในอนาคตบันทึกได้แค่ลา", href: "/sessions", hrefLabel: "คาบเรียน & เช็คชื่อ" },
   { id: "summary_write", locations: ["summaries"], title: "เขียนสรุปการเรียน", keywords: ["สรุปการเรียน", "เขียนสรุป", "summary", "session summary"], perm: "summary.write",
     steps: "สรุปการเรียน › กดแถวคาบ → เขียนสรุปของนักเรียน → ส่งไป Approve · คนอนุมัติต้องไม่ใช่คนเขียน แล้วจึงส่งผู้ปกครอง", href: "/summaries", hrefLabel: "สรุปการเรียน" },
