@@ -113,6 +113,7 @@ export const HIDDEN_TOKENS: Record<string, string> = {
   "sidebar-accent": "คำนวณจาก primary", "sidebar-accent-foreground": "คำนวณจาก primary",
   "chart-1": "เทาสำรองของ shadcn", "chart-2": "เทาสำรองของ shadcn", "chart-3": "เทาสำรองของ shadcn", "chart-4": "เทาสำรองของ shadcn", "chart-5": "เทาสำรองของ shadcn",
   radius: "อยู่หน้ามุมโค้ง", "shadow-color": "อยู่หน้าเงา",
+  "icon-area": "0 = สูงเท่าบรรทัด", "search-icon-area": "0 = สูงเท่าบรรทัด", "select-icon-area-xs": "0 = สูงเท่าบรรทัด", "select-icon-area-s": "0 = สูงเท่าบรรทัด", "select-icon-area-m": "0 = สูงเท่าบรรทัด",
 }
 
 /** sizes that can be changed on /kit (px there, rem in globals.css): text steps and the Button */

@@ -3,7 +3,9 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { applyTokenEdits, parseTokens } from "./css-tokens"
 
-const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8")
+const file = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8")
+// what the owner has already unlinked on /kit is real data that changes: link it all back first, so each case starts clean
+const css = applyTokenEdits(file, Object.keys(parseTokens(file).over ?? {}).map((name) => ({ name, mode: "light" as const, value: "" })))
 const own = { name: "row-pr-s@switch", mode: "light" as const, value: "1rem" }
 
 describe("a list value unlinked for one kind of row", () => {
