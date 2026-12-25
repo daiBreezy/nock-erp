@@ -1338,6 +1338,14 @@ export const FEATURE_EN: Record<string, string> = {
   "หน้าที่เขียนค่าทับ Kit": "Pages that override the Kit",
   "แก้ใน Kit แล้วหน้าเหล่านั้นยังไม่เปลี่ยน": "Kit changes do not reach those pages yet",
   "เข้าสู่ระบบ (จำลอง)": "Sign in (mock)",
+  "การ์ดจริงใช้มุม Squircle สูตรใหม่แล้ว (รัศมี × 1.841)": "Real cards now use the new squircle corners (radius × 1.841)",
+  "Design System › มุมโค้งและเงา": "Design System › corners and shadows",
+  "ปุ่มและช่องกรอกใช้ระยะชุดเดียวกัน ฝั่งไอคอนแคบกว่า 4 · ปุ่ม ✕ ช่องค้นหาและ Range Stepper ตามสูตรเดียวกัน": "Buttons and fields share one spacing set, icon side 4 narrower · search ✕ button and range stepper follow it",
+  "Design System › Button": "Design System › Button",
+  "ยังมีปุ่มและช่องกรอกราว 300 จุดที่ตั้งความสูง มุม ขอบ เองต่างจาก Kit แก้ใน Kit แล้วจุดเหล่านั้นไม่เปลี่ยน": "About 300 buttons and fields still set their own height, corner or padding, so Kit changes do not reach them",
+  "ส่วนที่ค่าซ้ำกับ Kit ลบแล้ว · ที่เหลือหน้าตาจะเปลี่ยนถ้าลบ ต้องเลือกก่อน": "Overrides equal to the Kit were removed · removing the rest would change how screens look, so it needs a decision",
+  "ระยะปุ่มและช่องกรอกชุดเดียว": "One spacing set for buttons and fields",
+  "ฝั่งไอคอนแคบกว่าฝั่งตัวหนังสือ 4": "Icon side 4 narrower than the text side",
 }
 
 /** the text in the chosen UI language (Thai is the source; English and Japanese show the English) */
