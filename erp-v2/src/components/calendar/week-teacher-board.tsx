@@ -181,8 +181,8 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                 {/* owner 2026-11-20: mouse users — step the table sideways with the arrows (also: drag or wheel on this band / the teacher names, or Shift + wheel) */}
                 {(sc.canLeft || sc.canRight) && (
                   <span className="sticky right-4 ml-auto flex gap-1 max-sm:hidden">
-                    <Button size="icon-s" variant="outline" type="button" aria-label="เลื่อนไปทางซ้าย" disabled={!sc.canLeft} onClick={() => sc.by(-1)}><ChevronLeftIcon /></Button>
-                    <Button size="icon-s" variant="outline" type="button" aria-label="เลื่อนไปทางขวา" disabled={!sc.canRight} onClick={() => sc.by(1)}><ChevronRightIcon /></Button>
+                    <Button size="icon-s" variant="ghost" type="button" aria-label="เลื่อนไปทางซ้าย" disabled={!sc.canLeft} onClick={() => sc.by(-1)} className="text-inherit hover:bg-current/15 hover:text-inherit disabled:invisible"><ChevronLeftIcon /></Button>
+                    <Button size="icon-s" variant="ghost" type="button" aria-label="เลื่อนไปทางขวา" disabled={!sc.canRight} onClick={() => sc.by(1)} className="text-inherit hover:bg-current/15 hover:text-inherit disabled:invisible"><ChevronRightIcon /></Button>
                   </span>
                 )}
               </div>
