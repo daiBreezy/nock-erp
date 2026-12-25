@@ -8,7 +8,7 @@
 // Same width and spacing everywhere; Calendar and Inbox stay full-screen work areas.
 import { RowSlot } from "./list-row"
 import { fieldHeightClass } from "./list-row"
-import { TAP_Y } from "./sizes"
+import { TAP_Y, BUTTON_H, FIELD_GLYPH, FIELD_PAD, FIELD_PAD_ICON, FIELD_PR_ICON, FIELD_TEXT, STEP_NEXT, STEP_PREV, type FieldSize } from "./sizes"
 import { Children, Fragment, cloneElement, isValidElement, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { KpiGroup } from "@/components/app/kpi"
 import { EllipsisIcon, MenuIcon, XIcon, SlidersHorizontalIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, EyeIcon, EyeOffIcon, MinusIcon, PlusIcon, SearchIcon } from "@/components/icons"
@@ -152,9 +152,11 @@ export function KpiRow({ children }: { children: React.ReactNode }) {
  *  Design System (2026-11-10): full width on phones · 160–240px from 640 up · 16px text on phones so iPhone Safari
  *  doesn't zoom in on focus. No className — the width belongs to the system, not the page. */
 /** the field itself, shared so /kit can read what each state changes */
-export const SEARCH_BOX = cn("h-(--search-h) [--icon-area:var(--search-icon-area)] relative z-10 flex w-full min-w-0 items-center gap-2.5 rounded-full border border-transparent bg-input/50 pl-2.5 pr-3 has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/30")
+export const SEARCH_BOX = cn("h-(--search-h) [--icon-area:var(--search-icon-area)] relative z-10 flex w-full min-w-0 items-center gap-2 rounded-full border border-transparent bg-input/50 pl-(--button-pl-icon-s) pr-(--button-pr-s) has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/30")
 
-export function SearchBox({ value, onChange, placeholder, block, autoFocus, compact, onFocus, onBlur, inputProps, noClear }: {
+export function SearchBox({ value, onChange, placeholder, block, autoFocus, compact, onFocus, onBlur, inputProps, noClear, size = "s" }: {
+  /** xs 32 · s 40 (standard) · m 56 — Button's ladder */
+  size?: FieldSize
   /** the caller draws its own ✕ (the phone list bar's "close search") */
   noClear?: boolean
   /** extra attributes for the input (/kit holds a state with them) */
@@ -176,12 +178,15 @@ export function SearchBox({ value, onChange, placeholder, block, autoFocus, comp
     <label className={cn("relative block", !icon && "after:absolute after:content-[''] after:-inset-y-1 after:inset-x-0", block ? "w-full" : "min-w-0 sm:w-auto sm:max-w-60 sm:min-w-48 sm:flex-1", !block && (icon ? "max-sm:flex-none" : compact ? "max-sm:basis-full" : "max-sm:flex-1"))}>
       {icon && <Button type="button" variant="outline" size="icon-s" aria-label={placeholder} title={placeholder} className="rounded-full sm:hidden" onClick={() => setOpen(true)}><SearchIcon /></Button>}
       {/* icon · words · ✕ side by side in one capsule, so /kit can show and change each (owner 2026-12-24); above the label's enlarged tap area */}
-      <span data-search="" className={cn(SEARCH_BOX, clear && "pr-0", icon && "max-sm:hidden")}>
-        <RowSlot className="text-sm"><SearchIcon className="size-(--field-icon) text-muted-foreground" /></RowSlot>
+      <span data-search="" className={cn(SEARCH_BOX, FIELD_TEXT[size], size !== "s" && [BUTTON_H[size], FIELD_PAD_ICON[size]], clear && FIELD_PR_ICON[size], icon && "max-sm:hidden")}>
+        <RowSlot className={size === "m" ? "text-base" : "text-sm"}><SearchIcon className={cn(size === "s" ? "size-(--field-icon)" : FIELD_GLYPH[size], "text-muted-foreground")} /></RowSlot>
         <input ref={ref} type="search" value={value} onChange={(e) => onChange(e.target.value)} onFocus={onFocus} onBlur={() => { onBlur?.(); if (!value) setOpen(false) }} placeholder={placeholder} autoFocus={autoFocus}
-          {...inputProps} className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm [&::-webkit-search-cancel-button]:hidden" />
+          {...inputProps} className={cn("h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden", size !== "m" && "sm:text-sm")} />
         {/* pressing it must not blur the field first */}
-        {clear && <Button type="button" variant="ghost" size="icon-xs" aria-label="ล้างคำค้น" title="ล้างคำค้น" onPointerDown={(e) => e.preventDefault()} onClick={() => { onChange(""); ref.current?.focus() }}><XIcon className="m-0 size-(--field-icon)" /></Button>}
+        {/* drawn like the icon in front: same slot, same drawing, same distance from the edge (owner 2026-12-25) */}
+        {clear && <button type="button" aria-label="ล้างคำค้น" title="ล้างคำค้น" onPointerDown={(e) => e.preventDefault()} onClick={() => { onChange(""); ref.current?.focus() }} className={cn("relative shrink-0 rounded-full outline-none after:absolute after:-inset-2.5 after:content-[''] focus-visible:ring-3 focus-visible:ring-ring/30", size === "m" ? "text-base" : "text-sm")}>
+          <RowSlot><XIcon className={cn(size === "s" ? "size-(--field-icon)" : FIELD_GLYPH[size], "text-muted-foreground")} /></RowSlot>
+        </button>}
       </span>
     </label>
   )
@@ -348,7 +353,7 @@ export function Toolbar({ children, end }: { children: React.ReactNode; end?: Re
  * and Calendar. Off the current period a Tonal "วันนี้" button appears (owner 2026-11-12) — in a slot that is ALWAYS reserved
  * (hidden, not removed) on the side away from the pinned edge (`todaySide`), so the stepper never shifts. The date text keeps its colour.
  */
-export function RangeStepper({ label, current = true, onPrev, onNext, onToday, pick, todaySide = "right", full, field, plusMinus, prevDisabled, soft }: { label: React.ReactNode; /** owner 2026-12-22: inside a sheet — same soft fill as a Segmented track instead of an outlined pill */ soft?: boolean; current?: boolean; /** which side the "วันนี้" slot sits on — the side AWAY from the edge the group is pinned to, so it never pushes the arrows (a right-aligned header → "left") */ todaySide?: "left" | "right"; onPrev: () => void; onNext: () => void; onToday?: () => void
+export function RangeStepper({ label, current = true, onPrev, onNext, onToday, pick, todaySide = "right", full, field, plusMinus, prevDisabled, soft, size = "s" }: { /** xs 32 · s 40 (standard) · m 56 */ size?: FieldSize; label: React.ReactNode; /** owner 2026-12-22: inside a sheet — same soft fill as a Segmented track instead of an outlined pill */ soft?: boolean; current?: boolean; /** which side the "วันนี้" slot sits on — the side AWAY from the edge the group is pinned to, so it never pushes the arrows (a right-aligned header → "left") */ todaySide?: "left" | "right"; onPrev: () => void; onNext: () => void; onToday?: () => void
   /** fill the row (a form field): the stepper stretches and the label takes the middle */ full?: boolean
   /** − / + instead of ‹ › (a number stepper: months, packs) */ plusMinus?: boolean; prevDisabled?: boolean
   /** a ready-made control for the middle (the form's single-date picker) instead of the label text */ field?: React.ReactNode
@@ -363,16 +368,16 @@ export function RangeStepper({ label, current = true, onPrev, onNext, onToday, p
   return (
     <div className={cn("flex items-center gap-2 max-sm:w-full", full && "w-full")}>
       {todaySide === "left" && slot}
-      <div className={cn("inline-flex items-center rounded-full border max-sm:min-w-0 max-sm:flex-1", fieldHeightClass(), soft ? "border-transparent bg-muted/60" : "bg-background", full && "w-full")}>
-        <button type="button" aria-label={plusMinus ? "ลด" : "ก่อนหน้า"} onClick={onPrev} disabled={prevDisabled} className={cn("grid h-full w-10 place-items-center rounded-l-full hover:bg-muted disabled:pointer-events-none disabled:opacity-40", TAP_Y)}>{plusMinus ? <MinusIcon className="size-5" /> : <ChevronLeftIcon className="size-5" />}</button>
+      <div data-stepper="" className={cn("inline-flex items-center rounded-full border max-sm:min-w-0 max-sm:flex-1", BUTTON_H[size], soft ? "border-transparent bg-muted/60" : "bg-background", full && "w-full")}>
+        <button type="button" aria-label={plusMinus ? "ลด" : "ก่อนหน้า"} onClick={onPrev} disabled={prevDisabled} className={cn("flex h-full shrink-0 items-center rounded-l-full hover:bg-muted", STEP_PREV[size], size === "m" ? "text-base" : "text-sm", " disabled:pointer-events-none disabled:opacity-40", TAP_Y)}>{plusMinus ? <RowSlot><MinusIcon className={FIELD_GLYPH[size]} /></RowSlot> : <RowSlot><ChevronLeftIcon className={FIELD_GLYPH[size]} /></RowSlot>}</button>
         {/* owner 2026-12-21 (phone): "วันนี้" sits INSIDE the pill, right of the date text (the outside slot is hidden on a phone) */}
         <div className="flex min-w-0 flex-1 items-center justify-center gap-1 sm:contents">
           {field ? <div className="min-w-0 flex-1">{field}</div> : pick
-            ? <DateRangePicker labelOnly={label} week={pick.week} from={pick.from} to={pick.to} onChange={pick.onPick} />
-            : <span className={cn("min-w-36 px-1 text-center text-sm font-medium whitespace-nowrap tabular-nums max-sm:min-w-0", !(onToday && !current) && "max-sm:flex-1")}>{label}</span>}
+            ? <DateRangePicker labelOnly={label} className={cn("px-0", size === "m" && "text-base")} week={pick.week} from={pick.from} to={pick.to} onChange={pick.onPick} />
+            : <span className={cn(size === "m" ? "text-base" : "text-sm", "min-w-36 text-center font-medium whitespace-nowrap tabular-nums max-sm:min-w-0", !(onToday && !current) && "max-sm:flex-1")}>{label}</span>}
           {onToday && !current && <Button variant="tonal" size="s" type="button" onClick={onToday} className="relative shrink-0 rounded-full after:absolute after:-inset-y-2 after:-left-1 after:right-0 after:content-[''] sm:hidden">วันนี้</Button>}
         </div>
-        <button type="button" aria-label={plusMinus ? "เพิ่ม" : "ถัดไป"} onClick={onNext} className={cn("grid h-full w-10 place-items-center rounded-r-full hover:bg-muted", TAP_Y)}>{plusMinus ? <PlusIcon className="size-5" /> : <ChevronRightIcon className="size-5" />}</button>
+        <button type="button" aria-label={plusMinus ? "เพิ่ม" : "ถัดไป"} onClick={onNext} className={cn("flex h-full shrink-0 items-center rounded-r-full hover:bg-muted", STEP_NEXT[size], size === "m" ? "text-base" : "text-sm", "", TAP_Y)}>{plusMinus ? <RowSlot><PlusIcon className={FIELD_GLYPH[size]} /></RowSlot> : <RowSlot><ChevronRightIcon className={FIELD_GLYPH[size]} /></RowSlot>}</button>
       </div>
       {todaySide === "right" && slot}
     </div>
@@ -489,15 +494,15 @@ export interface SegmentOption<T extends string> { value: T; label: React.ReactN
  * Grey segmented switch (owner 2026-10-09) — for "pick one, the whole view changes": view, range, mode.
  * 40px like every toolbar control; the picked one is a white pill. Filters stay dropdowns, show / hide stays ShowChip.
  */
-export function Segmented<T extends string>({ value, onChange, options, className, label, iconOnly }: { value: T; onChange: (v: T) => void; options: SegmentOption<T>[]; className?: string; label?: string
+export function Segmented<T extends string>({ value, onChange, options, className, label, iconOnly, size = "s" }: { value: T; onChange: (v: T) => void; options: SegmentOption<T>[]; className?: string; label?: string; /** xs 32 · s 40 (standard) · m 56 */ size?: FieldSize
   /** owner 2026-10-12: icons only (e.g. Kanban / ตาราง) — the name shows on hover */
   iconOnly?: boolean }) {
   return (
     // the outer box only scrolls sideways and has 4px above / below: room for each button's 48px tap area (a scroll box clips whatever sticks out of it)
     <div role="group" aria-label={label} className={cn("-my-1 inline-flex shrink-0 py-1 max-sm:max-w-full max-sm:overflow-x-auto max-sm:[scrollbar-width:none]", className)}>
-     <div className="inline-flex h-(--button-h-s) items-center rounded-full bg-muted/60 p-px">
+     <div className={cn("inline-flex items-center rounded-full bg-muted/60 p-px", BUTTON_H[size])}>
       {options.map((o) => {
-        const cls = cn("relative flex h-full items-center gap-1.5 rounded-full text-sm whitespace-nowrap after:absolute after:content-[''] after:-inset-y-1.25 after:inset-x-0", iconOnly && o.icon ? "aspect-square justify-center" : "px-4", value === o.value ? "bg-card font-medium shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground")
+        const cls = cn("relative flex h-full items-center rounded-full whitespace-nowrap", FIELD_TEXT[size], "after:absolute after:content-[''] after:-inset-y-1.25 after:inset-x-0", iconOnly && o.icon ? "aspect-square justify-center" : o.icon ? FIELD_PAD_ICON[size] : FIELD_PAD[size], value === o.value ? "bg-card font-medium shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground")
         if (iconOnly && o.icon) {
           const Icon = o.icon
           return (
@@ -511,7 +516,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
         }
         return (
           <button key={o.value} type="button" aria-pressed={value === o.value} title={o.title} onClick={() => onChange(o.value)} className={cls}>
-            {o.icon && <o.icon className="size-4" />}{o.label}
+            {o.icon && <RowSlot><o.icon className={FIELD_GLYPH[size]} /></RowSlot>}{o.label}
           </button>
         )
       })}
@@ -530,7 +535,7 @@ export function Tabs<T extends string>({ value, onChange, options, className }: 
       {options.map((o) => (
         <button key={o.value} type="button" role="tab" aria-selected={value === o.value} title={o.title} onClick={() => onChange(o.value)}
           className={cn("relative flex h-10 shrink-0 items-center gap-1.5 border-b-2 px-3 text-sm whitespace-nowrap after:absolute after:content-[''] after:inset-x-0 after:-top-2 after:-bottom-0.5", value === o.value ? "border-primary font-medium text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
-          {o.icon && <o.icon className="size-4" />}{o.label}
+          {o.icon && <RowSlot><o.icon className="size-4" /></RowSlot>}{o.label}
         </button>
       ))}
     </div>

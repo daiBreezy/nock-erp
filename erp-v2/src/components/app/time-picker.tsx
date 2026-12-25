@@ -1,6 +1,6 @@
 "use client"
 
-import { RowSlot, POPUP_BOX } from "./list-row"
+import { RowSlot, POPUP_BOX, popupRadius } from "./list-row"
 import { useEffect, useRef, useState } from "react"
 import { ClockIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
@@ -59,7 +59,7 @@ export function TimePicker({ value, onChange, step = 15, className, "aria-label"
         <span>{value || "00:00"}</span>
         {!noIcon && <RowSlot><ClockIcon className="size-4 shrink-0 text-muted-foreground" /></RowSlot>}
       </PopoverTrigger>
-      <PopoverContent align="start" className={cn(POPUP_BOX, "w-auto flex-row gap-0 p-1.5")}>
+      <PopoverContent ref={popupRadius} align="start" className={cn(POPUP_BOX, "w-auto flex-row gap-0 p-1.5")}>
         <TimeColumns value={value} onChange={onChange} step={step} onMinute={() => setOpen(false)} />
       </PopoverContent>
     </Popover>

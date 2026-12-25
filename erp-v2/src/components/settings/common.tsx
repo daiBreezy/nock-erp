@@ -12,7 +12,7 @@ import { tx } from "@/lib/i18n"
 
 export function SettingsCard({ title, hint, action, children, className, bare, hintAsInfo }: { title: string; hint?: string; action?: ReactNode; children?: ReactNode; className?: string; /** the hint lives in an ⓘ beside the title instead of a grey line (owner 2026-11-25) */ hintAsInfo?: boolean; /** no card around it — the content brings its own frame (owner 2026-11-25: the Special Periods list) */ bare?: boolean }) {
   return (
-    <section className={cn(!bare && "rounded-3xl bg-card p-4 shadow-sm ring-1 ring-foreground/5", className)}>
+    <section className={cn(!bare && "rounded-card bg-card p-4 shadow-sm ring-1 ring-foreground/5", className)}>
       <div className={cn("flex items-start gap-2", children && "mb-3")}>
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold">{title}{hint && hintAsInfo && <InfoTip text={hint} className="-my-1 ml-1" />}</h2>

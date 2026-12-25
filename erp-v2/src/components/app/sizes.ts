@@ -40,3 +40,16 @@ export const RADIUS_MAX = 28
 export function radiusFor(shortSide: number) {
   return Math.min(RADIUS_MAX, Math.max(RADIUS_MIN, Math.round(shortSide * RADIUS_RATIO)))
 }
+
+/** (owner 2026-12-25) a field or a picker takes Button's numbers, size for size: height (BUTTON_H) · side padding · gap and text · icon drawing */
+export type FieldSize = "xs" | "s" | "m"
+export const FIELD_PAD = { xs: "pl-(--button-pl-xs) pr-(--button-pr-xs)", s: "pl-(--button-pl-s) pr-(--button-pr-s)", m: "pl-(--button-pl-m) pr-(--button-pr-m)" } as const
+/** the same with an icon in front: that side is 4 narrower */
+export const FIELD_PAD_ICON = { xs: "pl-(--button-pl-icon-xs) pr-(--button-pr-xs)", s: "pl-(--button-pl-icon-s) pr-(--button-pr-s)", m: "pl-(--button-pl-icon-m) pr-(--button-pr-m)" } as const
+export const FIELD_TEXT = { xs: "gap-1 text-sm", s: "gap-2 text-sm", m: "gap-2 text-base" } as const
+export const FIELD_GLYPH = { xs: "size-4", s: "size-4", m: "size-4.5" } as const
+/** the ✕ at the end of a search box stands as far from the edge as the icon in front */
+export const FIELD_PR_ICON = { xs: "pr-(--button-pr-icon-xs)", s: "pr-(--button-pr-icon-s)", m: "pr-(--button-pr-icon-m)" } as const
+/** a stepper's two arrows: icon side out, the gap to the words in */
+export const STEP_PREV = { xs: "pl-(--button-pl-icon-xs) pr-1", s: "pl-(--button-pl-icon-s) pr-2", m: "pl-(--button-pl-icon-m) pr-2" } as const
+export const STEP_NEXT = { xs: "pl-1 pr-(--button-pr-icon-xs)", s: "pl-2 pr-(--button-pr-icon-s)", m: "pl-2 pr-(--button-pr-icon-m)" } as const

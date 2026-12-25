@@ -32,7 +32,7 @@ export function PreviewLayout({ picker, controls, onRestart, phone, info, panel 
       {bar}
       <div className="grid items-start gap-4 lg:grid-cols-[390px_1fr]">
         {frame}
-        <section className="h-190 max-h-190 space-y-4 overflow-y-auto rounded-3xl bg-card p-5 shadow-sm ring-1 ring-foreground/10">{info}</section>
+        <section className="h-190 max-h-190 space-y-4 overflow-y-auto rounded-card bg-card p-5 shadow-sm ring-1 ring-foreground/10">{info}</section>
       </div>
     </div>
   )

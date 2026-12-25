@@ -1,3 +1,4 @@
+import * as React from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -84,7 +85,20 @@ const buttonVariants = cva(
   }
 )
 
+/** (owner 2026-12-25) "ฝั่งไอคอนแคบกว่า 4": mark the icon beside words so the padding rule finds it — no call site has to say data-icon.
+ * A button that sets its own side padding keeps it. */
+function markIcons(children: React.ReactNode, className?: string) {
+  if (/(^|\s|:)!?p[xlr]?-/.test(className ?? "")) return children
+  const kids = React.Children.toArray(children)
+  if (kids.length < 2) return children
+  const isIcon = (k: React.ReactNode): k is React.ReactElement<Record<string, unknown>> => React.isValidElement<Record<string, unknown>>(k) && !!(k.type as { isIcon?: boolean }).isIcon && !k.props["data-icon"]
+  const first = kids[0], last = kids[kids.length - 1]
+  if (!isIcon(first) && !isIcon(last)) return children
+  return kids.map((k, i) => (isIcon(k) && (i === 0 || i === kids.length - 1) ? React.cloneElement(k, { "data-icon": i === 0 ? "inline-start" : "inline-end" }) : k))
+}
+
 function Button({
+  children,
   className,
   variant = "default",
   size = "s",
@@ -97,7 +111,9 @@ function Button({
       data-variant={variant}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {markIcons(children, typeof className === "string" ? className : undefined)}
+    </ButtonPrimitive>
   )
 }
 

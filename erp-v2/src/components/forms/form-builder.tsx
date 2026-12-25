@@ -226,7 +226,7 @@ function FieldCard({ f, open, error, before, inGroup, dragging, dropHere, dropBe
   return (
     <li draggable={handle} onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; onDragStart() }} onDragEnd={() => { setHandle(false); onDragEnd() }}
       onDragEnter={onDragEnter} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); setHandle(false); onDrop() }}
-      className={cn("relative rounded-2xl bg-card ring-1 ring-foreground/10 transition-shadow", f.type === "page" && "bg-muted/60", inGroup && "ml-6", open && "shadow-md ring-foreground/25", error && "ring-danger", f.hidden && "opacity-60", dragging && "opacity-40")}>
+      className={cn("relative rounded-card-sm bg-card ring-1 ring-foreground/10 transition-shadow", f.type === "page" && "bg-muted/60", inGroup && "ml-6", open && "shadow-md ring-foreground/25", error && "ring-danger", f.hidden && "opacity-60", dragging && "opacity-40")}>
       {dropHere && <span className={cn("absolute inset-x-2 h-0.5 rounded-full bg-foreground/60", dropBelow ? "-bottom-1.5" : "-top-1.5")} />}
       <div className="flex items-center gap-2 px-2 py-2.5">
         <span onMouseDown={() => setHandle(true)} onMouseUp={() => setHandle(false)} className="grid h-8 w-5 shrink-0 cursor-grab place-items-center rounded-md text-muted-foreground/60 hover:bg-muted hover:text-muted-foreground active:cursor-grabbing" aria-label={tx("ลากเพื่อจัดลำดับ")}><GripVerticalIcon className="size-4" /></span>
@@ -421,7 +421,7 @@ function SummaryCard({ q, rs, form }: { q: FormField; rs: CustomFormResponse[]; 
   const s = FB.summarizeField(q, rs, form)
   const Icon = FIELD_ICON[q.type]
   return (
-    <section className="flex min-w-0 flex-col rounded-3xl bg-card p-4 shadow-sm ring-1 ring-foreground/10 sm:p-5">
+    <section className="flex min-w-0 flex-col rounded-card bg-card p-4 shadow-sm ring-1 ring-foreground/10 sm:p-5">
       <div className="mb-3 flex items-center gap-2"><Icon className="size-4 shrink-0 text-muted-foreground" /><h3 className="min-w-0 flex-1 truncate font-semibold" title={q.label}>{q.label}</h3><span className="text-xs text-muted-foreground">{tx("ตอบ {0}", [s.kind === "none" ? 0 : s.answered])}</span></div>
       {s.kind === "choice" && <TopList wide top={8} color="var(--color-primary)" rows={s.rows.map((x) => ({ label: x.label, value: x.count }))} />}
       {s.kind === "score" && (

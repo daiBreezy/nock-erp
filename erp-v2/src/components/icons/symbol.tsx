@@ -10,5 +10,6 @@ export function withSymbol(Icon: LucideIcon, name: string, char: string): Lucide
     return <Icon ref={ref} {...(silent ? { "aria-hidden": true } : {})} {...props}>{[<text key="symbol" data-symbol={name} x="0" y="24" fontSize="24" fill="currentColor" stroke="none">{char}</text>, children]}</Icon>
   })
   Both.displayName = Icon.displayName
+  Object.assign(Both, { isIcon: true }) // Button narrows the side an icon stands on (owner 2026-12-25)
   return Both as LucideIcon
 }

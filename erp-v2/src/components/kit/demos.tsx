@@ -48,6 +48,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { CourseThumb } from "@/components/app/course-thumb"
 import { Progress } from "@/components/ui/progress"
 import type { SessionState } from "@/domain/rules/scheduling"
 
@@ -319,8 +320,24 @@ function EditCellDemo() {
   return <div className="w-56 rounded-2xl border px-4 py-2 text-sm"><EditCell value={v} onSave={(x) => { setV(x); return true }} /></div>
 }
 
+// pictures (owner 2026-12-25): a person is a circle, a course is a rounded square — the same sizes side by side. 48 = list tables (36 on a phone)
+const PICTURE_SIZES = [
+  { name: "sm", px: 24, avatar: "size-6", thumb: "size-6 rounded-md" },
+  { name: "default", px: 32, avatar: "size-8", thumb: "size-8 rounded-lg" },
+  { name: "lg", px: 40, avatar: "size-10", thumb: "size-10 rounded-lg" },
+  { name: "ตาราง", px: 48, avatar: "size-12!", thumb: "size-12 rounded-lg" },
+]
 function AvatarDemo() {
-  return <div className="flex items-center gap-3">{(["sm", "default", "lg"] as const).map((s) => <Avatar key={s} size={s}><AvatarFallback>ภ</AvatarFallback></Avatar>)}</div>
+  return (
+    <div className="grid w-fit grid-cols-[auto_repeat(4,4.5rem)] items-center justify-items-center gap-x-3 gap-y-3 text-sm">
+      <span className="justify-self-start text-muted-foreground">คน</span>
+      {PICTURE_SIZES.map((s) => <Avatar key={s.name} className={s.avatar}><AvatarFallback>ภ</AvatarFallback></Avatar>)}
+      <span className="justify-self-start text-muted-foreground">คอร์ส</span>
+      {PICTURE_SIZES.map((s) => <CourseThumb key={s.name} course={{ id: "kit", subjects: [], thumb: "/thumbs/01.jpg" }} className={s.thumb} />)}
+      <span />
+      {PICTURE_SIZES.map((s) => <span key={s.name} className="text-xs text-muted-foreground tabular-nums">{`${s.name} · ${s.px}`}</span>)}
+    </div>
+  )
 }
 
 function ProgressDemo() {

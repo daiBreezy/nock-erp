@@ -125,13 +125,13 @@ export function FeatureTree() {
               {listsOf(g).map((l) => {
                 if (!l.tree) {
                   return (
-                    <div key={l.id} id={`f-${l.id}`} className="flex items-center gap-2 rounded-3xl bg-card/60 px-4 py-3 text-sm text-muted-foreground ring-1 ring-foreground/5">
+                    <div key={l.id} id={`f-${l.id}`} className="flex items-center gap-2 rounded-card-sm bg-card/60 px-4 py-3 text-sm text-muted-foreground ring-1 ring-foreground/5">
                       <span className="flex-1">{trFeature(l.label, lang)}</span><span className="text-xs">{tx("ยังไม่ได้เขียน")}</span>
                     </div>
                   )
                 }
                 return (
-                  <details key={l.id} id={`f-${l.id}`} open={mode !== "none"} className="group scroll-mt-4 rounded-3xl bg-card px-4 py-3 shadow-sm ring-1 ring-foreground/5">
+                  <details key={l.id} id={`f-${l.id}`} open={mode !== "none"} className="group scroll-mt-4 rounded-card-sm bg-card px-4 py-3 shadow-sm ring-1 ring-foreground/5">
                     <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 lg:grid lg:grid-cols-[1rem_minmax(0,1fr)_6rem_1rem] lg:gap-3">
                       <ChevronRightIcon className="size-4 text-muted-foreground transition-transform group-open:rotate-90" />
                       <span className="flex min-w-0 items-baseline gap-2">

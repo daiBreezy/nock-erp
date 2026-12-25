@@ -84,7 +84,7 @@ const TONE_INK: Record<Tone, string> = { green: "text-success", sky: "text-info"
 export function SoftStat({ icon: Icon, label, value, sub, tone, strong, muted, onClick }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string; sub?: React.ReactNode; tone: Tone; strong?: boolean; muted?: boolean; onClick?: () => void }) {
   const Tag = onClick ? "button" : "div"
   return (
-    <Tag type={onClick ? "button" : undefined} onClick={onClick} className={cn("relative flex min-h-24 min-w-0 flex-col gap-0.5 overflow-hidden rounded-[1.125rem] bg-card p-3 text-left ring-1 ring-foreground/10", onClick && "transition hover:ring-foreground/20", TONE_INK[tone])}>
+    <Tag type={onClick ? "button" : undefined} onClick={onClick} className={cn("relative flex min-h-24 min-w-0 flex-col gap-0.5 overflow-hidden rounded-card-sm bg-card p-3 text-left ring-1 ring-foreground/10", onClick && "transition hover:ring-foreground/20", TONE_INK[tone])}>
       {/* owner 2026-12-03: no decoration — a plain card; urgency is told by the number's own colour */}
       <p className="relative flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground"><Icon className="size-3.5 shrink-0" /><span className="truncate">{label}</span></p>
       <p className={cn("relative truncate text-2xl leading-tight tabular-nums", muted ? "text-lg font-normal text-muted-foreground" : strong ? "font-light text-danger-ink" : tone === "amber" ? "font-light text-warning-ink" : tone === "red" ? "font-light text-danger-ink" : "font-light text-foreground")}>{value}</p>

@@ -1,6 +1,6 @@
 "use client"
 
-import { RowSlot, POPUP_BOX } from "./list-row"
+import { RowSlot, POPUP_BOX, popupRadius } from "./list-row"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { ChevronDownIcon, PencilLineIcon, SchoolIcon, XIcon } from "@/components/icons"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -55,7 +55,7 @@ export function SchoolPicker({ value, schoolId, province, onChange, className }:
           ? <span role="button" tabIndex={-1} aria-label="ล้าง" onClick={(e) => { e.stopPropagation(); onChange({ school: undefined, schoolId: undefined }) }} className={cn(buttonVariants({ variant: "ghost", size: "icon-xs" }), "-mr-1 text-muted-foreground")}><XIcon /></span>
           : <RowSlot><ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" /></RowSlot>}
       </PopoverTrigger>
-      <PopoverContent align="start" className={cn(POPUP_BOX, "w-[min(28rem,calc(100vw-2rem))] gap-0 overflow-hidden p-0")}>
+      <PopoverContent ref={popupRadius} align="start" className={cn(POPUP_BOX, "w-[min(28rem,calc(100vw-2rem))] gap-0 overflow-hidden p-0")}>
         <div className="border-b p-2">
           <Input
             ref={input} value={q} placeholder="พิมพ์ชื่อโรงเรียน หรือ เขต / อำเภอ"

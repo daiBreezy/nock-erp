@@ -2,7 +2,7 @@
 
 // The body of a component's page on /kit as a board (owner 2026-12-24: the side panel was in the way — "like Figma"):
 // two fingers / the wheel move it, pinch or ⌘ / Ctrl + wheel zooms round the pointer, dragging the empty part moves it too.
-import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref, type PointerEvent as ReactPointerEvent } from "react"
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref, type PointerEvent as ReactPointerEvent } from "react"
 
 const MIN = 0.25, MAX = 4
 interface View { x: number; y: number; z: number }
@@ -15,10 +15,22 @@ export function zoomAt(v: View, z: number, px: number, py: number): View {
 
 /** back to 100% where it began; the button for it stands in the page's floating bar (owner 2026-12-24) */
 export interface CanvasHandle { home: () => void }
-export function Canvas({ children, shift, ref }: { children: ReactNode; ref?: Ref<CanvasHandle>; /** px to move left so that what was picked shows beside the panel; asked for once, as the panel opens */ shift: number }) {
+export function Canvas({ children, shift, fit, ref }: { children: ReactNode; ref?: Ref<CanvasHandle>; /** a wide board: it opens, and goes back, zoomed out to show all of it, or (a long one) all of its width */ fit?: "all" | "width"; /** px to move left so that what was picked shows beside the panel; asked for once, as the panel opens */ shift: number }) {
   const stage = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
   const [view, setView] = useState<View>(HOME)
-  useImperativeHandle(ref, () => ({ home: () => setView(HOME) }), [])
+  const home = useCallback(() => {
+    const el = stage.current, c = content.current
+    if (!fit || !el || !c) return setView(HOME)
+    const z = Math.max(MIN, Math.min(1, el.clientWidth / c.offsetWidth, fit === "all" ? el.clientHeight / c.offsetHeight : 1))
+    setView({ x: 0, y: Math.max(0, 70 - 80 * z), z }) // the floating bar must not lie on the page's title
+  }, [fit])
+  useImperativeHandle(ref, () => ({ home }), [home])
+  useEffect(() => {
+    if (!fit) return
+    const t = setTimeout(home) // once the board has its size
+    return () => clearTimeout(t)
+  }, [fit, home])
 
   useEffect(() => {
     if (!shift) return
@@ -45,7 +57,7 @@ export function Canvas({ children, shift, ref }: { children: ReactNode; ref?: Re
 
   const drag = (e: ReactPointerEvent) => {
     const t = e.target as Element
-    if (e.pointerType !== "mouse" || (e.button !== 1 && (e.button !== 0 || t.closest("button,a,input,label,iframe,[role=separator]")))) return
+    if (e.pointerType !== "mouse" || (e.button !== 1 && (e.button !== 0 || t.closest("button,a,input,label,iframe,[role=separator],[data-no-pan]")))) return
     const sx = e.clientX, sy = e.clientY, from = view
     let on = false
     const move = (ev: PointerEvent) => {
@@ -66,11 +78,11 @@ export function Canvas({ children, shift, ref }: { children: ReactNode; ref?: Re
 
   // FigJam's dotted paper (owner 2026-12-24): it moves and zooms with the board, so a spot is easy to keep in sight. Far out, every other dot goes
   const step = 20 * view.z * (view.z < 0.5 ? 2 : 1)
-  const dots = { backgroundImage: "radial-gradient(circle, color-mix(in oklab, var(--foreground) 16%, transparent) 1px, transparent 1.5px)", backgroundSize: `${step}px ${step}px`, backgroundPosition: `${view.x}px ${view.y}px` }
+  const dots = { backgroundImage: "radial-gradient(circle, color-mix(in oklab, var(--foreground) 8%, transparent) 1px, transparent 1.5px)", backgroundSize: `${step}px ${step}px`, backgroundPosition: `${view.x}px ${view.y}px` }
 
   return (
     <div style={dots} ref={stage} data-pan="" onPointerDown={drag} className="relative -mx-4 min-h-0 flex-1 cursor-grab overflow-hidden active:cursor-grabbing">
-      <div className="origin-top-left cursor-auto space-y-6 px-4 pt-20 pb-24" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.z})` }}>{children}</div>
+      <div ref={content} className={`origin-top-left cursor-auto space-y-6 px-4 pt-20 pb-24 ${fit ? "w-max" : ""}`} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.z})` }}>{children}</div>
     </div>
   )
 }

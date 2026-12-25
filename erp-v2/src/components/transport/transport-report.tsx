@@ -29,7 +29,7 @@ const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 
 function StatTable({ title, list }: { title: string; list: Stat[] }) {
   return (
-    <div className="rounded-3xl border bg-card p-4">
+    <div className="rounded-card border bg-card p-4">
       <h3 className="mb-3 font-semibold">{title}</h3>
       <table className="w-full text-sm">
         <thead className="text-xs text-muted-foreground"><tr className="text-left"><th className="pb-2 font-normal" /><th className="pb-2 text-right font-normal">เที่ยว</th><th className="pb-2 text-right font-normal">ผู้โดยสาร</th><th className="pb-2 pl-4 font-normal">ที่นั่งใช้</th><th className="pb-2 text-right font-normal">ระยะทาง</th><th className="pb-2 text-right font-normal">เฉลี่ย</th><th className="pb-2 text-right font-normal">ตรงเวลา</th></tr></thead>

@@ -176,7 +176,7 @@ function SessionSummaryTab({ head }: { head: Head }) {
       {[...new Set(shown.map((r) => r.s.date))].map((day) => (
         <section key={day}>
           <h3 className="mb-1 text-sm font-semibold">{fmtDate(day, { weekday: true })}</h3>
-          <div className="divide-y overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5">
+          <div className="divide-y overflow-hidden rounded-card bg-card shadow-sm ring-1 ring-foreground/5">
             {shown.filter((r) => r.s.date === day).map((r) => {
               const { s, studentId, sm } = r
               const b = bucket(r)

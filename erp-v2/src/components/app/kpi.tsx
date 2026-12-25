@@ -119,7 +119,7 @@ export function Kpi({
   return (
     <Tag type={onClick ? "button" : undefined} onClick={onClick} aria-pressed={onClick ? !!active : undefined} data-card-shape=""
       className={cn("relative flex h-full w-full min-w-0 flex-col gap-1 px-3.5 text-left", size === "sm" ? "py-2" : variant === "tonal" ? "py-3" : "py-3 max-sm:min-h-24", go && onClick && "pr-8",
-        variant === "tonal" ? "justify-start rounded-3xl bg-muted/50 max-sm:rounded-none max-sm:bg-transparent max-sm:px-0" : "justify-start rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5 sm:min-w-40",
+        variant === "tonal" ? "justify-start rounded-card-sm bg-muted/50 max-sm:rounded-none max-sm:bg-transparent max-sm:px-0" : "justify-start rounded-card-sm bg-card shadow-sm ring-1 ring-foreground/5 sm:min-w-40",
         onClick && (variant === "tonal" ? "transition hover:bg-muted" : "transition hover:ring-foreground/20"), active && (variant === "tonal" ? "bg-foreground/10 hover:bg-foreground/10" : "ring-2 ring-primary hover:ring-primary"))}>
       <p title={typeof label === "string" ? label : undefined} className={cn("flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground", emphasis && KPI_INK[tone])}>
         {Icon && <Icon className="size-3.5 shrink-0" />}<span className="truncate text-muted-foreground">{label}</span>

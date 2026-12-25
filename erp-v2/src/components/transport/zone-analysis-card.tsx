@@ -19,7 +19,7 @@ export function ZoneAnalysisCard({ homes, kids, pinned, spots, options, current,
 }) {
   const missing = homes - pinned
   return (
-    <section className="space-y-4 rounded-3xl bg-card p-4 shadow-sm ring-1 ring-foreground/5">
+    <section className="space-y-4 rounded-card bg-card p-4 shadow-sm ring-1 ring-foreground/5">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <h3 className="flex items-center gap-2 font-semibold"><SparklesIcon className="size-4 text-primary" />วิเคราะห์ตำแหน่งบ้าน</h3>
         <span className="text-sm"><b className="tabular-nums">{homes}</b> บ้านที่ใช้รถ <span className="text-muted-foreground">{`(${kids} คน)`}</span></span>

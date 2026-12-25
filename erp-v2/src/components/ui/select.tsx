@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
-import { listItemClass, POPUP_BOX, POPUP_LABEL, RowSlot, TICK_ROOM } from "@/components/app/list-row"
+import { listItemClass, POPUP_BOX, POPUP_LABEL, RowSlot, TICK_ROOM, popupRadius } from "@/components/app/list-row"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "@/components/icons"
 
 const Select = SelectPrimitive.Root
@@ -31,7 +31,7 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
 /** owner 2026-12-24: the Button's own ladder — height, text and icon from the same tokens; xs and s carry the invisible 48px tap area, m is its own.
  *  The words of s start 12px in, like every other field, so a form's fields line up. */
 const TRIGGER_SIZE = {
-  xs: "[&_svg:not([class*='size-'])]:size-(--select-icon-xs) [--row-icon:var(--select-icon-xs)] [--icon-area:var(--select-icon-area-xs)] h-(--select-h-xs) pl-(--select-pl-xs) pr-(--select-pr-xs) text-sm after:inset-y-[min(0px,calc((100%-3rem)/2))]",
+  xs: "[&_svg:not([class*='size-'])]:size-(--select-icon-xs) [--row-icon:var(--select-icon-xs)] [--icon-area:var(--select-icon-area-xs)] h-(--select-h-xs) gap-1 pl-(--select-pl-xs) pr-(--select-pr-xs) text-sm after:inset-y-[min(0px,calc((100%-3rem)/2))]",
   s: "[&_svg:not([class*='size-'])]:size-(--select-icon-s) [--row-icon:var(--select-icon-s)] [--icon-area:var(--select-icon-area-s)] h-(--select-h-s) pl-(--select-pl-s) pr-(--select-pr-s) text-sm after:inset-y-[min(0px,calc((100%-3rem)/2))]",
   m: "[&_svg:not([class*='size-'])]:size-(--select-icon-m) [--row-icon:var(--select-icon-m)] [--icon-area:var(--select-icon-area-m)] h-(--select-h-m) gap-2 pl-(--select-pl-m) pr-(--select-pr-m) text-base after:inset-y-0",
 } as const
@@ -96,6 +96,7 @@ function SelectContent({
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
+          ref={popupRadius}
           data-align-trigger={alignItemWithTrigger}
           className={cn(POPUP_BOX, "p-0 relative isolate z-50 max-h-(--available-height) w-max max-w-[min(24rem,var(--available-width))] min-w-[max(9rem,var(--anchor-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
           {...props}

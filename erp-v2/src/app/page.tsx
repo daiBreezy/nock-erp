@@ -434,7 +434,7 @@ export default function DashboardPage() {
               )}
             </span>
           </div>
-          {piles.length === 0 && <p className="rounded-3xl bg-card p-8 text-center text-sm text-muted-foreground shadow-sm ring-1 ring-foreground/5">{tx("เคลียร์หมดแล้ว — ไม่มีงานค้าง")}</p>}
+          {piles.length === 0 && <p className="rounded-card-sm bg-card p-8 text-center text-sm text-muted-foreground shadow-sm ring-1 ring-foreground/5">{tx("เคลียร์หมดแล้ว — ไม่มีงานค้าง")}</p>}
           {/* bento: ONE card, the piles are its cells, hairlines between them (gap-px on a border-coloured ground); the last cell stretches over any empty place.
               "ผลกระทบ" is not a cell — it sits to the right of today's classes below (owner 2026-12-01) */}
           {/* owner 2026-12-01: no card, no shadow, no line under a header — spacing carries the structure; only the hairlines BETWEEN the sections stay (gap-px on a border-coloured ground, cells on the page colour) */}
@@ -534,7 +534,7 @@ export default function DashboardPage() {
 
       {/* owner 2026-11-27: a DESK — each pile carries its own big number + its rows in story order; the day's classes below */}
       {piles.length === 0 && (
-        <p className="rounded-3xl bg-card p-8 text-center text-sm text-muted-foreground shadow-sm ring-1 ring-foreground/5">{tx("เคลียร์หมดแล้ว — ไม่มีงานค้าง")}</p>
+        <p className="rounded-card-sm bg-card p-8 text-center text-sm text-muted-foreground shadow-sm ring-1 ring-foreground/5">{tx("เคลียร์หมดแล้ว — ไม่มีงานค้าง")}</p>
       )}
       <div className="grid items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {piles.map((p, i) => (

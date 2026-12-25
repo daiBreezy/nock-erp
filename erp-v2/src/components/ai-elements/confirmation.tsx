@@ -25,7 +25,7 @@ export function Confirmation({ state, className, ...props }: React.ComponentProp
   return (
     <div
       data-slot="confirmation" data-state={state}
-      className={cn("w-full max-w-md overflow-hidden rounded-2xl border bg-card text-sm shadow-xs", state === "pending" && "border-warning/40", className)}
+      className={cn("w-full max-w-md overflow-hidden rounded-card-sm border bg-card text-sm shadow-xs", state === "pending" && "border-warning/40", className)}
       {...props}
     />
   )

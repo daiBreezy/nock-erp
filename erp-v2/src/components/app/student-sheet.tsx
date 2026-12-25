@@ -389,7 +389,7 @@ function Overview({ stu, ents, today, status, onNotRenewing, onEditLeave, owed, 
 
       {/* owner 2026-10-12: only once a long leave exists — new ones are added from ⋯ › ลาพักยาว in the bottom bar */}
       {myLeaves.length > 0 && (
-      <section className="rounded-3xl bg-card p-4 shadow-sm ring-1 ring-foreground/5">
+      <section className="rounded-card bg-card p-4 shadow-sm ring-1 ring-foreground/5">
         <p className="mb-2 flex items-center gap-1 font-semibold">ลาพักยาว (ไม่หักโควตา) <InfoTip text="ช่วงลาพักยาว · สถานะเป็น Inactive อัตโนมัติ · วันจบคอร์สเลื่อนออกไปให้" /></p>
         {(
           <ul className="divide-y rounded-2xl border">
@@ -802,7 +802,7 @@ export function StudentNotes({ kids, filter, initialSeg = "internal" }: { kids: 
       {seg === "session" && rows.length === 0 && <Empty>ยังไม่มี Session Note — Note ที่แสดงบนการ์ดคาบในปฏิทิน</Empty>}
       {seg === "session" && rows.length > 0 && (
         <section className="mb-4 space-y-2">
-          <ul className="divide-y rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5 max-sm:space-y-5 max-sm:divide-y-0 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0">
+          <ul className="divide-y rounded-card bg-card shadow-sm ring-1 ring-foreground/5 max-sm:space-y-5 max-sm:divide-y-0 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0">
             {rows.map(({ se, k }) => (
               <li key={`${se.id}:${k.id}`} className="flex gap-3 px-4 py-2.5 max-sm:flex-col max-sm:gap-1 max-sm:px-0 max-sm:py-0">
                 {/* owner 2026-11-20: the date · subject at the left opens THAT session */}

@@ -96,7 +96,7 @@ export function ZonesView({ branch }: { branch: Branch }) {
     <div className="space-y-4">
       <ZoneAnalysisCard homes={homes.length} kids={homes.reduce((a, h) => a + h.kids.length, 0)} pinned={pinned.length} spots={spots} options={options} current={zones.length || 1} onApply={apply} />
 
-      <div className="flex flex-wrap items-center gap-2 rounded-3xl bg-card p-4 text-sm shadow-sm ring-1 ring-foreground/5">
+      <div className="flex flex-wrap items-center gap-2 rounded-card-sm bg-card p-4 text-sm shadow-sm ring-1 ring-foreground/5">
         <p className="min-w-0 flex-1 text-muted-foreground">
           {vans.length > 1 ? `มีรถ ${vans.length} คัน — เมื่อรถออกเวลาเดียวกัน เด็กขึ้นรถของโซนบ้านตัวเอง รถแต่ละคันวิ่งเฉพาะทิศของตัวเอง` : "มีรถคันเดียว — ยังไม่ต้องแบ่งโซน (แบ่งไว้ดูการกระจายบ้านได้)"}
         </p>
@@ -114,7 +114,7 @@ export function ZonesView({ branch }: { branch: Branch }) {
           {zones.map((z) => {
             const members = homes.filter((h) => h.zone?.id === z.id)
             return (
-              <section key={z.id} className="rounded-3xl bg-card p-3 shadow-sm ring-1 ring-foreground/5">
+              <section key={z.id} className="rounded-card bg-card p-3 shadow-sm ring-1 ring-foreground/5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={cn("size-3 shrink-0 rounded-full", ZONE_DOT[z.color] ?? "bg-muted-foreground/60")} />
                   <Input className="h-8 min-w-28 flex-1 font-medium" defaultValue={z.name} onBlur={(e) => e.target.value.trim() && e.target.value !== z.name && putZone(z.id, { name: e.target.value.trim() })} />

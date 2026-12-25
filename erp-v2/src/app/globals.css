@@ -126,21 +126,21 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: calc(calc(var(--radius) * 0.6) * var(--sq, 1));
+  --radius-md: calc(calc(var(--radius) * 0.8) * var(--sq, 1));
+  --radius-lg: calc(var(--radius) * var(--sq, 1));
+  --radius-xl: calc(calc(var(--radius) * 1.4) * var(--sq, 1));
+  --radius-2xl: calc(calc(var(--radius) * 1.8) * var(--sq, 1));
+  --radius-3xl: calc(calc(var(--radius) * 2.2) * var(--sq, 1));
+  --radius-4xl: calc(calc(var(--radius) * 2.6) * var(--sq, 1));
   /* between a card (28) and a popup (48), so a big card does not have to borrow the popup's corner (owner 2026-12-24) */
-  --radius-5xl: 2rem; --radius-6xl: 2.25rem; --radius-7xl: 2.5rem;
+  --radius-5xl: calc(2rem * var(--sq, 1)); --radius-6xl: calc(2.25rem * var(--sq, 1)); --radius-7xl: calc(2.5rem * var(--sq, 1));
   /* Card corners from Apple's rule (owner 2026-12-23): radius = short side × 22.37%, kept in 12–28px (radiusFor() in components/app/sizes.ts).
      tall card (Card, ≥ ~125px)  → 28px  ·  short card (Kpi, ~74px) → 17px */
-  --radius-card: 1.75rem;
-  --radius-card-sm: 1.0625rem;
-  /* Dialog (owner 2026-12-23): 48px (trying 32 → 40 → 48), above the 28px cap on purpose — a floating surface reads rounder than a card on the page */
-  --radius-dialog: 3rem;
+  --radius-card: calc(1.75rem * var(--sq, 1));
+  --radius-card-sm: calc(1.0625rem * var(--sq, 1));
+  /* Dialog: 28px like a card. It was 48 while a squircle got no bigger radius (≈ 26 as a plain corner); --sq does that now (owner 2026-12-25) */
+  --radius-dialog: calc(1.75rem * var(--sq, 1));
   /* Soft shadow scale (Design System 2026-11-12) — base-luma "การ์ดเงานุ่ม": wide blur, low opacity,
      layered (tight contact + diffuse ambient), no hard spread. Overrides Tailwind defaults so every
      shadow-sm/md/lg/xl across the app + /kit softens at once. Colour per theme = --shadow-color.
@@ -220,9 +220,9 @@
   --button-icon-glyph-xs: 1rem; --button-icon-glyph-s: 1.25rem; --button-icon-glyph-m: 1.25rem; --button-icon-radius: 62.5rem;
   /* the box round the icon inside a button, one per size */
   --button-icon-area-icon-xs: 1.5rem; --button-icon-area-icon-s: 1.5rem; --button-icon-area-icon-m: 1.5rem;
-  --button-pl-icon-xs: 0.75rem; --button-pr-icon-xs: 0.75rem; --button-pl-icon-s: 1rem; --button-pr-icon-s: 1rem; --button-pl-icon-m: 1.5rem; --button-pr-icon-m: 1.5rem;
+  --button-pl-icon-xs: 0.5rem; --button-pr-icon-xs: 0.5rem; --button-pl-icon-s: 0.75rem; --button-pr-icon-s: 0.75rem; --button-pl-icon-m: 1.25rem; --button-pr-icon-m: 1.25rem;
   /* Select: front and back are chosen apart (owner 2026-12-24) */
-  --select-pl-xs: 0.75rem; --select-pr-xs: 0.75rem; --select-pl-s: 0.75rem; --select-pr-s: 0.75rem; --select-pl-m: 1.5rem; --select-pr-m: 1.5rem;
+  --select-pl-xs: 0.75rem; --select-pr-xs: 0.5rem; --select-pl-s: 1rem; --select-pr-s: 0.75rem; --select-pl-m: 1.5rem; --select-pr-m: 1.25rem;
   --button-icon: 1rem; --button-icon-xs: 1rem; --button-icon-s: 1rem; --button-icon-m: 1.125rem; --button-radius: 62.5rem; --button-weight: 500;
   /* List row: every row of a menu or a pick list (xs = in a popup, s / m = in a phone sheet) — /kit › ListRow */
   --row-h-xs: 2rem; --row-h-s: 3rem; --row-h-m: 3.5rem;
@@ -383,21 +383,31 @@
 }
 /* Apple "squircle" (continuous corners) — ONLY for the corners of CARDS and surfaces (owner 2026-12-23), never buttons / chips / fields / pills.
    Cards = the Card component, dialogs / sheets / popovers / menus, and any box that paints itself as a card (`bg-card` / `bg-popover` + a radius).
-   Everything else keeps the plain round corner. Browsers without `corner-shape` (Chrome < 139, Safari, Firefox as of writing) keep the plain corner too. */
+   Everything else keeps the plain round corner. Browsers without `corner-shape` (Chrome < 139, Safari, Firefox as of writing) keep the plain corner too.
+   (owner 2026-12-25) A squircle looks less round than a plain corner of the same radius, so these surfaces get radius × --sq (design/squircle.ts):
+   the radius tokens above stay the plain value and every `rounded-*` class multiplies by --sq. It does not inherit: only the surface itself. */
+@property --sq { syntax: "<number>"; inherits: false; initial-value: 1; }
 @supports (corner-shape: squircle) {
   [data-slot="card"],
   [data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"],
   [data-slot="popover-content"], [data-slot="hover-card-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"],
   :is([class*="bg-card"], [class*="bg-popover"]):not(button, input, select, textarea, [data-slot="button"], [class*="rounded-full"]) {
     corner-shape: squircle;
+    --sq: 1.841;
   }
   /* a card that opens something is a <button> in the code, but still a card (owner 2026-12-24) */
   button:is([class*="rounded-card"]) {
     corner-shape: squircle;
+    --sq: 1.841;
   }
   /* grey number tiles (Kpi tonal, StatTile) are cards too, so their corner reads the same beside a white one (owner 2026-12-24) */
   [data-card-shape] {
     corner-shape: squircle;
+    --sq: 1.841;
+  }
+  /* a picture or cover that takes its card's corner takes the shape too */
+  [class*="rounded-[inherit]"], [class*="rounded-t-[inherit]"] {
+    corner-shape: inherit;
   }
 }
 /* Reports → PDF (owner 2026-10-01): print only the page content — no sidebar, top bar or demo panel */

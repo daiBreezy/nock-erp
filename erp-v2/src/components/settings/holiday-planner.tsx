@@ -173,7 +173,7 @@ export function HolidayPlanner({ branch }: { branch?: Branch }) {
         )}
       </section>
 
-      <section className={cn("rounded-3xl bg-card p-3 shadow-sm ring-1 ring-foreground/5", !isBranch && "flex min-h-0 flex-col")}>
+      <section className={cn("rounded-card bg-card p-3 shadow-sm ring-1 ring-foreground/5", !isBranch && "flex min-h-0 flex-col")}>
         <div className="mb-2 flex items-center gap-2">
           <Button size="icon-s" variant="outline" aria-label={tx("เดือนก่อน")} onClick={() => setAnchor(shiftMonth(anchor, -1))}><ChevronLeftIcon /></Button>
           <span className="min-w-36 text-center font-medium">{tx(TH_MONTH[first.getMonth()])} {yearOf(first.getFullYear())}</span>

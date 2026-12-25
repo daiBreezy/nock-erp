@@ -7,7 +7,7 @@ import { tx } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 
 /** the box of the big cards on the Dashboard's top row (FinanceKpi + StatKpi). Written once, so /kit can change it for both. */
-export const BIG_KPI_CARD = "relative flex h-full min-w-0 flex-col gap-4 rounded-7xl bg-card p-5 shadow-sm ring-1 ring-foreground/5 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0 max-sm:px-0 max-sm:py-5"
+export const BIG_KPI_CARD = "relative flex h-full min-w-0 flex-col gap-4 rounded-card bg-card p-5 shadow-sm ring-1 ring-foreground/5 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0 max-sm:px-0 max-sm:py-5"
 
 /**
  * owner 2026-12-01 — the BIG money card of the top row (2 columns × 2 rows): money in and money still owed together, with the owed money split by how close it is to its due date.

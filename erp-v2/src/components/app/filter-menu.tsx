@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { NativeSelect, type Option } from "@/components/app/native-select"
 import { MenuSheet } from "@/components/app/menu-sheet"
 import { useMergedIntoSheet } from "@/components/app/phone-more"
-import { POPUP_BOX, PopupRow } from "@/components/app/list-row"
+import { POPUP_BOX, PopupRow, popupRadius } from "@/components/app/list-row"
 import { cn } from "@/lib/utils"
 
 export interface FilterField {
@@ -43,7 +43,7 @@ function SearchSelect({ f }: { f: FilterField }) {
         <span className={cn("min-w-0 truncate", !current && "text-muted-foreground")}>{current?.label ?? f.placeholder}</span>
         <RowSlot><ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" /></RowSlot>
       </PopoverTrigger>
-      <PopoverContent align="start" className={cn(POPUP_BOX, "w-72 gap-2 p-2")}>
+      <PopoverContent ref={popupRadius} align="start" className={cn(POPUP_BOX, "w-72 gap-2 p-2")}>
         <SearchBox block autoFocus value={q} onChange={setQ} placeholder="ค้นหา" />
         <ul className="max-h-60 overflow-y-auto" role="listbox">
           <li><PopupRow label={<span className="text-muted-foreground">{f.placeholder}</span>} on={!f.value} onClick={() => pick("")} /></li>

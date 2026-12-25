@@ -374,7 +374,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
 
   // owner 2026-12-15: on a phone the table has no frame — edge to edge, rows divided by lines
   return (
-    <div ref={cardRef} className={cn(fits ? "overflow-clip" : "overflow-hidden", "rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5 max-sm:-mx-4 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0")}>
+    <div ref={cardRef} className={cn(fits ? "overflow-clip" : "overflow-hidden", "rounded-card bg-card shadow-sm ring-1 ring-foreground/5 max-sm:-mx-4 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0")}>
       <div ref={scrollBoxRef} className={maxHeight ? "overflow-auto" : fits ? "overflow-clip" : "overflow-x-auto"} style={maxHeight ? { maxHeight } : undefined} onScroll={phone ? (e) => setScrolled(e.currentTarget.scrollLeft > 0) : undefined}>
         <table className={cn("text-sm [&_td]:align-middle [&_th]:align-middle", fixed || live ? "table-fixed" : "w-full")} style={fixed ? { width: totalWidth - L.widths![cols[cols.length - 1].id], minWidth: "100%" } : live ? { width: sumW > cardW ? sumW : "100%" } : { minWidth: fit ? cols.reduce((a, c) => a + (parseInt(c.width ?? "", 10) || 120), 0) : minWidth }}>
           <colgroup>{cols.map((c) => <col key={c.id} style={fixed ? (c.id === cols[cols.length - 1].id && cols.length > 1 ? { minWidth: 120 } : { width: L.widths![c.id] }) : live ? { width: W[c.id] } : c.width ? { width: c.width } : undefined} />)}</colgroup>

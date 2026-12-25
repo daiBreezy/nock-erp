@@ -24,7 +24,7 @@ export default function ArchitecturePage() {
       {!needle && (
         <section className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {ARCH_LAYERS.map((l) => (
-            <div key={l.name} className="rounded-2xl bg-card p-3 shadow-sm ring-1 ring-foreground/5">
+            <div key={l.name} className="rounded-card-sm bg-card p-3 shadow-sm ring-1 ring-foreground/5">
               <p className="text-sm font-semibold">{l.name} <span className="ml-1 font-mono text-2xs font-normal text-muted-foreground">{l.where}</span></p>
               <p className="mt-1 text-xs text-muted-foreground">{l.what}</p>
             </div>
@@ -38,7 +38,7 @@ export default function ArchitecturePage() {
           <section key={g} className="mt-6 space-y-3">
             <h2 className="text-base font-semibold">{g} <span className="text-xs font-normal text-muted-foreground">({pages.length})</span></h2>
             {pages.map((p) => (
-              <article key={p.href} className="space-y-3 rounded-3xl bg-card p-4 shadow-sm ring-1 ring-foreground/5">
+              <article key={p.href} className="space-y-3 rounded-card bg-card p-4 shadow-sm ring-1 ring-foreground/5">
                 <header className="flex flex-wrap items-center gap-2">
                   <h3 className="text-sm font-semibold">{p.label}</h3>
                   <Pill tone={STATUS[p.status].tone}>{STATUS[p.status].label}</Pill>

@@ -20,7 +20,7 @@ export function TransportCalendar({ rows, days, today, onPick }: { rows: WeekRow
   const hours = Array.from({ length: (to - from) / 60 }, (_, i) => from / 60 + i)
   const height = (to - from) / 60 * HOUR_PX
   return (
-    <div className="overflow-x-auto rounded-3xl border bg-card">
+    <div className="overflow-x-auto rounded-card border bg-card">
       <div className={cn("grid", days.length > 1 && "min-w-[56rem]")} style={{ gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(0, 1fr))` }}>
         <div className="border-b" />
         {days.map((d, i) => (

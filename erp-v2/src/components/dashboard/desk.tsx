@@ -26,7 +26,7 @@ export function PileCard({ pile, children, className, hero, cell, leading, foote
   // nothing left in the whole pile: a slim faded card (not on a phone — there only what is still open is shown)
   if (pile.total === 0 && pile.hints.length === 0) {
     return (
-      <section id={`pile-${pile.key}`} className={cn("hidden scroll-mt-4 items-start gap-3 p-3 text-muted-foreground sm:flex", cell ? "bg-background" : "rounded-3xl bg-card/60 ring-1 ring-foreground/5", className)}>
+      <section id={`pile-${pile.key}`} className={cn("hidden scroll-mt-4 items-start gap-3 p-3 text-muted-foreground sm:flex", cell ? "bg-background" : "rounded-card-sm bg-card/60 ring-1 ring-foreground/5", className)}>
         <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted"><Icon className="size-4" /></span>
         <span className="flex h-8 items-center text-sm">{tx(pile.title)}</span>
         <span className="ml-auto flex h-8 items-center gap-1 text-xs"><CheckIcon className="size-3.5" /> {tx("เคลียร์แล้ว")}</span>
@@ -34,7 +34,7 @@ export function PileCard({ pile, children, className, hero, cell, leading, foote
     )
   }
   return (
-    <section id={`pile-${pile.key}`} className={cn("flex scroll-mt-4 flex-col bg-card", cell ? "bg-background px-4 py-4 sm:p-5" : cn("rounded-3xl ring-1 ring-foreground/5", hero ? "p-4 shadow-lg" : "p-3 shadow-sm"), className)}>
+    <section id={`pile-${pile.key}`} className={cn("flex scroll-mt-4 flex-col bg-card", cell ? "bg-background px-4 py-4 sm:p-5" : cn("rounded-card ring-1 ring-foreground/5", hero ? "p-4 shadow-lg" : "p-3 shadow-sm"), className)}>
       {/* owner 2026-11-27: compact so the whole desk fits one screen — the pile carries its own number, rows are ONE line each (detail on hover) */}
       {/* owner 2026-12-01 (hero desk): the NUMBER on top, the icon and name under it — the same order as the trend cards below (flex-col-reverse: the name stays first in the markup) */}
       <div className={cn("mb-1 flex gap-2", hero ? "items-center justify-between pb-2 sm:flex-col-reverse sm:items-start sm:justify-start sm:pb-4" : "items-center border-b pb-2")}>

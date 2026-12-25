@@ -70,7 +70,7 @@ import { Button } from "@/components/ui/button"
 
 /** the small grey figure tile at the foot of a Reports card (label · number · change). Takes a div's props, so a HoverCard can use it as its trigger */
 export function StatTile({ className, ...props }: ComponentProps<"div">) {
-  return <div tabIndex={0} data-card-shape="" className={cn("min-w-24 flex-1 cursor-default rounded-3xl bg-muted/50 px-3 py-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40 max-sm:rounded-none max-sm:bg-transparent max-sm:min-w-0 max-sm:px-0 max-sm:py-0 max-sm:hover:bg-transparent", className)} {...props} />
+  return <div tabIndex={0} data-card-shape="" className={cn("min-w-24 flex-1 cursor-default rounded-card-sm bg-muted/50 px-3 py-2 outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40 max-sm:rounded-none max-sm:bg-transparent max-sm:min-w-0 max-sm:px-0 max-sm:py-0 max-sm:hover:bg-transparent", className)} {...props} />
 }
 
 export function Panel({ title, sub, hint, action, children, className, center, fill }: { title: string
@@ -78,7 +78,7 @@ export function Panel({ title, sub, hint, action, children, className, center, f
   sub?: ReactNode; hint?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; center?: boolean; fill?: boolean }) {
   // owner 2026-12-23: on a phone a panel is not a card (it ate the width) — a plain section with a full-bleed divider above it
   return (
-    <section data-panel className={cn("flex min-w-0 flex-col rounded-7xl bg-card p-4 shadow-sm ring-1 ring-foreground/10 sm:p-5 max-sm:-mx-4 max-sm:-my-2 max-sm:rounded-none max-sm:bg-transparent max-sm:px-4 max-sm:py-7 max-sm:shadow-none max-sm:ring-0 max-sm:data-[stripe=b]:bg-muted/50!", className)}>
+    <section data-panel className={cn("flex min-w-0 flex-col rounded-card bg-card p-4 shadow-sm ring-1 ring-foreground/10 sm:p-5 max-sm:-mx-4 max-sm:-my-2 max-sm:rounded-none max-sm:bg-transparent max-sm:px-4 max-sm:py-7 max-sm:shadow-none max-sm:ring-0 max-sm:data-[stripe=b]:bg-muted/50!", className)}>
       {/* owner 2026-11-18: every card header is at least one control tall (h-9) — a card with a switch in its header and a
           neighbour without one used to start their content at different heights */}
       <div className="mb-3 flex min-h-9 flex-wrap content-center items-baseline gap-x-2 gap-y-1">

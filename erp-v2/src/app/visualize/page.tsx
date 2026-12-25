@@ -167,7 +167,7 @@ export default function VisualizePage() {
 
       <RoomDefs />
       {lanes.length ? (
-        <div ref={card} className="overflow-auto rounded-3xl bg-card shadow-sm ring-1 ring-foreground/10" style={{ height: cardH }}>
+        <div ref={card} className="overflow-auto rounded-card bg-card shadow-sm ring-1 ring-foreground/10" style={{ height: cardH }}>
           <div className="min-w-fit">
             <div className="sticky top-0 z-20">
             {/* the day's band — weekday colour, "วันนี้" / "ผ่านไปแล้ว" / holiday / closed, like the calendar's day sections */}

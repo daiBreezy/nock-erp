@@ -78,8 +78,15 @@ export const navRowClass = (size: "s" | "m") => cn(NAV_ROW, size === "m" && "h-(
 
 /** the xs row: a menu popup's. min-height, so a two-line row can grow */
 const POPUP_ROW = "relative flex w-full min-h-(--row-h-xs) shrink-0 cursor-default items-center justify-start rounded-full border-0 py-1 text-left text-sm font-normal text-foreground outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--row-icon) [&_svg:not([class*=text-])]:text-muted-foreground"
+/** (owner 2026-12-25) a menu popup's corner: 22, and never more than 22.37% of its short side, so a short menu is not all corner. Put on every POPUP_BOX. */
+export function popupRadius(el: HTMLElement | null) {
+  if (!el) return
+  const ro = new ResizeObserver(() => el.style.setProperty("--popup-short", `${Math.min(el.offsetWidth, el.offsetHeight)}px`))
+  ro.observe(el)
+  return () => ro.disconnect()
+}
 /** the box such rows sit in, and its heading */
-export const POPUP_BOX = "rounded-card bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/5 dark:ring-foreground/10"
+export const POPUP_BOX = "rounded-[calc(min(1.375rem,var(--popup-short,100vmax)*0.2237)*var(--sq,1))] bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/5 dark:ring-foreground/10"
 export const POPUP_LABEL = "pr-(--row-pr-xs) pl-(--row-pl-xs) pt-2 pb-1 text-xs text-muted-foreground"
 
 /** the picked row of a list (owner 2026-12-24): tinted, and the pointer's grey does not wash it out. The pointer alone is a faint grey

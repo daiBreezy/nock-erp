@@ -81,7 +81,7 @@ function BranchList() {
       {[...new Set(branches.map((b) => b.province))].sort().map((r) => (
         <section key={r} className="min-w-0 space-y-1.5">
           <h2 className="px-1 pt-2 text-sm font-medium text-muted-foreground">{tx("สาขา {0}", [r])} <span className="font-normal">({branches.filter((b) => b.province === r).length})</span></h2>
-          <div className="divide-y overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5">
+          <div className="divide-y overflow-hidden rounded-card bg-card shadow-sm ring-1 ring-foreground/5">
             {branches.filter((b) => b.province === r).sort((a, b) => a.brand.localeCompare(b.brand) || a.code.localeCompare(b.code)).map((b) => (
               <Link key={b.id} href={`/settings/branches/${b.id}`} className={cn("grid grid-cols-[2.5rem_minmax(0,1fr)_1.25rem] items-center gap-x-3 p-4 hover:bg-muted/30", !b.active && "opacity-60")}>
                 <BranchLogo brand={b.brand} />

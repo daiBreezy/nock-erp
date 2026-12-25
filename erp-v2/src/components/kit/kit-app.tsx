@@ -12,6 +12,9 @@ import { useSidebar } from "@/components/ui/sidebar"
 import { RadiusTable } from "@/components/app/radius-table"
 import { TAP_AREA_PX } from "@/components/app/sizes"
 import { PARTS } from "./demos"
+import { ButtonSpacingTest } from "./button-spacing-test"
+import { FieldSpacingTest } from "./field-spacing-test"
+import { CornerResizeTest } from "./corner-resize-test"
 import { COMPONENTS, ICON_RULES, ICON_SIZES, PRINCIPLES, RADIUS_INFO, SHADOW_INFO, SPACING_INFO, type ComponentInfo } from "@/data/design-system"
 import { sameChoice, swapCss, type ClassSwap } from "@/design/class-swap"
 import { asRem, expandEdits, pxOf, type CssTokens, type Mode, type TokenEdit, overCss, splitOver } from "@/design/css-tokens"
@@ -28,6 +31,7 @@ import { ColourPage, EnginePanel, useInkEditor } from "./colour-page"
 import { ConfirmChange } from "./confirm-change"
 import { VersionHistory } from "./version-history"
 import { RadiusTest } from "./radius-test"
+import { plainRadius } from "@/design/squircle"
 import { Frame, type Device } from "./frame"
 import { IconGallery, type IconSet } from "./icon-gallery"
 import { usePanelWidth } from "@/components/ui/sheet"
@@ -185,6 +189,8 @@ export function KitApp({ tokens, usage, reach, copy, icons, canSave }: { icons: 
   }
 
   const board = useRef<CanvasHandle>(null)
+  // an example, and the corners page (owner 2026-12-25), are boards: dotted paper you move and zoom yourself
+  const onBoard = !!comp || basic.id === "shape"
   const title = (
     <div className="space-y-1">
       <div className="flex items-baseline gap-3"><h1 className="text-xl font-semibold">{head.name}</h1>{comp && <span className="shrink-0 text-sm text-muted-foreground tabular-nums">{`ใช้อยู่ ${usage[comp.id] ?? 0} ไฟล์`}</span>}</div>
@@ -196,7 +202,7 @@ export function KitApp({ tokens, usage, reach, copy, icons, canSave }: { icons: 
     <Page className="max-w-none">
       {/* empty space around the example closes the side panel; the example itself tells its own empty space apart (design/inspect.ts) */}
       <div onClick={(e) => { const t = e.target as Element; if (picked && e.currentTarget.contains(t) && !t.closest("aside,[data-kit-try],[data-kit-tool],button,a,input,label,[role=separator]")) picked.clear() }}
-        className={cn("-mt-4 -mb-4 grid gap-4 transition-[grid-template-columns] duration-200 ease-linear motion-reduce:transition-none", menuOpen ? "grid-cols-[13rem_minmax(0,1fr)]" : "grid-cols-[calc(2rem+1px)_minmax(0,1fr)]", comp ? "h-dvh grid-rows-[minmax(0,1fr)]" : "min-h-dvh")}>
+        className={cn("-mt-4 -mb-4 grid gap-4 transition-[grid-template-columns] duration-200 ease-linear motion-reduce:transition-none", menuOpen ? "grid-cols-[13rem_minmax(0,1fr)]" : "grid-cols-[calc(2rem+1px)_minmax(0,1fr)]", onBoard ? "h-dvh grid-rows-[minmax(0,1fr)]" : "min-h-dvh")}>
         {/* the column is as tall as the page, so its fill and divider are too; the menu inside sticks */}
         <div className="group -ml-4 border-r bg-sidebar" data-state={menuOpen ? "expanded" : "collapsed"} data-collapsible={menuOpen ? "" : "icon"}><KitMenu at={comp?.id ?? basic.id} onPick={setAt} /></div>
         <div ref={column} className="relative flex min-h-0 min-w-0 flex-col">
@@ -209,7 +215,7 @@ export function KitApp({ tokens, usage, reach, copy, icons, canSave }: { icons: 
                 {/* only an example has a screen; on the other pages it waits, in its place */}
                 <div inert={!comp} className={cn("flex", !comp && "opacity-40")}><Segmented value={device} onChange={(d) => { picked?.clear(); setDevice(d) }} options={DEVICES} iconOnly label="ขนาดจอของตัวอย่าง" /></div>
                 {/* zoom is by pinch or ⌘ + wheel; this brings the board back */}
-                <Button variant="ghost" size="icon-s" aria-label="กลับเป็น 100%" title="กลับเป็น 100%" disabled={!comp} onClick={() => board.current?.home()}><LocateFixedIcon /></Button>
+                <Button variant="ghost" size="icon-s" aria-label="กลับเป็น 100%" title="กลับเป็น 100%" disabled={!onBoard} onClick={() => board.current?.home()}><LocateFixedIcon /></Button>
                 {/* every Confirm Change is a version: list them, go back to any one (owner 2026-12-25) */}
                 {canSave && <VersionHistory />}
               </div>
@@ -224,8 +230,17 @@ export function KitApp({ tokens, usage, reach, copy, icons, canSave }: { icons: 
           </div>
           {/* the side panel lies over the page: nothing here may change width when it opens. An example is a board you move and zoom yourself;
               on the other pages what it would cover slides left instead, at the same size */}
-          {comp ? (
-            <Canvas ref={board} key={`${comp.id}-${round}`} shift={picked ? slide : 0}>{title}<ComponentPage c={comp} device={device} tries={tries} dark={mode === "dark"} edits={live} css={css} onPick={pick} /></Canvas>
+          {onBoard ? (
+            <Canvas ref={board} key={`${comp?.id ?? basic.id}-${round}`} shift={picked ? slide : 0} fit={comp?.id === "Button" ? "width" : !comp && basic.id === "shape" ? "all" : undefined}>{title}{comp
+              ? <ComponentPage c={comp} device={device} tries={tries} dark={mode === "dark"} edits={live} css={css} onPick={pick} />
+              // the corner test stands outside Inspectable: its handles are pulled, not inspected
+              : (
+                // left: what the app really has · right: the tests (owner 2026-12-25)
+                <div className="flex items-start gap-10">
+                  <div className="w-[1080px] shrink-0"><Inspectable dark={mode === "dark"} edits={live} css={swapCss(swaps, "[data-kit-try]")} onPick={pick}><ShapePage tokens={tokens} /></Inspectable></div>
+                  <div className="w-[1080px] shrink-0 space-y-6"><RadiusTest /><CornerResizeTest /></div>
+                </div>
+              )}</Canvas>
           ) : (
           <div ref={stage} className="-mx-4 flex-1 overflow-x-clip">
         <div className="relative min-w-0 space-y-6 px-4 pt-20 pb-24" style={{ left: picked ? -slide : 0 }}>
@@ -237,7 +252,6 @@ export function KitApp({ tokens, usage, reach, copy, icons, canSave }: { icons: 
               </>
             ) : basic.id === "type" ? <TypeEditor ed={sizeEd} />
             : basic.id === "size" ? <Inspectable dark={mode === "dark"} edits={live} css={swapCss(swaps, "[data-kit-try]")} onPick={pick}><SizePage tokens={tokens} /></Inspectable>
-            : basic.id === "shape" ? <Inspectable dark={mode === "dark"} edits={live} css={swapCss(swaps, "[data-kit-try]")} onPick={pick}><ShapePage tokens={tokens} /></Inspectable>
             : basic.id === "icon" ? <Inspectable dark={mode === "dark"} edits={live} css={swapCss(swaps, "[data-kit-try]")} onPick={pick}><IconPage ed={sizeEd} tokens={tokens} icons={icons} /></Inspectable>
             : <StartPage onPick={setAt} copy={copy} />}
         </div>
@@ -246,7 +260,8 @@ export function KitApp({ tokens, usage, reach, copy, icons, canSave }: { icons: 
           <InspectorPanel picked={picked} width={panelW} onWidth={setPanelW} edit={canSave ? { editor, tried: (t) => edits.some((e) => e.name === t), setSize: (t, v) => put(sizeEd, t, asRem(v)), resetSize: (t) => setEdits((all) => all.filter((e) => e.name !== t)), own: (n) => (edits.find((e) => e.name === n)?.value ?? tokens.over?.[n]) || null, setOwn: (n, v) => put(sizeEd, n, v), link: (n) => setEdits((all) => [...all.filter((e) => e.name !== n), ...(tokens.over?.[n] ? [{ name: n, mode: "light" as const, value: "" }] : [])]), swapper: { swaps, add, page: at }, sizeOf: (t) => { const at = (name: string) => edits.find((e) => e.name === name && e.mode === "light")?.value ?? (name.includes("@") ? tokens.over?.[name] : tokens.light[name]); return pxOf({ light: { [t]: at(t) || at(splitOver(t).token) || "" } }, t) } } : null} variants={comp ? { tries, change: tryVariant } : null} />
         </div>
       </div>
-      <ConfirmChange open={asking} onClose={() => setAsking(false)} onConfirm={save} saving={saving} saved={only(saved, new Set(idsOf(saved, tokens)))} unsaved={unsaved} tokens={tokens} usage={usage} reach={reach} onRemove={remove}
+      <ConfirmChange open={asking} onClose={() => setAsking(false)} onConfirm={save} onSaveAll={() => setSaved(take(work, saved, new Set(dirty)))}
+        isSaved={(id) => !dirty.includes(id)} onSaveOne={(id) => setSaved(take(work, saved, new Set([id])))} onGo={(id) => { if (pageOf[id]) { setAsking(false); pick(null); setAt(pageOf[id]) } }} saving={saving} saved={only(saved, new Set(idsOf(saved, tokens)))} unsaved={unsaved} tokens={tokens} usage={usage} reach={reach} onRemove={remove}
         pageName={(id) => HEADS[pageOf[id]]?.name ?? pageOf[id] ?? ""} />
     </Page>
   )
@@ -287,7 +302,8 @@ const HEADS: Record<string, { name: string; text: string }> = {
 }
 
 function ComponentPage({ c, dark, edits, css, device, tries, onPick }: { device: Device; tries: VariantTry[]; c: ComponentInfo; dark: boolean; edits: TokenEdit[]; css: string; onPick: (p: Picked | null) => void }) {
-  return (
+  const [testSize, setTestSize] = useState<"xs" | "s" | "m">("s") // one size for both test boxes on the Button page
+  const preview = (
     <>
       {device === "mobile" && PARTS[c.id] ? (
         // the phone look without one very tall phone: a phone per group, side by side (owner 2026-12-24)
@@ -306,6 +322,14 @@ function ComponentPage({ c, dark, edits, css, device, tries, onPick }: { device:
       </div>
       <p className="text-xs text-muted-foreground">ไฟล์จริง <code className="font-mono">src/{c.file}</code></p>
     </>
+  )
+  if (c.id !== "Button") return preview
+  // left: the real button · right, at the top: the test (owner 2026-12-25)
+  return (
+    <div className="flex items-start gap-10">
+      <div className="w-[1080px] shrink-0 space-y-6">{preview}</div>
+      <div className="w-[1080px] shrink-0 space-y-6"><ButtonSpacingTest size={testSize} onSize={setTestSize} /><FieldSpacingTest size={testSize} onSize={setTestSize} /></div>
+    </div>
   )
 }
 const Rules = ({ title, items, icon }: { title: string; items: string[]; icon: ReactNode }) => (
@@ -408,8 +432,6 @@ function ShapePage({ tokens }: { tokens: CssTokens }) {
         {SHADOW_INFO.map((r) => <figure key={r.name} className="space-y-3"><div className={cn("h-16 w-full rounded-card-sm bg-card", r.cls)} /><Caption name={r.name} use={r.use} /></figure>)}
       </section>
       <RadiusTable />
-      {/* drag a radius and compare a plain corner with a squircle that looks as round (owner 2026-12-25) */}
-      <RadiusTest />
     </>
   )
 }
@@ -489,7 +511,7 @@ const Caption = ({ name, value, use }: { name: string; value?: string; use: stri
 )
 /** "calc(var(--radius) * 1.8)" / "1.75rem" → px */
 function radiusPx(t: CssTokens, name: string) {
-  const v = t.theme[name] ?? "", base = parseFloat(t.light.radius) * 16
+  const v = plainRadius(t.theme[name] ?? ""), base = parseFloat(t.light.radius) * 16
   const px = v.includes("var(--radius)") ? base * Number(/\* ([\d.]+)/.exec(v)?.[1] ?? 1) : parseFloat(v) * 16
   return `${Math.round(px)}px`
 }

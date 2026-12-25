@@ -121,7 +121,7 @@ export function TripDetail({ r }: { r: TripRowData }) {
       {cancelled ? (
         <p className="px-4 py-6 text-center text-sm text-muted-foreground">{`ยกเลิกวันนี้ — ${t.state?.cancelled?.reason ?? ""} · เด็กของเที่ยวนี้อยู่ใน "ต้องตัดสินใจ" ของวันนี้`}</p>
       ) : (
-        <div className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/5">
+        <div className="overflow-hidden rounded-card-sm bg-card ring-1 ring-foreground/5">
           <table className="w-full text-sm">
             <thead className={HEAD}>
               <tr><th className={cn(STOP_TH, "w-14")}>ลำดับ</th><th className={STOP_TH}>นักเรียน</th><th className={cn(STOP_TH, "text-center")}>ชั้น</th><th className={STOP_TH}>ที่อยู่</th><th className={STOP_TH}>P/D</th><th className={cn(STOP_TH, "w-28")}>ประมาณ (Estimate)</th><th className={cn(STOP_TH, "w-28")}>Check in · ถึง</th><th className={cn(STOP_TH, "w-28")}>{t.round.kind === "dropoff" ? "Check out · ส่งแล้ว" : t.round.kind === "pickup" ? "Check out · รับแล้ว" : "Check out · รับ / ส่ง"}</th><th className={cn(STOP_TH, "text-right")}>สถานะ</th><th className="w-12" /></tr>

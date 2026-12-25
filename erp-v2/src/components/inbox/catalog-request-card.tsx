@@ -20,7 +20,7 @@ export function CatalogRequestCard({ message }: { message: ChatMessage }) {
     const pkg = courses.find((c) => c.id === meta.courseId)?.name ?? meta.className
     return (
       <div className="flex justify-start">
-        <div className="flex max-w-lg items-start gap-2 rounded-2xl border bg-card py-2 pr-4 pl-2 text-sm shadow-sm">
+        <div className="flex max-w-lg items-start gap-2 rounded-card-sm border bg-card py-2 pr-4 pl-2 text-sm shadow-sm">
           <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-muted"><BookOpenIcon className="size-3.5" /></span>
           <span className="min-w-0">
             <span className="block"><span className="text-muted-foreground">ส่งจาก Catalog · </span><span className="font-medium">{pkg}</span></span>

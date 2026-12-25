@@ -71,7 +71,7 @@ const tok = {
     groups: [{ name: "Text", family: "sans", styles: DS.TYPE_SCALE.map((t) => ({ name: t.name, fontSize: `${at(`type-${t.step}`)}px`, lineHeight: `${at(`type-${t.step}-line`)}px`, fontWeight: t.weight, sample: t.sample, usage: `${t.use} (${t.cls})` })) }],
   },
   spacing: { tokens: DS.SPACING_INFO.map((s) => ({ name: s.name, value: `${s.px}px`, usage: s.use })) },
-  radius: { tokens: [...DS.RADIUS_INFO.map((r) => ({ name: r.name, value: px(tokens.theme[r.name]), usage: `${r.use} (${r.cls})` })), { name: "radius-full", value: "9999px", usage: "ปุ่มไอคอน ป้าย Segmented (rounded-full)" }] },
+  radius: { tokens: [...DS.RADIUS_INFO.map((r) => ({ name: r.name, value: px(tokens.theme[r.name]?.replace(/^calc\((.*) \* var\(--sq, 1\)\)$/, "$1")), usage: `${r.use} (${r.cls})` })), { name: "radius-full", value: "9999px", usage: "ปุ่มไอคอน ป้าย Segmented (rounded-full)" }] },
   size: { note: "ความสูงของสิ่งที่กดได้ มาจาก components/app/sizes.ts", tokens: [
     ...Object.entries(S.button).map(([k, v]) => ({ name: `button-${k}`, value: `${v}px`, usage: `ปุ่ม ${k}` })),
     ...Object.entries(S.field).map(([k, v]) => ({ name: `field-${k}`, value: `${v}px`, usage: "ช่องกรอก ช่องเลือก ชิป" })),

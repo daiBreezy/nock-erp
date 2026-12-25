@@ -142,7 +142,7 @@ export function SummaryTab({ d, period, periodLabel, scopeLabel }: { d: ReportDa
 function InsightCard({ x }: { x: Insight }) {
   const A = AREA[x.area]
   return (
-    <section className="relative flex flex-col overflow-hidden rounded-3xl bg-card p-5 pl-6 shadow-sm ring-1 ring-foreground/10">
+    <section className="relative flex flex-col overflow-hidden rounded-card bg-card p-5 pl-6 shadow-sm ring-1 ring-foreground/10">
       <span className={cn("absolute inset-y-0 left-0 w-1.5", TONE[x.tone].bar)} />
       <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
         <A.icon className="size-4" />{tx(A.label)}

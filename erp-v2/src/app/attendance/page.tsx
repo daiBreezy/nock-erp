@@ -157,7 +157,7 @@ function ByDay({ sessions, attendance, multi, code, onOpen }: { sessions: Sessio
       {days.map((d) => (
         <section key={d}>
           <h3 className="mb-1 text-sm font-semibold">{fmtDate(d, { weekday: true })}</h3>
-          <div className="divide-y overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5">
+          <div className="divide-y overflow-hidden rounded-card bg-card shadow-sm ring-1 ring-foreground/5">
             {sorted.filter((s) => s.date === d).map((s) => {
               const marked = attendance.filter((a) => a.sessionId === s.id).length
               const left = Math.max(0, s.studentIds.length - marked)

@@ -185,7 +185,7 @@ export default function NotificationsPage() {
 
       {view === "todo" && <section>
         {shownAlerts.length === 0 && <Empty>ไม่มีงานค้าง</Empty>}
-        <div className="divide-y overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5 max-sm:overflow-visible max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0">
+        <div className="divide-y overflow-hidden rounded-card bg-card shadow-sm ring-1 ring-foreground/5 max-sm:overflow-visible max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0">
           {shownAlerts.map((a) => {
             const Icon = topicIcon(a.topic)
             const isOpen = open.includes(a.key)
@@ -253,7 +253,7 @@ export default function NotificationsPage() {
           {unread.length > 0 && <Button size="s" variant="ghost" className="ml-auto" onClick={() => s.markNotificationsRead(unread.map((n) => n.id))}><CheckCheckIcon /> อ่านทั้งหมด</Button>}
         </div>
         {history.length === 0 && <Empty>{topic === "all" ? "ยังไม่มีแจ้งเตือน" : "ไม่มีแจ้งเตือนในหัวข้อนี้"}</Empty>}
-        <div className="divide-y overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-foreground/5 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0">
+        <div className="divide-y overflow-hidden rounded-card bg-card shadow-sm ring-1 ring-foreground/5 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0">
           {history.map((n) => {
             const unreadForMe = isUnread(n, me)
             const go = notificationHref(n)
@@ -330,7 +330,7 @@ function TeamMessage({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <section className="space-y-2 rounded-3xl bg-card p-4 shadow-sm ring-1 ring-foreground/5">
+    <section className="space-y-2 rounded-card bg-card p-4 shadow-sm ring-1 ring-foreground/5">
       <div className="flex items-center">
         <h2 className="flex items-center gap-2 font-semibold"><MessageSquareIcon className="size-4" /> ส่งข้อความถึงทีม</h2>
         <Button size="icon-s" variant="ghost" className="ml-auto" aria-label="ปิด" onClick={onClose}><XIcon /></Button>

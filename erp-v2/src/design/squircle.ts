@@ -10,5 +10,7 @@ export const midInset = (n: number) => 1 - 2 ** (-1 / n)
 export const SQUIRCLE_FACTOR = midInset(2) / midInset(SQUIRCLE_EXPONENT) // 1.8409…
 /** the squircle radius that looks as round as a plain corner of `r` px */
 export const squircleRadius = (r: number) => Math.round(r * SQUIRCLE_FACTOR * 100) / 100
+/** a radius token as written in globals.css, without the squircle multiplier: "calc(1.75rem * var(--sq, 1))" → "1.75rem" */
+export const plainRadius = (v: string) => v.replace(/^calc\((.*) \* var\(--sq, 1\)\)$/, "$1")
 /** a radius bigger than half the short side is shrunk by the browser, so it no longer matches */
 export const fits = (radius: number, short: number) => radius <= short / 2

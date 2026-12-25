@@ -3,7 +3,7 @@
 // The list of saved changes and Confirm Change (owner 2026-12-24): what changes, from what to what, how much of the app it reaches, and a ✕
 // to take any one of them back. Nothing is written before the confirm.
 import type { ReactNode } from "react"
-import { XIcon } from "@/components/icons"
+import { ArrowUpRightIcon, CheckIcon, XIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { colourName, ICON_AXES, ICON_TOKENS, SIZE_TOKENS } from "@/data/design-system"
@@ -22,9 +22,11 @@ const iconValue = (n: string, v: string) => n === "icon-material" ? (v === "none
 
 interface Row { key: string; id: string; name: string; from: ReactNode; to: ReactNode; files?: number }
 
-interface ListProps { changes: Changes; tokens: CssTokens; usage: Record<string, number>; reach: Record<string, number>; saving: boolean; /** where each was changed */ pageName: (id: string) => string; onRemove: (id: string) => void }
+interface ListProps { changes: Changes; tokens: CssTokens; usage: Record<string, number>; reach: Record<string, number>; saving: boolean; /** where each was changed */ pageName: (id: string) => string; onRemove: (id: string) => void
+  /** saved into the list as it is now · save just this one · open the page it was changed on */
+  isSaved: (id: string) => boolean; onSaveOne: (id: string) => void; onGo: (id: string) => void }
 
-function ChangeList({ changes: { edits, swaps, tries }, tokens, usage, reach, saving, pageName, onRemove }: ListProps) {
+function ChangeList({ changes: { edits, swaps, tries }, tokens, usage, reach, saving, pageName, onRemove, isSaved, onSaveOne, onGo }: ListProps) {
   const info = (n: string) => SIZE_TOKENS.find((t) => t.name === splitOver(n).token)
   const sizeRow = (e: TokenEdit): Row => ({ key: e.name, id: editId(e), name: splitOver(e.name).kind ? `${info(e.name)!.label} · ${ROW_KIND_NAME[splitOver(e.name).kind!]}` : info(e.name)!.label, from: size(e.name, (tokens.over?.[e.name] ?? tokens.light[splitOver(e.name).token])), to: size(e.name, e.value || tokens.light[splitOver(e.name).token]), files: e.name.startsWith("button-") ? usage.Button : reach[e.name.replace(/-line$/, "")] })
   // looks unlinked for one kind of row: what they were is not kept, only what they become
@@ -47,6 +49,11 @@ function ChangeList({ changes: { edits, swaps, tries }, tokens, usage, reach, sa
     return e ? <span className="flex items-center gap-1.5"><Swatch value={valueIn(tokens, name, mode)} /><span aria-hidden className="text-muted-foreground">→</span><Swatch value={e.value} /></span> : <span />
   }
   const remove = (id: string, name: string) => <Button variant="ghost" size="icon-xs" aria-label={`ยกเลิก ${name}`} onClick={() => onRemove(id)} disabled={saving}><XIcon /></Button>
+  // each row (owner 2026-12-25): a tick = saved (press to save just this one), and a jump to the page it was changed on
+  const actions = (id: string, name: string) => <>
+    <Button variant={isSaved(id) ? "ghost" : "outline"} size="icon-xs" aria-label={isSaved(id) ? `Save แล้ว ${name}` : `Save ${name}`} title={isSaved(id) ? "Save แล้ว" : "Save"} aria-pressed={isSaved(id)} onClick={() => { if (!isSaved(id)) onSaveOne(id) }} disabled={saving} className={isSaved(id) ? "text-success" : "text-muted-foreground"}><CheckIcon /></Button>
+    <Button variant="ghost" size="icon-xs" aria-label={`ไปหน้า ${pageName(id)}`} title={`ไปหน้า ${pageName(id)}`} onClick={() => onGo(id)} disabled={saving} className="text-muted-foreground"><ArrowUpRightIcon /></Button>
+  </>
   const what = (id: string, name: string) => <span className="min-w-0"><span className="block truncate">{name}</span><span className="block truncate text-xs text-muted-foreground">{pageName(id)}</span></span>
   return (
     <div className="space-y-4">
@@ -55,9 +62,9 @@ function ChangeList({ changes: { edits, swaps, tries }, tokens, usage, reach, sa
           <h4 className="text-sm font-semibold">{g.title}</h4>
           <ul className="divide-y">
             {g.rows.map((r) => (
-              <li key={r.key} className="grid min-h-12 grid-cols-[minmax(0,1fr)_7rem_1rem_7rem_4rem_2rem] items-center gap-x-2 py-1.5 text-sm">
+              <li key={r.key} className="grid min-h-12 grid-cols-[minmax(0,1fr)_7rem_1rem_7rem_4rem_2rem_2rem_2rem] items-center gap-x-2 py-1.5 text-sm">
                 {what(r.id, r.name)}<span className="text-muted-foreground tabular-nums">{r.from}</span><span aria-hidden className="text-muted-foreground">→</span><span className="font-medium tabular-nums">{r.to}</span>
-                <span className="text-right text-xs text-muted-foreground tabular-nums">{r.files === undefined ? "" : `${r.files} ไฟล์`}</span>{remove(r.id, r.name)}
+                <span className="text-right text-xs text-muted-foreground tabular-nums">{r.files === undefined ? "" : `${r.files} ไฟล์`}</span>{actions(r.id, r.name)}{remove(r.id, r.name)}
               </li>
             ))}
           </ul>
@@ -65,12 +72,12 @@ function ChangeList({ changes: { edits, swaps, tries }, tokens, usage, reach, sa
       ))}
       {colours.length > 0 && (
         <section>
-          <div className="grid grid-cols-[minmax(0,1fr)_7.5rem_7.5rem_4rem_2rem] items-center gap-x-2 text-xs text-muted-foreground"><h4 className="text-sm font-semibold text-foreground">Color</h4><span>สว่าง</span><span>มืด</span></div>
+          <div className="grid grid-cols-[minmax(0,1fr)_7.5rem_7.5rem_4rem_2rem_2rem_2rem] items-center gap-x-2 text-xs text-muted-foreground"><h4 className="text-sm font-semibold text-foreground">Color</h4><span>สว่าง</span><span>มืด</span></div>
           <ul className="divide-y">
             {colours.map((n) => (
-              <li key={n} className="grid min-h-12 grid-cols-[minmax(0,1fr)_7.5rem_7.5rem_4rem_2rem] items-center gap-x-2 py-1.5 text-sm">
+              <li key={n} className="grid min-h-12 grid-cols-[minmax(0,1fr)_7.5rem_7.5rem_4rem_2rem_2rem_2rem] items-center gap-x-2 py-1.5 text-sm">
                 {what(`t:${n}`, colourName(n))}{pair(n, "light")}{pair(n, "dark")}
-                <span className="text-right text-xs text-muted-foreground tabular-nums">{reach[n] === undefined ? "" : `${reach[n]} ไฟล์`}</span>{remove(`t:${n}`, colourName(n))}
+                <span className="text-right text-xs text-muted-foreground tabular-nums">{reach[n] === undefined ? "" : `${reach[n]} ไฟล์`}</span>{actions(`t:${n}`, colourName(n))}{remove(`t:${n}`, colourName(n))}
               </li>
             ))}
           </ul>
@@ -80,7 +87,7 @@ function ChangeList({ changes: { edits, swaps, tries }, tokens, usage, reach, sa
   )
 }
 
-export function ConfirmChange({ open, onClose, onConfirm, saved, unsaved, ...list }: Omit<ListProps, "changes"> & { open: boolean; onClose: () => void; onConfirm: () => void; saved: Changes; unsaved: Changes }) {
+export function ConfirmChange({ open, onClose, onConfirm, onSaveAll, saved, unsaved, ...list }: Omit<ListProps, "changes"> & { open: boolean; onClose: () => void; onConfirm: () => void; /** save what every page still holds, from whichever page you are on */ onSaveAll: () => void; saved: Changes; unsaved: Changes }) {
   const has = (c: Changes) => c.edits.length + c.swaps.length + c.tries.length > 0
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !list.saving && onClose()}>
@@ -101,6 +108,7 @@ export function ConfirmChange({ open, onClose, onConfirm, saved, unsaved, ...lis
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={list.saving}>ปิด</Button>
+          {has(unsaved) && <Button variant="outline" onClick={onSaveAll} disabled={list.saving}>Save ทั้งหมด</Button>}
           <Button onClick={onConfirm} disabled={list.saving || !has(saved)}>Confirm Change</Button>
         </DialogFooter>
       </DialogContent>

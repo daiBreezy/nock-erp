@@ -73,19 +73,19 @@ function TodoView() {
             const items = open.filter((x) => x.area === a).sort((x, y) => ORDER[x.status] - ORDER[y.status])
             if (!items.length) return null
             return (
-              <section key={a} id={`area-${i}`} className="scroll-mt-4 rounded-3xl bg-card p-4 shadow-sm ring-1 ring-foreground/5">
+              <section key={a} id={`area-${i}`} className="scroll-mt-4 rounded-card bg-card p-4 shadow-sm ring-1 ring-foreground/5">
                 <h2 className="text-base font-semibold">{tx(a)} <span className="text-xs font-normal text-muted-foreground">({items.length})</span></h2>
                 <ul className="mt-1 divide-y">{items.map((it) => <Row key={it.id} item={it} />)}</ul>
               </section>
             )
           })}
-          {open.length === 0 && <p className="rounded-3xl bg-card p-6 text-center text-sm text-muted-foreground shadow-sm ring-1 ring-foreground/5">{tx("ไม่มีอะไรค้างแล้ว 🎉")}</p>}
+          {open.length === 0 && <p className="rounded-card-sm bg-card p-6 text-center text-sm text-muted-foreground shadow-sm ring-1 ring-foreground/5">{tx("ไม่มีอะไรค้างแล้ว 🎉")}</p>}
           <section id="done" className="scroll-mt-4 space-y-2">
             <h2 className="text-base font-semibold">{tx("เสร็จแล้ว")} <span className="text-xs font-normal text-muted-foreground">({done.length})</span></h2>
             {rounds.map((r) => {
               const items = done.filter((x) => (x.round ?? "") === r)
               return (
-                <details key={r} className="group rounded-3xl bg-card px-4 py-3 shadow-sm ring-1 ring-foreground/5">
+                <details key={r} className="group rounded-card-sm bg-card px-4 py-3 shadow-sm ring-1 ring-foreground/5">
                   <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium">
                     <ChevronRightIcon className="size-4 text-muted-foreground transition-transform group-open:rotate-90" />
                     {r ? trFeature(r, lang) : tx("อื่นๆ")}

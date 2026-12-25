@@ -1,6 +1,6 @@
 "use client"
 
-import { RowSlot, POPUP_BOX } from "./list-row"
+import { RowSlot, POPUP_BOX, popupRadius } from "./list-row"
 import { ChevronDownIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -17,7 +17,7 @@ export function MultiPick<T extends string>({ value, onChange, options, placehol
         <span className={cn("min-w-0 flex-1 truncate", !shown && "text-muted-foreground")}>{shown || placeholder}</span>
         <RowSlot><ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" /></RowSlot>
       </PopoverTrigger>
-      <PopoverContent align="start" className={cn(POPUP_BOX, "w-(--anchor-width) min-w-52 gap-0.5 p-1.5")}>
+      <PopoverContent ref={popupRadius} align="start" className={cn(POPUP_BOX, "w-(--anchor-width) min-w-52 gap-0.5 p-1.5")}>
         {options.map((o) => <PopupRow key={o.value} label={o.label} on={value.includes(o.value)} aria-pressed={value.includes(o.value)} onClick={() => toggle(o.value)} />)}
       </PopoverContent>
     </Popover>

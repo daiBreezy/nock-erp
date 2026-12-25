@@ -239,3 +239,21 @@ md→sm · xl→lg · max-md→max-sm · ⚠ reports/page ที่ xl→lg อ�
 - Visuals: `PaceLines` (revenue: running total vs the previous period, faint, + optional dashed forecast) · `PlanBar` / `ShareBar` / `StageBar` (one bar split into parts — students, classes, leads; the bar is 8px with no grey track). One hue, red only for a problem. The hover card is the legend (with colour swatches). (Tried 2026-11-27 and rejected by the owner: net-change columns, funnel columns, half-ring gauge — "not pretty".)
 - Order of the cards (same on both pages): รายรับ · นักเรียน · Lead · คาบ — 4 cards each. Dashboard = this month. Reports = the chosen period vs the compared one. Need Attention is NOT a card: on Reports it is an icon button (⚠ + count badge) in the page header (`AttentionButton`).
 - "คาบ": Dashboard = done / total + problems (no teacher, clash) · Reports = "คาบเป็นไปตามแผน" (`domain/rules/plan-fit.ts`: leave · moved · shifted per student-seat).
+
+## กฎมุมโค้งของการ์ด (owner 2026-12-25)
+
+| กล่อง | token | ค่า | บนจอ (Squircle × 1.841) |
+|---|---|---|---|
+| เตี้ยกว่า ~125px: KPI, ช่องตัวเลข, Alert, แถวเดี่ยว | `rounded-card-sm` | 17 | ~31px |
+| สูงกว่านั้น และป๊อปอัป: การ์ด, กราฟ, การ์ด Dashboard, ลิสต์ | `rounded-card` | 28 | ~52px |
+
+- ที่มา: ด้านสั้น × 22.37% บีบในช่วง 12–28px (`radiusFor()` ใน `components/app/sizes.ts`)
+- กล่องย่อยมีขอบ *ข้างใน* การ์ด ไม่ใช่การ์ด ใช้ `rounded-2xl` (18, มุมธรรมดา)
+- `src/design/card-radius.test.ts` จะตกถ้ากล่อง `bg-card` เลือกรัศมีเอง
+- ไม่ครอบคลุมจอผู้ปกครอง / LIFF และหน้า /kit
+
+- เมนูป๊อปอัป (`POPUP_BOX`): เพดาน 22 และไม่เกิน 22.37% ของด้านสั้น (`popupRadius` ใน `components/app/list-row.tsx`)
+
+- ช่องและตัวเลือกใช้ระยะชุดเดียวกับ Button (owner 2026-12-25): Select / NativeSelect / SearchBox / DateRangePicker / Segmented XS / S / M = สูง 32 / 40 / 56 · ฝั่งตัวหนังสือ 12 / 16 / 24 · ฝั่งไอคอนแคบกว่า 4 (8 / 12 / 20) · ช่องว่าง 4 / 8 / 8 · แคปซูล
+- Button ทำเครื่องหมายไอคอนที่อยู่ข้างคำให้เอง (ไม่ต้องใส่ `data-icon`) · ปุ่มที่ตั้ง px/pl/pr เองใช้ค่าของตัวเอง
+- ปุ่ม ✕ ของช่องค้นหา = ช่องไอคอนและระยะจากขอบเดียวกับแว่นขยาย · RangeStepper ใช้สูตรเดียวกัน (ลูกศร: ฝั่งไอคอนด้านนอก + ช่องว่างด้านใน)
