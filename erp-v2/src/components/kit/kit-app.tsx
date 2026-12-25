@@ -237,8 +237,8 @@ export function KitApp({ tokens, usage, reach, copy, icons, canSave }: { icons: 
               : (
                 // left: what the app really has · right: the tests (owner 2026-12-25)
                 <div className="flex items-start gap-10">
-                  <div className="w-[1080px] shrink-0"><Inspectable dark={mode === "dark"} edits={live} css={swapCss(swaps, "[data-kit-try]")} onPick={pick}><ShapePage tokens={tokens} /></Inspectable></div>
-                  <div className="w-[1080px] shrink-0 space-y-6"><RadiusTest /><CornerResizeTest /></div>
+                  <div className="w-270 shrink-0"><Inspectable dark={mode === "dark"} edits={live} css={swapCss(swaps, "[data-kit-try]")} onPick={pick}><ShapePage tokens={tokens} /></Inspectable></div>
+                  <div className="w-270 shrink-0 space-y-6"><RadiusTest /><CornerResizeTest /></div>
                 </div>
               )}</Canvas>
           ) : (
@@ -309,7 +309,7 @@ function ComponentPage({ c, dark, edits, css, device, tries, onPick }: { device:
         // the phone look without one very tall phone: a phone per group, side by side (owner 2026-12-24)
         <div className="flex flex-wrap items-start gap-10">
           {Array.from({ length: PARTS[c.id] }, (_, i) => (
-            <div key={`${c.id}-${i}`} className="w-[343px]"><Frame id={c.id} part={i} device={device} dark={dark} edits={edits} css={css} tries={tries} height={80} onPick={onPick} /></div>
+            <div key={`${c.id}-${i}`} className="w-85.75"><Frame id={c.id} part={i} device={device} dark={dark} edits={edits} css={css} tries={tries} height={80} onPick={onPick} /></div>
           ))}
         </div>
       ) : (
@@ -327,8 +327,8 @@ function ComponentPage({ c, dark, edits, css, device, tries, onPick }: { device:
   // left: the real button · right, at the top: the test (owner 2026-12-25)
   return (
     <div className="flex items-start gap-10">
-      <div className="w-[1080px] shrink-0 space-y-6">{preview}</div>
-      <div className="w-[1080px] shrink-0 space-y-6"><ButtonSpacingTest size={testSize} onSize={setTestSize} /><FieldSpacingTest size={testSize} onSize={setTestSize} /></div>
+      <div className="w-270 shrink-0 space-y-6">{preview}</div>
+      <div className="w-270 shrink-0 space-y-6"><ButtonSpacingTest size={testSize} onSize={setTestSize} /><FieldSpacingTest size={testSize} onSize={setTestSize} /></div>
     </div>
   )
 }

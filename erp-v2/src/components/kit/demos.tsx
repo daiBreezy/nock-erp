@@ -124,7 +124,7 @@ function Group({ title, note, children }: { title: string; note: string; childre
         <p className="text-xs text-muted-foreground">{note}</p>
       </div>
       {/* the Dashboard's own four columns and width, so each card is the size it really is */}
-      <div className="grid max-w-[1116px] grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">{children}</div>
+      <div className="grid max-w-279 grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">{children}</div>
     </section>
   )
 }
@@ -133,7 +133,7 @@ function KpiDemo({ part }: { part?: number }) {
   const me = useStore((s) => s.me())
   // grouped by where they are used, one of each (owner 2026-12-24)
   const groups = [
-      <Group title="Dashboard — แถวบนสุด" note="ตัวเลขที่เป็นอยู่ตอนนี้ แบ่ง 4 คอลัมน์">
+      <Group key="g0" title="Dashboard — แถวบนสุด" note="ตัวเลขที่เป็นอยู่ตอนนี้ แบ่ง 4 คอลัมน์">
         <Sized name="FinanceKpi" note="การเงิน · กว้าง 2 คอลัมน์" className="sm:col-span-2">
           <FinanceKpi received={299330} receivedN={42} waiting={64150} waitingN={11} soon={26350} soonN={5} late={44470} lateN={10} />
         </Sized>
@@ -141,7 +141,7 @@ function KpiDemo({ part }: { part?: number }) {
           <StatKpi icon={UsersIcon} title="ลีดที่กำลังตาม" value={7} note="เข้ามาเดือนนี้ 10" footer={<LeadStageColumns stages={[{ key: "contact", label: "Contact", value: 2 }, { key: "test", label: "Test", value: 2 }, { key: "trial", label: "Trial", value: 3 }]} />} />
         </Sized>
       </Group>,
-      <Group title="Dashboard — ความเคลื่อนไหวของสาขา" note="แนวโน้มและผลงาน แถวล่างของหน้า">
+      <Group key="g1" title="Dashboard — ความเคลื่อนไหวของสาขา" note="แนวโน้มและผลงาน แถวล่างของหน้า">
         <Sized name="TrendCard" note="รายรับ, Lead ใหม่, นักเรียนเข้า–ออก">
           <TrendCard title="รายรับ" value="฿299,330" sub="30 วันล่าสุด" change={12.4} up points={[18, 24, 22, 31, 29, 38].map((v, i) => ({ date: `2026-12-${19 + i}`, value: v * 1000 }))} fmt={(n) => `฿${n.toLocaleString()}`} />
         </Sized>
@@ -149,12 +149,12 @@ function KpiDemo({ part }: { part?: number }) {
           <MyPerformance me={me} today="2026-12-24" />
         </Sized>
       </Group>,
-      <Group title="หัวหน้ารายการ — CRM, นักเรียน, คลาส ฯลฯ" note="สรุปเหนือตาราง กดแล้วกรองรายการหรือเปิดแผง">
+      <Group key="g2" title="หัวหน้ารายการ — CRM, นักเรียน, คลาส ฯลฯ" note="สรุปเหนือตาราง กดแล้วกรองรายการหรือเปิดแผง">
         <Sized name="Kpi" note="ค่าเริ่มต้น: พื้นขาว มีเงา">
           <Kpi icon={UsersIcon} label="นักเรียน" value={"1,240"} tone="emerald" />
         </Sized>
       </Group>,
-      <Group title="ข้างในการ์ด — Reports" note="ตัวเลขย่อยในการ์ดอีกที: พื้นเทา ไม่มีเงา">
+      <Group key="g3" title="ข้างในการ์ด — Reports" note="ตัวเลขย่อยในการ์ดอีกที: พื้นเทา ไม่มีเงา">
         <Sized name="Kpi tonal" note="แถบตัวเลขในส่วนของ Reports">
           <Kpi variant="tonal" label="= ประมาณการทั้งปี" value="2.39M" sub="ต่อคอร์ส" />
         </Sized>
