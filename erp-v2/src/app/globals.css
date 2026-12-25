@@ -564,3 +564,8 @@ html.drag-scrolling, html.drag-scrolling * { cursor: grabbing !important; user-s
 /* over:row-lead-media-xs@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-lead-media-xs: 0.75rem; }
 /* over:row-pl-media-m@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-pl-media-m: 0.75rem; }
 /* over:row-lead-media-m@checkbox */ .list-row:has(> [data-row-slot] > [data-slot=checkbox], > [data-row-slot] [data-slot=radio-group-item]):not(:has(> [data-slot=switch])) { --row-lead-media-m: 0.75rem; }
+
+/* owner 2026-12-25: no hairlines between the rows of a bottom sheet — the pill highlight of the chosen row crossed them. Menus on desktop keep theirs. */
+@media (max-width: 639.98px) {
+  [data-slot="sheet-content"] .list-row::before { display: none; }
+}
