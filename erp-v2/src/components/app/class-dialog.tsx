@@ -165,7 +165,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
               <InfoTip text={course ? `${course.subjects.join(" + ")} · ${packageLabel(course)} — คาบของคลาสนี้หักจากแพ็กเกจของคอร์สนี้` : "ผูกเพื่อให้รู้ว่าคาบนี้หักจากแพ็กเกจไหน และขึ้นในหน้าคอร์ส"} /></p>
           </div>
           <NativeSelect className="w-full sm:w-64" value={courseId} onChange={(e) => pickCourse(e.target.value)} placeholder="ไม่ผูกคอร์ส"
-            options={courses.map((c) => ({ value: c.id, thumb: <CourseThumb course={c} className="size-7" />, label: nm(c.name) }))} />
+            options={courses.map((c) => ({ value: c.id, thumb: <CourseThumb course={c} className="size-6 rounded-md" />, label: nm(c.name) }))} />
         </div>
 
         </>}

@@ -1,7 +1,7 @@
 "use client"
 
-import { Fragment, type ComponentProps, type ComponentType, type ReactNode } from "react"
-import { ChevronDownIcon } from "@/components/icons"
+import { Fragment, isValidElement, type ComponentProps, type ComponentType, type ReactNode } from "react"
+import { BookOpenIcon, ChevronDownIcon, UsersIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { RowSlot } from "./list-row"
 import { MenuSheet, SheetPickRow, SheetSection } from "@/components/app/menu-sheet"
@@ -49,7 +49,7 @@ type Props = Pick<ComponentProps<"button">, "id" | "disabled" | "className" | "a
 /** Shared Luma select. Keep the existing call-site API while using shadcn for the popup. */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `sheet` is accepted for old call sites but ignored (every select is a sheet on a phone)
 export function NativeSelect({ options, placeholder, className, value, defaultValue, onChange, name, required, disabled, size = "s", sheet: _sheet, ...props }: Props) {
-  const items = placeholder === undefined ? options : [{ value: "", label: placeholder }, ...options.filter((o) => o.value !== "")]
+  const items = withLead(placeholder === undefined ? options : [{ value: "", label: placeholder }, ...options.filter((o) => o.value !== "")])
   const phone = useIsPhone()
   if (phone) {
     const current = items.find((o) => o.value === (value ?? defaultValue ?? ""))
@@ -92,6 +92,15 @@ export function NativeSelect({ options, placeholder, className, value, defaultVa
       </Select>
     </div>
   )
+}
+
+/** owner 2026-12-25: in a list with pictures, a row without one ("every teacher", "not assigned") gets an icon as big
+ *  as the pictures (24), so every label starts at the same x */
+function withLead(items: Option[]): Option[] {
+  const pictured = items.find((o) => o.thumb)
+  if (!pictured) return items
+  const Fallback = isValidElement<{ course?: unknown }>(pictured.thumb) && pictured.thumb.props.course ? BookOpenIcon : UsersIcon
+  return items.map((o) => (o.thumb ? o : { ...o, thumb: o.icon ? <o.icon className="size-6 text-muted-foreground" /> : <Fallback className="size-6 text-muted-foreground" /> }))
 }
 
 /** keep the order; consecutive options of one group go under one <optgroup> */

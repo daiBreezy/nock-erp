@@ -336,7 +336,7 @@ export default function InboxPage() {
     // owner 2026-12-23: a person is shown with their photo (the same avatar as the staff list), not just a name
     const assigneeOptions = assigneeChips.map((a) => {
       const who = a.key === "me" ? staff.find((x) => x.id === userId) : staff.find((x) => x.id === a.key)
-      return { value: a.key, label: `${a.label} (${a.count})`, ...(who ? { thumb: <PersonAvatar person={who} className="size-7" /> } : a.key === "none" ? { icon: UserSearchIcon } : { icon: ListFilterIcon }) }
+      return { value: a.key, label: `${a.label} (${a.count})`, ...(who ? { thumb: <PersonAvatar person={who} className="size-6" /> } : a.key === "none" ? { icon: UserSearchIcon } : { icon: ListFilterIcon }) }
     })
 
   const linkPick = (c: (typeof conversations)[number], familyId: string | null) => {

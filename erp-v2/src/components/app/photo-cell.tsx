@@ -18,7 +18,7 @@ interface Person { id: string; nickname: string; photo?: string; gender?: "male"
  * (lib/avatar.ts). Nobody is ever a blank circle. The cartoon is only a stand-in, so it is shown faded (owner 2026-12-08); an uploaded photo is shown in full colour.
  */
 /** the picture of a person in front of their name in a select / filter list (owner 2026-12-25) */
-export const personThumb = (p: Person | undefined) => (p ? <PersonAvatar person={p} className="size-7" /> : undefined)
+export const personThumb = (p: Person | undefined) => (p ? <PersonAvatar person={p} className="size-6" /> : undefined)
 
 export function PersonAvatar({ person, className }: { person: Person; className?: string }) {
   const src = person.photo || ("roles" in person ? staffAvatar(person.id) : studentAvatar(person.id, person.gender))
