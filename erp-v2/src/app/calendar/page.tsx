@@ -507,8 +507,7 @@ function CalendarView() {
             </div>
           )}
           {showFold && (
-            <Button variant="outline" type="button" aria-pressed={foldOn} onClick={toggleFold}
-              className={cn("w-full justify-start gap-2 border-transparent bg-muted/60 text-base hover:bg-muted dark:border-transparent dark:bg-muted/60 dark:hover:bg-muted", foldOn && "border-primary bg-primary-soft font-medium text-primary hover:bg-primary/15")}>
+            <Button variant="toggle" type="button" aria-pressed={foldOn} onClick={toggleFold} className="w-full justify-start gap-2 text-base">
               {foldOn ? <UnfoldVerticalIcon /> : <FoldVerticalIcon />}
               {foldName}
             </Button>
@@ -602,9 +601,7 @@ function CalendarView() {
             {/* owner 2026-11-13: a view option, not a filter — an icon toggle (collapse / expand) in front of "ตัวกรอง", name on hover */}
             {showFold && !phone && (
               <HoverCard>
-                <HoverCardTrigger render={<Button variant="outline" size="icon-s" type="button" aria-pressed={foldOn} aria-label={foldName}
-                  className={cn(foldOn && "border-primary bg-primary-soft text-primary hover:bg-primary/15")}
-                  onClick={toggleFold} />}>
+                <HoverCardTrigger render={<Button variant="toggle" size="icon-s" type="button" aria-pressed={foldOn} aria-label={foldName} onClick={toggleFold} />}>
                   {foldOn ? <UnfoldVerticalIcon /> : <FoldVerticalIcon />}
                 </HoverCardTrigger>
                 <HoverCardContent>{foldName}</HoverCardContent>
