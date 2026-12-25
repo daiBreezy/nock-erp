@@ -49,7 +49,7 @@ const buttonVariants = cva(
         // owner 2026-12-24: works like ghost (a soft fill when pointed at, no underline), only its words stay Primary
         link: "text-primary hover:bg-muted aria-expanded:bg-muted dark:hover:bg-muted/50",
         // MD3 toggle button, tonal (owner 2026-12-24, was the "chip" look): Secondary Container when off; on = Secondary and a squarer corner.
-        toggle: "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary),var(--foreground)_6%)] aria-checked:rounded-[0.75rem] aria-checked:bg-secondary-solid aria-checked:text-secondary-solid-foreground aria-pressed:rounded-[0.75rem] aria-pressed:bg-secondary-solid aria-pressed:text-secondary-solid-foreground",
+        toggle: "btn-toggle bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary),var(--foreground)_6%)] aria-checked:rounded-[calc(0.75rem*var(--sq))] aria-checked:bg-secondary-solid aria-checked:text-secondary-solid-foreground aria-pressed:rounded-[calc(0.75rem*var(--sq))] aria-pressed:bg-secondary-solid aria-pressed:text-secondary-solid-foreground",
         // "Add / new" slot — dashed outline, quiet until hovered
         dashed: "rounded-xl border-border border-dashed text-muted-foreground hover:bg-muted/50 hover:text-foreground",
         // Whole-row / card button (lists, option cards) — left aligned, wraps; selected = soft primary tint.
@@ -73,7 +73,7 @@ const buttonVariants = cva(
     // on a tinted chip a grey hover would not show, so the small one darkens whatever is under it
     compoundVariants: [
       { variant: "option", size: "inline", className: "p-3" },
-      { variant: "toggle", size: "m", className: "aria-checked:rounded-[1rem] aria-pressed:rounded-[1rem]" },
+      { variant: "toggle", size: "m", className: "aria-checked:rounded-[calc(1rem*var(--sq))] aria-pressed:rounded-[calc(1rem*var(--sq))]" },
       // the dashed and row looks keep their own corner on an icon button too
       { variant: "dashed", size: ["icon-xs", "icon-s", "icon-m"], className: "rounded-xl" },
       { variant: "row", size: ["icon-xs", "icon-s", "icon-m"], className: "rounded-lg" },

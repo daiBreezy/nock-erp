@@ -405,6 +405,12 @@
     corner-shape: squircle;
     --sq: 1.841;
   }
+  /* owner 2026-12-25: the two controls that are not pills — a multi-line field, and a toggle while it is on (its squarer MD3 corner) */
+  [data-slot="textarea"],
+  .btn-toggle:is([aria-pressed="true"], [aria-checked="true"]) {
+    corner-shape: squircle;
+    --sq: 1.841;
+  }
   /* grey number tiles (Kpi tonal, StatTile) are cards too, so their corner reads the same beside a white one (owner 2026-12-24) */
   [data-card-shape] {
     corner-shape: squircle;
