@@ -180,8 +180,8 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
             {branch.subjects.map((s) => {
               const on = subjects.includes(s)
               return (
-                <Button variant="ghost" size="inline" key={s} type="button" onClick={() => toggleSubject(s)}
-                  className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm", on ? cn("border-transparent", subjectColor(s).chip) : "hover:bg-muted")}>
+                <Button variant="ghost" size="xs" key={s} type="button" onClick={() => toggleSubject(s)}
+                  className={cn("border", on ? cn("border-transparent", subjectColor(s).chip) : "hover:bg-muted")}>
                   {on && <CheckIcon className="size-3.5" />}{s}
                 </Button>
               )
@@ -207,8 +207,8 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
             {sortGrades(branch.grades).map((g) => {
               const on = grades.includes(g)
               return (
-                <Button variant="ghost" size="inline" key={g} type="button" onClick={() => setGrades((x) => sortGrades(on ? x.filter((y) => y !== g) : [...x, g]))}
-                  className={cn("flex items-center gap-1 rounded-full border px-3 py-1 text-sm", on ? cn("border-transparent", gradeTone(g)) : "hover:bg-muted")}>
+                <Button variant="ghost" size="xs" key={g} type="button" onClick={() => setGrades((x) => sortGrades(on ? x.filter((y) => y !== g) : [...x, g]))}
+                  className={cn("border", on ? cn("border-transparent", gradeTone(g)) : "hover:bg-muted")}>
                   {on && <CheckIcon className="size-3" />}{g}
                 </Button>
               )
@@ -263,8 +263,8 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
                     <span className="flex w-full flex-wrap gap-1 pt-1">
                       {blocksOn(branch, nextWeekday(startDate, r.weekday)).map((b) => {
                         const on = r.start === b.start && r.end === b.end
-                        return <Button variant="ghost" size="inline" key={b.start} type="button" onClick={() => setRow(r.key, { start: b.start, end: b.end })}
-                          className={cn("rounded-full border px-2.5 py-0.5 text-xs", on ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>{b.start}–{b.end}</Button>
+                        return <Button variant="toggle" size="xs" key={b.start} type="button" aria-pressed={on} onClick={() => setRow(r.key, { start: b.start, end: b.end })}
+                         >{b.start}–{b.end}</Button>
                       })}
                     </span>
                   )}

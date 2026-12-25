@@ -95,7 +95,7 @@ export function BroadcastDialog({ conversations, onClose }: { conversations: Con
               <p className="mb-1.5 text-xs font-medium text-muted-foreground">ส่งถึง</p>
               <div className="flex flex-wrap gap-1.5">
                 {(Object.keys(AUDIENCE) as Audience[]).map((a) => (
-                  <Button variant="toggle" size="inline" key={a} type="button" onClick={() => setAudience(a)} aria-pressed={audience === a} className="px-3 py-1 text-xs">{AUDIENCE[a]}</Button>
+                  <Button variant="toggle" size="xs" key={a} type="button" onClick={() => setAudience(a)} aria-pressed={audience === a}>{AUDIENCE[a]}</Button>
                 ))}
               </div>
               <p className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">{targets.length} แชท{live > 0 && <> · <RadioIcon className="size-3 text-info" /> LINE จริง {live}</>}</p>

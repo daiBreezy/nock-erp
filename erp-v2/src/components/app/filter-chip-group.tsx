@@ -18,7 +18,7 @@ export function FilterChipGroup<T extends string>({ value, onChange, options, cl
       className,
     )}>
       {options.map((o) => (
-        <Button variant="toggle" size="inline" key={o.value} type="button" onClick={() => onChange(o.value)} aria-pressed={value === o.value} className="shrink-0 px-2.5 py-0.5 text-xs whitespace-nowrap max-sm:h-9 max-sm:px-3.5 max-sm:text-sm">
+        <Button variant="toggle" size="xs" key={o.value} type="button" onClick={() => onChange(o.value)} aria-pressed={value === o.value} className="shrink-0">
           {o.label}
           {o.count !== undefined && <span className="ml-1 tabular-nums opacity-70">{o.count}</span>}
         </Button>

@@ -199,7 +199,7 @@ export function FamilyBus({ t, f, onChange, errors = {}, busOffered, first, bran
           {f.busUse && (
             <div className="flex flex-wrap gap-1.5 pl-6">
               {(["pickup", "dropoff", "both"] as const).map((k) => (
-                <Button variant="toggle" size="inline" key={k} type="button" aria-pressed={f.busLeg === k} onClick={() => onChange({ busLeg: k })} className="px-3 py-1.5 text-sm">{t.busLeg[k]}</Button>
+                <Button variant="toggle" size="xs" key={k} type="button" aria-pressed={f.busLeg === k} onClick={() => onChange({ busLeg: k })}>{t.busLeg[k]}</Button>
               ))}
             </div>
           )}

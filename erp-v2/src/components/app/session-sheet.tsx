@@ -952,8 +952,8 @@ function SeatDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onCl
         {klass && (
           <div className="flex gap-1.5">
             {([["session", "เฉพาะคาบนี้"], ["class", "ทุกคาบของคลาสนี้"]] as const).map(([k, label]) => (
-              <Button variant="toggle" size="inline" key={k} type="button" aria-pressed={scope === k} onClick={() => setScope(k)}
-                className="flex-1 px-3 py-1.5 text-sm">{label}</Button>
+              <Button variant="toggle" size="xs" key={k} type="button" aria-pressed={scope === k} onClick={() => setScope(k)}
+                className="flex-1">{label}</Button>
             ))}
           </div>
         )}

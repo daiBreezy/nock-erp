@@ -75,7 +75,7 @@ export function CourseDialog({ branch, initial, onClose, onSaved }: { branch: Br
             <MapPinIcon className="size-4 text-primary" />
             <span className="font-medium">สาขา{nm(branch.name)}</span>
             <InfoTip text="คอร์ส คลาส และคาบเรียนจะอยู่ในสาขานี้" />
-            <Button variant="outline" size="inline" type="button" onClick={() => setShowPlans(!showPlans)} className="ml-auto flex items-center gap-1 rounded-full border bg-background px-2.5 py-1 text-xs">
+            <Button variant="outline" size="xs" type="button" onClick={() => setShowPlans(!showPlans)} className="ml-auto">
               <TagIcon className="size-3.5 text-primary" />
               <b>{UNITS.reduce((n, u) => n + durationsOf(branch, u).length, 0)}</b> แพ็กเกจ
               <ChevronDownIcon className={cn("size-3.5 transition-transform", showPlans && "rotate-180")} />
@@ -136,8 +136,8 @@ export function CourseDialog({ branch, initial, onClose, onSaved }: { branch: Br
               {branch.subjects.map((s) => {
                 const on = c.subjects.includes(s)
                 return (
-                  <Button variant="ghost" size="inline" key={s} type="button" onClick={() => toggleSubject(s)}
-                    className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm", on ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>
+                  <Button variant="toggle" size="xs" key={s} type="button" aria-pressed={on} onClick={() => toggleSubject(s)}
+                   >
                     {on && <CheckIcon className="size-3.5" />}{s}
                   </Button>
                 )
@@ -160,8 +160,8 @@ export function CourseDialog({ branch, initial, onClose, onSaved }: { branch: Br
                     {g.grades.map((gr) => {
                       const on = c.grades.includes(gr)
                       return (
-                        <Button variant="ghost" size="inline" key={gr} type="button" onClick={() => set({ grades: sortGrades(on ? c.grades.filter((x) => x !== gr) : [...c.grades, gr]) })}
-                          className={cn("rounded-full border px-3 py-1 text-sm", on ? cn("border-transparent", gradeTone(gr)) : "hover:bg-muted")}>
+                        <Button variant="ghost" size="xs" key={gr} type="button" onClick={() => set({ grades: sortGrades(on ? c.grades.filter((x) => x !== gr) : [...c.grades, gr]) })}
+                          className={cn("border", on ? cn("border-transparent", gradeTone(gr)) : "hover:bg-muted")}>
                           {gr}
                         </Button>
                       )

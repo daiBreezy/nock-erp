@@ -62,8 +62,8 @@ export function IssueReceiptDialog({ invoices: base, more = [], onClose }: { inv
         {many && (
           <div className="flex gap-1.5">
             {([["combined", "ใบเสร็จรวมทุกใบ"], ["separate", "ใบเสร็จแยกรายนักเรียน"]] as const).map(([k, label]) => (
-              <Button variant="toggle" size="inline" key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)}
-                className="flex-1 px-3 py-1.5 text-sm">{label}</Button>
+              <Button variant="toggle" size="xs" key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)}
+                className="flex-1">{label}</Button>
             ))}
           </div>
         )}

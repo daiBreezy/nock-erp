@@ -108,8 +108,8 @@ export function BlocksDialog({ branch, date, onClose, scope: initialScope = "day
           {scope === "following" && (
             <div className="flex flex-wrap gap-1.5">
               {([["same", `ทุกวัน${DAY_FULL[wd]}`], ["weekdays", "จ.–ศ. ทั้งหมด"], ["weekend", "ส.–อา."], ["all", "ทุกวัน"]] as const).map(([k, label]) => (
-                <Button variant="toggle" size="inline" key={k} type="button" aria-pressed={days === k} onClick={() => setDays(k)}
-                  className="px-3 py-1 text-xs">{label}</Button>
+                <Button variant="toggle" size="xs" key={k} type="button" aria-pressed={days === k} onClick={() => setDays(k)}
+                 >{label}</Button>
               ))}
             </div>
           )}

@@ -303,8 +303,8 @@ export function SendFormDialog({
                               {c.subjects.map((sj) => {
                                 const on = !skipped.includes(`${id}|${sj}`)
                                 return (
-                                  <Button key={sj} variant="ghost" size="inline" type="button" aria-pressed={on} onClick={() => toggleCourseSubject(id, sj)}
-                                    className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors", on ? "border-foreground/40 bg-muted font-medium" : "text-muted-foreground hover:bg-muted")}>
+                                  <Button key={sj} variant="toggle" size="xs" type="button" aria-pressed={on} onClick={() => toggleCourseSubject(id, sj)}
+                                   >
                                     {on ? <CheckIcon className="size-3.5" /> : <span className="size-2 rounded-full" style={{ background: subjectHex(sj) }} />}{sj}
                                   </Button>
                                 )
@@ -323,8 +323,8 @@ export function SendFormDialog({
                   {branch.subjects.map((s) => {
                     const on = subjects.includes(s)
                     return (
-                      <Button variant="ghost" size="inline" key={s} type="button" onClick={() => toggleSubject(s)}
-                        className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors", on ? "border-foreground/40 bg-muted font-medium" : "text-muted-foreground hover:bg-muted")}>
+                      <Button variant="toggle" size="xs" key={s} type="button" aria-pressed={on} onClick={() => toggleSubject(s)}
+                       >
                         {on ? <CheckIcon className="size-3.5" /> : <span className="size-2 rounded-full" style={{ background: subjectHex(s) }} />}{s}
                       </Button>
                     )

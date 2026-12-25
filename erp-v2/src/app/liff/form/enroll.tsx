@@ -178,7 +178,7 @@ export function EnrollFields({ t, lang, grade, subjects, subjectLabel, courses, 
             {v.bus && (
               <div className="flex flex-wrap gap-1.5 pl-6">
                 {(["both", "pickup", "dropoff"] as const).map((k) => (
-                  <Button variant="toggle" size="inline" key={k} type="button" aria-pressed={(v.busLeg ?? "both") === k} onClick={() => onChange({ busLeg: k })} className="px-3 py-1.5 text-xs">{t.busLegs[k]}</Button>
+                  <Button variant="toggle" size="xs" key={k} type="button" aria-pressed={(v.busLeg ?? "both") === k} onClick={() => onChange({ busLeg: k })}>{t.busLegs[k]}</Button>
                 ))}
               </div>
             )}
@@ -221,7 +221,7 @@ export function EnrollFields({ t, lang, grade, subjects, subjectLabel, courses, 
         <p className="mb-1.5 text-sm font-semibold">{t.pkg}</p>
         <div className="flex flex-wrap gap-1.5">
           {(["month", "hour", "week", "session", "unsure"] as EnrollPackage[]).map((k) => (
-            <Button variant="toggle" size="inline" key={k} type="button" onClick={() => onChange({ pkg: k })} aria-pressed={v.pkg === k} className="px-3 py-1.5 text-sm">{t.pkgs[k]}</Button>
+            <Button variant="toggle" size="xs" key={k} type="button" onClick={() => onChange({ pkg: k })} aria-pressed={v.pkg === k}>{t.pkgs[k]}</Button>
           ))}
         </div>
       </div>

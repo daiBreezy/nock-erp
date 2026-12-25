@@ -159,7 +159,7 @@ function CreateTicketPanel({ onSent }: { onSent: (id: ID) => void }) {
           <div className="flex flex-wrap gap-1.5">
             {NOCK_LOCATIONS.map((l) => {
               const on = locs.includes(l.id)
-              return <Button variant="toggle" size="inline" key={l.id} type="button" aria-pressed={on} onClick={() => setLocs(on ? locs.filter((x) => x !== l.id) : [...locs, l.id])} className="px-3 py-1 text-sm">{l.label}</Button>
+              return <Button variant="toggle" size="xs" key={l.id} type="button" aria-pressed={on} onClick={() => setLocs(on ? locs.filter((x) => x !== l.id) : [...locs, l.id])}>{l.label}</Button>
             })}
           </div>
         </Field>
@@ -239,8 +239,8 @@ function TicketPanel({ id }: { id: ID }) {
                   <span className="text-xs text-muted-foreground">สถานะ:</span>
                   {DEV_SET_STATUSES.map((x) => {
                     const on = (next || t.status) === x
-                    return <Button variant="toggle" size="inline" key={x} type="button" aria-pressed={on} disabled={x === t.status} onClick={() => setNext(next === x ? "" : x)}
-                      className={cn("px-2.5 py-1 text-xs", x === t.status && "cursor-default")}>{DEV_STATUS_LABEL[x]}</Button>
+                    return <Button variant="toggle" size="xs" key={x} type="button" aria-pressed={on} disabled={x === t.status} onClick={() => setNext(next === x ? "" : x)}
+                      className={cn(x === t.status && "cursor-default")}>{DEV_STATUS_LABEL[x]}</Button>
                   })}
                 </span>
               )}

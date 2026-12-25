@@ -83,7 +83,7 @@ export function AiSettings() {
         </Field>
         <Field label="รุ่น (Model)" hint="เว้นว่าง = รุ่นแนะนำ">
           <div className="flex flex-wrap gap-1.5">
-            {p.models.map((m) => <Button variant="toggle" size="inline" key={m} type="button" aria-pressed={(model || p.models[0]) === m} onClick={() => setModel(m)} className="px-3 py-1.5 text-sm">{m}</Button>)}
+            {p.models.map((m) => <Button variant="toggle" size="xs" key={m} type="button" aria-pressed={(model || p.models[0]) === m} onClick={() => setModel(m)}>{m}</Button>)}
           </div>
         </Field>
       </div>

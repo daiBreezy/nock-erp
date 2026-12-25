@@ -189,8 +189,8 @@ export function BundleOverview({ members, onOpen, onAddChild, onEditSet, onDelet
       <div className="flex gap-1.5">
         {([["combined", "รวมทุกใบ", group.map((x) => x.id)], ["separate", "แยกรายนักเรียน", [] as ID[]]] as const).map(([k, label, ids]) => {
           const on = k === "combined" ? combined.length === group.length : combined.length === 0
-          return <Button variant="toggle" size="inline" key={k} type="button" disabled={!manage} aria-pressed={on} onClick={() => !on && report(act.regroup(first.id, [...ids]), k === "combined" ? "รวมเป็นใบเสร็จเดียวแล้ว" : "แยกใบเสร็จรายนักเรียนแล้ว")}
-            className="flex-1 px-3 py-1 text-xs disabled:opacity-60">{label}</Button>
+          return <Button variant="toggle" size="xs" key={k} type="button" disabled={!manage} aria-pressed={on} onClick={() => !on && report(act.regroup(first.id, [...ids]), k === "combined" ? "รวมเป็นใบเสร็จเดียวแล้ว" : "แยกใบเสร็จรายนักเรียนแล้ว")}
+            className="flex-1 disabled:opacity-60">{label}</Button>
         })}
       </div>
       <p className="text-xs text-muted-foreground">หรือติ๊กเลือกเองว่าใบไหนรวมกัน (ไม่ติ๊ก = แยกใบ)</p>

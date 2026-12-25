@@ -505,8 +505,8 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
                   const on = lines.some((l) => l.courseId === e.courseId && l.classIds.join("+") === e.classIds.join("+"))
                   if (on) return null
                   return (
-                    <Button variant="ghost" size="inline" key={e.id} type="button" onClick={() => renewPackage(e)}
-                      className={cn("rounded-full border px-2.5 py-1 text-xs max-sm:min-h-9 max-sm:px-3 max-sm:text-left", on ? "border-primary bg-primary-soft text-primary" : "border-border hover:bg-muted")}>
+                    <Button variant="toggle" size="xs" key={e.id} type="button" aria-pressed={on} onClick={() => renewPackage(e)}
+                     >
                       {nm(c?.name ?? "คอร์ส")} · {classes.filter((k) => e.classIds.includes(k.id)).map((k) => k.name).join(" + ") || "—"} · {e.to < today ? "หมด" : "ถึง"} {fmtDate(e.to)}
                     </Button>
                   )
@@ -555,9 +555,9 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
                 const on = advance.some((a) => a.feeId === f.id)
                 const paidBefore = f.kind === "entry" && waiver
                 return (
-                  <Button variant="ghost" size="inline" key={f.id} type="button" aria-pressed={on}
+                  <Button variant="toggle" size="xs" key={f.id} type="button" aria-pressed={on}
                     onClick={() => setAdvancePicked(on ? advance.filter((a) => a.feeId !== f.id) : [...advance, { feeId: f.id, name: nm(f.name), amount: f.price }])}
-                    className={cn("flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs", on ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>
+                   >
                     {on && <CheckIcon className="size-3" />}{nm(f.name)} · {fmtMoney(advance.find((a) => a.feeId === f.id)?.amount ?? f.price)}
                     {paidBefore && <span className="text-muted-foreground">({waiver.reason === "imported" ? "นักเรียนเก่า" : "เคยจ่ายแล้ว"})</span>}
                   </Button>
@@ -877,8 +877,8 @@ export function LineCard({ index, draft, quote, studentId, studentGrade, choices
               <p>{course.duration * periods} ชม.{quote!.line.carryIn ? ` + ${quote!.line.carryIn} นาที` : ""} ได้ {q.slots.length - (draft.leftover === "extra" ? 1 : 0)} คาบเต็ม เหลือเศษ <b>{q.leftoverMinutes} นาที</b> — จะทำอย่างไรกับเศษนี้? *</p>
               <div className="flex flex-wrap gap-1.5">
                 {LEFTOVER_CHOICES.map(([v, label]) => (
-                  <Button variant="ghost" size="inline" key={v} type="button" aria-pressed={draft.leftover === v} onClick={() => onChange({ leftover: v })}
-                    className={cn("rounded-full border px-2.5 py-1", draft.leftover === v ? "border-info bg-info text-white" : "border-info/40 bg-background hover:bg-info-soft")}>
+                  <Button variant="ghost" size="xs" key={v} type="button" aria-pressed={draft.leftover === v} onClick={() => onChange({ leftover: v })}
+                    className={cn("border", draft.leftover === v ? "border-info bg-info text-white" : "border-info/40 bg-background hover:bg-info-soft")}>
                     {label}
                   </Button>
                 ))}

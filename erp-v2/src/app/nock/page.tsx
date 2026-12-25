@@ -146,10 +146,10 @@ export default function NockPage() {
 function Chips<T extends string>({ all, value, onChange, emptyLabel }: { all: { id: T; label: string }[]; value: T[]; onChange: (v: T[]) => void; emptyLabel?: string }) {
   return (
     <div className="flex flex-wrap gap-1.5">
-      {emptyLabel && <Button variant="toggle" size="inline" type="button" aria-pressed={!value.length} onClick={() => onChange([])} className="px-3 py-1 text-sm">{emptyLabel}</Button>}
+      {emptyLabel && <Button variant="toggle" size="xs" type="button" aria-pressed={!value.length} onClick={() => onChange([])}>{emptyLabel}</Button>}
       {all.map((o) => {
         const on = value.includes(o.id)
-        return <Button variant="toggle" size="inline" key={o.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== o.id) : [...value, o.id])} className="px-3 py-1 text-sm">{o.label}</Button>
+        return <Button variant="toggle" size="xs" key={o.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== o.id) : [...value, o.id])}>{o.label}</Button>
       })}
     </div>
   )

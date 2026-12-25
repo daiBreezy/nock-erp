@@ -321,7 +321,7 @@ function LeadBody({ lead, onEdit }: { lead: Lead; onEdit: () => void }) {
           <Section title={`ลูก (${familyChildren.length})`}>
             <div className="flex flex-wrap items-center gap-1.5">
               {familyChildren.map((c) => (
-                <Button variant="outline" size="inline" key={c.id} type="button" onClick={() => setOpenStudentId(c.id)} className="rounded-full border bg-background px-2 py-0.5 text-xs hover:bg-muted">{nm(c.nickname)} · {c.grade}</Button>
+                <Button variant="outline" size="xs" key={c.id} type="button" onClick={() => setOpenStudentId(c.id)}>{nm(c.nickname)} · {c.grade}</Button>
               ))}
             </div>
           </Section>
@@ -1023,8 +1023,8 @@ function LeadKids({ lead, canManage, kids, interests, onOpenFamily }: { lead: Le
               {branch.subjects.map((x) => {
                 const on = k.subjects.includes(x)
                 return (
-                  <Button key={x} variant="ghost" size="inline" type="button" disabled={!canManage} aria-pressed={on} title="วิชาที่สนใจ" onClick={() => patch(k.id, { subjects: on ? k.subjects.filter((y) => y !== x) : [...k.subjects, x] })}
-                    className={cn("rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset max-sm:min-h-9 max-sm:px-3.5 max-sm:text-sm", on ? cn(subjectColor(x).chip, "ring-transparent") : "text-muted-foreground ring-border hover:bg-muted")}>{x}</Button>
+                  <Button key={x} variant="ghost" size="xs" type="button" disabled={!canManage} aria-pressed={on} title="วิชาที่สนใจ" onClick={() => patch(k.id, { subjects: on ? k.subjects.filter((y) => y !== x) : [...k.subjects, x] })}
+                    className={cn("font-medium ring-1 ring-inset", on ? cn(subjectColor(x).chip, "ring-transparent") : "text-muted-foreground ring-border hover:bg-muted")}>{x}</Button>
                 )
               })}
             </div>

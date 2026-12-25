@@ -213,8 +213,8 @@ function CreateCreditNote({ inv, onClose }: { inv: Invoice; onClose: () => void 
           <div className="flex flex-wrap gap-1.5">
             {Refund.REFUND_REASONS.map((r) => {
               const on = reasons.includes(r)
-              return <Button variant="ghost" size="inline" key={r} type="button" aria-pressed={on} onClick={() => setReasons(on ? reasons.filter((x) => x !== r) : [...reasons, r])}
-                className={cn("rounded-full border px-2.5 py-1 text-xs", on ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>{r}</Button>
+              return <Button variant="toggle" size="xs" key={r} type="button" aria-pressed={on} onClick={() => setReasons(on ? reasons.filter((x) => x !== r) : [...reasons, r])}
+               >{r}</Button>
             })}
           </div>
           <Textarea rows={2} value={remark} onChange={(e) => setRemark(e.target.value)} placeholder="หรือพิมพ์เหตุผลเอง / รายละเอียดเพิ่มเติม" />

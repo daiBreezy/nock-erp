@@ -68,14 +68,11 @@ export function SlotPicker({
               {daySlots.map((slot) => {
                 const active = selected.has(slot.id)
                 return (
-                  <Button variant="ghost" size="inline"
+                  <Button variant="toggle" size="xs"
                     key={slot.id}
-                    type="button"
+                    type="button" aria-pressed={active}
                     onClick={() => onToggle(slot)}
-                    className={cn(
-                      "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors",
-                      active ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted",
-                    )}
+                   
                   >
                     {slot.start}
                     {slot.source === "class" ? (
@@ -133,8 +130,8 @@ export function VisitPicker({ branch, staff, sessions, classes, holidays, now, s
                 const key = `${x.date} ${x.start}`
                 const active = selectedKey === key
                 return (
-                  <Button variant="ghost" size="inline" key={key} type="button" onClick={() => onPick(key, x.bySubject)}
-                    className={cn("rounded-full border px-2.5 py-1 text-xs tabular-nums transition-colors", active ? "border-primary bg-primary-soft text-primary" : "hover:bg-muted")}>
+                  <Button variant="toggle" size="xs" key={key} type="button" aria-pressed={active} onClick={() => onPick(key, x.bySubject)}
+                    className="tabular-nums">
                     {x.start}–{endTime(x.start, x.minutes)}
                   </Button>
                 )

@@ -334,8 +334,8 @@ function LocationPicker({ value, onChange, placeholder = "Part (ไม่บั�
       <div className="flex flex-wrap gap-1 max-sm:gap-2">
         {Nock.NOCK_LOCATIONS.map((l) => {
           const on = value.includes(l.id)
-          return <Button variant="toggle" size="inline" key={l.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== l.id) : [...value, l.id])}
-            className="px-2.5 py-1 text-xs max-sm:h-9 max-sm:px-3.5 max-sm:text-sm">{l.label}</Button>
+          return <Button variant="toggle" size="xs" key={l.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((x) => x !== l.id) : [...value, l.id])}
+           >{l.label}</Button>
         })}
       </div>
     </MenuSheet>
