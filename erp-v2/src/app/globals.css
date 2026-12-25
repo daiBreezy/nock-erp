@@ -234,9 +234,9 @@
   --field-icon: 1rem; /* both icons of the search field, front and back (owner 2026-12-24) */
   --row-switch-pr: 0rem; /* room after a switch at the end of a row */
   /* a row with a picture or a person in it */
-  --row-h-media: 3.5rem; --row-pl-media: 0rem; --row-pr-media: 0rem; --row-lead-media: 0.25rem; --row-trail-media: 0.75rem; --row-picture: 2.5rem;
-  --row-h-media-xs: 2.5rem; --row-pl-media-xs: 0rem; --row-pr-media-xs: 0rem; --row-lead-media-xs: 0.5rem; --row-trail-media-xs: 0.5rem; --row-picture-xs: 2rem; /* a picture row, small */
-  --row-h-media-m: 4.5rem; --row-pl-media-m: 0rem; --row-pr-media-m: 0rem; --row-lead-media-m: 0.5rem; --row-trail-media-m: 0.75rem; --row-picture-m: 3rem; /* and large */
+  --row-h-media: 3.5rem; --row-pl-media: 0rem; --row-pr-media: 0rem; --row-lead-media: 0.25rem; --row-trail-media: 0.75rem; --row-picture: 2rem;
+  --row-h-media-xs: 2.5rem; --row-pl-media-xs: 0rem; --row-pr-media-xs: 0rem; --row-lead-media-xs: 0.5rem; --row-trail-media-xs: 0.5rem; --row-picture-xs: 1.5rem; /* a picture row, small */
+  --row-h-media-m: 4.5rem; --row-pl-media-m: 0rem; --row-pr-media-m: 0rem; --row-lead-media-m: 0.5rem; --row-trail-media-m: 0.75rem; --row-picture-m: 2.5rem; /* and large */
   /* the side menu's row (List row "nav"); a phone uses the s height */
   --row-h-nav-m: 3rem;
   --row-h-nav: 2.5rem; --row-px-nav: 1rem; --row-lead-nav: 0.5rem; --row-area-nav: 1.25rem;

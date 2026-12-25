@@ -1,8 +1,9 @@
 // /kit › ListRow (owner 2026-12-24): every make-up of a row on one screen — what stands at the left, in the middle and at the right.
 // All of them are THE list row (listItemClass + ListItemContent); only what is put into it differs.
-import type { ReactNode } from "react"
-import { ChevronRightIcon, EllipsisVerticalIcon, DownloadIcon, ListIcon, SettingsIcon, StarIcon, Trash2Icon, UserRoundIcon } from "@/components/icons"
+import { useState, type CSSProperties, type ReactNode } from "react"
+import { ChevronRightIcon, EllipsisVerticalIcon, DownloadIcon, ListIcon, PlusIcon, SettingsIcon, StarIcon, Trash2Icon, UserRoundIcon, UsersIcon } from "@/components/icons"
 import { ListItemContent, listItemClass, navRowClass, RowSlot, ROW_ON } from "@/components/app/list-row"
+import { Segmented } from "@/components/app/page-layout"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -146,9 +147,46 @@ function StateCompare() {
   )
 }
 
+// owner 2026-12-25: one menu whose rows are NOT all the same kind (person · cover · words only · icon). Chosen: every row keeps
+// a slot as big as the pictures — an icon sits centred in it, a words-only row leaves it empty (no circles, no dashes).
+type Lead = "person" | "cover" | "none" | "users" | "plus"
+const MIXED: { lead: Lead; label: string }[] = [
+  { lead: "users", label: "ครูทุกคน" }, { lead: "person", label: "ครูพลอย" }, { lead: "cover", label: "คณิต ป.5" },
+  { lead: "none", label: "ยังไม่ระบุ" }, { lead: "person", label: "ครูได" }, { lead: "plus", label: "เพิ่มคลาสใหม่" },
+]
+function mixedLead(lead: Lead) {
+  if (lead === "person") return <RowSlot wide media><Avatar><AvatarFallback className="bg-primary-soft text-primary"><UserRoundIcon className="size-4" /></AvatarFallback></Avatar></RowSlot>
+  // eslint-disable-next-line @next/next/no-img-element -- a sample picture from /public
+  if (lead === "cover") return <RowSlot wide media><img src="/thumbs/01.jpg" alt="" className="rounded-md object-cover" /></RowSlot>
+  const Icon = lead === "users" ? UsersIcon : lead === "plus" ? PlusIcon : null
+  const glyph = Icon && <Icon className="size-(--row-icon) text-muted-foreground" />
+  return <RowSlot wide media><span className="grid place-items-center">{glyph}</span></RowSlot>
+}
+
+function MixedMenu() {
+  const [size, setSize] = useState<"24" | "32">("24")
+  return (
+    <div className="space-y-3" style={{ "--row-picture-xs": size === "24" ? "1.5rem" : "2rem" } as CSSProperties}>
+      <div className="flex flex-wrap items-center gap-3">
+        <h3 className="text-base font-semibold">ตัวอย่าง: เมนูที่มีแถวหลายแบบปนกัน</h3>
+        <Segmented label="ขนาดรูป" size="xs" value={size} onChange={setSize} options={[{ value: "24", label: "รูป 24" }, { value: "32", label: "รูป 32" }]} />
+      </div>
+      <div data-kit-box="" className="max-w-sm rounded-2xl bg-popover px-2 py-1 shadow-md ring-1 ring-foreground/10">
+        {MIXED.map((r, i) => (
+          <div key={i} data-slot="list-row" className={listItemClass("media-xs")}>
+            {mixedLead(r.lead)}
+            <ListItemContent label={r.label} on={i === 1} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function ListGallery() {
   return (
     <section className="space-y-6">
+      <MixedMenu />
       <div>
         <h3 className="text-base font-semibold">ภาพรวมของแถว</h3>
         <p className="text-sm text-muted-foreground">แถวในกล่องเดียวกัน ข้อความเริ่มตรงกัน</p>

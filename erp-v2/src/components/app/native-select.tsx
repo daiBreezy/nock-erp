@@ -26,8 +26,11 @@ export interface Option {
 
 function OptionLabel({ o, wide }: { o: Option; /** the list has pictures */ wide: boolean }) {
   const Icon = o.icon
-  return <>{(o.thumb || Icon) && <RowSlot wide={wide}>{o.thumb ?? (Icon && <Icon className="size-(--row-icon) text-muted-foreground" />)}</RowSlot>}<span className="truncate">{o.label}</span></>
+  return <>{(o.thumb || Icon) && <RowSlot wide={wide} media={!!o.thumb}>{o.thumb ?? (Icon && <Icon className="size-(--row-icon) text-muted-foreground" />)}</RowSlot>}<span className="truncate">{o.label}</span></>
 }
+
+/** ListRow's media-xs picture size, for the select's own rows and closed field */
+const PICTURE = "[&_[data-row-media]]:size-(--row-picture-xs) [&_[data-row-media]>*]:size-full!"
 
 // the box takes its height from the size its trigger says it has
 const BOX = "relative rounded-full h-(--select-h-s) has-data-[size=xs]:h-(--select-h-xs) has-data-[size=m]:h-(--select-h-m)"
@@ -66,7 +69,7 @@ export function NativeSelect({ options, placeholder, className, value, defaultVa
           {groupsOf(items).map(([group, list], index) => (
             <Fragment key={group ?? index}>
               {group && <SheetSection>{group}</SheetSection>}
-              {list.map((o) => <SheetPickRow key={o.value} label={o.label} icon={o.icon} thumb={o.thumb} lead={items.some((x) => x.icon || x.thumb)} wide={items.some((x) => x.thumb)} disabled={o.disabled} on={o.value === current?.value} onSelect={() => onChange?.({ target: { value: o.value } })} />)}
+              {list.map((o) => <SheetPickRow size={items.some((x) => x.thumb) ? "media-xs" : undefined} key={o.value} label={o.label} icon={o.icon} thumb={o.thumb} lead={items.some((x) => x.icon || x.thumb)} wide={items.some((x) => x.thumb)} disabled={o.disabled} on={o.value === current?.value} onSelect={() => onChange?.({ target: { value: o.value } })} />)}
             </Fragment>
           ))}
         </MenuSheet>
@@ -78,14 +81,14 @@ export function NativeSelect({ options, placeholder, className, value, defaultVa
     <div className={cn(BOX, className)}>
       <Select value={value} defaultValue={defaultValue} name={name} required={required} disabled={disabled}
         items={items} onValueChange={(next) => onChange?.({ target: { value: next ?? "" } })}>
-        <SelectTrigger {...props} size={size} className="h-full! w-full min-w-0" aria-label={props["aria-label"] ?? placeholder}>
+        <SelectTrigger {...props} size={size} className={cn("h-full! w-full min-w-0", size !== "xs" && PICTURE)} aria-label={props["aria-label"] ?? placeholder}>
           <SelectValue className="min-w-0 truncate">{items.some((o) => o.icon || o.thumb) ? (v: string | null) => { const o = items.find((x) => x.value === v); return o ? <OptionLabel o={o} wide={items.some((x) => x.thumb)} /> : null } : undefined}</SelectValue>
         </SelectTrigger>
         <SelectContent align="start" alignItemWithTrigger={false} className="max-h-80">
           {groupsOf(items).map(([group, list], index) => (
             <SelectGroup key={group ?? index}>
               {group && <SelectLabel>{group}</SelectLabel>}
-              {list.map((o) => <SelectItem key={o.value} value={o.value} disabled={o.disabled}>{o.icon || o.thumb ? <OptionLabel o={o} wide={items.some((x) => x.thumb)} /> : <span className="truncate">{o.label}</span>}</SelectItem>)}
+              {list.map((o) => <SelectItem key={o.value} value={o.value} disabled={o.disabled} className={o.thumb ? cn("min-h-(--row-h-media-xs)", PICTURE) : undefined}>{o.icon || o.thumb ? <OptionLabel o={o} wide={items.some((x) => x.thumb)} /> : <span className="truncate">{o.label}</span>}</SelectItem>)}
             </SelectGroup>
           ))}
         </SelectContent>
@@ -94,13 +97,14 @@ export function NativeSelect({ options, placeholder, className, value, defaultVa
   )
 }
 
-/** owner 2026-12-25: in a list with pictures, a row without one ("every teacher", "not assigned") gets an icon as big
- *  as the pictures (24), so every label starts at the same x */
+/** owner 2026-12-25: a list with pictures follows ListRow's small picture row (media-xs: row 40, picture 24). A row
+ *  without a picture ("every teacher", "not assigned") keeps the 16 icon, centred in a slot as big as the pictures — no circle behind it (plan "ก." on /kit › ListRow) */
 function withLead(items: Option[]): Option[] {
   const pictured = items.find((o) => o.thumb)
   if (!pictured) return items
   const Fallback = isValidElement<{ course?: unknown }>(pictured.thumb) && pictured.thumb.props.course ? BookOpenIcon : UsersIcon
-  return items.map((o) => (o.thumb ? o : { ...o, thumb: o.icon ? <o.icon className="size-6 text-muted-foreground" /> : <Fallback className="size-6 text-muted-foreground" /> }))
+  const slot = (Icon: ComponentType<{ className?: string }>) => <span className="grid size-6 shrink-0 place-items-center text-muted-foreground"><Icon className="size-4" /></span>
+  return items.map((o) => (o.thumb ? o : { ...o, thumb: slot(o.icon ?? Fallback) }))
 }
 
 /** keep the order; consecutive options of one group go under one <optgroup> */

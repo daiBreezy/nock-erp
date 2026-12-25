@@ -598,4 +598,7 @@ export const KIT: Record<string, Entry> = {
   "ขอบล่าง": { en: "Bottom edge", ja: "下の余白" },
   "ขอบซ้าย": { en: "Left edge", ja: "左の余白" },
   "ขอบขวา": { en: "Right edge", ja: "右の余白" },
+  "คณิต ป.5": { en: "Math P.5", ja: "算数 小5" },
+  "เพิ่มคลาสใหม่": { en: "Add a new class", ja: "クラスを追加" },
+  "ตัวอย่าง: เมนูที่มีแถวหลายแบบปนกัน": { en: "Sample: a menu with mixed row kinds", ja: "サンプル：種類の違う行が混ざるメニュー" },
 }
