@@ -1346,6 +1346,10 @@ export const FEATURE_EN: Record<string, string> = {
   "ส่วนที่ค่าซ้ำกับ Kit ลบแล้ว · ที่เหลือหน้าตาจะเปลี่ยนถ้าลบ ต้องเลือกก่อน": "Overrides equal to the Kit were removed · removing the rest would change how screens look, so it needs a decision",
   "ระยะปุ่มและช่องกรอกชุดเดียว": "One spacing set for buttons and fields",
   "ฝั่งไอคอนแคบกว่าฝั่งตัวหนังสือ 4": "Icon side 4 narrower than the text side",
+  "ปุ่มที่ยังจัดรูปเองราว 190 จุดเป็นการ์ด แถวรายการ และปุ่มที่ต่อกันเป็นกลุ่ม ยังไม่ปรับตาม Kit": "About 190 buttons still shaped by hand are cards, list rows and joined groups that do not follow the Kit",
+  "ปุ่มและช่องกรอกบรรทัดเดียวย้ายมาใช้ xs/s/m แล้ว · ที่เหลือต้องทำเป็นชิ้นกลางก่อน": "Single-line buttons and fields now use xs/s/m · the rest need shared components first",
+  "ปฏิทิน: บล็อกคาบ ตารางเวลา และช่องเดือนยังไม่อยู่ใน Design System (บล็อกคาบมี 2 ชุดแยกกัน)": "Calendar: session block, time grid and month cell are not in the Design System (two separate session blocks)",
+  "เสนอรวมบล็อกคาบเป็นตัวเดียวก่อน": "Proposal: merge the session block into one first",
 }
 
 /** the text in the chosen UI language (Thai is the source; English and Japanese show the English) */
