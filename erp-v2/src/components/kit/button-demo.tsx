@@ -2,6 +2,7 @@
 
 // /kit › Button (owner 2026-12-24): one box per look — every size of it together, then its states side by side.
 import { useState } from "react"
+import { OptionCard } from "@/components/app/option-card"
 import { Chip } from "@/components/app/chip"
 import { ChevronDownIcon, PlusIcon } from "@/components/icons"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -68,13 +69,13 @@ function Options() {
   return (
     <section data-kit-box="" className="rounded-card border p-5">
       <h3 className="text-base font-semibold">option</h3>
-      <p className="text-sm text-muted-foreground">การ์ดให้เลือกหนึ่งอย่าง ใช้กับ size inline</p>
+      <p className="text-sm text-muted-foreground">การ์ดให้เลือก มี Radio หรือช่องติ๊กข้างหน้า</p>
       <div className="mt-4 grid gap-2 sm:grid-cols-3">
         {(["a", "b", "c"] as const).map((k) => (
-          <Button key={k} variant="option" size="inline" type="button" aria-pressed={on === k} disabled={k === "c"} onClick={() => setOn(k)} className="block">
-            <span className="block text-sm font-medium">{k === "c" ? "กดไม่ได้" : on === k ? "เลือกอยู่" : "ยังไม่เลือก"}</span>
+          <OptionCard key={k} on={on === k} disabled={k === "c"} onClick={() => setOn(k)}>
+            <span className="block font-medium">{k === "c" ? "กดไม่ได้" : on === k ? "เลือกอยู่" : "ยังไม่เลือก"}</span>
             <span className="block text-xs text-muted-foreground">คำอธิบายสั้นๆ</span>
-          </Button>
+          </OptionCard>
         ))}
       </div>
     </section>

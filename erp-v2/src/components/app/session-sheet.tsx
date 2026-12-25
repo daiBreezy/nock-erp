@@ -1,5 +1,6 @@
 "use client"
 
+import { OptionCard } from "@/components/app/option-card"
 import { PanelHeader } from "@/components/app/form-shell"
 import { ResponsiveSheetContent } from "@/components/ui/bottom-sheet"
 import { tx, nm, sj } from "@/lib/i18n"
@@ -940,10 +941,9 @@ function SeatDialog({ s, studentId, onClose }: { s: Session; studentId: ID; onCl
           <DialogDescription>คาบ {s.start}–{endTime(s.start, s.minutes)} · แพ็กชั่วโมงหักตามเวลาที่เรียนจริง ราคารายเดือนเท่าเดิม</DialogDescription>
         </DialogHeader>
         <div className="grid gap-1.5">
-          <Button variant="option" size="inline" type="button" aria-pressed={!Seats.isPartial(pick, s.minutes)} onClick={() => setPick(Seats.fullSeat(s.minutes))}
-            className="flex items-center justify-between text-sm">
-            <span>{Seats.seatLabel(Seats.fullSeat(s.minutes), s.minutes)}</span><span className="text-xs text-muted-foreground tabular-nums">{Seats.seatTime(s.start, Seats.fullSeat(s.minutes))}</span>
-          </Button>
+          <OptionCard on={!Seats.isPartial(pick, s.minutes)} onClick={() => setPick(Seats.fullSeat(s.minutes))} trailing={<span className="text-xs text-muted-foreground tabular-nums">{Seats.seatTime(s.start, Seats.fullSeat(s.minutes))}</span>}>
+            {Seats.seatLabel(Seats.fullSeat(s.minutes), s.minutes)}
+          </OptionCard>
           <div className="space-y-1.5 rounded-xl border px-3 py-2 text-sm">
             <p className="font-medium">เลือกตามชั่วโมง หรือกำหนดเอง (หลายช่วงได้)</p>
             <SeatHours classMinutes={s.minutes} start={s.start} value={Seats.isPartial(pick, s.minutes) ? pick : undefined} onChange={(v) => setPick(v ?? Seats.fullSeat(s.minutes))} onError={setError} />
@@ -1642,10 +1642,10 @@ function TeacherLeaveDialog({ s, onClose }: { s: Session; onClose: () => void })
         <LeaveReasonPicker onChange={setReason} />
         <div className="grid gap-2">
           {([["sub", "มีครูสอนแทน", "นักเรียนเรียนตามปกติ"], ["cancel", "ไม่มีครูสอนแทน — ยกเลิกคาบ", "วันเรียนจบของนักเรียนทุกคนเลื่อนออกไป 1 คาบ"]] as const).map(([k, label, hint]) => (
-            <Button variant="option" size="inline" key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)}
-              className={cn("", k === "cancel" && "aria-pressed:border-danger aria-pressed:bg-danger-soft/40 aria-pressed:hover:bg-danger-soft/40")}>
+            <OptionCard on={mode === k} key={k} onClick={() => setMode(k)}
+              className={cn(k === "cancel" && "aria-checked:border-danger aria-checked:bg-danger-soft/40 aria-checked:hover:bg-danger-soft/40")}>
               <p className="flex items-center gap-1 text-sm font-medium">{label}<InfoTip text={hint} /></p>
-            </Button>
+            </OptionCard>
           ))}
         </div>
         {mode === "sub" && (

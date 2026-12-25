@@ -1,5 +1,6 @@
 "use client"
 
+import { OptionCard } from "@/components/app/option-card"
 import { useState } from "react"
 import { CheckIcon, PlusIcon, SparklesIcon, TrashIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
@@ -18,11 +19,9 @@ const DAY_FULL = ["อาทิตย์", "จันทร์", "อังค�
 
 function Choice({ on, onClick, title, detail }: { on: boolean; onClick: () => void; title: string; detail?: string }) {
   return (
-    <Button variant="option" size="inline" type="button" aria-pressed={on} onClick={onClick}
-      className="flex items-start gap-2 text-sm">
-      <span className={cn("mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3" />}</span>
+    <OptionCard on={on} onClick={onClick}>
       <span><span className="font-medium">{title}</span>{detail && <span className="block text-xs text-muted-foreground">{detail}</span>}</span>
-    </Button>
+    </OptionCard>
   )
 }
 

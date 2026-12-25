@@ -301,10 +301,10 @@ function DevTicketForm({ from, onDone, onLink }: { from?: NockQuestion | null; o
   return (
     <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pt-1 pb-3">
       <p className="text-xs text-muted-foreground">เห็นเฉพาะคุณกับ Dev · Dev ตอบกลับในระบบ</p>
-      <div className="grid grid-cols-2 gap-1.5">
+      <div className="flex flex-wrap gap-1.5">
         {(Object.keys(DEV_KIND_LABEL) as DevTicketKind[]).map((k) => {
           const Icon = DEV_KIND_ICON[k]
-          return <Button variant="option" size="inline" key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className="flex items-center gap-1.5 text-xs"><Icon className="size-4 shrink-0" />{DEV_KIND_LABEL[k]}</Button>
+          return <Button variant="toggle" size="xs" key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}><Icon className="size-4 shrink-0" />{DEV_KIND_LABEL[k]}</Button>
         })}
       </div>
       <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="หัวเรื่องสั้นๆ" className="w-full bg-muted/60 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/20" />

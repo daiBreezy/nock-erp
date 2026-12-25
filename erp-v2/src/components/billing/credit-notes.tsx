@@ -1,5 +1,6 @@
 "use client"
 
+import { OptionCard } from "@/components/app/option-card"
 import { PeriodNote } from "@/components/app/period-note"
 import { useState } from "react"
 import { CheckIcon, ImageIcon, ReceiptIcon, UploadIcon, WalletIcon } from "@/components/icons"
@@ -200,11 +201,10 @@ function CreateCreditNote({ inv, onClose }: { inv: Invoice; onClose: () => void 
 
         <div className="grid grid-cols-2 gap-2">
           {([["refund", "คืนเงิน", "โอนเงินคืนผู้ปกครอง", WalletIcon], ["credit", "เก็บเป็นเครดิต", "หักในใบถัดไปของคอร์สเดียวกัน", ReceiptIcon]] as const).map(([k, label, hint, Icon]) => (
-            <Button variant="option" size="inline" key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} disabled={k === "credit" && !hasCourse}
-              className="disabled:opacity-50">
+            <OptionCard on={mode === k} key={k} onClick={() => setMode(k)} disabled={k === "credit" && !hasCourse}>
               <div className="flex items-center gap-1.5 text-sm font-medium"><Icon className="size-4" /> {label}</div>
               <div className="text-xs text-muted-foreground">{k === "credit" && !hasCourse ? "ใบนี้ไม่มีคอร์ส" : hint}</div>
-            </Button>
+            </OptionCard>
           ))}
         </div>
 

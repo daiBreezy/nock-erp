@@ -1,5 +1,6 @@
 "use client"
 
+import { OptionCard } from "@/components/app/option-card"
 import { useState } from "react"
 import { ArrowRightIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
@@ -95,12 +96,11 @@ export function MoveDialog({ sessionId, target, onClose }: { sessionId: string; 
 
 function ScopeOption({ active, onClick, title, detail }: { active: boolean; onClick: () => void; title: string; detail: string }) {
   return (
-    <Button variant="option" size="inline" onClick={onClick} className="flex w-full items-start gap-3">
-      <span className={cn("mt-0.5 grid size-4 place-items-center rounded-full border", active && "border-primary")}>{active && <span className="size-2 rounded-full bg-primary" />}</span>
+    <OptionCard on={active} onClick={onClick}>
       <span>
         <span className="block text-sm font-medium">{title}</span>
         <span className="block text-xs text-muted-foreground">{detail}</span>
       </span>
-    </Button>
+    </OptionCard>
   )
 }

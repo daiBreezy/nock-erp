@@ -143,12 +143,7 @@ function CreateTicketPanel({ onSent }: { onSent: (id: ID) => void }) {
         description={<>ส่งในนาม {nm(me.nickname)} · {me.roles.map((r) => ROLE_LABEL[r]).join(", ")} · สาขา{nm(branch?.name)}</>} />
       <PanelBody>
         <Field label="ประเภท">
-          <div className="grid gap-1.5 sm:grid-cols-4">
-            {(Object.keys(DEV_KIND_LABEL) as DevTicketKind[]).map((k) => {
-              const Icon = DEV_KIND_ICON[k]
-              return <Button variant="option" size="inline" key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className="flex items-center gap-2 text-sm"><Icon className="size-4 shrink-0" />{DEV_KIND_LABEL[k]}</Button>
-            })}
-          </div>
+          <Segmented label="ประเภท" value={kind} onChange={setKind} options={(Object.keys(DEV_KIND_LABEL) as DevTicketKind[]).map((k) => ({ value: k, label: DEV_KIND_LABEL[k], icon: DEV_KIND_ICON[k] }))} />
         </Field>
         <Field label="หัวเรื่อง *"><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="สั้นๆ ให้ Dev รู้ว่าเรื่องอะไร" /></Field>
         <Field label="รายละเอียด *" hint={kind === "bug" ? "ทำอะไรอยู่ แล้วเกิดอะไรขึ้น ควรเป็นอย่างไร" : kind === "idea" ? "อยากให้ระบบมีอะไร ช่วยงานแบบไหน" : "เล่ารายละเอียดให้ Dev เข้าใจ"}>

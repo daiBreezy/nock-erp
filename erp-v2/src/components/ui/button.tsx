@@ -54,8 +54,8 @@ const buttonVariants = cva(
         dashed: "rounded-xl border-border border-dashed text-muted-foreground hover:bg-muted/50 hover:text-foreground",
         // Whole-row / card button (lists, option cards) — left aligned, wraps; selected = soft primary tint.
         row: "justify-start rounded-lg text-left text-foreground hover:bg-muted/50 aria-checked:bg-primary-soft aria-pressed:bg-primary-soft",
-        // Pick card (owner 2026-12-25): a bordered box you choose one of; picked = Primary border on Primary Container. Say `aria-pressed`.
-        option: "justify-start rounded-2xl border-border text-left text-foreground hover:bg-muted/50 aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:hover:bg-primary-soft",
+        // Pick card (owner 2026-12-25, MD3): an outlined card; picked = Secondary Container. Use it through `OptionCard`, which adds the radio / checkbox.
+        option: "justify-start rounded-xl border-border text-left text-foreground hover:bg-muted/50 aria-checked:border-transparent aria-checked:bg-secondary aria-checked:text-secondary-foreground aria-checked:hover:bg-secondary",
       },
       size: {
         // text buttons — one height at every width

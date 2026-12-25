@@ -1,5 +1,6 @@
 "use client"
 
+import { OptionCard } from "@/components/app/option-card"
 import { useState } from "react"
 import { HeartHandshakeIcon, MegaphoneIcon, MessageSquareTextIcon, RadioIcon, SendIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
@@ -69,12 +70,11 @@ export function BroadcastDialog({ conversations, onClose }: { conversations: Con
 
         <div className="grid grid-cols-2 gap-2">
           {([["survey", HeartHandshakeIcon, "แบบสอบถามความพึงพอใจ", "1 ลิงก์ต่อครอบครัว · ทุกสาขา"], ["text", MessageSquareTextIcon, "ข้อความ", "ประกาศ / แจ้งวันหยุด / โปรโมชัน"]] as const).map(([k, Icon, title, sub]) => (
-            <Button variant="option" size="inline" key={k} type="button" aria-pressed={what === k} onClick={() => setWhat(k)}
-              className="text-sm">
+            <OptionCard on={what === k} key={k} onClick={() => setWhat(k)}>
               <Icon className={cn("mb-1.5 size-5", what === k ? "text-primary" : "text-muted-foreground")} />
               <p className="font-medium">{title}</p>
               <p className="text-xs text-muted-foreground">{sub}</p>
-            </Button>
+            </OptionCard>
           ))}
         </div>
 

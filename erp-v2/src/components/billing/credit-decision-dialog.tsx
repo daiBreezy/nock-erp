@@ -1,5 +1,6 @@
 "use client"
 
+import { OptionCard } from "@/components/app/option-card"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -59,11 +60,10 @@ export function CreditDecisionDialog({ ent, onClose }: { ent: Entitlement; onClo
         </DialogHeader>
         <div className="space-y-2">
           {OPTIONS.map((o) => (
-            <Button variant="option" size="inline" key={o.key} type="button" onClick={() => setChoice(o.key)} aria-pressed={choice === o.key}
-              className="block w-full text-sm">
+            <OptionCard on={choice === o.key} key={o.key} onClick={() => setChoice(o.key)}>
               <span className="font-semibold">{o.title}</span>
               <span className="mt-0.5 block text-xs text-muted-foreground">{o.desc}</span>
-            </Button>
+            </OptionCard>
           ))}
         </div>
         {choice === "extend" && (

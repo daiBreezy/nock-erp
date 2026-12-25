@@ -1,5 +1,6 @@
 "use client"
 
+import { OptionCard } from "@/components/app/option-card"
 import { WEEKDAY_TONE } from "@/components/app/tags"
 import { staffAt } from "@/domain/rules/permissions"
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
@@ -398,10 +399,9 @@ function MoveStudentDialog({ from, studentId, to, onClose }: { from: string; stu
         </DialogHeader>
         <div className="grid gap-2">
           {([["one", "เฉพาะคาบนี้", "ย้ายครั้งเดียว"], ["count", "หลายคาบ", "ย้ายคาบถัดไปของคลาสเดิม ไปเรียนคาบถัดไปของคลาสใหม่"], ["following", "ทุกคาบที่ตามมา (ย้ายคลาสถาวร)", "ออกจากคลาสเดิม เข้าคลาสใหม่ · แพ็กเกจย้ายตาม"]] as const).map(([v, t, h]) => (
-            <Button variant="option" size="inline" key={v} type="button" disabled={v !== "one" && !both} aria-pressed={kind === v} onClick={() => setKind(v)}
-              className="disabled:opacity-40">
+            <OptionCard on={kind === v} key={v} disabled={v !== "one" && !both} onClick={() => setKind(v)}>
               <p className="text-sm font-medium">{t}</p><p className="text-xs text-muted-foreground">{h}</p>
-            </Button>
+            </OptionCard>
           ))}
           {kind === "count" && <label className="flex items-center gap-2 text-sm">จำนวน <Input type="number" min={1} className="w-20" value={nText} onChange={(e) => setNText(e.target.value)} /> คาบ</label>}
         </div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { OptionCard } from "@/components/app/option-card"
 import { useEffect, useState } from "react"
 import { AlertTriangleIcon, CheckIcon, UserIcon } from "@/components/icons"
 import { subjectColor } from "@/components/app/subject-color"
@@ -149,12 +150,10 @@ export function ConflictResolver({ sessionIds, onClose, onOpen, variant = "dialo
           {opts.map((o) => {
             const on = chosen(i, opts)?.key === o.key
             return (
-              <Button variant="option" size="inline" key={o.key} type="button" aria-pressed={on} onClick={() => { setPick((p) => ({ ...p, [i]: o.key })); if (variant === "panel") setPreview(o.preview) }}
-                onMouseEnter={() => variant === "panel" && setPreview(o.preview)} onFocus={() => variant === "panel" && setPreview(o.preview)}
-                className="flex h-auto w-full items-start justify-start gap-2 text-sm">
-                <span className={cn("mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border", on && "border-primary bg-primary text-primary-foreground")}>{on && <CheckIcon className="size-3" />}</span>
+              <OptionCard on={on} key={o.key} onClick={() => { setPick((p) => ({ ...p, [i]: o.key })); if (variant === "panel") setPreview(o.preview) }}
+                onMouseEnter={() => variant === "panel" && setPreview(o.preview)} onFocus={() => variant === "panel" && setPreview(o.preview)}>
                 <span className="min-w-0 flex-1"><span className="font-medium">{o.label}</span><span className="block text-xs text-muted-foreground">{o.detail}</span></span>
-              </Button>
+              </OptionCard>
             )
           })}
         </div>

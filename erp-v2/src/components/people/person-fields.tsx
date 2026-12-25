@@ -8,6 +8,7 @@
 //   StudentFields — one child: name, nickname, English names, gender, grade, birthday, school, note
 // Labels come from the form's dictionary (TH / EN / JP) — the admin panels use the Thai one.
 
+import { OptionCard } from "@/components/app/option-card"
 import { useRef, useState } from "react"
 import { PlusIcon, TrashIcon, CheckIcon, LocateFixedIcon } from "@/components/icons"
 import { MapPin } from "@/app/liff/form/map-pin"
@@ -221,11 +222,10 @@ export function FamilyPdpa({ t, f, onChange, noTitle }: PartProps & { /** the se
         <Group title={noTitle ? undefined : t.pdpaTitle} sub={t.pdpaSub} first={noTitle}>
           <div className="space-y-1">
             {(["allow", "blur", "deny"] as const).map((k) => (
-              <Button variant="option" size="inline" key={k} type="button" aria-pressed={f.pdpa === k} onClick={() => onChange({ pdpa: k })}
-                className="flex w-full items-start gap-3 text-sm leading-snug">
-                <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border", f.pdpa === k && "border-primary bg-primary text-primary-foreground")}>{f.pdpa === k && <CheckIcon className="size-3.5" />}</span>
+              <OptionCard on={f.pdpa === k} key={k} onClick={() => onChange({ pdpa: k })}
+                className="leading-snug">
                 <span className="min-w-0 flex-1">{t.pdpa[k]}</span>
-              </Button>
+              </OptionCard>
             ))}
           </div>
         </Group>

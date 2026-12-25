@@ -1,5 +1,6 @@
 "use client"
 
+import { Segmented } from "@/components/app/page-layout"
 import { staffAt } from "@/domain/rules/permissions"
 import { useState } from "react"
 import { AlertTriangleIcon, BanIcon, BookOpenIcon, CheckIcon, InfoIcon, PlusIcon, TrashIcon, XIcon } from "@/components/icons"
@@ -148,13 +149,9 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
         <Button disabled={!ok} onClick={submit}>สร้าง {rows.length > 1 ? `${rows.length} คลาส` : "คลาส"}</Button>
       </>}>
 
-        <div className="grid grid-cols-2 gap-2">
-          {([["teacher", "ครู + ช่วงเวลา", "ช่วงสอน 2 ชม. ของครู — นักเรียนหลายวิชา/หลายระดับเรียนด้วยกันได้"], ["subject", "วิชา + ระดับชั้น", "คลาสของวิชาเดียว ระดับชั้นที่กำหนด"]] as const).map(([k, label, hint]) => (
-            <Button variant="option" size="inline" key={k} type="button" aria-pressed={layout === k} onClick={() => setLayout(k)}
-             >
-              <p className="flex items-center gap-1 text-sm font-medium">{label}<InfoTip text={hint} /></p>
-            </Button>
-          ))}
+        <div className="flex items-center gap-2">
+          <Segmented label="แบบของคลาส" value={layout} onChange={setLayout} options={[{ value: "teacher", label: "ครู + ช่วงเวลา" }, { value: "subject", label: "วิชา + ระดับชั้น" }]} />
+          <InfoTip text={layout === "teacher" ? "ช่วงสอน 2 ชม. ของครู — นักเรียนหลายวิชา/หลายระดับเรียนด้วยกันได้" : "คลาสของวิชาเดียว ระดับชั้นที่กำหนด"} />
         </div>
 
         {/* optional course link */}

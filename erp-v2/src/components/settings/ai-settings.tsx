@@ -2,6 +2,7 @@
 
 // Settings › ระบบ › AI (owner 2026-10-14: "สร้างเป็น tab ในหน้า Setting เหมือน LINE Integration"). Pick Google Gemini or
 // OpenAI, paste the API key, test it. The key is stored on the server and never shown again — only a masked hint.
+import { OptionCard } from "@/components/app/option-card"
 import { useEffect, useState } from "react"
 import { CheckCircle2Icon, LoaderCircleIcon, PlugZapIcon, SparklesIcon, TrashIcon } from "@/components/icons"
 import { Pill } from "@/components/app/badges"
@@ -69,11 +70,10 @@ export function AiSettings() {
       <Field label="ผู้ให้บริการ">
         <div className="grid gap-2 sm:grid-cols-2">
           {PROVIDERS.map((x) => (
-            <Button variant="option" size="inline" key={x.id} type="button" aria-pressed={provider === x.id} onClick={() => { setProvider(x.id); setModel("") }}
-              className="flex items-center gap-3">
+            <OptionCard on={provider === x.id} key={x.id} onClick={() => { setProvider(x.id); setModel("") }}>
               <span className={cn("grid size-9 place-items-center rounded-xl", provider === x.id ? "bg-card text-primary" : "bg-muted text-muted-foreground")}><SparklesIcon className="size-4" /></span>
               <span><span className="block text-sm font-medium">{nm(x.name)}</span><span className="block text-xs text-muted-foreground">{x.hint}</span></span>
-            </Button>
+            </OptionCard>
           ))}
         </div>
       </Field>
