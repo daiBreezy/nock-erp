@@ -97,7 +97,7 @@ export function CreditCourseDialog({ studentId, onClose, preset }: { studentId: 
           <Button size="xs" variant="outline" className="ml-auto" onClick={() => setPicking(true)}><PlusIcon /> เลือกคอร์ส</Button>
         </div>
         {lines.length === 0 && (
-          <Button variant="dashed" size="inline" type="button" onClick={() => setPicking(true)} className="w-full rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground hover:bg-muted/40">
+          <Button variant="dashed" size="inline" type="button" onClick={() => setPicking(true)} className="w-full p-4 text-center text-sm">
             ยังไม่มีคอร์ส — กดเพื่อเลือก
           </Button>
         )}

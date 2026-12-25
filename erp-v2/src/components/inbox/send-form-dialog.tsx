@@ -1,5 +1,6 @@
 "use client"
 
+import { OptionCard } from "@/components/app/option-card"
 import { familyDisplay } from "@/domain/rules/people"
 import { tx, nm, sj } from "@/lib/i18n"
 import { catalogInterests } from "@/domain/rules/catalog"
@@ -243,10 +244,10 @@ export function SendFormDialog({
             <div className="grid grid-cols-2 gap-3">
               {types.length === 0 && <p className="col-span-2 text-sm text-muted-foreground">{tx("สาขานี้ปิดฟอร์ม Test และ Trial ไว้ — เปิดได้ที่ ตั้งค่า › สาขา › ฟอร์ม")}</p>}
               {types.map((t) => (
-                <Button variant="ghost" size="inline" key={t} type="button" onClick={() => setType(t)} className={cn("rounded-2xl border p-4 text-left transition-colors", type === t ? "border-foreground/40 bg-muted" : "hover:bg-muted")}>
+                <OptionCard on={type === t} key={t} onClick={() => setType(t)}>
                   <p className="font-medium">{FORM_TYPE_LABEL[t]}</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">{t === "test" ? "สอบวัดระดับ — หลายวิชามาวันเดียวได้" : "ทดลองเรียนในคลาสจริง — เวลาแยกตามวิชา"}</p>
-                </Button>
+                </OptionCard>
               ))}
             </div>
           )}
@@ -474,10 +475,10 @@ function StepTitle({ n, title, hint }: { n: number; title: string; hint?: string
 
 function VisitCard({ on, onClick, icon: Icon, title, sub }: { on: boolean; onClick: () => void; icon: typeof CalendarClockIcon; title: string; sub: string }) {
   return (
-    <Button variant="ghost" size="inline" type="button" onClick={onClick} className={cn("flex items-start gap-3 rounded-2xl border p-3 text-left transition-colors", on ? "border-foreground/40 bg-muted" : "hover:bg-muted")}>
+    <OptionCard on={on} onClick={onClick}>
       <Icon className={cn("mt-0.5 size-5 shrink-0", on ? "text-foreground" : "text-muted-foreground")} />
       <span><span className="block text-sm font-medium">{title}</span><span className="block text-xs text-muted-foreground">{sub}</span></span>
-    </Button>
+    </OptionCard>
   )
 }
 

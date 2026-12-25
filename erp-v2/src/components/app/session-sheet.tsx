@@ -1299,13 +1299,13 @@ function DeleteDialog({ s, canCancel, onClose, onDone }: { s: Session; canCancel
           <DialogDescription>ระบบแจ้งทีมงานให้ติดต่อผู้ปกครอง · ประวัติที่เรียนไปแล้วยังอยู่</DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
-          <Button variant="ghost" size="inline" type="button" disabled={!canCancel} onClick={() => setWhat("session")} className={cn("rounded-2xl border p-3 text-left text-sm disabled:opacity-40", what === "session" && "border-primary bg-primary-soft ring-1 ring-primary")}>
+          <OptionCard on={what === "session"} disabled={!canCancel} onClick={() => setWhat("session")}>
             <b>ยกเลิกคาบนี้</b> · {fmtDate(s.date, { weekday: true })} {s.start} · นักเรียน {s.studentIds.length} คน{!canCancel && " (คาบเริ่มไปแล้ว)"}
-          </Button>
+          </OptionCard>
           {klass?.active && (
-            <Button variant="ghost" size="inline" type="button" onClick={() => setWhat("class")} className={cn("rounded-2xl border p-3 text-left text-sm", what === "class" && "border-danger bg-danger-soft/40 ring-1 ring-danger")}>
+            <OptionCard on={what === "class"} onClick={() => setWhat("class")} className="aria-checked:border-danger aria-checked:bg-danger-soft/40 aria-checked:hover:bg-danger-soft/40">
               <b>ลบทั้งคลาส {nm(klass.name)}</b> · ยกเลิกทุกคาบที่ยังไม่เริ่ม
-            </Button>
+            </OptionCard>
           )}
         </div>
         <div className="space-y-1"><Label>เหตุผล *</Label><Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="เช่น ครูป่วย / ปิดคลาสเพราะนักเรียนไม่พอ" /></div>
@@ -1738,9 +1738,9 @@ function ScopePick({ value, onChange, hasClass, one, following }: { value: MoveS
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       {([["one", one], ["following", following]] as const).map(([k, label]) => (
-        <Button variant="ghost" size="inline" key={k} onClick={() => onChange(k)} className={cn("rounded-lg border p-2.5 text-left text-sm", value === k ? "border-primary bg-primary-soft ring-1 ring-primary" : "hover:bg-muted/50")}>
+        <OptionCard on={value === k} key={k} onClick={() => onChange(k)}>
           {label}
-        </Button>
+        </OptionCard>
       ))}
     </div>
   )

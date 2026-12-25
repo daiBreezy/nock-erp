@@ -334,7 +334,7 @@ function AddPdfTile({ inv }: { inv: Invoice }) {
   return (
     <Button variant="dashed" size="inline" type="button" aria-label="สร้างใบแจ้งหนี้" title="สร้างใบแจ้งหนี้"
       onClick={(e) => { e.stopPropagation(); report(create(inv.id), "สร้างใบแจ้งหนี้แล้ว — รอคนอื่นอนุมัติ (ยังไม่มีเลข)") }}
-      className="grid shrink-0 place-items-center rounded-md border border-dashed text-muted-foreground hover:bg-muted hover:text-foreground" style={{ width: THUMB, height: THUMB }}>
+      className="grid shrink-0 place-items-center" style={{ width: THUMB, height: THUMB }}>
       <PlusIcon className="size-5" />
     </Button>
   )

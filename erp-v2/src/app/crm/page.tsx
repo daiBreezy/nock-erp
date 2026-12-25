@@ -225,7 +225,7 @@ export default function CrmPage() {
                 {canManage && group.key !== "archived" && (
                   <Button variant="dashed" size="inline"
                     onClick={() => setOpenLead("new")}
-                    className="mt-2 flex shrink-0 items-center justify-center gap-1 rounded-lg border border-dashed py-1.5 text-xs text-muted-foreground opacity-0 transition-opacity group-hover/col:opacity-100 hover:bg-muted focus-visible:opacity-100"
+                    className="mt-2 flex shrink-0 items-center justify-center gap-1 py-1.5 text-xs opacity-0 transition-opacity group-hover/col:opacity-100 hover:bg-muted focus-visible:opacity-100"
                   >
                     <PlusIcon className="size-3" /> เพิ่ม Lead
                   </Button>

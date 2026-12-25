@@ -515,7 +515,7 @@ export function InvoiceEditor({ invoice, defaultStudentId, renewEntitlementId, d
             </div>
           )}
           {lines.length === 0 && (
-            <Button variant="dashed" size="inline" type="button" onClick={() => setPickingCourses(true)} className="w-full rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground hover:bg-muted/40">
+            <Button variant="dashed" size="inline" type="button" onClick={() => setPickingCourses(true)} className="w-full p-4 text-center text-sm">
               ยังไม่มีคอร์ส — กดเพื่อเลือก (เลือกได้หลายคอร์ส) · หรือเว้นไว้ถ้าเก็บเฉพาะค่าอื่นๆ
             </Button>
           )}

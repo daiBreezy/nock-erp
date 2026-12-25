@@ -277,7 +277,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
               </div>
             )
           })}
-          <Button variant="dashed" size="inline" type="button" onClick={addRow} className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed py-2.5 text-sm text-primary hover:bg-primary/5">
+          <Button variant="dashed" size="inline" type="button" onClick={addRow} className="flex w-full items-center justify-center gap-1.5 py-2.5 text-sm text-primary">
             <PlusIcon className="size-4" /> เพิ่มวัน/เวลา
           </Button>
         </div>
@@ -300,7 +300,7 @@ export function ClassDialog({ prefill, onClose }: { prefill: ClassPrefill; onClo
               </div>
             )}
             {studentIds.length < courseCap && (
-              <Button variant="dashed" size="inline" type="button" onClick={() => setPickingStudent(true)} className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed py-2 text-sm text-primary hover:bg-primary/5">
+              <Button variant="dashed" size="inline" type="button" onClick={() => setPickingStudent(true)} className="flex w-full items-center justify-center gap-1.5 py-2 text-sm text-primary">
                 <PlusIcon className="size-4" /> เพิ่มนักเรียน
               </Button>
             )}
