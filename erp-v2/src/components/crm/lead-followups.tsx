@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ArchiveIcon, CheckIcon, MessageCircleIcon, MoreHorizontalIcon, PhoneIcon } from "@/components/icons"
+import { ArchiveIcon, CheckIcon, MessageCircleIcon, MoreHorizontalIcon, PhoneIcon, XIcon } from "@/components/icons"
 import { CatalogCombo } from "@/components/app/lesson-picker"
 import { NativeSelect } from "@/components/app/native-select"
 import { Button } from "@/components/ui/button"
@@ -62,7 +62,7 @@ export function FollowUpSection({ lead, canManage, onClose }: { lead: Lead; canM
             ) })}
             <span className="mx-1 h-4 w-px bg-border" />
             {RESULTS_FOR[channel].map((r) => (
-              <Chip size="xs" key={r} on={result === r} tone={Loss.REACHED.includes(r) ? "green" : "red"} onClick={() => setResult(r)}>{Loss.RESULT_LABEL[r]}</Chip>
+              <Chip size="xs" key={r} on={result === r} icon={Loss.REACHED.includes(r) ? CheckIcon : XIcon} error={!Loss.REACHED.includes(r)} onClick={() => setResult(r)}>{Loss.RESULT_LABEL[r]}</Chip>
             ))}
           </div>
           {result && (

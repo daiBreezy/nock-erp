@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CheckIcon, MessageCircleIcon, MoreHorizontalIcon, PhoneCallIcon, PhoneIcon } from "@/components/icons"
+import { CheckIcon, MessageCircleIcon, MoreHorizontalIcon, PhoneCallIcon, PhoneIcon, XIcon } from "@/components/icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/app/native-select"
@@ -76,7 +76,7 @@ export function RenewalFollowUpSection({ stu, canManage }: { stu: Student; canMa
               <span className="pt-1.5 text-xs text-muted-foreground">{tx("ผลลัพธ์")}</span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {RESULTS_FOR[channel].map((r) => (
-                  <Chip size="xs" key={r} on={result === r} tone={Loss.REACHED.includes(r) ? "green" : "red"} onClick={() => setResult(r)}>{tx(Loss.RESULT_LABEL[r])}</Chip>
+                  <Chip size="xs" key={r} on={result === r} icon={Loss.REACHED.includes(r) ? CheckIcon : XIcon} error={!Loss.REACHED.includes(r)} onClick={() => setResult(r)}>{tx(Loss.RESULT_LABEL[r])}</Chip>
                 ))}
               </div>
             </>}

@@ -58,7 +58,7 @@ const DICT = {
     leftSince: (d: string) => `หยุดเรียนตั้งแต่ ${d}`, leftNote: "ยังดูประวัติการเข้าเรียนและสรุปการเรียนได้ตามเดิม",
     homeReq: "ปักหมุดบ้าน (รถรับส่ง)", homeReqSub: "บอกตำแหน่งบ้านให้รถไปรับ-ส่งได้ถูกที่", homePick: "แตะแผนที่เพื่อปักหมุดบ้าน ลากหมุดเพื่อขยับ หรือใช้ตำแหน่งปัจจุบัน", homeNote: "จุดสังเกต / ทางเข้า", homeNotePh: "เช่น ซอย 2 บ้านหลังที่ 3 ประตูสีขาว", homeBanner: "ยังไม่มีตำแหน่งบ้านสำหรับรถรับส่ง — ช่วยปักหมุดให้หน่อยนะคะ", homeBannerBtn: "ปักหมุดบ้าน", locate: "ใช้ตำแหน่งปัจจุบัน", homeHave: "มีหมุดบ้านแล้ว — ย้ายหมุดได้ถ้าไม่ตรง", homeEdit: "แก้ไขหมุดบ้าน", homeAdd: "เพิ่มที่อยู่", homeUse: "ใช้อยู่", homePickHint: "แตะที่อยู่ที่ต้องการให้รถรับส่งใช้", homeName: "ชื่อที่อยู่", homeNamePh: "เช่น บ้าน, บ้านคุณยาย", homeLocalOnly: "บันทึกแล้ว — แตะที่อยู่นี้เมื่อต้องการให้รถรับส่งใช้", homeCancel: "ยกเลิก", homeWait: "รอแอดมินยืนยัน", homeNoAddr: "ยังไม่ได้ใส่ที่อยู่",
     busReq: "ขอ / ยกเลิกรอบรถ", busReqSub: "ขอรถรับ-ส่งเพิ่ม หรือยกเลิกรอบที่ไม่ใช้", busPick: "แตะ รับ / ส่ง ของแต่ละวัน เพื่อขอเพิ่มหรือยกเลิก",
-    busAdd: "ขอเพิ่ม", busCancel: "ยกเลิก", busCost: "รอบที่ขอเพิ่มคิดค่ารถในใบแจ้งหนี้รอบถัดไป · ยกเลิกรอบที่จ่ายแล้วไม่คืนเงิน", trips: (n: number) => `${n} เที่ยว`,
+    busAdd: "ขอเพิ่ม", busCancel: "ยกเลิก", busBooked: "จองแล้ว", busCost: "รอบที่ขอเพิ่มคิดค่ารถในใบแจ้งหนี้รอบถัดไป · ยกเลิกรอบที่จ่ายแล้วไม่คืนเงิน", trips: (n: number) => `${n} เที่ยว`,
     adult: "ผู้ปกครอง", adultGo: "ผู้ปกครองไปด้วย", adultNote: "ผู้ปกครองนั่งรถไปด้วยได้ ไม่คิดค่ารถ (ใช้ 1 ที่นั่ง)",
     hours: (m: number) => `${m / 60 % 1 ? (m / 60).toFixed(1) : m / 60} ชม.`, more: "อื่นๆ", language: "ภาษา", statDone: "เรียนแล้ว", statPresent: "มา", statLeave: "ลา", statLeft: "เหลือ", overview: "ภาพรวม", classesHeld: "คลาสที่เรียนอยู่", everyDay: (d: string) => `ทุก${d}`, openSchedule: "ดูตารางเรียน", noCourses: "ยังไม่มีคอร์สที่เรียนอยู่", students: (n: number) => `${n} คน`, nextShort: "ถัดไป",
     periodTitle: "ช่วงพิเศษ", periodRule: "คลาสปกติหยุดในช่วงนี้", periodSoon: (d: number) => `เริ่มอีก ${d} วัน`, periodNow: "กำลังอยู่ในช่วงนี้", periodPaused: (n: number) => `คาบที่หยุด ${n} คาบ`, periodRow: "หยุดช่วงพิเศษ",
@@ -81,7 +81,7 @@ const DICT = {
     leftSince: (d: string) => `Stopped studying since ${d}`, leftNote: "Attendance and lesson summaries are still here",
     homeReq: "Pin your home (school bus)", homeReqSub: "Show the bus where your home is", homePick: "Tap the map to pin your home, drag the pin to adjust, or use your current location", homeNote: "Landmark / way in", homeNotePh: "e.g. Soi 2, 3rd house, white gate", homeBanner: "We don't have your home location for the bus yet — please pin it", homeBannerBtn: "Pin home", locate: "Use my location", homeHave: "Your home is pinned — move the pin if it's off", homeEdit: "Edit home pin", homeAdd: "Add address", homeUse: "In use", homePickHint: "Tap the address the bus should use", homeName: "Address name", homeNamePh: "e.g. Home, Grandma's", homeLocalOnly: "Saved — tap it when you want the bus to use this one", homeCancel: "Cancel", homeWait: "Waiting for admin", homeNoAddr: "No address yet",
     busReq: "Add / cancel bus rides", busReqSub: "Ask for extra pick-ups / drop-offs, or cancel ones you don't need", busPick: "Tap Pick-up / Drop-off on a day to add or cancel it",
-    busAdd: "Add", busCancel: "Cancel", busCost: "Extra rides are charged on the next invoice · paid rides you cancel aren't refunded", trips: (n: number) => `${n} ride${n > 1 ? "s" : ""}`,
+    busAdd: "Add", busCancel: "Cancel", busBooked: "Booked", busCost: "Extra rides are charged on the next invoice · paid rides you cancel aren't refunded", trips: (n: number) => `${n} ride${n > 1 ? "s" : ""}`,
     adult: "Parent", adultGo: "Parent rides along", adultNote: "A parent can ride along for free (takes 1 seat)",
     hours: (m: number) => `${m / 60 % 1 ? (m / 60).toFixed(1) : m / 60} h`, more: "More", language: "Language", statDone: "Done", statPresent: "Present", statLeave: "Leave", statLeft: "Left", overview: "Overview", classesHeld: "Weekly classes", everyDay: (d: string) => `Every ${d}`, openSchedule: "Open schedule", noCourses: "No courses yet", students: (n: number) => `${n} children`, nextShort: "Next",
     periodTitle: "Special period", periodRule: "Regular classes pause in this period", periodSoon: (d: number) => `Starts in ${d} days`, periodNow: "Happening now", periodPaused: (n: number) => `${n} classes paused`, periodRow: "Paused · special period",
@@ -104,7 +104,7 @@ const DICT = {
     leftSince: (d: string) => `${d}から休会中`, leftNote: "出欠と授業レポートは引き続きご覧いただけます",
     homeReq: "自宅の位置（送迎）", homeReqSub: "送迎車が迷わないよう自宅の位置を送る", homePick: "地図をタップして自宅にピン、ドラッグで調整、または現在地を使用", homeNote: "目印／入り口", homeNotePh: "例：ソイ2、3軒目、白い門", homeBanner: "送迎用の自宅の位置がまだありません — ピンを立ててください", homeBannerBtn: "自宅にピン", locate: "現在地を使う", homeHave: "自宅のピンは登録済み — ずれていれば動かせます", homeEdit: "自宅ピンを編集", homeAdd: "住所を追加", homeUse: "使用中", homePickHint: "送迎で使う住所をタップ", homeName: "住所の名前", homeNamePh: "例：自宅、祖母の家", homeLocalOnly: "保存しました — 送迎で使うときはこの住所をタップ", homeCancel: "キャンセル", homeWait: "スタッフ確認待ち", homeNoAddr: "住所は未入力です",
     busReq: "送迎の追加／キャンセル", busReqSub: "送迎の追加依頼、または不要な便のキャンセル", busPick: "日ごとに「お迎え／お送り」をタップして追加・キャンセル",
-    busAdd: "追加", busCancel: "キャンセル", busCost: "追加分は次回の請求書に加算・支払い済みの便のキャンセルは返金なし", trips: (n: number) => `${n}便`,
+    busAdd: "追加", busCancel: "キャンセル", busBooked: "予約済み", busCost: "追加分は次回の請求書に加算・支払い済みの便のキャンセルは返金なし", trips: (n: number) => `${n}便`,
     adult: "保護者", adultGo: "保護者も同乗", adultNote: "保護者の同乗は無料です（1席使用）",
     hours: (m: number) => `${m / 60 % 1 ? (m / 60).toFixed(1) : m / 60}時間`, more: "その他", language: "言語", statDone: "受講", statPresent: "出席", statLeave: "欠席", statLeft: "残り", overview: "概要", classesHeld: "通っているクラス", everyDay: (d: string) => `毎週${d}`, openSchedule: "時間割を見る", noCourses: "受講中のコースはありません", students: (n: number) => `${n}名`, nextShort: "次回",
     periodTitle: "特別期間", periodRule: "この期間は通常クラスが休止します", periodSoon: (d: number) => `あと${d}日で開始`, periodNow: "実施中", periodPaused: (n: number) => `休止中の授業 ${n}回`, periodRow: "休止・特別期間",
@@ -844,13 +844,13 @@ function ClassCard({ hit, dayText, isToday, c, first, child, t, hasBus, tag, onR
                 {(["pickup", "dropoff"] as const).map((leg) => {
                   const want = ride[leg], on = booked[leg]
                   return (
-                    <Chip key={leg} onClick={() => toggle(leg)} state={want === "add" ? "add" : want === "cancel" ? "cancel" : on ? "booked" : undefined}>
-                      {want === "add" ? `+ ${t.busAdd} ` : want === "cancel" ? `${t.busCancel} ` : ""}{leg === "pickup" ? t.pickup : t.dropoff}
+                    <Chip key={leg} onClick={() => toggle(leg)} on={!!want || !!on} icon={want === "add" ? PlusIcon : want === "cancel" ? XIcon : CheckIcon} error={want === "cancel"}>
+                      {want === "add" ? `${t.busAdd} ` : want === "cancel" ? `${t.busCancel} ` : ""}{leg === "pickup" ? t.pickup : t.dropoff}{!want && on ? ` · ${t.busBooked}` : ""}
                     </Chip>
                   )
                 })}
                 {booked.adult ? <Pill tone="special">{t.adultGo}</Pill> : (
-                  <Chip on={!!ride.adult && canAdult} disabled={!canAdult} onClick={() => setRide((r) => ({ ...r, adult: !r.adult }))}><UserIcon className="size-4" />{ride.adult && canAdult ? `+ ${t.adult}` : t.adult}</Chip>
+                  <Chip on={!!ride.adult && canAdult} disabled={!canAdult} icon={PlusIcon} onClick={() => setRide((r) => ({ ...r, adult: !r.adult }))}><UserIcon className="size-4" />{t.adult}</Chip>
                 )}
               </div>
             </div>

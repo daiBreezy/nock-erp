@@ -4,7 +4,7 @@
 import { useState } from "react"
 import { OptionCard } from "@/components/app/option-card"
 import { Chip } from "@/components/app/chip"
-import { ChevronDownIcon, PlusIcon } from "@/components/icons"
+import { ChevronDownIcon, PlusIcon, CheckIcon, XIcon } from "@/components/icons"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { StateList, useHeldStates, type StateInfo } from "./state-list"
 
@@ -51,11 +51,11 @@ function Toggles() {
         <div className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-2">
           <span />
           <div className="flex flex-wrap items-center gap-3">
-            <Chip on tone="green" onClick={() => {}}>tone green</Chip>
-            <Chip on tone="red" onClick={() => {}}>tone red</Chip>
-            <Chip state="add" onClick={() => {}}>state add</Chip>
-            <Chip state="cancel" onClick={() => {}}>state cancel</Chip>
-            <Chip state="booked" onClick={() => {}}>state booked</Chip>
+            <Chip on icon={CheckIcon} onClick={() => {}}>คำตอบดี</Chip>
+            <Chip on icon={XIcon} error onClick={() => {}}>คำตอบไม่ดี</Chip>
+            <Chip on icon={PlusIcon} onClick={() => {}}>ขอเพิ่ม</Chip>
+            <Chip on icon={XIcon} error onClick={() => {}}>ยกเลิก</Chip>
+            <Chip on icon={CheckIcon} onClick={() => {}}>จองแล้ว</Chip>
           </div>
         </div>
       </div>
