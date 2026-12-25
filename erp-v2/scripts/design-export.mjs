@@ -100,6 +100,8 @@ ${tok.type.fonts.map((f) => `@font-face { font-family: "${f.family}"; src: url("
 // Nothing of the business may travel: the app store, the demo data and the Next.js router are replaced by empty stand-ins.
 const STUBS = {
   "@/store/store": `const s = { userId: "design-system" }; export const useStore = Object.assign((f) => f(s), { getState: () => s, setState() {}, subscribe: () => () => {} })`,
+  // the owner's picture lists stay out: the copy only needs a plain square where a course picture goes
+  "@/data/photos": `export const courseThumb = (c) => c.thumb || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23ccc'/%3E%3C/svg%3E"`,
   "@/lib/i18n-dict": `export const DICTIONARY = {}`, // the EN / JA texts of every page
   "next/link": `import { createElement } from "react"; export default function Link({ href, prefetch, replace, scroll, ...p }) { return createElement("a", { href: "#", ...p, onClick: (e) => { e.preventDefault(); p.onClick?.(e) } }) }`,
   "next/navigation": `const r = { push() {}, replace() {}, back() {}, refresh() {}, prefetch() {} }; const q = new URLSearchParams(); export const useRouter = () => r; export const usePathname = () => "/"; export const useSearchParams = () => q; export const useParams = () => ({}); export const redirect = () => {}; export const notFound = () => {}`,
