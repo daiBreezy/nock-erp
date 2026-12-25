@@ -32,7 +32,7 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
  *  The words of s start 12px in, like every other field, so a form's fields line up. */
 const TRIGGER_SIZE = {
   xs: "[&_svg:not([class*='size-'])]:size-(--select-icon-xs) [--row-icon:var(--select-icon-xs)] [--icon-area:var(--select-icon-area-xs)] h-(--select-h-xs) gap-1 pl-(--select-pl-xs) pr-(--select-pr-xs) text-sm after:inset-y-[min(0px,calc((100%-3rem)/2))]",
-  s: "[&_svg:not([class*='size-'])]:size-(--select-icon-s) [--row-icon:var(--select-icon-s)] [--icon-area:var(--select-icon-area-s)] h-(--select-h-s) pl-(--select-pl-s) pr-(--select-pr-s) text-sm after:inset-y-[min(0px,calc((100%-3rem)/2))]",
+  s: "[&_svg:not([class*='size-'])]:size-(--select-icon-s) [--row-icon:var(--select-icon-s)] [--icon-area:var(--select-icon-area-s)] h-(--select-h-s) pl-(--select-pl-s) pr-(--select-pr-s) text-base sm:text-sm after:inset-y-[min(0px,calc((100%-3rem)/2))]",
   m: "[&_svg:not([class*='size-'])]:size-(--select-icon-m) [--row-icon:var(--select-icon-m)] [--icon-area:var(--select-icon-area-m)] h-(--select-h-m) gap-2 pl-(--select-pl-m) pr-(--select-pr-m) text-base after:inset-y-0",
 } as const
 export type SelectSize = keyof typeof TRIGGER_SIZE
