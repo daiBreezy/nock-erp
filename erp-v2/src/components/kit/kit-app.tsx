@@ -27,6 +27,7 @@ import { Canvas, type CanvasHandle } from "./canvas"
 import { ColourPage, EnginePanel, useInkEditor } from "./colour-page"
 import { ConfirmChange } from "./confirm-change"
 import { VersionHistory } from "./version-history"
+import { RadiusTest } from "./radius-test"
 import { Frame, type Device } from "./frame"
 import { IconGallery, type IconSet } from "./icon-gallery"
 import { usePanelWidth } from "@/components/ui/sheet"
@@ -407,6 +408,8 @@ function ShapePage({ tokens }: { tokens: CssTokens }) {
         {SHADOW_INFO.map((r) => <figure key={r.name} className="space-y-3"><div className={cn("h-16 w-full rounded-card-sm bg-card", r.cls)} /><Caption name={r.name} use={r.use} /></figure>)}
       </section>
       <RadiusTable />
+      {/* drag a radius and compare a plain corner with a squircle that looks as round (owner 2026-12-25) */}
+      <RadiusTest />
     </>
   )
 }

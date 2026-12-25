@@ -1,8 +1,9 @@
-// Every Confirm Change on /kit is one version of the Design System (owner 2026-12-25): its files are committed (and pushed) right away,
+// Every Confirm Change on /kit is one version of the Design System (owner 2026-12-25): its files are committed right away,
 // so later work can't write the old values back over them unnoticed, and any version can be brought back from /kit › ประวัติเวอร์ชัน.
 // A version = the commits carrying the same "Design-Kit: <id>" trailer (one Confirm Change can write globals.css and component files).
 // Going back = undoing only what /kit changed after it, as a NEW version: other work in the same files stays, later versions stay in the list.
-// Only on this Mac while developing (the routes check onlyHere). DESIGN_KIT_PUSH=off in .env.local = commit only, no push.
+// Only on this Mac while developing (the routes check onlyHere). Commit only, on this Mac (owner 2026-12-25: "keep it on the machine first"):
+// a push to main deploys the live site on Vercel. DESIGN_KIT_PUSH=on in .env.local = push each version to GitHub too.
 import { execFile } from "node:child_process"
 import { readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -25,7 +26,7 @@ const msgOf = (e: unknown) => (e as { stderr?: string })?.stderr?.trim() || (e i
 export const newVersionId = () => Date.now().toString(36)
 
 async function push(): Promise<Pick<GitResult, "pushed" | "note">> {
-  if (process.env.DESIGN_KIT_PUSH === "off") return { pushed: false }
+  if (process.env.DESIGN_KIT_PUSH !== "on") return { pushed: false }
   try {
     await git("push")
     return { pushed: true }

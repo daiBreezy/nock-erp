@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "บันทึกไม่สำเร็จ" }, { status: 400 })
   }
-  // one version per Confirm Change: committed (and pushed) now, so nothing can quietly write the old values back
+  // one version per Confirm Change: committed now, so nothing can quietly write the old values back
   const names = [...new Set(edits.map((e) => e.name))]
   const git = await commitDesign(["app/globals.css"], `${names.slice(0, 6).join(", ")}${names.length > 6 ? ` +${names.length - 6}` : ""}`, VERSION_ID.test(String(body?.version)) ? body!.version! : newVersionId())
   return NextResponse.json({ ok: true, git })
