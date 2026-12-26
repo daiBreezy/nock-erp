@@ -115,11 +115,11 @@ function CalendarView() {
   const linkedSession = useSearchParams().get("sessionId")
 
   // owner 2026-10-06: filters sync to the URL (?view=&day=&teacher=&subject=&status=) so a reload or shared link keeps them
-  const [view, setView] = useQueryState<View>("view", "week") // owner 2026-12-23: the calendar look is the default (teachers table = the other choice)
+  const [view, setView] = useQueryState<View>("view", "board") // owner 2026-12-26: the teacher lanes are the default look (calendar grid and teachers table = the other choices)
   const [dayMode, setDayMode] = useQueryState<"table" | "single">("day", "table")
   const single = view === "board" && dayMode === "single"
   // owner 2026-12-21: the Day view has the same two looks as Week — hourly calendar grid, or the teachers' time-block table
-  const [dayLayout, setDayLayout] = useQueryState<"calendar" | "teachers" | "lanes">("dayLayout", "calendar") // "lanes" = trial day view (Dai 2026-12-25): time down, a column per teacher, students in the boxes
+  const [dayLayout, setDayLayout] = useQueryState<"calendar" | "teachers" | "lanes">("dayLayout", "lanes") // "lanes" (Dai 2026-12-25, default since 2026-12-26): time down, a column per teacher, students in the boxes
   // owner 2026-11-13: the UI has one period switch — Day = the one-day board · Week = calendar week OR the teachers' week table
   const periodView: "day" | "week" | "month" | "list" = single ? "day" : view === "board" || view === "week" ? "week" : view
   const weekTable: "calendar" | "teachers" | "lanes" = single ? dayLayout : view === "week" ? "calendar" : dayLayout === "lanes" ? "lanes" : "teachers"
