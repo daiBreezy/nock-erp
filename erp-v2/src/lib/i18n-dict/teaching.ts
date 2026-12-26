@@ -30,7 +30,7 @@ export const TEACHING: Record<string, Entry> = {
   "ไม่ได้ส่งผู้ปกครอง (เก็บไว้ใช้สร้าง Course Summary)": { en: "Not sent to the parent (kept to build the Course Summary)", ja: "保護者には未送信（コースサマリー作成用に保存）" },
   "ทุกแพ็กเกจ": { en: "All packages", ja: "すべてのパッケージ" },
   "ยกเลิกคาบนี้ (Cancel class)": { en: "Cancel this session", ja: "この授業をキャンセル" },
-  "นักเรียนไม่มา / ติดต่อไม่ได้ — ต้องใส่เหตุผล": { en: "Student no-show / unreachable — a reason is required", ja: "欠席・連絡不能 — 理由の入力が必要" },
+  "นักเรียนไม่มา / ติดต่อไม่ได้": { en: "Student no-show / unreachable", ja: "生徒の欠席・連絡不可" },
   "Remark · เหตุผล *": { en: "Remark · Reason *", ja: "備考・理由 *" },
   "เช่น นักเรียนไม่มาเรียน ติดต่อผู้ปกครองไม่ได้": { en: "e.g. Student did not show up, parent unreachable", ja: "例：生徒が来ず、保護者に連絡がつかない" },
   "ไม่ยกเลิก": { en: "Keep session", ja: "キャンセルしない" },

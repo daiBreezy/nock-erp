@@ -9,7 +9,7 @@ import { RangeStepper, Page, PageHeader, Segmented } from "@/components/app/page
 import { flushSync } from "react-dom"
 import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { MoreHorizontalIcon, AlertTriangleIcon, CalendarDaysIcon, ChevronDownIcon, ClipboardListIcon, PalmtreeIcon, FoldVerticalIcon, CircleHelpIcon, MousePointer2Icon, PlusIcon, Settings2Icon, UnfoldVerticalIcon, UsersIcon, SunIcon } from "@/components/icons"
+import { MoreHorizontalIcon, AlertTriangleIcon, CalendarDaysIcon, Columns3Icon, ChevronDownIcon, ClipboardListIcon, PalmtreeIcon, FoldVerticalIcon, CircleHelpIcon, MousePointer2Icon, PlusIcon, Settings2Icon, UnfoldVerticalIcon, UsersIcon, SunIcon } from "@/components/icons"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { BlocksDialog } from "@/components/calendar/blocks-dialog"
@@ -28,6 +28,7 @@ import { SessionCard, type CardCtx } from "@/components/calendar/session-card"
 import { SessionListTable } from "@/components/calendar/session-list-table"
 import { MoveDialog } from "@/components/calendar/move-dialog"
 import { WeekTeacherBoard } from "@/components/calendar/week-teacher-board"
+import { DayLanes, WeekLanes } from "@/components/calendar/day-lanes"
 import type { CardData } from "@/components/calendar/class-card"
 import { Button } from "@/components/ui/button"
 import { addDays, dayShort, daysBetween, fmtDate, fmtMonth, fromMinutes, parseDate, toDateStr, toMinutes, weekdayOf } from "@/domain/dates"
@@ -54,18 +55,18 @@ const CAL_ZOOM = [0.5, 0.75, 1, 1.25, 1.5, 2, 3]
 /** owner 2026-10-15: the week grid stretches its hours to fill the screen — no empty space under the calendar */
 const HourPx = createContext(HOUR_PX)
 /** the height left between this element's top and the bottom of the window (minus the page's bottom padding) */
-function useFillHeight<T extends HTMLElement>() {
+function useFillHeight<T extends HTMLElement>(flush = false) {
   const ref = useRef<T>(null)
   const [h, setH] = useState<number | null>(null)
   useLayoutEffect(() => {
     // owner 2026-12-21: on a phone the table runs to the bottom edge (no 24px gap) and re-fits whenever what is above it changes height (the Nav / toolbar mount after this first measure)
-    const fit = () => { if (ref.current) setH(Math.max(0, window.innerHeight - (ref.current.getBoundingClientRect().top + window.scrollY) - (window.innerWidth < 640 ? 0 : 24))) }
+    const fit = () => { if (ref.current) setH(Math.max(0, window.innerHeight - (ref.current.getBoundingClientRect().top + window.scrollY) - (flush || window.innerWidth < 640 ? 0 : 24))) }
     fit()
     const ro = new ResizeObserver(fit)
     if (ref.current?.parentElement) ro.observe(ref.current.parentElement)
     window.addEventListener("resize", fit)
     return () => { ro.disconnect(); window.removeEventListener("resize", fit) }
-  }, [])
+  }, [flush])
   return [ref, h] as const
 }
 // owner 2026-12-21: the time axis is the brand's usual class hours (Liclass 16–19 · Nockacademy 10–20), widened to fit any class in view — WeekView provides it
@@ -118,19 +119,19 @@ function CalendarView() {
   const [dayMode, setDayMode] = useQueryState<"table" | "single">("day", "table")
   const single = view === "board" && dayMode === "single"
   // owner 2026-12-21: the Day view has the same two looks as Week — hourly calendar grid, or the teachers' time-block table
-  const [dayLayout, setDayLayout] = useQueryState<"calendar" | "teachers">("dayLayout", "calendar")
+  const [dayLayout, setDayLayout] = useQueryState<"calendar" | "teachers" | "lanes">("dayLayout", "calendar") // "lanes" = trial day view (Dai 2026-12-25): time down, a column per teacher, students in the boxes
   // owner 2026-11-13: the UI has one period switch — Day = the one-day board · Week = calendar week OR the teachers' week table
   const periodView: "day" | "week" | "month" | "list" = single ? "day" : view === "board" || view === "week" ? "week" : view
-  const weekTable: "calendar" | "teachers" = single ? dayLayout : view === "week" ? "calendar" : "teachers"
+  const weekTable: "calendar" | "teachers" | "lanes" = single ? dayLayout : view === "week" ? "calendar" : dayLayout === "lanes" ? "lanes" : "teachers"
   // owner 2026-12-21: the look (calendar grid / teachers table) is ONE choice shared by Day and Week — switching Day ↔ Week keeps it.
   // dayLayout remembers it while the person is on Month / List too.
-  const keepLayout = () => { if (periodView === "week" || periodView === "day") setDayLayout(weekTable) }
+  const keepLayout = () => { if (periodView === "day" || periodView === "week") setDayLayout(weekTable) }
   const setPeriodView = (p: "day" | "week" | "month" | "list") => {
     if (p === "day") { keepLayout(); setView("board"); setDayMode("single") }
     else if (p === "week") { if (periodView !== "week") { setView(dayLayout === "calendar" ? "week" : "board"); setDayMode("table") } }
     else { keepLayout(); setView(p) }
   }
-  const setWeekTable = (m: "calendar" | "teachers") => { setDayLayout(m); if (single) return; if (m === "teachers") { setView("board"); setDayMode("table") } else setView("week") }
+  const setWeekTable = (m: "calendar" | "teachers" | "lanes") => { setDayLayout(m); if (single) return; if (m === "calendar") setView("week"); else { setView("board"); setDayMode("table") } }
   const [onlyBusy, setOnlyBusy] = useState(false)
   const [conflictsOpen, setConflictsOpen] = useState(false)
   const [calZoom, setCalZoom] = useState(1)
@@ -231,7 +232,7 @@ function CalendarView() {
   const foldWeekish = view === "week" || view === "month" || (view === "board" && !single) || single
   const foldOn = foldWeekish ? !!hideEmpty : onlyBusy
   // the calendar grid (Week / Day) folds empty days AND empty hours together; the teachers table and Month fold days only
-  const foldsHours = view === "week" || (single && dayLayout === "calendar")
+  const foldsHours = view === "week" || (single ? dayLayout !== "teachers" : weekTable === "lanes")
   const foldName = foldWeekish ? (foldsHours ? (foldOn ? "แสดงทุกวัน/เวลา" : "ซ่อนวัน/เวลาที่ไม่มีคลาส") : (foldOn ? "แสดงทุกวัน" : "ซ่อนวันที่ไม่มีคลาส")) : (foldOn ? "แสดงทุกชั่วโมง" : "แสดงเฉพาะเวลาที่มีคลาส")
   const toggleFold = () => (foldWeekish ? setHideEmpty(foldOn ? "" : "1") : setOnlyBusy(!foldOn))
 
@@ -504,7 +505,7 @@ function CalendarView() {
             <div className="grid gap-1">
               <span className="text-sm text-muted-foreground">{periodView === "day" ? "แบบตารางวัน" : "แบบตารางสัปดาห์"}</span>
               <Segmented label={periodView === "day" ? "แบบตารางวัน" : "แบบตารางสัปดาห์"} value={weekTable} onChange={setWeekTable} className={seg4}
-                options={[{ value: "calendar", label: "ปฏิทิน", icon: CalendarDaysIcon }, { value: "teachers", label: "ตารางครู", icon: UsersIcon }]} />
+                options={[{ value: "calendar", label: "ปฏิทิน", icon: CalendarDaysIcon }, { value: "teachers", label: "ตารางครู", icon: UsersIcon }, { value: "lanes" as const, label: "ปฏิทินครู", icon: Columns3Icon }]} />
             </div>
           )}
           {showFold && (
@@ -543,7 +544,9 @@ function CalendarView() {
       {(view === "week" || (single && dayLayout === "calendar")) && <WeekView dayCount={single ? 1 : 7} zoom={calZoom} zMin={setCalMin} onZoom={setCalZoom} showDay={showDay} hideEmpty={!!hideEmpty} from={single ? a : r.from} sessions={visible} onDay={openDay} onSlot={canCreate ? (d, start) => setPrefill({ date: d, start: start as ClassPrefill["start"] }) : undefined} today={today} {...cardProps} dim={cardData.dim} />}
       {/* รายวัน = the teacher board for one day (students in the cells), plain hours down the side (owner 2026-10-12) */}
       {single && dayLayout === "teachers" && <WeekTeacherBoard from={a} dayCount={1} blockRows sessions={workFilter ? visible.filter((x) => workState(x, now, attendance, summaries).state === workFilter) : visible} onOpen={setOpenId} onSlot={setPrefill} canCreate={canCreate} />}
-      {view === "board" && !single && <WeekTeacherBoard hideEmpty={!!hideEmpty} showDay={showDay} from={r.from} sessions={workFilter ? visible.filter((x) => workState(x, now, attendance, summaries).state === workFilter) : visible} onOpen={setOpenId} onSlot={setPrefill} canCreate={canCreate} />}
+      {single && dayLayout === "lanes" && <DayLanes date={a} hideEmpty={!!hideEmpty} onMove={cardProps.onMove} sessions={workFilter ? visible.filter((x) => workState(x, now, attendance, summaries).state === workFilter) : visible} onOpen={setOpenId} onSlot={setPrefill} canCreate={canCreate} />}
+      {view === "board" && !single && dayLayout === "lanes" && <WeekLanes from={r.from} showDay={showDay} hideEmpty={!!hideEmpty} sessions={workFilter ? visible.filter((x) => workState(x, now, attendance, summaries).state === workFilter) : visible} onMove={cardProps.onMove} onOpen={setOpenId} onSlot={setPrefill} canCreate={canCreate} />}
+      {view === "board" && !single && dayLayout !== "lanes" && <WeekTeacherBoard hideEmpty={!!hideEmpty} showDay={showDay} from={r.from} sessions={workFilter ? visible.filter((x) => workState(x, now, attendance, summaries).state === workFilter) : visible} onOpen={setOpenId} onSlot={setPrefill} canCreate={canCreate} />}
       {view === "month" && <MonthView hideEmpty={!!hideEmpty} from={r.from} month={a.slice(0, 7)} sessions={visible} onDay={openDay} today={today} conflictIds={conflictIds} />}
       {view === "list" && <SessionListTable sessions={visible.filter((x) => x.date >= r.from && x.date <= r.to)} conflictIds={conflictIds} now={now} onOpen={setOpenId} classes={classes} />}
     </>
@@ -610,7 +613,7 @@ function CalendarView() {
             )}
             {(periodView === "week" || periodView === "day") && !phone && (
               <Segmented iconOnly label={periodView === "day" ? "แบบตารางวัน" : "แบบตารางสัปดาห์"} value={weekTable} onChange={setWeekTable}
-                options={[{ value: "calendar", label: "ตารางปฏิทิน", icon: CalendarDaysIcon }, { value: "teachers", label: periodView === "day" ? "ตารางครูรายวัน" : "ตารางครูรายสัปดาห์", icon: UsersIcon }]} />
+                options={[{ value: "calendar", label: "ตารางปฏิทิน", icon: CalendarDaysIcon }, { value: "teachers", label: periodView === "day" ? "ตารางครูรายวัน" : "ตารางครูรายสัปดาห์", icon: UsersIcon }, { value: "lanes" as const, label: "ปฏิทินแยกครู (ทดลอง)", icon: Columns3Icon }]} />
             )}
             {filterEl}
           </span>
@@ -666,7 +669,8 @@ function CalendarView() {
       </Dialog>
 
       {/* owner 2026-12-22 (phone): the page follows the finger; past the threshold it slides to the next / previous page, short of it it slides back */}
-      <div className="relative overflow-x-clip max-sm:-mx-4 max-sm:px-4"><div ref={swipeBox} style={{ touchAction: "pan-y" }}>
+      {/* the one-day calendar-by-teacher view runs to the screen edges */}
+      <div className={cn("relative overflow-x-clip max-sm:-mx-4 max-sm:px-4", (view === "month" || (view === "board" && dayLayout === "lanes")) && "sm:-mx-6 sm:px-6")}><div ref={swipeBox} style={{ touchAction: "pan-y" }}>
       {views(anchor, range, visible)}
       {blocksDate && <BlocksDialog branch={branch} date={blocksDate} onClose={() => setBlocksDate(null)} />}
       </div>
@@ -985,9 +989,9 @@ function MonthView({ from, month, sessions, onDay, today, conflictIds, hideEmpty
   // owner 2026-12-21: every day of the week shows (Sat + Sun too); the fold button (same as Week / Day) hides the weekday columns with no class all month
   const cols = [1, 2, 3, 4, 5, 6, 0].filter((w) => !hideEmpty || days.some((d) => weekdayOf(d) === w && sessions.some((s) => s.date === d && !s.cancelled)))
   const grid = { gridTemplateColumns: `repeat(${cols.length}, minmax(0, 1fr))` }
-  const [box, fill] = useFillHeight<HTMLDivElement>()
+  const [box, fill] = useFillHeight<HTMLDivElement>(true) // to the screen edges, like the day / week by teacher (Dai, 2026-12-25)
   return (
-    <div ref={box} className="flex flex-col overflow-hidden rounded-3xl border max-sm:-mx-4 max-sm:-mb-4 max-sm:rounded-none max-sm:border-0" style={fill ? { minHeight: fill } : undefined}>
+    <div ref={box} className="-mx-4 -mb-4 flex flex-col overflow-hidden border-t sm:-mx-6 sm:-mb-6" style={fill ? { minHeight: fill } : undefined}>
       {/* owner 2026-12-21: the weekday header has dividers like the cells, the name on the left and that weekday's class count of the month on the right */}
       <div className="grid border-b border-border/50 bg-background text-xs text-muted-foreground" style={grid}>
         {cols.map((w, i) => {

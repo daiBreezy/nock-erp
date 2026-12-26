@@ -12,10 +12,10 @@ import { useRouter } from "next/navigation"
 import { IssueLine } from "@/components/app/class-dialog"
 import { familyDisplay } from "@/domain/rules/people"
 import { ForceApprove } from "./force-approve"
-import { Tabs, Segmented } from "./page-layout"
+import { Tabs, Segmented, RangeStepper } from "./page-layout"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import {
-  AlertTriangleIcon, BanIcon, CalendarClockIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockFadingIcon, EllipsisVerticalIcon, FlameIcon,
+  AlertTriangleIcon, BanIcon, CalendarClockIcon, CheckIcon, ClockFadingIcon, EllipsisVerticalIcon, FlameIcon,
   GraduationCapIcon, LogOutIcon, PencilIcon, SendIcon, StarIcon, Trash2Icon, UserMinusIcon, UserPlusIcon, UsersRoundIcon, XIcon,
   RotateCcwIcon, CheckCircle2Icon,
   CalendarDaysIcon, Clock3Icon, DoorOpenIcon, UserIcon, UsersIcon, HistoryIcon, BusIcon, ChevronDownIcon, LinkIcon, UnlinkIcon, NotebookPenIcon, BookOpenIcon } from "@/components/icons"
@@ -77,6 +77,59 @@ import { PeriodNote } from "@/components/app/period-note"
 
 /** 1–5 understanding (owner 2026-10-14) */
 const LEVEL_LABEL = Sum.LEVEL_LABEL
+
+type SessionAction = "add" | "class" | "edit" | "leave" | "cancel" | "delete"
+/** the class actions — the panel's ⋮ and the right-click menu on a class card show the same list */
+function SessionMenuItems({ s, hasClass, locked, canManage, on }: { s: Session; hasClass: boolean; locked: boolean; canManage: boolean; on: (a: SessionAction) => void }) {
+  return (
+    <>
+    <DropdownMenuItem disabled={locked} onClick={() => on("add")}><UserPlusIcon /> เพิ่มนักเรียน</DropdownMenuItem>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem disabled={locked} onClick={() => on(hasClass && canManage ? "class" : "edit")}><PencilIcon /> {hasClass && canManage ? "แก้คลาส" : "แก้คาบนี้"}</DropdownMenuItem>
+    {canManage && <DropdownMenuItem disabled={locked || s.cancelled} onClick={() => on("edit")}><LogOutIcon /> เลื่อนคาบ (Postpone)</DropdownMenuItem>}
+    {canManage && (
+      <DropdownMenuItem disabled={locked || !s.teacherId} onClick={() => on("leave")}>
+        <UserMinusIcon /><span className="flex flex-col"><span>ครูลา</span><span className="text-xs text-muted-foreground">มีครูสอนแทน หรือยกเลิกคาบ</span></span>
+      </DropdownMenuItem>
+    )}
+    {canManage && <><DropdownMenuSeparator />
+      <DropdownMenuItem variant="destructive" disabled={locked} onClick={() => on("cancel")}>
+        <BanIcon /><span className="flex flex-col"><span>ยกเลิกคาบนี้ (Cancel class)</span><span className="text-xs text-muted-foreground">นักเรียนไม่มา / ติดต่อไม่ได้</span></span>
+      </DropdownMenuItem>
+      <DropdownMenuItem variant="destructive" onClick={() => on("delete")}><Trash2Icon /> ลบ</DropdownMenuItem></>}
+    </>
+  )
+}
+
+/** right-click on a class card: the panel's menu where the pointer is, without opening the panel */
+export function SessionContextMenu({ id, x, y, onClose }: { id: ID; x: number; y: number; onClose: () => void }) {
+  const s = useStore((st) => st.sessions.find((v) => v.id === id))
+  const klass = useStore((st) => st.classes.find((c) => c.id === s?.classId))
+  const summaries = useStore((st) => st.summaries)
+  const me = useStore((st) => st.me())
+  const [action, setAction] = useState<SessionAction | null>(null)
+  const chosen = useRef(false)
+  if (!s) return null
+  const locked = Sum.sessionLocked(s.id, summaries)
+  return (
+    <>
+      {!action && (
+        <DropdownMenu open onOpenChange={(o) => { if (!o && !chosen.current) onClose() }}>
+          <DropdownMenuTrigger render={<span aria-hidden className="pointer-events-none fixed size-px" style={{ left: x, top: y }} />} nativeButton={false} />
+          <DropdownMenuContent align="start" className="w-60">
+            <SessionMenuItems s={s} hasClass={!!klass} locked={locked} canManage={can(me, "session.manage")} on={(a) => { chosen.current = true; setAction(a) }} />
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      {action === "add" && <AddStudentDialog id={s.id} onClose={onClose} />}
+      {action === "edit" && <EditSessionDialog id={s.id} onClose={onClose} />}
+      {action === "leave" && <TeacherLeaveDialog s={s} onClose={onClose} />}
+      {action === "cancel" && <CancelSessionDialog s={s} onClose={onClose} onDone={onClose} />}
+      {action === "delete" && <DeleteDialog s={s} canCancel={!locked} onClose={onClose} onDone={onClose} />}
+      {action === "class" && klass && <ClassSheet startEditing id={klass.id} onClose={onClose} />}
+    </>
+  )
+}
 
 /** Session dialog (owner design 2026-09-29): student list with ✓/✗, per-student ⋮ (Re-schedule · Leave · Remove),
  *  summary right under each present student, multi-select to submit/approve, class ⋮ (Edit · Postpone · Delete). */
@@ -344,20 +397,7 @@ function Body({ id, onClose, onOpenStudent }: { id: ID; onClose: () => void; onO
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button size="icon-s" variant="outline" aria-label="จัดการคลาส" />}><EllipsisVerticalIcon /></DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-60">
-              <DropdownMenuItem disabled={locked} onClick={() => setAdding(true)}><UserPlusIcon /> เพิ่มนักเรียน</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem disabled={locked} onClick={() => (klass && canManage ? setEditingClass(true) : setPostponing(true))}><PencilIcon /> {klass && canManage ? "แก้คลาส" : "แก้คาบนี้"}</DropdownMenuItem>
-              {canManage && <DropdownMenuItem disabled={locked || s.cancelled} onClick={() => setPostponing(true)}><LogOutIcon /> เลื่อนคาบ (Postpone)</DropdownMenuItem>}
-              {canManage && (
-                <DropdownMenuItem disabled={locked || !s.teacherId} onClick={() => setTeacherLeave(true)}>
-                  <UserMinusIcon /><span className="flex flex-col"><span>ครูลา</span><span className="text-xs text-muted-foreground">มีครูสอนแทน หรือยกเลิกคาบ</span></span>
-                </DropdownMenuItem>
-              )}
-              {canManage && <><DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" disabled={locked} onClick={() => setCancelling(true)}>
-                  <BanIcon /><span className="flex flex-col"><span>ยกเลิกคาบนี้ (Cancel class)</span><span className="text-xs text-muted-foreground">นักเรียนไม่มา / ติดต่อไม่ได้ — ต้องใส่เหตุผล</span></span>
-                </DropdownMenuItem>
-                <DropdownMenuItem variant="destructive" onClick={() => setDeleting(true)}><Trash2Icon /> ลบ</DropdownMenuItem></>}
+              <SessionMenuItems s={s} hasClass={!!klass} locked={locked} canManage={canManage} on={(x) => (x === "add" ? setAdding : x === "class" ? setEditingClass : x === "edit" ? setPostponing : x === "leave" ? setTeacherLeave : x === "cancel" ? setCancelling : setDeleting)(true)} />
             </DropdownMenuContent>
           </DropdownMenu>
         )}
@@ -1094,10 +1134,10 @@ export function RescheduleDialog({ from, studentId, onClose, initialMode = "once
         </> : <>
         <div className="flex flex-wrap items-center gap-2">
           <NativeSelect className="w-32" value={subject} onChange={(e) => { setSubject(e.target.value); setPick(null) }} placeholder="ทุกวิชา" options={branch.subjects.map((x) => ({ value: x, label: x }))} />
-          <div className="ml-auto flex items-center gap-1 rounded-full bg-muted px-1 py-1">
-            <Button size="icon-s" variant="ghost" aria-label="วันก่อน" disabled={weekLock ? day <= monday : day <= toDateStr(now)} onClick={() => { setDay(addDays(day, -1)); setPick(null) }}><ChevronLeftIcon /></Button>
-            <span className="min-w-28 text-center text-sm font-medium">{fmtDate(day, { weekday: true })}{day === from.date && <span className="block text-2xs font-normal text-muted-foreground">วันเดิม</span>}</span>
-            <Button size="icon-s" variant="ghost" aria-label="วันถัดไป" disabled={weekLock && day >= lastDay} onClick={() => { setDay(addDays(day, 1)); setPick(null) }}><ChevronRightIcon /></Button>
+          <div className="ml-auto max-sm:w-full">
+            <RangeStepper soft label={<>{fmtDate(day, { weekday: true })}{day === from.date && <span className="block text-2xs font-normal text-muted-foreground">วันเดิม</span>}</>}
+              prevDisabled={weekLock ? day <= monday : day <= toDateStr(now)} nextDisabled={weekLock && day >= lastDay}
+              onPrev={() => { setDay(addDays(day, -1)); setPick(null) }} onNext={() => { setDay(addDays(day, 1)); setPick(null) }} />
           </div>
         </div>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-0.5 py-1">

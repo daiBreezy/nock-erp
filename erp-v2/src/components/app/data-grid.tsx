@@ -125,6 +125,13 @@ const DRAG_TYPE = "application/x-nock-column"
 const justify = (a?: Column<unknown>["align"]) => (a === "right" ? "justify-end" : a === "center" ? "justify-center" : "justify-start")
 const textAlign = (a?: Column<unknown>["align"]) => (a === "right" ? "text-right" : a === "center" ? "text-center" : "text-left")
 
+/** owner 2026-12-25: a page's main table has no frame — it runs to the page edges, a hairline above and below, and the first / last
+ *  column line up with the page title. Inside a panel or popup it keeps the card frame, so it still reads as a table there. */
+const PAGE_TABLE = cn(
+  "border-y bg-card sm:-mx-6 sm:[&_td:first-child]:pl-6 sm:[&_th:first-child]:pl-6 sm:[&_td:last-child]:pr-6 sm:[&_th:last-child]:pr-6",
+  "in-[[role=dialog]]:mx-0 in-[[role=dialog]]:rounded-card in-[[role=dialog]]:border-y-0 in-[[role=dialog]]:shadow-sm in-[[role=dialog]]:ring-1 in-[[role=dialog]]:ring-foreground/5 max-sm:in-[[role=dialog]]:rounded-none max-sm:in-[[role=dialog]]:shadow-none max-sm:in-[[role=dialog]]:ring-0",
+)
+
 export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassName, rowProps, sort, onSort, empty, minWidth = 900, fit, expanded, rowActions, maxHeight }: {
   /** one id per table — the saved layout is kept under it */
   id: string
@@ -288,8 +295,8 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
   }, [lockKey, rows])
 
   // owner 2026-12-09: how much room the HOVERED header has is measured live (it re-measures whenever the header's width changes — a column re-flowing or being dragged
-  // while the pointer rests on it never shows a stale answer). Wide → the label and every icon; a little short → the label shrinks with … (the icons keep their room);
-  // too short for a readable label (~3 letters) → the label is hidden and the icons sit centred; very tight → the ⓘ moves into the popup too.
+  // while the pointer rests on it never shows a stale answer). Wide → the label and every icon; 
+  // the whole label does not fit → the label is hidden and the icons sit centred; very tight → the ⓘ moves into the popup too.
   const hoverLocked = hoverCol ? L.locked.includes(hoverCol) : false
   useLayoutEffect(() => {
     if (!hoverCol) return
@@ -300,11 +307,10 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
       const avail = th.clientWidth - 24
       const icons = hoverLocked ? 24 : 48
       const withSort = c.sort && onSort ? 20 : 0
-      // the narrowest label worth showing next to the icons: about three letters (plus its own sort / ⓘ icons)
-      const minLabel = Math.min(natural, 32 + withSort + (c.info ? 24 : 0))
+      // the label stays only when ALL of it fits next to the icons (owner 2026-12-25: a cut-off name mixed with icons read as clutter)
       // an icons-only row may use the WHOLE cell (it ignores the cell's side padding), icons 2px apart
-      const row = (withSort ? 24 : 0) + (c.info ? 24 : 0) + 48 + 2 * ((c.sort && onSort ? 1 : 0) + (c.info ? 1 : 0) + 1)
-      const lv: 0 | 1 | 2 = avail - (icons - 4) >= minLabel ? 0 : th.clientWidth - 4 >= row ? 1 : 2
+      const row = (withSort ? 16 : 0) + (c.info ? 16 : 0) + 32 + 2 * ((c.sort && onSort ? 1 : 0) + (c.info ? 1 : 0) + 1)
+      const lv: 0 | 1 | 2 = avail - (icons - 4) >= natural ? 0 : th.clientWidth - 4 >= row ? 1 : 2
       setRoom((r) => (r[c.id] === lv ? r : { ...r, [c.id]: lv }))
     }
     measure()
@@ -374,7 +380,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClassNa
 
   // owner 2026-12-15: on a phone the table has no frame — edge to edge, rows divided by lines
   return (
-    <div ref={cardRef} className={cn(fits ? "overflow-clip" : "overflow-hidden", "rounded-card bg-card shadow-sm ring-1 ring-foreground/5 max-sm:-mx-4 max-sm:rounded-none max-sm:bg-transparent max-sm:shadow-none max-sm:ring-0")}>
+    <div ref={cardRef} className={cn(fits ? "overflow-clip" : "overflow-hidden", PAGE_TABLE, "max-sm:-mx-4 max-sm:bg-transparent")}>
       <div ref={scrollBoxRef} className={maxHeight ? "overflow-auto" : fits ? "overflow-clip" : "overflow-x-auto"} style={maxHeight ? { maxHeight } : undefined} onScroll={phone ? (e) => setScrolled(e.currentTarget.scrollLeft > 0) : undefined}>
         <table className={cn("text-sm [&_td]:align-middle [&_th]:align-middle", fixed || live ? "table-fixed" : "w-full")} style={fixed ? { width: totalWidth - L.widths![cols[cols.length - 1].id], minWidth: "100%" } : live ? { width: sumW > cardW ? sumW : "100%" } : { minWidth: fit ? cols.reduce((a, c) => a + (parseInt(c.width ?? "", 10) || 120), 0) : minWidth }}>
           <colgroup>{cols.map((c) => <col key={c.id} style={fixed ? (c.id === cols[cols.length - 1].id && cols.length > 1 ? { minWidth: 120 } : { width: L.widths![c.id] }) : live ? { width: W[c.id] } : c.width ? { width: c.width } : undefined} />)}</colgroup>
@@ -394,7 +400,8 @@ const autoPin = phone && autoLocked.includes(c.id) && !L.locked.includes(c.id)
                 // how much room this header has while it is hovered (0 = everything fits)
                 const lv = hoverCol === c.id ? (room[c.id] ?? 0) : 0
                 // owner 2026-11-26: the three header icons (sort · pin · drag) are the same size and the same colour — a 24px box each (icon-xs, 2026-12-24), no extra spacers
-                const ICON = "text-muted-foreground"
+                // owner 2026-12-25: ONE size in every column (16×24px box, 14px glyph) — only the air between them changes: 8px from a 4.5rem column up, none below that
+                const ICON = "h-6 w-4 text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5 [:where(&>svg)]:m-0"
                 const pinBtn = (
                       <Button variant="ghost" size="icon-xs" type="button" onClick={() => L.toggleLock(c.id)} disabled={autoPin} aria-pressed={isLocked}
                         title={isLocked ? "เลิกปักหมุด — กลับไปที่เดิม" : "ปักหมุดคอลัมน์ — ไว้ด้านหน้า ไม่เลื่อนตาม"} aria-label={isLocked ? `เลิกปักหมุด ${c.label}` : `ปักหมุด ${c.label}`}
@@ -463,7 +470,7 @@ const autoPin = phone && autoLocked.includes(c.id) && !L.locked.includes(c.id)
                       <>
                         {/* owner 2026-11-26: not enough room → the label is hidden and the icons are laid out in a row; the title (and, when it is really
                             tight, the ⓘ too) shows in a popup instead */}
-                        <span className="absolute inset-0 flex items-center justify-center gap-0.5">
+                        <span className="@container absolute inset-0"><span className="flex size-full items-center justify-center @min-[4.5rem]:gap-2">
                           {c.sort && onSort && (
                             <Button variant="ghost" size="icon-xs" type="button" aria-label={c.label} onClick={() => (onSort as (k: string) => void)(c.sort!)} className={cn(ICON, active && "text-foreground")}>
                               <SortIcon />
@@ -471,7 +478,7 @@ const autoPin = phone && autoLocked.includes(c.id) && !L.locked.includes(c.id)
                           )}
                           {lv === 1 && infoNode}
                           {pinBtn}{gripBtn}
-                        </span>
+                        </span></span>
                         <HoverCard open={hoverCol === c.id && !overInfo}>
                           <HoverCardTrigger render={<span aria-hidden className="pointer-events-none absolute inset-0" />} />
                           <HoverCardContent side="top" align="start" className="leading-relaxed">

@@ -353,9 +353,9 @@ export function Toolbar({ children, end }: { children: React.ReactNode; end?: Re
  * and Calendar. Off the current period a Tonal "วันนี้" button appears (owner 2026-11-12) — in a slot that is ALWAYS reserved
  * (hidden, not removed) on the side away from the pinned edge (`todaySide`), so the stepper never shifts. The date text keeps its colour.
  */
-export function RangeStepper({ label, current = true, onPrev, onNext, onToday, pick, todaySide = "right", full, field, plusMinus, prevDisabled, soft, size = "s" }: { /** xs 32 · s 40 (standard) · m 56 */ size?: FieldSize; label: React.ReactNode; /** owner 2026-12-22: inside a sheet — same soft fill as a Segmented track instead of an outlined pill */ soft?: boolean; current?: boolean; /** which side the "วันนี้" slot sits on — the side AWAY from the edge the group is pinned to, so it never pushes the arrows (a right-aligned header → "left") */ todaySide?: "left" | "right"; onPrev: () => void; onNext: () => void; onToday?: () => void
+export function RangeStepper({ label, current = true, onPrev, onNext, onToday, pick, todaySide = "right", full, field, plusMinus, prevDisabled, nextDisabled, soft, size = "s" }: { /** xs 32 · s 40 (standard) · m 56 */ size?: FieldSize; label: React.ReactNode; /** owner 2026-12-22: inside a sheet — same soft fill as a Segmented track instead of an outlined pill */ soft?: boolean; current?: boolean; /** which side the "วันนี้" slot sits on — the side AWAY from the edge the group is pinned to, so it never pushes the arrows (a right-aligned header → "left") */ todaySide?: "left" | "right"; onPrev: () => void; onNext: () => void; onToday?: () => void
   /** fill the row (a form field): the stepper stretches and the label takes the middle */ full?: boolean
-  /** − / + instead of ‹ › (a number stepper: months, packs) */ plusMinus?: boolean; prevDisabled?: boolean
+  /** − / + instead of ‹ › (a number stepper: months, packs) */ plusMinus?: boolean; prevDisabled?: boolean; nextDisabled?: boolean
   /** a ready-made control for the middle (the form's single-date picker) instead of the label text */ field?: React.ReactNode
   /** click the date text to choose any range in a calendar popup (replaces the old "กำหนดเอง" button) */
   pick?: { from: DateStr; to: DateStr; onPick: (r: { from: DateStr; to: DateStr }) => void; /** one tap on any day picks its whole week (the parent app) */ week?: boolean } }) {
@@ -377,7 +377,7 @@ export function RangeStepper({ label, current = true, onPrev, onNext, onToday, p
             : <span className={cn(size === "m" ? "text-base" : "text-sm", "min-w-36 text-center font-medium whitespace-nowrap tabular-nums max-sm:min-w-0", !(onToday && !current) && "max-sm:flex-1")}>{label}</span>}
           {onToday && !current && <Button variant="tonal" size="s" type="button" onClick={onToday} className="relative shrink-0 after:absolute after:-inset-y-2 after:-left-1 after:right-0 after:content-[''] sm:hidden">วันนี้</Button>}
         </div>
-        <button type="button" aria-label={plusMinus ? "เพิ่ม" : "ถัดไป"} onClick={onNext} className={cn("flex h-full shrink-0 items-center rounded-r-full hover:bg-muted", STEP_NEXT[size], size === "m" ? "text-base" : "text-sm", "", TAP_Y)}>{plusMinus ? <RowSlot><PlusIcon className={FIELD_GLYPH[size]} /></RowSlot> : <RowSlot><ChevronRightIcon className={FIELD_GLYPH[size]} /></RowSlot>}</button>
+        <button type="button" aria-label={plusMinus ? "เพิ่ม" : "ถัดไป"} onClick={onNext} disabled={nextDisabled} className={cn("flex h-full shrink-0 items-center rounded-r-full hover:bg-muted disabled:pointer-events-none disabled:opacity-40", STEP_NEXT[size], size === "m" ? "text-base" : "text-sm", "", TAP_Y)}>{plusMinus ? <RowSlot><PlusIcon className={FIELD_GLYPH[size]} /></RowSlot> : <RowSlot><ChevronRightIcon className={FIELD_GLYPH[size]} /></RowSlot>}</button>
       </div>
       {todaySide === "right" && slot}
     </div>

@@ -36,8 +36,8 @@ import { cn } from "@/lib/utils"
 import { unseenChange, useStore } from "@/store/store"
 import { nm } from "@/lib/i18n"
 
-const DAY_FULL = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"]
-const dayTone = (date: DateStr, today: DateStr) => { const t = WEEKDAY_TONE[weekdayOf(date)]; return date === today ? t.strong : date < today ? t.faded : t.soft }
+export const DAY_FULL = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"]
+export const dayTone = (date: DateStr, today: DateStr) => { const t = WEEKDAY_TONE[weekdayOf(date)]; return date === today ? t.strong : date < today ? t.faded : t.soft }
 
 const MARK_TEXT = { present: "มา", leave: "ลา" } as const
 // owner 2026-11-13: fewer colours — only an absence stands out; present / leave are quiet grey
@@ -83,7 +83,6 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
   const allSessions = useStore((s) => s.sessions)
   const holidays = useStore((s) => s.holidays)
   const me = useStore((s) => s.userId)
-  const undoLeave = useStore((s) => s.undoTeacherLeave)
   const now = useNow(60_000)
   const today = toDateStr(now)
   const nowMin = now.getHours() * 60 + now.getMinutes()
@@ -211,49 +210,9 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
                           {/* owner 2026-10-15: subject codes (En · Ma · Sc) — the full names on hover */}
                           <p className="truncate text-xs text-muted-foreground transition-all duration-200 group-data-[stuck=true]/sec:max-h-0 group-data-[stuck=true]/sec:opacity-0" title={t?.subjects.join(" · ")}>{t?.subjects.map((x) => subjectAbbr(x, subjectNames)).join(" · ") || "—"}</p>
                         </div>
-                        {away.length > 0 && (
-                          <span className="shrink-0 rounded-full bg-warning-soft px-2 py-0.5 text-2xs font-medium text-warning-ink"
-                            title={away.map((x) => `${x.start} ${x.subject}: ${x.teacherLeave!.substituteId ? `${L.teacher(x.teacherLeave!.substituteId).label} สอนแทน` : "ยกเลิก"}`).join("\n")}>
-                            {away.every((x) => !x.teacherLeave!.substituteId) ? "ลา · ยกเลิกคลาส" : "ลา · เปลี่ยนครู"}
-                          </span>
-                        )}
+                        <TeacherAwayBadge away={away} />
                         <Badge variant="secondary" className="rounded-full bg-transparent px-1 tabular-nums">{n}</Badge>
-                        {canMenu && (
-                          <DropdownMenu>
-                            {/* owner 2026-10-12: takes no room until the header is hovered — then it slides in and pushes the count aside */}
-                            <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" type="button" data-day-menu="" aria-label={`จัดการวันของ ${L.teacher(tid).label}`} className="-ml-3 w-0 overflow-hidden text-muted-foreground opacity-0 transition-[width,margin,opacity] duration-150 group-hover/head:ml-0 group-hover/head:w-6 group-hover/head:opacity-100 focus-visible:ml-0 focus-visible:w-6 focus-visible:opacity-100 data-[popup-open]:ml-0 data-[popup-open]:w-6 data-[popup-open]:opacity-100" />}>
-                              <EllipsisIcon />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-64">
-                              {/* owner 2026-10-12: take the day's leave back — the teacher teaches their classes again */}
-                              {away.length > 0 && upcoming && (
-                                <DropdownMenuItem onClick={() => {
-                                  const results = away.map((x) => undoLeave(x.id))
-                                  const failed = results.find((r) => !r.ok)
-                                  if (failed) report(failed, "")
-                                  else toast.success(`${L.teacher(tid).label} กลับมาสอนแล้ว · ${away.length} คาบ`)
-                                }}>
-                                  <RotateCcwIcon /><span className="flex flex-col"><span>ยกเลิกการลา (ทั้งวัน)</span><span className="text-xs text-muted-foreground">{L.teacher(tid).label}กลับมาสอน {away.length} คาบ</span></span>
-                                </DropdownMenuItem>
-                              )}
-                              {n > 0 && upcoming && <>
-                              <DropdownMenuItem onClick={() => setDayAction({ mode: "substitute", teacherId: tid, date })}>
-                                <ArrowLeftRightIcon /><span className="flex flex-col"><span>เปลี่ยนครู (ทั้งวัน)</span><span className="text-xs text-muted-foreground">ทุกคาบของ{L.teacher(tid).label} วันนี้ {n} คาบ</span></span>
-                              </DropdownMenuItem>
-                              <DropdownMenuItem variant="destructive" onClick={() => setDayAction({ mode: "cancel", teacherId: tid, date })}>
-                                <BanIcon /><span className="flex flex-col"><span>ยกเลิกคลาส (ทั้งวัน)</span><span className="text-xs">กรณีฉุกเฉินที่หาครูแทนไม่ได้</span></span>
-                              </DropdownMenuItem>
-                              </>}
-                              {upcoming && !closed && !holiday && firstSlot && (
-                                <DropdownMenuItem onClick={() => onSlot({ date, start: firstSlot as TimeStr, teacherId: tid })}>
-                                  <PlusIcon /><span className="flex flex-col"><span>สร้างคลาสให้{L.teacher(tid).label}</span><span className="text-xs text-muted-foreground">{DAY_FULL[weekdayOf(date)]} {fmtDate(date)}</span></span>
-                                </DropdownMenuItem>
-                              )}
-                              {!upcoming && <DropdownMenuItem disabled><span className="flex flex-col"><span>วันที่ผ่านไปแล้ว</span><span className="text-xs text-muted-foreground">เปลี่ยนครู / ยกเลิกคลาสได้เฉพาะวันนี้เป็นต้นไป · แก้รายคาบได้ที่ Side Panel ของคาบ</span></span></DropdownMenuItem>}
-                              {upcoming && (closed || holiday) && n === 0 && <DropdownMenuItem disabled>{holiday ? "วันหยุด" : "สาขาปิด"} · ไม่มีคลาส</DropdownMenuItem>}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        )}
+                        {canMenu && <TeacherDayMenu tid={tid} date={date} away={away} n={n} upcoming={upcoming} closed={closed} holiday={!!holiday} firstSlot={firstSlot as TimeStr | undefined} onSlot={onSlot} onDayAction={setDayAction} />}
                       </div>
                     )
                   })}
@@ -320,8 +279,65 @@ export function WeekTeacherBoard({ from, sessions, onOpen, onSlot, canCreate, da
   )
 }
 
+/** the "ลา" chip on a teacher's header */
+export function TeacherAwayBadge({ away }: { away: Session[] }) {
+  const L = useLookup()
+  if (!away.length) return null
+  return (
+                          <span className="shrink-0 rounded-full bg-warning-soft px-2 py-0.5 text-2xs font-medium text-warning-ink"
+                            title={away.map((x) => `${x.start} ${x.subject}: ${x.teacherLeave!.substituteId ? `${L.teacher(x.teacherLeave!.substituteId).label} สอนแทน` : "ยกเลิก"}`).join("\n")}>
+                            {away.every((x) => !x.teacherLeave!.substituteId) ? "ลา · ยกเลิกคลาส" : "ลา · เปลี่ยนครู"}
+                          </span>
+  )
+}
+
+/** the ⋯ on a teacher's header: leave / substitute / cancel / undo / create — shared by the teacher table and the calendar-by-teacher view */
+export function TeacherDayMenu({ tid, date, away, n, upcoming, closed, holiday, firstSlot, onSlot, onDayAction }: {
+  tid: string; date: DateStr; away: Session[]; n: number; upcoming: boolean; closed: boolean; holiday: boolean; firstSlot?: TimeStr
+  onSlot: (p: ClassPrefill) => void; onDayAction: (a: { mode: "substitute" | "cancel"; teacherId: string; date: DateStr }) => void
+}) {
+  const L = useLookup()
+  const undoLeave = useStore((s) => s.undoTeacherLeave)
+  return (
+                          <DropdownMenu>
+                            {/* owner 2026-10-12: takes no room until the header is hovered — then it slides in and pushes the count aside */}
+                            <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" type="button" data-day-menu="" aria-label={`จัดการวันของ ${L.teacher(tid).label}`} className="-ml-3 w-0 overflow-hidden text-muted-foreground opacity-0 transition-[width,margin,opacity] duration-150 group-hover/head:ml-0 group-hover/head:w-6 group-hover/head:opacity-100 focus-visible:ml-0 focus-visible:w-6 focus-visible:opacity-100 data-[popup-open]:ml-0 data-[popup-open]:w-6 data-[popup-open]:opacity-100" />}>
+                              <EllipsisIcon />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-64">
+                              {/* owner 2026-10-12: take the day's leave back — the teacher teaches their classes again */}
+                              {away.length > 0 && upcoming && (
+                                <DropdownMenuItem onClick={() => {
+                                  const results = away.map((x) => undoLeave(x.id))
+                                  const failed = results.find((r) => !r.ok)
+                                  if (failed) report(failed, "")
+                                  else toast.success(`${L.teacher(tid).label} กลับมาสอนแล้ว · ${away.length} คาบ`)
+                                }}>
+                                  <RotateCcwIcon /><span className="flex flex-col"><span>ยกเลิกการลา (ทั้งวัน)</span><span className="text-xs text-muted-foreground">{L.teacher(tid).label}กลับมาสอน {away.length} คาบ</span></span>
+                                </DropdownMenuItem>
+                              )}
+                              {n > 0 && upcoming && <>
+                              <DropdownMenuItem onClick={() => onDayAction({ mode: "substitute", teacherId: tid, date })}>
+                                <ArrowLeftRightIcon /><span className="flex flex-col"><span>เปลี่ยนครู (ทั้งวัน)</span><span className="text-xs text-muted-foreground">ทุกคาบของ{L.teacher(tid).label} วันนี้ {n} คาบ</span></span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem variant="destructive" onClick={() => onDayAction({ mode: "cancel", teacherId: tid, date })}>
+                                <BanIcon /><span className="flex flex-col"><span>ยกเลิกคลาส (ทั้งวัน)</span><span className="text-xs">กรณีฉุกเฉินที่หาครูแทนไม่ได้</span></span>
+                              </DropdownMenuItem>
+                              </>}
+                              {upcoming && !closed && !holiday && firstSlot && (
+                                <DropdownMenuItem onClick={() => onSlot({ date, start: firstSlot, teacherId: tid })}>
+                                  <PlusIcon /><span className="flex flex-col"><span>สร้างคลาสให้{L.teacher(tid).label}</span><span className="text-xs text-muted-foreground">{DAY_FULL[weekdayOf(date)]} {fmtDate(date)}</span></span>
+                                </DropdownMenuItem>
+                              )}
+                              {!upcoming && <DropdownMenuItem disabled><span className="flex flex-col"><span>วันที่ผ่านไปแล้ว</span><span className="text-xs text-muted-foreground">เปลี่ยนครู / ยกเลิกคลาสได้เฉพาะวันนี้เป็นต้นไป · แก้รายคาบได้ที่ Side Panel ของคาบ</span></span></DropdownMenuItem>}
+                              {upcoming && (closed || holiday) && n === 0 && <DropdownMenuItem disabled>{holiday ? "วันหยุด" : "สาขาปิด"} · ไม่มีคลาส</DropdownMenuItem>}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+  )
+}
+
 /** Header menu actions for one teacher's whole day: one substitute for every session, or cancel them all. */
-function TeacherDayDialog({ mode, teacherId, date, onClose }: { mode: "substitute" | "cancel"; teacherId: string; date: DateStr; onClose: () => void }) {
+export function TeacherDayDialog({ mode, teacherId, date, onClose }: { mode: "substitute" | "cancel"; teacherId: string; date: DateStr; onClose: () => void }) {
   const staff = useStore((st) => st.staff)
   const sessions = useStore((st) => st.sessions)
   const substitute = useStore((st) => st.substituteTeacherForDay)
@@ -370,7 +386,7 @@ function TeacherDayDialog({ mode, teacherId, date, onClose }: { mode: "substitut
 }
 
 /** After a drop: just this session, the next N of the class, or for good (all following — changes class). Undo in the toast. */
-function MoveStudentDialog({ from, studentId, to, onClose }: { from: string; studentId: string; to: string; onClose: () => void }) {
+export function MoveStudentDialog({ from, studentId, to, onClose }: { from: string; studentId: string; to: string; onClose: () => void }) {
   const sessions = useStore((st) => st.sessions)
   const classes = useStore((st) => st.classes)
   const move = useStore((st) => st.moveStudent)

@@ -23,7 +23,7 @@ const LOCALES = { th, en: enUS, ja } as const
  * shadcn date-range picker (owner 2026-10-07): one chip that opens a two-month calendar — pick the first day, then
  * the last. Days after `max` can't be picked. Closes once both ends are chosen.
  */
-export function DateRangePicker({ from, to, min, max, active, onChange, className, segment, plain, labelOnly, week, row, size = "s" }: {
+export function DateRangePicker({ from, to, min, max, active, onChange, className, plain, labelOnly, week, row, size = "s" }: {
   /** the chip's size: xs 32 · s 40 (standard) · m 56 */
   size?: FieldSize
   /** a phone menu list: drawn as ONE list row (icon · label · ›) of the shared ListItem, not a chip — on desktop it stays the chip */
@@ -35,8 +35,6 @@ export function DateRangePicker({ from, to, min, max, active, onChange, classNam
   plain?: boolean
   onChange: (r: { from: DateStr; to: DateStr }) => void
   className?: string
-  /** drawn as one segment of the period switch (PeriodControl) — always reads "กำหนดเอง" */
-  segment?: boolean
   /** the picker is the date text itself (RangeStepper): shows this label, no icon / chip — click opens the calendar */
   labelOnly?: React.ReactNode
 }) {
@@ -56,10 +54,8 @@ export function DateRangePicker({ from, to, min, max, active, onChange, classNam
   const disabled = [...(max ? [{ after: parseDate(max) }] : []), ...(min ? [{ before: parseDate(min) }] : [])]
   const triggerClass = labelOnly
     ? cn("h-full min-w-36 justify-center rounded-none px-1 max-sm:min-w-0 max-sm:flex-1 text-sm font-medium whitespace-nowrap tabular-nums hover:bg-muted", className)
-    : segment
-    ? cn("flex h-7 items-center gap-1.5 rounded-full px-3 text-sm", active ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground", className)
     : cn("flex items-center rounded-full border tabular-nums", BUTTON_H[size], FIELD_PAD_ICON[size], FIELD_TEXT[size], plain ? "bg-background font-medium hover:bg-muted" : active ? "border-primary bg-primary-soft font-medium text-primary" : "bg-card hover:bg-muted", className)
-  const triggerInner = labelOnly ? <>{labelOnly}</> : <><RowSlot><CalendarRangeIcon className={FIELD_GLYPH[size]} /></RowSlot>{segment ? tx("กำหนดเอง") : active || plain ? `${fmtDate(from, { year: from.slice(0, 4) !== to.slice(0, 4) })} – ${fmtDate(to, { year: true })}` : tx("กำหนดเอง")}</>
+  const triggerInner = labelOnly ? <>{labelOnly}</> : <><RowSlot><CalendarRangeIcon className={FIELD_GLYPH[size]} /></RowSlot>{active || plain ? `${fmtDate(from, { year: from.slice(0, 4) !== to.slice(0, 4) })} – ${fmtDate(to, { year: true })}` : tx("กำหนดเอง")}</>
 
   // phones: a single month centred on the screen, 24px gutter each side, cells filling the full width, no footer
   if (isMobile) {

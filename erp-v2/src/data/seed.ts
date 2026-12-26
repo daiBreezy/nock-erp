@@ -1,5 +1,6 @@
 // Mock data generated relative to "today" so the prototype always looks current.
 
+import { withRealisticDemo } from "./realistic"
 import { applyBankAccounts, defaultBankAccounts, withBankSnapshots } from "@/domain/rules/bank-accounts"
 import { withDemoSlips } from "@/data/demo-slip"
 import { addDays, fromMinutes, nextWeekday, toDateStr, toMinutes, weekdayOf } from "@/domain/dates"
@@ -361,7 +362,7 @@ export function buildSeed(now = new Date()): DB {
   }))
   calendarNotes.push({ id: "cn_dai_p", studentId: "stu_17", kind: "permanent", classId: "cl_block_dai", text: "ตะลุยโจทย์วิทย์ — เอาหนังสือมาทุกครั้ง", by: "u_dai", at: new Date(now.getTime() - 14 * 86400000).toISOString() })
 
-  // ---- today's showcase: every card state + a teacher clash and a room clash, placed around "now" ----
+  // ---- today's showcase: every card state, placed around "now" — never a clash (Dai, 2026-12-25) ----
   const nowMin = Math.min(17 * 60, Math.max(13 * 60, Math.floor((now.getHours() * 60 + now.getMinutes()) / 30) * 30))
   const one = (subject: string, startMin: number, minutes: number, teacherId: string | null, roomId: string | null, studentIds: string[], co: string[] = [], trial = false): Session => ({
     id: uid("se"), branchId: "br_thl", classId: null, subject, date: today, start: fromMinutes(startMin), minutes,
@@ -372,7 +373,6 @@ export function buildSeed(now = new Date()): DB {
   const showAttendance = one("วิทย์", nowMin - 90, 60, "u_prae", "rm_2", ["stu_17", "stu_18", "stu_19"])
   const showLive = one("คณิต", nowMin - 30, 90, "u_dai", "rm_1", ["stu_3", "stu_4", "stu_10", "stu_11", "stu_12"])
   const clashA = one("อังกฤษ", nowMin + 90, 60, "u_mint", "rm_2", ["stu_16", "stu_24"])
-  const clashB = one("คณิต", nowMin + 90, 60, "u_mint", "rm_3", ["stu_20", "stu_21"]) // the ONE demo clash: same teacher, same time
   const trial = one("คณิต", nowMin + 150, 60, "u_jo", "rm_3", ["stu_7"], [], true)
   // the app never lets a clash be created — so apart from clashA/B, every showcase session is fitted around the regular
   // classes of the day (another room / another teacher), otherwise the calendar looks like clashes are allowed (owner 2026-09-30)
@@ -393,17 +393,10 @@ export function buildSeed(now = new Date()): DB {
   }
   const showcaseList: Session[] = []
   for (const x of [showDone, showSummary, showAttendance, showLive, clashA, trial]) if (fit(x)) { sessions.push(x); showcaseList.push(x) }
-  // clashB may only collide with clashA (same teacher) — find it a room that nothing else uses
-  if (showcaseList.includes(clashA)) {
-    const others = sessions.filter((o) => o.date === today && !o.cancelled && o !== clashA)
-    const room = ["rm_3", "rm_1", "rm_2"].find((r) => r !== clashA.roomId && !clashes({ ...clashB, roomId: r, teacherId: null, coTeacherIds: [] }, others) && !others.some((o) => overlap(o, clashB) && staffOf(o).includes("u_mint")))
-    if (room) { clashB.roomId = room; sessions.push(clashB); showcaseList.push(clashB) }
-  }
-
   // owner 2026-11-10: a busy day — fill today so the dashboard shows a full day (the past ones pick up attendance /
   // summaries from the normal history loop below, so the Pulse donut and progress bars are populated too). fit() keeps
   // every added session clash-free; these are not in the showcase set, so they are treated as ordinary sessions.
-  const demoSubjects = ["คณิต", "อังกฤษ", "วิทย์", "ภาษาไทย"]
+  const demoSubjects = ["คณิต", "อังกฤษ", "วิทย์"]
   const demoTeachers = ["u_jo", "u_dai", "u_prae", "u_mint"]
   const demoStudents = ["stu_3", "stu_4", "stu_5", "stu_6", "stu_10", "stu_11", "stu_12", "stu_13", "stu_14", "stu_15", "stu_16", "stu_17", "stu_18", "stu_19", "stu_20", "stu_21"]
   for (let i = 0; i < 14; i++) {
@@ -856,7 +849,7 @@ export function buildSeed(now = new Date()): DB {
   const bankAccounts = defaultBankAccounts(branches)
   system.bankAccounts = bankAccounts
   const withBank = applyBankAccounts(branches, bankAccounts).branches
-  return { branches: withBank, staff: withStaffPhotos(staff), holidays, courses: withCourseThumbs(courses), classes, sessions, attendance, summaries, courseSummaries, nockQuestions, devTickets, families, students: withKidPhotos(students), entitlements, leaves, examResults: buildExamDemo({ branches: withBank, students }, now), invoices: withBankSnapshots({ invoices: withDemoSlips({ invoices }).invoices, branches: withBank }).invoices, busAddOns, creditNotes: [] as CreditNote[], lessonBooks, lessonTopics, leads, conversations, messages, notifications: [], systemLogs: [] as SystemLogEntry[], messageLog: [] as MessageLogEntry[], sessionCredits: [] as SessionCredit[], periodSent: {} as Record<string, string>, taxSent: {} as Record<string, { at: string; by: string }>, system, notes, calendarNotes, busTrips: [] as BusTrip[], logs, assessments, surveyCampaigns, surveyResponses, formDefs, formResponses }
+  return withRealisticDemo({ branches: withBank, staff: withStaffPhotos(staff), holidays, courses: withCourseThumbs(courses), classes, sessions, attendance, summaries, courseSummaries, nockQuestions, devTickets, families, students: withKidPhotos(students), entitlements, leaves, examResults: buildExamDemo({ branches: withBank, students }, now), invoices: withBankSnapshots({ invoices: withDemoSlips({ invoices }).invoices, branches: withBank }).invoices, busAddOns, creditNotes: [] as CreditNote[], lessonBooks, lessonTopics, leads, conversations, messages, notifications: [], systemLogs: [] as SystemLogEntry[], messageLog: [] as MessageLogEntry[], sessionCredits: [] as SessionCredit[], periodSent: {} as Record<string, string>, taxSent: {} as Record<string, { at: string; by: string }>, system, notes, calendarNotes, busTrips: [] as BusTrip[], logs, assessments, surveyCampaigns, surveyResponses, formDefs, formResponses })
 }
 
 /**
